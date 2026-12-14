@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legend of Clooby skills</title>
+<meta name="claude:search" content="Skill design sheet for the original idle RPG Legend of Clooby. Thirty-one skills in five categories: Basic attacks that build mana, mana-costing Core skills, and Summon, Ultimate and Utility skills on cooldowns. Each has a drawn hexagon icon, rarity and level scaling, grouped into novice, shared, warrior, archer and mage sets. Tapping a skill plays its cast with animated effects and summons in a live forest battle stage. Also covers mana, the loadout of one Basic, one Core and three flex slots, skill chest odds, duplicate leveling and auto-cast rules.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1f3d;--panel:#3a2c55;--ink:#fff3dc;--mute:#cbb8e6;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(#4a3470,#2a1f3d);padding:24px 16px 10px;text-align:center}
+h1{font:400 clamp(32px,7vw,50px)/1.05 'Lilita One',sans-serif;margin:0;color:var(--gold);text-shadow:0 4px 0 #2b1d2f}
+h2{font:400 28px/1.1 'Lilita One',sans-serif;margin:0 0 8px;color:var(--gold)}
+h3{font:400 20px/1.1 'Lilita One',sans-serif;margin:0}
+header p{max-width:660px;margin:8px auto 0;color:var(--mute)}
+main{max-width:1180px;margin:0 auto;padding:0 16px 60px}
+.stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+#st{width:min(100%,calc(44vh*800/420));margin:0 auto;display:block;border-radius:16px;border:3px solid #2b1d2f;box-shadow:0 5px 0 #1d1430;background:#8fd0f0}
+.now{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}
+.now img{width:40px;height:40px}
+.now img:not([src]){visibility:hidden}
+.now b{font:400 20px 'Lilita One',sans-serif}
+.now span{color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+button{font:800 14px Nunito,sans-serif;color:#2b1d2f;background:var(--gold);border:3px solid #2b1d2f;border-radius:10px;padding:6px 12px;min-height:42px;cursor:pointer;box-shadow:0 3px 0 #2b1d2f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1d2f}
+button.off{background:#5a4a7a;color:var(--ink)}
+button:focus-visible,.sk:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.sk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;background:var(--panel);border:3px solid #2b1d2f;border-radius:16px;padding:10px;box-shadow:0 4px 0 #1d1430;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.sk.on{border-color:var(--gold);background:#4a3870}
+.sk img{width:72px;height:72px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.tag{font-size:12px;font-weight:800;padding:1px 8px;border-radius:99px;border:2px solid #2b1d2f;color:#2b1d2f}
+.sk p{margin:2px 0;font-size:14px}
+.sk .lv{color:var(--mute);font-size:13px}
+section{margin-top:34px}
+section>p{color:var(--mute);max-width:72ch;margin:0 0 12px}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.box{background:var(--panel);border:3px solid #2b1d2f;border-radius:16px;padding:14px;box-shadow:0 4px 0 #1d1430}
+.odds{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px}
+.st{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid #2b1d2f}
+.st i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:13px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid #2b1d2f;margin-right:4px;vertical-align:-2px;background:var(--c)}
+.steps{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:6px}
+.steps div{flex:1;background:var(--gold);border:2px solid #2b1d2f;border-radius:6px 6px 2px 2px;position:relative}
+.steps div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:800}
+.steps+div{display:flex;gap:4px;font-size:12px;color:var(--mute)}
+.steps+div span{flex:1;text-align:center}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.loads{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.load .ic{display:flex;gap:4px;margin:8px 0}
+.load .ic img{width:48px;height:48px}
+.load .ic i{width:3px;background:#5a4a7a;border-radius:2px;margin:6px 4px}
+.kinds{display:grid;gap:8px}
+.kinds div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:start;font-size:14px}
+.kinds .tag{text-align:center}
+.mbar{height:22px;border-radius:8px;border:2px solid #2b1d2f;background:#241a36;overflow:hidden;display:flex;margin:8px 0 4px}
+.mbar i{display:block;height:100%;border-right:2px solid #2b1d2f}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 28px 'Lilita One',sans-serif;color:var(--gold);z-index:9}
+</style>
+</head>
+<body>
+<div id="load">Drawing skills...</div>
+<header>
+<h1>Legend of Clooby skills</h1>
+<p>Basic attacks build mana. Core skills spend it. Summons, Ultimates and Utility skills run on cooldowns. Tap a skill to watch it cast; when you're not tapping, the stage plays through every skill in turn.</p>
+</header>
+<main>
+<div class="stage">
+<canvas id="st"></canvas>
+<div class="now"><img id="nowi" alt=""><div><b id="nown"></b><br><span id="nowd"></span></div></div>
+</div>
+<div class="bar" id="filt"></div>
+<div class="bar" id="cfilt"></div>
+<div class="bar"><span>Shared skills cast by</span><span id="who"></span></div>
+<div class="grid" id="grid"></div>
+
+<section>
+<h2>How skills work</h2>
+<div class="cols">
+<div class="box">
+<h3>Five kinds of skill</h3>
+<div class="kinds" id="kinds"></div>
+</div>
+<div class="box">
+<h3>Mana</h3>
+<p>The hero has a mana bar that holds 100. Every Basic hit adds mana, and the amount is on each Basic card. As soon as the bar holds enough for your Core skill, the next swing becomes the Core skill instead, and its cost drains from the bar.</p>
+<div class="mbar" id="mbar"></div>
+<p style="color:var(--mute);font-size:14px;margin:0">Hack (+10 per hit) with Cleaving Arc (50 mana): five chops, then a cleave, over and over.</p>
+<ul>
+<li>Attack speed means faster Basics, which means more Core casts. Quickstep Tonic speeds up both.</li>
+<li>Mana carries over between waves and into boss fights.</li>
+<li>Moonwell is the only skill that refills mana directly.</li>
+</ul>
+</div>
+<div class="box">
+<h3>Loadout and slots</h3>
+<ul>
+<li>One Basic slot and one Core slot, both open from the start. The Novice begins with Lantern Swing and Ember Toss.</li>
+<li>Three flex slots take any mix of Summon, Ultimate and Utility skills. Flex 1 opens at hero level 3, flex 2 at level 10 with your class, flex 3 after the stage 20 boss.</li>
+<li>Picking a class gives you that class's common Basic and Core for free, and they replace the Novice pair. Better Basics and Cores come from the skill chest.</li>
+<li>Cooldown skills cast on their own when ready, checked left to right. Heals wait until you're under 60% HP, and Bramble Ward and Moonwell fire early when a boss telegraphs its big hit.</li>
+<li>Summons stack with each other but not with a second copy of themselves.</li>
+</ul>
+</div>
+<div class="box">
+<h3>Skill chest</h3>
+<p>Skills come from a skill chest. You buy it with gold, and every boss drops one (chapter bosses drop five). Upgrading the skill chest level with gold shifts the odds toward rarer skills. Before level 10 it rolls shared skills. After you pick a class, it rolls shared skills plus that class's Basics, Cores and the rest, so no drop is wasted.</p>
+<div class="odds" id="odds"></div>
+<div class="legend" id="leg"></div>
+</div>
+<div class="box">
+<h3>Duplicates level skills up</h3>
+<p>The first copy unlocks a skill. Every extra copy goes toward its next level, up to level 10. Each level raises the skill's numbers, which you can see on each card above as Lv 1 and Lv 10. Mana gain and mana cost don't change with level.</p>
+<div class="steps" id="steps"></div><div id="stepl"></div>
+<p style="color:var(--mute);font-size:14px;margin-bottom:0">Copies needed for each level. 51 duplicates take a skill from level 1 to level 10.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>Example loadouts</h2>
+<p>A Basic and a Core, then three flex slots. These are three builds that play differently.</p>
+<div class="loads" id="loads"></div>
+</section>
+</main>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../skilldata.js"></script>
+<script src="../skills.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const W = 800, H = 420;
+const cv = $('st'); cv.width = W * DPR; cv.height = H * DPR;
+const c = cv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+const SK = Skills.LIST;
+const iconUrl = id => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Skills.icon(id));
+const T = Art.TIER;
+let filter = 'all', cfilter = 'all', who = 'warrior';
+const CL = { novice: 'Novice', any: 'Shared', warrior: 'Warrior', archer: 'Archer', mage: 'Mage' };
+const TC = Skills.TYPEC;
+
+function renderCards() {
+  $('filt').innerHTML = ['all', ...Skills.CATS].map(f => `<button data-f="${f}" class="${f === filter ? '' : 'off'}">${f === 'all' ? 'All ' + SK.length : f}</button>`).join('');
+  $('cfilt').innerHTML = ['all', 'novice', 'any', 'warrior', 'archer', 'mage'].map(f => `<button data-c="${f}" class="${f === cfilter ? '' : 'off'}">${f === 'all' ? 'Every class' : CL[f]}</button>`).join('');
+  $('who').innerHTML = ['warrior', 'archer', 'mage'].map(f => `<button data-w="${f}" class="${f === who ? '' : 'off'}">${CL[f]}</button>`).join('');
+  const list = SK.filter(s => (filter === 'all' || s.cat === filter) && (cfilter === 'all' || s.cls === cfilter));
+  $('grid').innerHTML = list.length ? list.map(s => `<button class="sk${cur && cur.id === s.id ? ' on' : ''}" data-id="${s.id}"><img alt="" src="${iconUrl(s.id)}"><div><h3>${s.n}</h3><div class="tags"><span class="tag" style="background:${TC[s.cat]}">${s.cat}</span><span class="tag" style="background:${T[s.r].c}">${T[s.r].n}</span><span class="tag" style="background:#cbb8e6">${CL[s.cls]}</span><span class="tag" style="background:#fff3dc">${Skills.cost(s)}</span></div><p>${Skills.desc(s, 1)}</p><p class="lv">Lv 10: ${Skills.desc(s, 10)}</p></div></button>`).join('') : '<p style="color:var(--mute)">No skills in that mix. The Novice only has a Basic and a Core.</p>';
+}
+$('filt').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; renderCards(); };
+$('cfilt').onclick = e => { const b = e.target.closest('button'); if (!b) return; cfilter = b.dataset.c; renderCards(); };
+$('who').onclick = e => { const b = e.target.closest('button'); if (!b) return; who = b.dataset.w; renderCards(); };
+$('grid').onclick = e => { const b = e.target.closest('.sk'); if (!b) return; manual = 8; play(SK.find(s => s.id === b.dataset.id)); };
+
+function howto() {
+  const cols = T.map(t => t.c);
+  $('odds').innerHTML = Skills.CHEST.map((row, i) => `<span>Lv ${i + 1}</span><div class="st">${row.map((p, j) => `<i style="width:${p}%;background:${cols[j]}" title="${T[j].n} ${p}%"></i>`).join('')}</div>`).join('');
+  const KD = { Basic: 'Your normal attack. No cooldown, swings at your attack speed and builds mana with every hit.', Core: 'Your main damage skill. No cooldown, but it costs mana, so it fires whenever your Basics have filled the bar enough.', Summon: 'Calls a helper for a while. Runs on a cooldown, no mana.', Ultimate: 'A huge hit on a long cooldown, no mana.', Utility: 'Buffs, shields and heals. Cast on their own on a cooldown, no mana.' };
+  $('kinds').innerHTML = Skills.CATS.map(k => `<div><span class="tag" style="background:${TC[k]}">${k}</span><span>${KD[k]}</span></div>`).join('');
+  $('mbar').innerHTML = [0, 1, 2, 3, 4].map(i => `<i style="width:10%;background:#4aa3ff"></i>`).join('') + '<i style="width:50%;background:#3a2c55;border:0"></i>';
+  $('leg').innerHTML = T.map((t, j) => `<span style="--c:${t.c}">${t.n} ${Skills.CHEST[0][j]}% to ${Skills.CHEST[4][j]}%</span>`).join('');
+  const mx = Math.max(...Skills.COPIES);
+  $('steps').innerHTML = Skills.COPIES.map(n => `<div style="height:${n / mx * 100}%"><span>${n}</span></div>`).join('');
+  $('stepl').innerHTML = Skills.COPIES.map((n, i) => `<span>${i + 2}</span>`).join('');
+  const loads = [
+    ['Bleed and break warrior', ['rend', 'bash', 'roar', 'tonic', 'quake'], 'Rending Blow stacks bleeds while Ironbreaker cracks boss shields. The tonic speeds up the swings that pay for Ironbreaker, and Earthsplitter finishes the job before the enrage timer.'],
+    ['Zoo keeper archer', ['thorn', 'rain', 'hound', 'fox', 'ward'], 'Thornshot poisons everything Arrow Rain touches, two summons soak hits and add bleeds, and Bramble Ward reflects damage. Slower kills, but very hard to kill.'],
+    ['Mana engine mage', ['wisp', 'cinder', 'golem', 'moon', 'meteor'], 'Wisp Orb builds mana fast and Moonwell tops it up, so Cinder Wave rolls out again and again. The golem tanks while it happens. Built for waves and boss adds.']
+  ];
+  $('loads').innerHTML = loads.map(([n, ids, d]) => `<div class="box load"><h3>${n}</h3><div class="ic">${ids.map((id, i) => `${i === 2 ? '<i></i>' : ''}<img alt="${SK.find(s => s.id === id).n}" src="${iconUrl(id)}">`).join('')}</div><p style="margin:0;font-size:14px">${d}</p></div>`).join('');
+}
+
+const G = 384, HX = 180, MX = [470, 585, 700];
+let bgL, heroes = {}, hero, heroCls, monRigs = {}, sumRigs = {}, fxImg = {};
+let mana = 0, manaShow = 0, mons = [], summon = null, fx = [], nums = [], shake = 0, tint = null, cur = null, manual = 0, demoI = 0, demoWait = 1, busy = 0, heroSpeed = 1, timers = [];
+const later = (t, f) => timers.push({ t, f });
+function spr(name, x, y, r = 0, s = 1, a = 1, sx) {
+  const f = fxImg[name]; if (!f) return;
+  c.save(); c.globalAlpha = Math.max(0, Math.min(1, a)); c.translate(x, y); c.rotate(r); c.scale(sx ?? s, s);
+  c.drawImage(f.cv, f.b[0], f.b[1], f.b[2], f.b[3]); c.restore();
+}
+const fmt = n => n < 1000 ? Math.round(n) + '' : n < 1e6 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'K' : (n / 1e6).toFixed(1) + 'M';
+const add = (d, draw, delay = 0, z = 1) => fx.push({ t: -delay, d, draw, z });
+function num(x, y, txt, col = '#fff', big = 0) { nums.push({ x: x + (Math.random() - .5) * 20, y, txt, col, big, t: 0 }); }
+const mc = m => [m.x, G - 55];
+function hitMon(m, amt, o = {}) {
+  if (!m) return;
+  m.a.flash = .55;
+  if (!m.stun) m.a.play('hit');
+  num(m.x, G - 120 - (mons.indexOf(m) % 2) * 26, fmt(amt * (0.9 + Math.random() * .2) * 12), o.col || (o.crit ? '#ffd84a' : '#fff'), o.crit || o.big ? 1 : 0);
+}
+function stun(m, dur) {
+  m.stun = dur;
+  add(dur, (u, t) => { for (let i = 0; i < 3; i++) { const a = t * 5 + i * 2.1; spr('stun', m.x + Math.cos(a) * 22, G - 128 + Math.sin(a) * 6, a, 1, u > .85 ? (1 - u) / .15 : 1); } });
+}
+function heal(pct, times, gap) { for (let i = 0; i < times; i++) later(i * gap, () => { num(HX, G - 150, '+' + fmt(pct / times * 520), '#7dff7a'); hero.flash = .7; tint = { col: '#7dff7a', t: .4 }; }); }
+function projectile(name, x0, y0, x1, y1, d, arc, onHit, rotFollow = 1, s = 1) {
+  add(d, (u) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, rotFollow ? Math.atan2(dy, (x1 - x0)) : 0, s); });
+  later(d, onHit);
+}
+function boom(x, y, s = 1, d = .4) { add(d, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 160; add(.6, u => spr('dust', x + vx * u, G - 6 - u * 24, 0, .7 + u * .6, 1 - u)); } }
+function lightning(pts, d) {
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; const p = [a]; for (let j = 1; j < 7; j++) { const u = j / 7; p.push([a[0] + (b[0] - a[0]) * u + (Math.random() - .5) * 26, a[1] + (b[1] - a[1]) * u + (Math.random() - .5) * 26]); } p.push(b); segs.push(p); }
+  add(d, u => { for (const [w, col] of [[10, '#2b1d2f'], [5.5, '#8ae8ff'], [2, '#fff']]) { c.save(); c.globalAlpha = 1 - u * .6; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); for (const p of segs) { c.moveTo(...p[0]); for (const q of p) c.lineTo(...q); } c.stroke(); c.restore(); } });
+}
+function summonIn(kind, attacks, onBite) {
+  const rig = sumRigs[kind];
+  const a = new Rig.Actor(rig, Skills.sumAnims(kind));
+  a.play('spawn');
+  summon = { a, x: HX + 120, kind };
+  add(.5, u => spr('poof', HX + 120, G - 40, 0, .6 + u * .8, 1 - u));
+  for (let i = 0; i < attacks; i++) later(.7 + i * .85, () => { if (!summon) return; summon.a.play('attack'); summon.a.onHit = () => { onBite(mons[0]); }; });
+  later(.7 + attacks * .85 + .4, () => { if (summon) { summon.a.play('leave', null); later(.6, () => summon = null); } });
+}
+function gain(n) { mana = Math.min(Skills.MANA, mana + n); num(HX - 70, G - 200, '+' + n, '#7ac8ff'); }
+function basics(n, gap, f) { for (let i = 0; i < n; i++) later(.3 + i * gap, () => heroAnim('attack', () => f(i))); }
+function shoot(name, m, d = .22, then, s = 1) { projectile(name, HX + 50, G - 100, m.x, G - 70, d, 0, then, 1, s); }
+function slashAt(m, s = 1, flip) { add(.22, u => spr('slash', m.x - 60, G - 70, flip ? .5 : 0, s * (.9 + u * .3), 1 - u, flip ? -s : undefined)); }
+function dots(m, sprName, col, n, amt) { for (let i = 0; i < n; i++) later(.5 + i * .6, () => { add(.6, u => spr(sprName, m.x + (Math.random() - .5) * 20, G - 90 + u * 40, 0, 1, 1 - u)); num(m.x, G - 110, fmt(amt * 12), col); }); }
+function heroAnim(name, onHit) { hero.play(name); hero.onHit = onHit; }
+function monAttack(m, onHit) { m.a.play('attack'); m.a.onHit = onHit; }
+
+const FXS = {
+  swing() { basics(4, .75, () => { add(.3, u => spr('glow', mons[0].x - 40, G - 80, 0, .6 + u, 1 - u)); slashAt(mons[0]); hitMon(mons[0], 100); gain(12); }); },
+  hack() { basics(4, .75, () => { slashAt(mons[0], 1.2); add(.25, u => spr('smash', mons[0].x - 30, G - 70, u, .5 + u * .4, 1 - u)); hitMon(mons[0], 110); gain(10); }); },
+  twin() { basics(3, .9, () => { slashAt(mons[0]); hitMon(mons[0], 65); gain(7); later(.14, () => { slashAt(mons[0], 1, 1); hitMon(mons[0], 65); gain(7); }); }); },
+  rend() { basics(3, .9, i => { slashAt(mons[0], 1.1); hitMon(mons[0], 120); gain(12); if (i === 0) dots(mons[0], 'drop', '#ff7a8a', 4, 15); }); },
+  shot() { basics(4, .75, () => shoot('arrow', mons[0], .22, () => { hitMon(mons[0], 100); gain(10); })); },
+  nock() { basics(3, .9, () => { projectile('arrow', HX + 50, G - 110, mons[0].x, G - 80, .22, 0, () => { hitMon(mons[0], 60); gain(7); }); projectile('arrow', HX + 50, G - 90, mons[0].x, G - 56, .26, 0, () => { hitMon(mons[0], 60); gain(7); }); }); },
+  thorn() { basics(3, .9, i => shoot('thornArrow', mons[0], .24, () => { hitMon(mons[0], 110); gain(12); if (i === 0) dots(mons[0], 'goo', '#9be07a', 4, 10); })); },
+  spark() { basics(4, .75, () => shoot('bolt', mons[0], .22, () => { add(.3, u => spr('spark', mons[0].x, G - 70, u * 3, .6 + u, 1 - u)); hitMon(mons[0], 95); gain(12); })); },
+  frost() { basics(3, .9, () => { const m = mons[0]; add(.3, u => spr('frost', HX + 50 + (m.x - HX - 50) * u, G - 100 + 30 * u, u * 12, .8)); later(.3, () => { hitMon(m, 100); gain(12); m.slow = 2; add(2, u => spr('chill', m.x, G - 10, 0, 1, 1 - u)); }); }); },
+  wisp() { basics(2, 1.4, () => { const P = [[HX + 50, G - 110], mc(mons[0]), mc(mons[1]), mc(mons[2])]; for (let i = 0; i < 3; i++) later(i * .28, () => add(.28, u => spr('wisp', P[i][0] + (P[i + 1][0] - P[i][0]) * u, P[i][1] + (P[i + 1][1] - P[i][1]) * u - Math.sin(u * Math.PI) * 50, Math.sin(u * 9) * .2, .9))); for (let i = 0; i < 3; i++) later(.28 + i * .28, () => { hitMon(mons[i], 80); if (i === 0) gain(15); }); }); },
+  bash() { heroAnim('attack', () => { const m = mons[0]; add(.35, u => spr('smash', m.x - 20, G - 70, u * 2, .8 + u * .8, 1 - u)); boom(m.x - 10, G - 60, .7, .3); shake = .45; hitMon(m, 420, { crit: 1 }); stun(m, 1.2); }); },
+  split() { heroAnim('attack', () => shoot('bigArrow', mons[0], .25, () => { boom(mons[0].x, G - 70, .5, .3); hitMon(mons[0], 300, { crit: 1 }); [[1, -30], [2, 0], [2, 30]].forEach(([j, off]) => projectile('shard', mons[0].x, G - 70, mons[j].x, G - 60 + off, .22, 30, () => hitMon(mons[j], 90))); }, .62)); },
+  cinder() { heroAnim('cast', () => { const x0 = HX + 70; add(1, u => spr('fireWall', x0 + u * 620, G - 30, 0, .8 + Math.sin(u * 30) * .04, u > .85 ? (1 - u) / .15 : 1)); mons.forEach(m => later((m.x - x0) / 620, () => { hitMon(m, 230); shake = .15; dots(m, 'burn', '#ffb02e', 3, 20); })); }); },
+  ember() { heroAnim('cast', () => projectile('ember', HX + 40, G - 120, MX[0], G - 60, .45, 70, () => { boom(MX[0], G - 60, 1); shake = .2; hitMon(mons[0], 180); hitMon(mons[1], 50); })); },
+  moths() { heroAnim('cast', () => { for (let i = 0; i < 8; i++) { const a0 = i / 8 * Math.PI * 2; add(2.2, (u, t) => { const a = a0 + t * 3, r = 70 - u * 30; spr('moth', HX + Math.cos(a) * r, G - 70 - u * 90 + Math.sin(a) * 30, Math.sin(t * 20) * .3, .9, u > .8 ? (1 - u) * 5 : 1, Math.cos(t * 30) * .9); }, i * .05); } heal(15, 3, .7); }); },
+  tonic() { heroAnim('cast', () => { add(1, (u) => spr('bottle', HX + 10, G - 190 - u * 50, u * 5, 1, 1 - u)); tint = { col: '#ffb02e', t: 3 }; heroSpeed = 2.2; for (let i = 0; i < 4; i++) later(.35 + i * .55, () => heroAnim('attack', () => { add(.2, u => spr('slash', MX[0] - 60, G - 70, 0, .9 + u * .3, 1 - u)); hitMon(mons[0], 100); })); later(2.8, () => heroSpeed = 1); add(3, (u, t) => { for (let i = 0; i < 4; i++) { const y = G - 40 - i * 30, x = HX - 60 - ((t * 400 + i * 60) % 120); c.save(); c.globalAlpha = .7 * (1 - u); c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 30, y); c.stroke(); c.restore(); } }); }); },
+  ward() { heroAnim('cast', () => { add(3.6, (u, t) => { const s = t < .3 ? t / .3 : 1; spr('wardFill', HX, G - 85, 0, s, 1); spr('ward', HX, G - 85, Math.sin(t * 2) * .05, s, u > .9 ? (1 - u) * 10 : 1); }); later(.9, () => monAttack(mons[0], () => { num(HX, G - 160, 'Blocked', '#9fd8ff'); add(.4, u => spr('boom', HX + 50, G - 80, 0, .3 + u * .3, 1 - u)); later(.15, () => hitMon(mons[0], 30, { col: '#9be07a' })); })); later(2, () => monAttack(mons[1], () => { num(HX, G - 160, 'Blocked', '#9fd8ff'); later(.15, () => hitMon(mons[1], 30, { col: '#9be07a' })); })); }); },
+  hound() { heroAnim('cast', () => summonIn('hound', 3, m => { hitMon(m, 70); if (Math.random() < .5) stun(m, 1); })); },
+  star() { heroAnim('cast', () => { const m = mons[1]; add(.55, u => spr('star', m.x + 260 * (1 - u), -80 + (G - 40) * u, u * 6, 1.2)); later(.55, () => { boom(m.x, G - 40, 1.6, .5); shake = .5; hitMon(m, 650, { crit: 1 }); stun(m, 2); }); }); },
+  cleave() { heroAnim('attack', () => { add(.4, u => { spr('arc', HX + 100 + u * 560, G - 70, 0, 1.3, 1 - u * u); }); mons.forEach((m, i) => later(.07 + i * .1, () => hitMon(m, 200))); }); },
+  roar() { heroAnim('cast', () => { tint = { col: '#ff4a3d', t: 3 }; shake = .4; for (let i = 0; i < 4; i++) add(.7, u => spr('wave', HX + 50 + u * 380, G - 120, 0, .8 + u * 2.2, 1 - u), i * .14); later(1, () => heroAnim('attack', () => { add(.2, u => spr('slash', MX[0] - 60, G - 70, 0, 1.2, 1 - u)); hitMon(mons[0], 260, { big: 1 }); })); later(2, () => monAttack(mons[0], () => { hero.flash = 1; num(HX, G - 150, '-12', '#ff8a8a'); })); }); },
+  squire() { heroAnim('cast', () => summonIn('squire', 3, m => { hitMon(m, 80); add(.2, u => spr('slash', m.x - 40, G - 60, 0, .7, 1 - u)); })); },
+  quake() { heroAnim('leap', () => { shake = .7; const cx = HX + 340; add(1.6, (u, t) => spr('crack', cx, G - 2, 0, Math.min(1, t * 6), u > .7 ? (1 - u) / .3 : 1, Math.min(1.5, t * 8))); for (let i = 0; i < 12; i++) { const x0 = cx + (Math.random() - .5) * 300, vx = (Math.random() - .5) * 200, vy = -260 - Math.random() * 200; add(1, (u, t) => spr('rock', x0 + vx * t, G + vy * t + 500 * t * t, t * 8, 1.1, 1 - u)); } boom(cx, G - 20, 1.3, .5); mons.forEach(m => { hitMon(m, 1000, { crit: 1 }); stun(m, 2.5); }); }); },
+  rain() { heroAnim('attack', () => { for (let i = 0; i < 3; i++) add(.3, u => spr('arrow', HX + 40 + u * 60, G - 140 - u * 220, -1.2, 1), i * .05); for (let i = 0; i < 6; i++) { const m = mons[Math.floor(Math.random() * 3)]; const x = m.x + (Math.random() - .5) * 30; later(.5 + i * .12, () => projectile('arrow', x - 120, -40, x, G - 40, .3, 0, () => hitMon(m, 60))); } }); },
+  hawk() { heroAnim('cast', () => { tint = { col: '#ffd84a', t: 3 }; add(1.2, u => spr('eye', HX + 10, G - 200 - u * 30, 0, .8 + Math.min(u * 3, 1) * .4, 1 - u * u)); add(3, (u, t) => spr('reticle', mons[0].x, G - 60, t * 2, 1, u > .85 ? (1 - u) / .15 : Math.min(1, t * 4))); for (let i = 0; i < 3; i++) later(.6 + i * .75, () => heroAnim('attack', () => projectile('arrow', HX + 50, G - 100, mons[0].x, G - 70, .22, 0, () => hitMon(mons[0], 180, { crit: 1 })))); }); },
+  fox() { heroAnim('cast', () => summonIn('fox', 3, m => { hitMon(m, 75); for (let i = 0; i < 3; i++) later(.3 + i * .4, () => { add(.6, u => spr('drop', m.x + 10, G - 90 + u * 40, 0, 1, 1 - u)); num(m.x, G - 110, Math.round(9 + Math.random() * 4) * 10 + '', '#ff7a8a'); }); })); },
+  pierce() { heroAnim('attack', () => { const x0 = HX + 50; add(.4, u => { const x = x0 + u * 700; c.save(); c.beginPath(); c.rect(x0, 0, x - x0, H); c.clip(); spr('beam', x0 + 400, G - 72, 0, 1, 1 - u * .3); c.restore(); spr('bigArrow', x, G - 72, 0, 1); }); later(.4, () => add(.4, u => { c.save(); c.beginPath(); c.rect(x0, 0, 800, H); c.clip(); spr('beam', x0 + 400, G - 72, 0, 1, .7 * (1 - u)); c.restore(); })); mons.forEach((m, i) => later((m.x - x0) / 700 * .4, () => hitMon(m, 800, { crit: 1 }))); }); },
+  chain() { heroAnim('attack', () => { const st = [HX + 60, G - 150], P = [st, mc(mons[0]), mc(mons[1]), mc(mons[2]), mc(mons[1])]; for (let i = 0; i < 4; i++) later(i * .12, () => { lightning([P[i], P[i + 1]], .35); add(.3, u => spr('spark', P[i + 1][0], P[i + 1][1], u * 3, .6 + u, 1 - u)); hitMon(mons[[0, 1, 2, 1][i]], 150); }); }); },
+  moon() { heroAnim('cast', () => { add(3.4, (u, t) => { const a = Math.min(1, t * 3) * (u > .85 ? (1 - u) / .15 : 1); spr('pool', HX, G - 4, 0, 1, a, Math.min(1, t * 3)); spr('moonSky', HX + 10, G - 250 + Math.min(1, t * 2) * 40, Math.sin(t) * .1, 1, a); for (let i = 0; i < 6; i++) { const ph = (t * .8 + i / 6) % 1; spr('bubble', HX - 50 + i * 20, G - 10 - ph * 150, 0, 1, a * (1 - ph)); } }); heal(30, 4, .7); }); },
+  golem() { heroAnim('cast', () => { for (let i = 0; i < 5; i++) { const vx = (Math.random() - .5) * 120; add(.7, u => spr('dust', HX + 120 + vx * u, G - 8 - u * 30, 0, .8 + u, 1 - u)); } shake = .3; summonIn('golem', 3, m => { hitMon(m, 60); shake = .15; if (Math.random() < .5) stun(m, 1); }); }); },
+  meteor() { heroAnim('cast', () => { shake = .2; for (let i = 0; i < 10; i++) { const x = 430 + Math.random() * 320; later(.1 + i * .18, () => projectile('meteor', x + 170, -60, x, G - 20, .42, 0, () => { boom(x, G - 30, .8, .35); shake = .2; const m = mons.reduce((b, m) => Math.abs(m.x - x) < Math.abs(b.x - x) ? m : b); if (Math.abs(m.x - x) < 70) hitMon(m, 180); }, 0, 1)); } }); }
+};
+
+async function setHero(cls) {
+  if (heroCls === cls) return;
+  heroCls = cls;
+  if (!heroes[cls]) heroes[cls] = await Rig.load(Art.hero(cls, 3), 2);
+  hero = new Rig.Actor(heroes[cls], Art.anims.hero(cls));
+}
+async function play(s) {
+  cur = s; busy = 4.2;
+  mana = s.cat === 'Core' ? Skills.MANA : s.cat === 'Basic' ? 0 : 60; manaShow = mana;
+  renderCards();
+  $('nowi').src = iconUrl(s.id); $('nown').textContent = s.n; $('nowd').textContent = `${T[s.r].n} ${s.cat} skill, ${CL[s.cls].toLowerCase()}, ${Skills.cost(s)}`;
+  fx = []; timers = []; summon = null; tint = null; heroSpeed = 1;
+  await setHero(s.cls === 'any' ? who : s.cls);
+  mons.forEach(m => { m.stun = 0; m.slow = 0; m.a.play('idle'); });
+  if (s.cat === 'Core') { later(.35, () => { mana -= s.m; num(HX - 70, G - 200, '-' + s.m, '#7ac8ff'); FXS[s.id](); }); } else FXS[s.id]();
+}
+let last = performance.now(), tAll = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tAll += dt;
+  if (manual > 0) manual -= dt;
+  busy -= dt;
+  if (busy <= 0 && manual <= 0) { demoWait -= dt; if (demoWait <= 0) { demoWait = .6; play(SK[demoI++ % SK.length]); } }
+  for (let i = timers.length - 1; i >= 0; i--) { timers[i].t -= dt; if (timers[i].t <= 0) { const f = timers[i].f; timers.splice(i, 1); f(); } }
+  hero.update(dt * heroSpeed);
+  for (const m of mons) { if (m.slow > 0) m.slow -= dt; if (m.stun > 0) { m.stun -= dt; m.a.update(dt * .15); } else m.a.update(dt * (m.slow > 0 ? .5 : 1)); }
+  manaShow += (mana - manaShow) * Math.min(1, dt * 10);
+  if (summon) summon.a.update(dt);
+  if (tint) { tint.t -= dt; if (tint.t <= 0) tint = null; }
+  shake = Math.max(0, shake - dt);
+  c.save();
+  c.clearRect(0, 0, W, H);
+  if (shake) c.translate((Math.random() - .5) * 14 * shake, (Math.random() - .5) * 8 * shake);
+  for (const l of bgL) {
+    const off = -((tAll * 6 * l.sp) % 800);
+    for (let x = off; x < W; x += 800) c.drawImage(l.img.cv, x, 0, 800.5, 420);
+    if (l.sp === 1) {
+      for (const m of mons) { Rig.shadow(c, m.x, G, m.a.rig.fly ? 24 : 34, m.a.rig.fly ? .14 : .22); Rig.draw(c, m.a.rig, m.a.pose(), m.x, G, .92, { flash: m.a.flash }); }
+      Rig.shadow(c, HX, G, 38);
+      Rig.draw(c, hero.rig, hero.pose(), HX, G, .9, { flash: hero.flash > 0 ? hero.flash : tint ? .22 + Math.sin(tAll * 10) * .08 : 0, flashColor: hero.flash > 0 ? (tint ? tint.col : null) : tint ? tint.col : null });
+      if (summon) { Rig.shadow(c, summon.x, G, 30); Rig.draw(c, summon.a.rig, summon.a.pose(), summon.x, G, .85, { flash: summon.a.flash }); }
+      c.save(); c.fillStyle = '#2b1d2f'; c.beginPath(); c.roundRect(HX - 52, G - 214, 104, 16, 8); c.fill(); c.fillStyle = '#241a36'; c.beginPath(); c.roundRect(HX - 49, G - 211, 98, 10, 5); c.fill();
+      if (manaShow > .5) { c.fillStyle = '#4aa3ff'; c.beginPath(); c.roundRect(HX - 49, G - 211, 98 * manaShow / Skills.MANA, 10, 5); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(HX - 46, G - 210, 98 * manaShow / Skills.MANA - 6, 3); }
+      if (cur && cur.cat === 'Core') { c.strokeStyle = '#fff3dc'; c.lineWidth = 2; const xm = HX - 49 + 98 * cur.m / Skills.MANA; c.beginPath(); c.moveTo(xm, G - 213); c.lineTo(xm, G - 199); c.stroke(); }
+      c.restore();
+      for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; if (f.t > f.d) { fx.splice(i, 1); continue; } if (f.t >= 0) f.draw(f.t / f.d, f.t); }
+    }
+  }
+  for (let i = nums.length - 1; i >= 0; i--) {
+    const n = nums[i]; n.t += dt;
+    if (n.t > 1) { nums.splice(i, 1); continue; }
+    const s = (n.t < .12 ? .5 + n.t / .12 * .7 : 1.2 - (n.t - .12) * .25) * (n.big ? 1.45 : 1);
+    c.save(); c.globalAlpha = n.t > .7 ? 1 - (n.t - .7) / .3 : 1; c.translate(n.x, n.y - n.t * 46); c.scale(s, s);
+    c.font = "26px 'Lilita One'"; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#2b1d2f'; c.strokeText(n.txt, 0, 0); c.fillStyle = n.col; c.fillText(n.txt, 0, 0); c.restore();
+  }
+  c.restore();
+  requestAnimationFrame(frame);
+}
+(async () => {
+  await document.fonts.ready.catch(() => { });
+  const bg = Art.bgWoods();
+  bgL = await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.6, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r }))));
+  for (const key of ['snapjaw', 'gobbin', 'boar']) monRigs[key] = await Rig.load(Art.monsters[key](), 2);
+  for (const key in Skills.SUM) sumRigs[key] = await Rig.load(Skills.SUM[key](), 2);
+  for (const key in Skills.FX) fxImg[key] = await Rig.bake(Skills.FX[key], 2.2);
+  mons = ['snapjaw', 'gobbin', 'boar'].map((key, i) => ({ k: key, x: MX[i], a: new Rig.Actor(monRigs[key], Art.anims[key]()), stun: 0 }));
+  await setHero('warrior');
+  renderCards(); howto();
+  $('load').remove();
+  requestAnimationFrame(frame);
+})().catch(e => { $('load').textContent = 'Error: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

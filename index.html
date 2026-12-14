@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Legend of Clooby</title>
+<meta name="claude:search" content="Legend of Clooby is an original idle RPG in a portrait layout. A cartoon hero fights endless waves of monsters on its own while you open loot chests, compare and equip gear across eight slots, train stats and push through stages, elite bosses and chapter bosses. Chunky outlined cartoon art, damage numbers and loot bursts, similar to idle dungeon and mushroom-hero style idle games.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#21182f;--panel:#3a2c55;--panel2:#4a3870;--ink:#fff3dc;--mute:#cbb8e6;--gold:#ffc94a;--line:#2b1d2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(circle at 50% 0,#3d2a5c,#21182f 60%) fixed}
+#app{max-width:max(480px,min(100vw,68dvh));margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:rgba(33,24,47,.6)}
+#app>*{flex:none}
+#app>.pane{flex:1 1 0;min-height:0}
+.btl{position:relative;padding-top:env(safe-area-inset-top)}
+#cv{display:block;width:min(100%,calc(52dvh * 4 / 3));margin:0 auto;aspect-ratio:4/3;background:#8fd0f0}
+.btl{background:#150f20;border-bottom:4px solid var(--line)}
+.ov{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:6px}
+.ov button{min-height:34px;min-width:38px;padding:2px 6px;font-size:13px}
+.ov img{width:20px;height:20px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+button,a.btn{font:900 14px Nunito,sans-serif;color:var(--line);background:var(--gold);border:3px solid var(--line);border-radius:12px;padding:6px 12px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 var(--line);touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:disabled{background:#6a5a8a;color:#b8a8d0;cursor:default;transform:none}
+button.alt,a.btn.alt{background:#5a4a7a;color:var(--ink)}
+button.on{background:#7dff7a}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);border:3px solid var(--line);border-radius:10px;padding:6px;min-height:44px}
+.hudrow{display:flex;align-items:center;background:#2b1d40;padding:3px 8px;gap:6px}
+.bar{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto}
+.cp{display:flex;align-items:center;gap:4px}
+.cp b{font:400 17px/1 'Lilita One',sans-serif;color:var(--gold);text-shadow:0 3px 0 var(--line)}
+.cp small{display:block;color:var(--mute);font-size:12px;font-weight:800;line-height:1}
+.cp.bump b{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.25);color:#7dff7a}}
+.gold{display:flex;align-items:center;gap:4px;font:400 15px/1 'Lilita One',sans-serif}
+.gold img,.cp img{width:18px;height:18px}
+.lvl{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--panel);border-bottom:3px solid var(--line)}
+.lvl .badge{font:400 18px 'Lilita One',sans-serif;background:var(--gold);color:var(--line);border:3px solid var(--line);border-radius:10px;padding:0 8px}
+.xp{position:relative;height:9px;background:#2b1d40;border-bottom:2px solid var(--line);overflow:hidden}
+.xp span{display:none;position:absolute;inset:0;text-align:center;font:800 10px/11px Nunito,sans-serif;color:#fff;text-shadow:0 1px 0 #000}
+.bar .badge{font:400 12px/1.2 'Lilita One',sans-serif;background:var(--gold);color:var(--line);border:2px solid var(--line);border-radius:8px;padding:0 4px;margin-right:2px}
+.xp i{display:block;height:100%;background:linear-gradient(#9dff8a,#4fcf4a);width:0;transition:width .2s}
+.lvl span{font-size:12px;color:var(--mute);font-weight:800;min-width:70px;text-align:right}
+.boss{display:flex;align-items:center;gap:6px;padding:3px 10px;background:#4a2a3a;border-bottom:3px solid var(--line)}
+.boss p{flex:1;margin:0;font-weight:800;font-size:12px;line-height:1.2}
+.boss button{min-height:30px;padding:1px 8px;font-size:12px;border-width:2px}
+.boss[hidden]{display:none}
+.chestp{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:6px 10px;background:var(--panel2);border-bottom:3px solid var(--line);align-items:center}
+.ch{position:relative;cursor:pointer;background:none;border:0;box-shadow:none;padding:0;min-height:0}
+.ch img{width:64px;height:64px;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.ch.has img{animation:wob 1.8s infinite}
+@keyframes wob{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
+.ch .n{position:absolute;right:-6px;top:-2px;font:400 14px 'Lilita One',sans-serif;background:#ff4a5a;color:#fff;border:3px solid var(--line);border-radius:99px;padding:0 9px;min-width:34px;text-align:center}
+.chc{display:flex;flex-direction:column;gap:4px}
+.chc button{min-height:34px;padding:2px 9px;font-size:12px}
+.chc select{min-height:34px;font-size:13px;padding:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row label{font-size:13px;font-weight:800;color:var(--mute)}
+.chl{font-size:13px;color:var(--mute);font-weight:800}
+.tabs{display:flex;background:var(--panel);border-top:3px solid var(--line);padding-bottom:env(safe-area-inset-bottom);order:9}
+.tabs button{flex:1;border-radius:0;border:0;border-right:2px solid var(--line);box-shadow:none;background:var(--panel);color:var(--mute);min-height:40px;position:relative}
+.tabs button[hidden]{display:none}
+.tabs .dot{position:absolute;top:3px;right:3px;font:400 11px/1 'Lilita One',sans-serif;background:#ff4a5a;color:#fff;border:2px solid var(--line);border-radius:99px;padding:1px 5px}
+.tabs button:last-child{border-right:0}
+.tabs button.sel{background:var(--panel2);color:var(--gold)}
+.pane{padding:12px;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pane[hidden]{display:none}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{background:none;border:0;padding:0;box-shadow:none;min-height:0;text-align:center;color:var(--ink)}
+.fr{position:relative;aspect-ratio:1;border-radius:14px;border:3px solid var(--line);box-shadow:0 3px 0 #150f20,inset 0 0 0 3px rgba(255,255,255,.22);display:grid;place-items:center;overflow:hidden;background:#2b1d40}
+.fr img{width:86%;height:86%}
+.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),transparent 45%);pointer-events:none}
+.fr em{position:absolute;bottom:2px;left:0;right:0;font:400 12px 'Lilita One',sans-serif;font-style:normal;text-shadow:0 2px 0 var(--line)}
+.slot span{display:block;font-size:12px;color:var(--mute);font-weight:800;margin-top:3px;text-transform:capitalize}
+.ghost{filter:grayscale(1) brightness(.45);opacity:.45}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin-top:12px;font-size:13px;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats div{display:flex;justify-content:space-between}
+.stats b{color:var(--gold)}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.tr h4{margin:0;font:400 18px 'Lilita One',sans-serif}
+.tr p{margin:0;font-size:13px;color:var(--mute)}
+.tr button{display:flex;align-items:center;gap:4px}
+.tr button img{width:18px;height:18px}
+textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:8px}
+.pane h3{font:400 20px 'Lilita One',sans-serif;margin:14px 0 6px;color:var(--gold)}
+.pane h3:first-child{margin-top:0}
+.note{font-size:13px;color:var(--mute)}
+#modal{position:fixed;inset:0;background:rgba(15,8,25,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#modal.show{display:flex}
+.mbox{width:min(460px,100%);background:var(--panel);border:4px solid var(--line);border-radius:20px;box-shadow:0 6px 0 #0d0716;padding:12px;position:relative;overflow:hidden}
+.reveal{position:relative;height:214px;display:grid;place-items:center}
+.reveal .rays{position:absolute;width:420px;height:420px;left:50%;top:50%;margin:-210px 0 0 -210px;background:repeating-conic-gradient(var(--rc) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+.reveal.go .rays{animation:rays 4s linear infinite,fin .4s forwards}
+@keyframes rays{to{transform:rotate(360deg)}}
+@keyframes fin{to{opacity:.55}}
+.reveal img.chest{width:150px;position:absolute}
+.reveal.shake img.chest{animation:shk .12s infinite}
+@keyframes shk{25%{transform:translate(-4px,1px) rotate(-3deg)}75%{transform:translate(4px,-1px) rotate(3deg)}}
+.reveal .item{position:absolute;width:120px;opacity:0;transform:translateY(40px) scale(.4)}
+.reveal.go .item{animation:pop .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{to{opacity:1;transform:translateY(-6px) scale(1)}}
+.reveal .ban{position:absolute;bottom:-6px;font:400 30px 'Lilita One',sans-serif;text-shadow:0 3px 0 var(--line);opacity:0}
+.reveal.go .ban{animation:fin1 .3s .3s forwards}
+@keyframes fin1{to{opacity:1}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .6s}
+@keyframes fl{10%{opacity:.9}100%{opacity:0}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.card{background:#2b1d40;border:3px solid var(--line);border-radius:14px;padding:8px;font-size:13px}
+.card .hd{display:flex;gap:8px;align-items:center}
+.card .fr{width:56px;flex:none;border-radius:10px}
+.card h4{margin:0;font:400 15px/1.1 'Lilita One',sans-serif}
+.card small{color:var(--mute);font-weight:800;display:block}
+.card ul{list-style:none;padding:0;margin:6px 0 0}
+.card li{display:flex;justify-content:space-between;gap:4px;padding:1px 0}
+.card li b{font-weight:900}
+.card .tag{font:800 11px Nunito;color:var(--mute);text-transform:uppercase;margin-bottom:4px}
+.delta{text-align:center;font:400 22px 'Lilita One',sans-serif;margin:8px 0;text-shadow:0 2px 0 var(--line)}
+.up{color:#7dff7a}.dn{color:#ff7a8a}
+.mbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbtn button{min-height:52px;font-size:16px}
+.mbtn small{display:block;font-size:12px;font-weight:800}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:3px;z-index:15;width:min(380px,80vw);pointer-events:none}
+.toast{background:rgba(43,29,64,.82);border:2px solid var(--line);border-radius:10px;padding:2px 8px;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-shadow:0 3px 0 #0d0716;animation:tin .25s}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.dlg{text-align:center}
+.dlg h2{font:400 26px 'Lilita One',sans-serif;color:var(--gold);margin:6px 0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 28px 'Lilita One',sans-serif;color:var(--gold);z-index:30}
+
+.skrow{display:flex;align-items:center;gap:4px}
+.skrow .sep{width:3px;height:30px;background:#5a4a7a;border-radius:2px;margin:0 2px}
+.ss{position:relative;width:36px;height:36px;padding:0;min-height:0;background:none;border:0;box-shadow:none;flex:none}
+.ss img{width:36px;height:36px;display:block}
+.ss .cd{position:absolute;inset:2px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:conic-gradient(rgba(20,10,30,.75) var(--p,0%),transparent 0);pointer-events:none}
+.ss .mn{position:absolute;left:5px;right:5px;bottom:-2px;height:7px;border-radius:4px;background:#241a36;border:2px solid var(--line);overflow:hidden}
+.ss .mn i{display:block;height:100%;background:#4aa3ff;width:0}
+.ss.ready img{filter:drop-shadow(0 0 5px #8ae8ff)}
+.skrow .info{display:none;flex:1;font-size:12px;color:var(--mute);font-weight:800;text-align:right;line-height:1.2}
+.lo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.lo button{background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:6px 2px 4px;min-height:0;box-shadow:0 3px 0 #150f20;color:var(--ink);font:800 11px Nunito}
+.lo img{width:100%;max-width:58px;aspect-ratio:1;display:block;margin:0 auto 2px}
+.lo small{display:block;color:var(--mute);font-size:10px;line-height:1.1}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sc{background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:6px 4px;min-height:0;box-shadow:0 3px 0 #150f20;color:var(--ink);font:800 12px/1.15 Nunito;text-align:center}
+.sc img{width:56px;height:56px;display:block;margin:0 auto 2px}
+.sc .pb{height:6px;background:#241a36;border-radius:4px;overflow:hidden;margin:4px 6px 0}
+.sc .pb i{display:block;height:100%;background:var(--gold)}
+.sc small{display:block;color:var(--mute);font-size:11px}
+.sc.eq{border-color:var(--gold);background:#4a3870}
+.sc.no{opacity:.5}
+.tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}
+.tag{font-size:11px;font-weight:900;padding:0 7px;border-radius:99px;border:2px solid var(--line);color:var(--line)}
+.tal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tal button{text-align:left;background:var(--panel);color:var(--ink);border-radius:14px;min-height:66px;font:800 12px Nunito;display:block;width:100%;padding:6px 10px}
+.tal button b{font:400 16px 'Lilita One';display:flex;justify-content:space-between;gap:4px}
+.tal button b em{font-style:normal;color:var(--gold)}
+.tal button span{color:var(--mute)}
+.tal button.full{border-color:var(--gold)}
+.tal button.can{background:#3f6a3a}
+.tal button:disabled{background:#2f2445;color:#8a7aa8}
+.tier{font:800 12px Nunito;color:var(--mute);margin:12px 0 6px;text-transform:uppercase}
+.cls{display:grid;gap:8px;max-height:62vh;overflow:auto}
+.cl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;background:#2b1d40;border:3px solid var(--line);border-radius:14px;padding:8px;text-align:left}
+.cl img.p{width:84px;height:92px}
+.cl h4{margin:0;font:400 20px 'Lilita One';color:var(--gold)}
+.cl p{margin:2px 0 6px;font-size:13px}
+.cl .si{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute);font-weight:800;flex-wrap:wrap}
+.cl .si img{width:30px;height:30px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
+.res div{text-align:center;font-size:11px;font-weight:800;background:#2b1d40;border:2px solid var(--line);border-radius:10px;padding:4px 2px}
+.res img{width:44px;height:44px;display:block;margin:0 auto}
+.skd{text-align:center}
+.skd img.big{width:110px;height:110px}
+.skd h2{font:400 26px 'Lilita One';margin:2px 0}
+.skd p{margin:6px 4px;font-size:14px}
+.skd .nx{color:var(--mute);font-size:13px}
+.offl{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font:400 20px 'Lilita One';margin:8px 0}
+.offl span{display:flex;align-items:center;gap:4px}
+.offl img{width:30px;height:30px}
+.tabs button{font-size:13px;padding:6px 4px}
+@media (prefers-reduced-motion:reduce){.ch.has img,.reveal.go .rays{animation:none}}
+#trains button, #chup, #schup, #sbuy { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.runes { margin-top: 10px; text-align: left; }
+.runes h3 { margin: 4px 0; }
+.rn { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; background: #2b1d40; border: 2px solid #4a3a66; border-radius: 12px; padding: 6px 8px; margin: 6px 0; }
+.rn.on { border-color: var(--gold); }
+.rn.lock { opacity: .55; }
+.rn img { width: 40px; height: 40px; }
+.rn p { margin: 2px 0 0; font-size: 13px; }
+.rn small { color: var(--mute); }
+.rn button { min-height: 36px; padding: 2px 12px; }
+.rnd { display: flex; align-items: center; gap: 6px; justify-content: center; }
+.rnd img { width: 28px; height: 28px; }
+.eggp { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 8px; margin-bottom: 8px; }
+#eggimg { width: 64px; height: 64px; }
+.eggp button { min-height: 38px; padding: 3px 10px; font-size: 13px; }
+.eggp .note { margin: 2px 0; font-size: 12px; }
+.eggp h3 { margin: 0; }
+.eggp .row { margin-top: 6px; }
+.pslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.pslot { display: flex; flex-direction: column; align-items: center; min-height: 120px; background: #2b1d40; color: var(--ink); }
+.pslot img { width: 80px; height: 80px; }
+.pslot small, .pcard small { font-size: 12px; }
+.pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pcard { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 8px; background: #2b1d40; border: 3px solid; color: var(--ink); min-height: 0; overflow: hidden; }
+.pcard:disabled { opacity: 1; }
+.pcard.with { box-shadow: 0 0 0 3px var(--gold); }
+.pcard img { width: 64px; height: 64px; }
+.pcard img.sil { filter: brightness(0) opacity(.45); }
+.pcard b { font-size: 11px; line-height: 1.1; }
+.pcard i { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--gold); }
+.hatchv { position: relative; height: 150px; }
+.hatchv img { position: absolute; left: 50%; top: 0; width: 150px; height: 150px; margin-left: -75px; }
+.hatchv .egg { animation: eggpop .7s forwards; }
+.hatchv .pet { animation: petin .5s .55s both; filter: drop-shadow(0 0 14px var(--rc)); }
+@keyframes eggpop { 0%, 60% { transform: rotate(0); } 15% { transform: rotate(-12deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-8deg); } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes petin { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.towh { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; }
+.towh img { width: 56px; height: 56px; }
+.towh h2, .towh h3, .towh p { margin: 0; }
+.tnext .note { margin: 6px 0 0; }
+.floors { display: flex; flex-direction: column; gap: 3px; margin: 10px 0; }
+.fl { display: flex; justify-content: space-between; padding: 4px 10px; border-radius: 8px; background: #2b1d40; color: var(--mute); }
+.fl.done { opacity: .6; }
+.fl.boss span { color: #ff9a7a; }
+.fl.cur { background: var(--panel2); color: var(--gold); border: 2px solid var(--gold); }
+.tnext { background: var(--panel2); border-radius: 14px; padding: 10px; }
+.tnext h3 { margin: 0 0 2px; color: var(--gold); }
+.tnext button { width: 100%; margin-top: 6px; }
+.tabs button { font-size: 11px; padding: 4px 1px; }
+</style>
+</head>
+<body>
+<div id="load">Lighting the lanterns...</div>
+<div id="app">
+<div class="btl">
+<canvas id="cv"></canvas>
+<div class="ov"><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button></div>
+</div>
+<div class="hudrow"><div class="skrow" id="skrow"></div>
+<div class="bar">
+<div class="cp" id="cpw"><span class="badge" id="lv">Lv 1</span><img id="cpi" alt="Combat power"><b id="cp">0</b></div>
+<div class="gold"><img id="gi" alt="Gold"><span id="gold">0</span></div>
+</div></div>
+<div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
+<div class="boss" id="bossrow" hidden><p id="bosstxt"></p><button id="retry" class="alt">Auto-retry</button><button id="chal">Challenge</button></div>
+<div class="tabs" role="tablist"><button data-t="chest" class="sel">Chest<span class="dot" id="tchn" hidden></span></button><button data-t="gear">Gear</button><button data-t="skill">Skills</button><button data-t="tal">Talents</button><button data-t="train">Train</button><button data-t="pet" id="tpet" hidden>Pets</button><button data-t="tow" id="ttow" hidden>Tower</button><button data-t="set">Settings</button></div>
+<div class="pane" id="p-chest"><div class="chestp" style="margin:-12px -12px 0;border-bottom:0">
+<button class="ch" id="chest" aria-label="Open a chest"><img id="chimg" alt=""><span class="n" id="chn">0</span></button>
+<div class="chc">
+<div class="row"><button id="open">Open</button><button id="auto" class="alt">Auto-open</button></div>
+<div class="row"><label for="below">Auto-sell</label><select id="below"><option value="0">Keep everything</option><option value="1">Common</option><option value="2">Up to Uncommon</option><option value="3">Up to Rare</option><option value="4">Up to Epic</option></select></div>
+<div class="row"><button id="stop" class="alt">Stop on upgrade</button><button id="aeq" class="alt" title="Chests you open by hand equip upgrades straight away">Auto-equip</button><button id="weak" class="alt" title="Sell any item that doesn't raise combat power, whatever its rarity">Sell weaker</button></div>
+<div class="row"><span class="chl" id="chlv"></span><button id="chup"></button></div>
+</div>
+</div>
+</div>
+<div class="pane" id="p-gear" hidden><div class="slots" id="slots"></div><div class="stats" id="stats"></div></div>
+<div class="pane" id="p-skill" hidden>
+<div class="chestp" style="margin:-12px -12px 12px;border-radius:0">
+<button class="ch" id="sch" aria-label="Open a skill chest"><img id="schimg" alt=""><span class="n" id="schn">0</span></button>
+<div class="chc">
+<div class="row"><button id="sopen">Open</button><button id="sall" class="alt">Open all</button></div>
+<div class="row"><button id="sbuy"></button></div>
+<div class="row"><span class="chl" id="schlv"></span><button id="schup"></button></div>
+</div>
+</div>
+<h3>Loadout</h3>
+<div class="lo" id="loadout"></div>
+<p class="note" id="mnote"></p>
+<p class="note" id="rnote"></p>
+<h3 id="sh"></h3>
+<div class="row" id="skf" style="margin-bottom:8px"></div>
+<div class="sgrid" id="sgrid"></div>
+</div>
+<div class="pane" id="p-tal" hidden><div id="tal"></div></div>
+<div class="pane" id="p-train" hidden><div id="trains"></div><p class="note">Training is paid in gold and never runs out. When a boss won't go down, this is where spare gold goes. Hold a button to keep buying levels while your gold lasts. The same works on chest upgrades and buying skill chests.</p></div>
+<div class="pane" id="p-pet" hidden>
+<div class="eggp"><img id="eggimg" alt=""><div><h3 id="eggn"></h3><p class="note" id="eggodds"></p><div class="row"><button id="hatch">Hatch</button><button id="hatchall" class="alt">Hatch all</button></div><div class="row"><button id="eggbuy"></button></div></div></div>
+<h3>With you</h3>
+<div class="pslots" id="pslots"></div>
+<h3>Collection</h3>
+<div class="pgrid" id="pgrid"></div>
+<p class="note">Eggs drop from chapter bosses, sometimes from stage bosses, and from tower boss floors. Hatching a pet you already have adds a copy toward its next level.</p>
+</div>
+<div class="pane" id="p-tow" hidden><div id="tow"></div></div>
+<div class="pane" id="p-set" hidden>
+<h3>Save</h3>
+<p class="note">Progress saves in this browser every few seconds. Copy the save code somewhere safe to move or back up your hero.</p>
+<div class="row"><button id="exp">Copy save code</button><button id="imp" class="alt">Load a save code</button></div>
+<textarea id="code" placeholder="Save code appears here, or paste one to load" aria-label="Save code"></textarea>
+<h3>Start over</h3>
+<div class="row"><button id="reset" class="alt">Reset progress</button></div>
+<h3>Admin</h3>
+<p class="note">Tweak every balance number, skill, class and talent, or edit your save. Changes stay in this browser.</p>
+<div class="row"><a class="btn alt" id="admin" href="admin.html">Open admin settings</a></div>
+<h3>About this build</h3>
+<p class="note">Legend of Clooby: 100 stages across ten zones, with classes, advanced classes, skills and runes, talents, pets, the Lantern Tower and offline rewards (up to 12 hours).</p>
+</div>
+</div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toasts"></div>
+<script src="art.js"></script>
+<script src="rig.js"></script>
+<script src="zone2.js"></script>
+<script src="zone3.js"></script>
+<script src="zone4.js"></script>
+<script src="zone5.js"></script>
+<script src="zone6.js"></script>
+<script src="zone7.js"></script>
+<script src="zone8.js"></script>
+<script src="zone9.js"></script>
+<script src="zone10.js"></script>
+<script src="skilldata.js"></script>
+<script src="skills.js"></script>
+<script src="advskills.js"></script>
+<script src="pets.js"></script>
+<script src="v1art.js"></script>
+<script src="game.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const fmt = Core.fmt, T = Art.TIER;
+const KEY = 'clooby.save.v1', TKEY = 'clooby.tune.v1', AKEY = 'clooby.admin.rev';
+for (const k of ['save.v1', 'tune.v1']) if (localStorage.getItem('lanternkin.' + k) && !localStorage.getItem('clooby.' + k)) localStorage.setItem('clooby.' + k, localStorage.getItem('lanternkin.' + k));
+const loadTune = () => { try { Core.tune(JSON.parse(localStorage.getItem(TKEY) || '{}')); } catch (e) { Core.tune({}); } };
+loadTune();
+const KC = Core.K;
+let save = null;
+try { save = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+let G = Core.create(save);
+const svgUrl = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const wrapSvg = (inner, vb) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="128" height="128">${inner}</svg>`;
+const iconCache = {};
+const itemIcon = it => { const c = G.s.cls, k = it.slot + it.r + c; return iconCache[k] || (iconCache[k] = svgUrl(Art.icon(it.slot, it.r, c))); };
+const SD = Core.SD;
+const skCache = {};
+const GLYPH = {
+  burn: 'M0 -9C5 -3 6 2 3 6C2 3 0 2 -1 4C-1 1 -3 0 -4 2C-6 -2 -3 -6 0 -9Z', poison: 'M0 -8C3 -3 5 0 5 3C5 6 3 8 0 8C-3 8 -5 6 -5 3C-5 0 -3 -3 0 -8Z',
+  chill: 'M0 -8V8M-7 -4L7 4M-7 4L7 -4', chain: 'M2 -9L-4 1H1L-2 9L5 -2H0Z', swift: 'M-7 -5L0 0L-7 5M0 -5L7 0L0 5',
+  leech: 'M0 8C-8 2 -8 -5 -4 -6C-2 -7 0 -5 0 -3C0 -5 2 -7 4 -6C8 -5 8 2 0 8Z', execute: 'M-6 6L6 -6M-3 -6H6V3',
+  expose: 'M-8 0C-4 -6 4 -6 8 0C4 6 -4 6 -8 0ZM0 -2.5A2.5 2.5 0 1 0 0.01 -2.5', crit: 'M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z',
+  stun: 'M0 -8L2.4 -2.6L8 -2.4L3.6 1.2L5 7L0 3.8L-5 7L-3.6 1.2L-8 -2.4L-2.4 -2.6Z', ward: 'M0 -8L7 -5V1C7 5 4 7 0 9C-4 7 -7 5 -7 1V-5Z',
+  echo: 'M-6 -6A8 8 0 1 0 6 -6M2 -9L6 -6L2 -3', power: 'M0 -9L3 -3L9 -2L4 2L5 8L0 5L-5 8L-4 2L-9 -2L-3 -3Z', extend: 'M-6 -8H6L1 0L6 8H-6L-1 0Z'
+};
+const fillG = { burn: 1, poison: 1, chain: 1, leech: 1, crit: 1, stun: 1, ward: 1, power: 1, extend: 1 };
+function runeGem(id, x, y, r) {
+  const R = SD.RUNES[id], c = SD.ELEM[R.el].c, sc = r / 11;
+  return `<g transform="translate(${x} ${y})"><path d="M0 ${-r}L${r * .87} ${-r / 2}L${r * .87} ${r / 2}L0 ${r}L${-r * .87} ${r / 2}L${-r * .87} ${-r / 2}Z" fill="#2b1d40" stroke="#2b1d2f" stroke-width="${r * .28}" stroke-linejoin="round"/><path d="M0 ${-r * .78}L${r * .68} ${-r * .39}L${r * .68} ${r * .39}L0 ${r * .78}L${-r * .68} ${r * .39}L${-r * .68} ${-r * .39}Z" fill="${c}" opacity=".35"/><g transform="scale(${sc})"><path d="${GLYPH[R.e]}" fill="${fillG[R.e] ? c : 'none'}" stroke="${c}" stroke-width="${fillG[R.e] ? 1 : 2.4}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+}
+const runeUrl = id => skCache['r|' + id] || (skCache['r|' + id] = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 28 28" width="64" height="64">${runeGem(id, 0, 0, 12)}</svg>`));
+const skUrl = id => { const r = G && G.s && Core.runeOn(G.s, id), k = id + '|' + (r || ''); return skCache[k] || (skCache[k] = svgUrl(r ? Skills.icon(id).replace(/<\/svg>$/, runeGem(r, 52, 52, 10) + '</svg>') : Skills.icon(id))); };
+const HEXE = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><path d="M32 4L56 17L56 47L32 60L8 47L8 17Z" fill="#2b1d40" stroke="#5a4a7a" stroke-width="3.5" stroke-linejoin="round"/></svg>');
+const HEXL = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><path d="M32 4L56 17L56 47L32 60L8 47L8 17Z" fill="#241a36" stroke="#4a3a6a" stroke-width="3.5" stroke-linejoin="round"/><g transform="translate(32 30) scale(.9)">' + Art3.lock + '</g></svg>');
+const skChestUrls = {};
+const skChestImg = (lv, open) => { const k = lv + '' + open; return skChestUrls[k] || (skChestUrls[k] = svgUrl(wrapSvg(Art3.skillChest(lv, open), '-70 -80 140 136'))); };
+const portraits = {};
+const frameBg = r => `background:radial-gradient(circle at 50% 40%,${Art.lt(T[r].c, .35)},${T[r].c} 55%,${Art.dk(T[r].c, .45)})`;
+const UI = {
+  coin: svgUrl(wrapSvg(Art2.ui.coin, '-11 -11 22 22')),
+  cp: svgUrl(wrapSvg(Art.h.S('M0 -14L12 -8L12 4C12 10 6 14 0 16C-6 14 -12 10 -12 4L-12 -8Z', '#ff6a4a', { w: 2.5, s: 3 }) + Art.h.G('translate(0 2) rotate(45) scale(.26)', Art.sword(4)), '-16 -17 32 34')),
+  sOn: svgUrl(wrapSvg('<path d="M-10 -4h5l7 -7v22l-7 -7h-5Z" fill="#fff3dc" stroke="#2b1d2f" stroke-width="2.5" stroke-linejoin="round"/><path d="M6 -6c3 3 3 9 0 12M9 -10c6 5 6 15 0 20" fill="none" stroke="#fff3dc" stroke-width="2.5" stroke-linecap="round"/>', '-13 -13 26 26')),
+  sOff: svgUrl(wrapSvg('<path d="M-10 -4h5l7 -7v22l-7 -7h-5Z" fill="#b8a8d0" stroke="#2b1d2f" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 -5l8 10M13 -5l-8 10" stroke="#ff7a8a" stroke-width="3" stroke-linecap="round"/>', '-13 -13 26 26'))
+};
+$('gi').src = UI.coin; $('cpi').src = UI.cp;
+const chestUrls = {};
+const chestImg = (lv, open) => { const k = (lv >= 15 ? 3 : lv >= 10 ? 2 : lv >= 5 ? 1 : 0) + '' + open; return chestUrls[k] || (chestUrls[k] = svgUrl(wrapSvg(Art2.chest(lv, open), '-70 -76 140 132'))); };
+
+const Snd = (() => {
+  let ac;
+  const ctx = () => ac || (ac = new (window.AudioContext || window.webkitAudioContext)());
+  function tone(f, d, type = 'square', v = .08, slide = 0, delay = 0) {
+    if (G.s.mute) return;
+    try {
+      const c = ctx(), t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02);
+    } catch (e) { }
+  }
+  function noise(d, v = .08, f = 1200) {
+    if (G.s.mute) return;
+    try {
+      const c = ctx(), n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * d, c.sampleRate), a = b.getChannelData(0);
+      for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length);
+      n.buffer = b; const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = f; const g = c.createGain(); g.gain.value = v;
+      n.connect(fl); fl.connect(g); g.connect(c.destination); n.start();
+    } catch (e) { }
+  }
+  let lastHit = 0;
+  return {
+    unlock() { try { ctx().resume(); } catch (e) { } },
+    hit(crit) { const n = performance.now(); if (n - lastHit < 60) return; lastHit = n; noise(.08, crit ? .14 : .08, crit ? 2600 : 1400); if (crit) tone(880, .08, 'square', .04, .5); },
+    hurt() { tone(160, .15, 'sawtooth', .06, .5); },
+    coin() { tone(1320, .06, 'square', .03); tone(1760, .08, 'square', .03, 1, .05); },
+    chest() { [523, 659, 784].forEach((f, i) => tone(f, .12, 'triangle', .07, 1, i * .07)); },
+    rare(r) { [523, 659, 784, 1047, 1319].slice(0, 2 + r).forEach((f, i) => tone(f, .22, 'triangle', .07, 1, i * .08)); },
+    level() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'square', .05, 1, i * .07)); },
+    boss() { tone(70, .6, 'sawtooth', .1, .6); noise(.5, .12, 300); },
+    big() { noise(.4, .2, 500); tone(60, .4, 'sine', .15, .5); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .08, 1, i * .1)); },
+    lose() { [392, 330, 262].forEach((f, i) => tone(f, .3, 'triangle', .07, 1, i * .15)); },
+    click() { tone(660, .04, 'square', .03); },
+    cast() { tone(440, .18, 'triangle', .05, 2); },
+    core() { tone(330, .12, 'square', .04, 1.8); noise(.12, .05, 2400); },
+    summon() { [392, 523, 659].forEach((f, i) => tone(f, .1, 'triangle', .05, 1, i * .05)); },
+    heal() { tone(660, .2, 'sine', .05, 1.5); },
+    skill(r) { [392, 494, 587, 784, 988, 1175].slice(0, 2 + r).forEach((f, i) => tone(f, .18, 'triangle', .06, 1, i * .07)); }
+  };
+})();
+
+const W = 400, H = 300, BS = 300 / 420, GY = 384 * BS;
+const cv = $('cv'); let ctx, DPR = 1;
+function sizeCanvas() { DPR = Math.min(window.devicePixelRatio || 1, 2.5); const w = cv.clientWidth || 400; cv.width = Math.round(w * DPR); cv.height = Math.round(w * .75 * DPR); ctx = cv.getContext('2d'); }
+const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
+const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(PetArt.egg(r)));
+const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath' };
+const PETX = [56, 20];
+const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1 };
+const monScale = k => .62, heroScale = .55;
+const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10];
+const BGS = { woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), tower: () => PetArt.bgTower() };
+const bgLoading = {};
+function loadBg(key) {
+  return bgLoading[key] || (bgLoading[key] = (async () => { const bg = BGS[key](); bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) }; })());
+}
+const animOf = k => ARTS.find(A => A.anims[k]).anims[k]();
+const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt' };
+async function loadAssets() {
+  await loadBg(G.zone().bg);
+  const zi = Core.ZONES.findIndex(z => z.bg === G.zone().bg), nb = Core.ZONES[zi + 1];
+  setTimeout(() => { if (nb) loadBg(nb.bg); if (G.s.best >= KC.towerStage) loadBg('tower'); }, 1500);
+  for (const A of ARTS) {
+    for (const k in A.monsters) rigs[k] = await Rig.load(A.monsters[k](), 1.6);
+    for (const k in A.bosses || {}) rigs[k] = await Rig.load(A.bosses[k](), 1.4);
+  }
+  for (const A of ARTS.slice(2)) for (const k in A.fx) fxImg['z_' + k] = await Rig.bake(A.fx[k], 1.5);
+  for (const k in Skills.SUM) rigs['sum_' + k] = await Rig.load(Skills.SUM[k](), 1.3);
+  for (const k in Skills.FX) fxImg['s_' + k] = await Rig.bake(Skills.FX[k], 1.5);
+  for (const k in AdvArt.FX) fxImg['a_' + k] = await Rig.bake(AdvArt.FX[k], 1.5);
+  for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
+  for (const k in PetArt.rigs) {
+    const rig = rigs['pet_' + k] = await Rig.load(PetArt.rigs[k](), 1.6), cc = document.createElement('canvas'); cc.width = 150; cc.height = 150;
+    const x = cc.getContext('2d'); Rig.shadow(x, 75, 140, 26, rig.fly ? .12 : .22); Rig.draw(x, rig, new Rig.Actor(rig, PetArt.anims[k]()).pose(), 75, rig.fly ? 128 : 140, .75);
+    petPics[k] = cc.toDataURL();
+  }
+  for (const c of ['warrior', 'archer', 'mage']) {
+    const rig = await Rig.load(Art.hero(c, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+    const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
+    portraits[c] = cc.toDataURL();
+  }
+  for (const a in Core.ADV) portraits[a] = await portrait(Core.ADV[a].of, a);
+  const fx = {
+    slash: '<path d="M-10 -46C26 -36 40 -4 26 36C30 0 18 -26 -10 -46Z" fill="#fff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-4 -38C20 -28 30 -4 22 24" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>',
+    coin: Art2.ui.coin, gem: Art2.ui.gem, warn: Art2.ui.warn, bark: Art2.ui.bark, shell: Art2.ui.shellShield,
+    stun: Art.h.S(Art.h.star(0, 0, 7, 3), '#ffe27a', { w: 2.5, s: 1.5 }),
+    boom: Art.h.S(Art.h.fluff(0, 0, 40, 34, 9, .14), '#ff8a2e', { s: 9, sc: '#ff5a2e', lc: '#ffd24a' }) + Art.h.S(Art.h.fluff(0, 0, 22, 18, 7, .15, 15), '#ffe27a', { w: 3, s: 4, lc: '#fffbe0' }),
+    dust: Art.h.S('M-14 6C-18 -4 -8 -12 0 -8C6 -16 18 -10 16 -2C24 0 22 10 14 10L-10 10C-16 10 -18 8 -14 6Z', '#f2dcb0', { w: 2.5, s: 3 }),
+    thorn: '<path d="M-22 -4L18 -2L28 0L18 2L-22 4Z" fill="#7a4a2a" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/>',
+    ring: '<path d="M-60 0C-60 -16 60 -16 60 0C60 16 -60 16 -60 0Z" fill="none" stroke="#fff3c8" stroke-width="6"/>',
+    mini: Art2.chest(1, 0), lvl: Art.h.S(Art.h.star(0, 0, 20, 9), '#ffe27a', { s: 4 })
+  };
+  for (const k in fx) fxImg[k] = await Rig.bake(fx[k], k === 'mini' ? 1 : 2);
+  await heroRig();
+}
+async function portrait(c, adv) {
+  const rig = await Rig.load(Art.hero(c, 2, adv), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
+  return cc.toDataURL();
+}
+async function heroRig() {
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, key = cls + t + (adv || '');
+  if (key === R.heroKey && R.hero) return;
+  R.heroKey = key;
+  const rig = await Rig.load(Art.hero(cls, t, adv), 1.6);
+  const a = new Rig.Actor(rig, Art.anims.hero(cls));
+  if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
+  R.hero = a; R.hero.speed = 1;
+}
+function spr(name, x, y, r = 0, s = 1, a = 1, sx) {
+  let f = fxImg[name]; if (!f) return;
+  if (drawTint && !name.startsWith('z_')) f = tinted(name, drawTint);
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.translate(x, y); if (r) ctx.rotate(r); ctx.scale(sx ?? s, s);
+  ctx.drawImage(f.cv, f.b[0], f.b[1], f.b[2], f.b[3]); ctx.restore();
+}
+let curTint = null, drawTint = null;
+const tintCache = {};
+function tinted(name, col) {
+  const k = name + col; if (tintCache[k]) return tintCache[k];
+  const f = fxImg[name], c = document.createElement('canvas'); c.width = f.cv.width; c.height = f.cv.height;
+  const x = c.getContext('2d'); x.drawImage(f.cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .5; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  return tintCache[k] = { cv: c, b: f.b };
+}
+const addFx = (d, draw, delay = 0) => R.fx.push({ t: -delay, d, draw, tint: curTint });
+const later = (t, f) => R.tm.push({ t, f, tint: curTint });
+const EVSK = { arrowDrop: d => d.big ? 'volley' : 'rain', meteor: () => 'meteor', starFall: () => 'star', shards: () => 'split', quakeHit: () => 'quake', advFx: d => d.id };
+function tintFor(t, d) {
+  const id = t === 'heroSwing' || t === 'core' || t === 'cast' ? d.id : t === 'heroHit' ? d.src : EVSK[t] ? EVSK[t](d) : null;
+  const r = id && Core.runeOn(G.s, id);
+  return r ? SD.ELEM[SD.RUNES[r].el].c : null;
+}
+const ELFX = { flame: 's_burn', venom: 's_goo', frost: 's_chill', storm: 's_spark', blood: 's_drop', shadow: 's_spark', earth: 's_rock', arcane: 's_star' };
+const FS = .6, HAND = [Core.HX + 24, GY - 52];
+const mpos = m => [m.x - (m.reach || 0) * .5, m.chapter ? GY - 95 : GY - 32 * (m.sc || 1)];
+function proj(name, x0, y0, x1, y1, d, arc = 0, s = FS, spin = 0, onEnd) {
+  addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, spin ? t * spin : Math.atan2(dy, x1 - x0), s); });
+  if (onEnd) later(d, onEnd);
+}
+function bolt(pts, d) {
+  const segs = [];
+  for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], p = [a]; for (let j = 1; j < 6; j++) { const u = j / 6; p.push([a[0] + (b[0] - a[0]) * u + (Math.random() - .5) * 14, a[1] + (b[1] - a[1]) * u + (Math.random() - .5) * 14]); } p.push(b); segs.push(p); }
+  addFx(d, u => { for (const [w, col] of [[6, '#2b1d2f'], [3.2, '#8ae8ff'], [1.2, '#fff']]) { ctx.save(); ctx.globalAlpha = 1 - u * .6; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); for (const p of segs) { ctx.moveTo(...p[0]); for (const q of p) ctx.lineTo(...q); } ctx.stroke(); ctx.restore(); } });
+}
+function stunFx(m, dur) { const sc = m.chapter ? 1.6 : m.sc || 1; addFx(dur, (u, tt) => { for (let i = 0; i < 3; i++) { const an = tt * 5 + i * 2.1; spr('stun', m.x + Math.cos(an) * 16 * sc, GY - (m.chapter ? 175 : 92 * sc) + Math.sin(an) * 4, an, .8); } }); }
+const RANGED = { shot: 's_arrow', nock: 's_arrow', thorn: 's_thornArrow', spark: 's_bolt', frost: 's_frost', wisp: 's_wisp', snipe: 'a_deadeyeArrow', vine: 'a_vineArrow', scorch: 'a_firebolt', jolt: 'a_joltOrb' };
+const FSP = ['s_arrow', 's_thornArrow', 'a_deadeyeArrow', 'a_vineArrow'];
+const SRCCOL = { bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', hound: '#ffe2b0', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0' };
+function fxCore(d) {
+  const m = d.m, [mx, my] = mpos(m), HX = Core.HX;
+  Snd.core();
+  switch (d.id) {
+    case 'ember': proj('s_ember', ...HAND, mx, my, .3, 40, FS, 0, () => boomAt(mx, my, .7)); break;
+    case 'cleave': addFx(.38, u => spr('s_arc', HX + 40 + u * 300, GY - 45, 0, .8, 1 - u * u)); break;
+    case 'bash': addFx(.35, u => spr('s_smash', mx - 10, my, u * 2, .5 + u * .5, 1 - u)); boomAt(mx, my, .6); R.shake = .4; break;
+    case 'rain': for (let i = 0; i < 3; i++) addFx(.3, u => spr('s_arrow', HAND[0] + u * 40, HAND[1] - 20 - u * 160, -1.2, FS), i * .05); break;
+    case 'split': proj('s_bigArrow', ...HAND, mx, my, .2, 0, .45); break;
+    case 'chain': { const pts = [[HAND[0], HAND[1] - 20], ...d.targets.map(mpos)]; for (let i = 1; i < Math.min(pts.length, 5); i++) later((i - 1) * .12, () => { bolt([pts[i - 1], pts[i]], .3); addFx(.3, u => spr('s_spark', pts[i][0], pts[i][1], u * 3, .4 + u * .5, 1 - u)); }); break; }
+    case 'cinder': addFx(1.05, u => spr('s_fireWall', HX + 40 + u * 380, GY - 18, 0, .5, u > .85 ? (1 - u) / .15 : 1)); break;
+    case 'aegis': later(.15, () => { addFx(.45, u => spr('a_aegisShield', mx - 16, my - 4, 0, .35 + u * .25, 1 - u * u)); boomAt(mx, my, .5); R.shake = .4; }); break;
+    case 'whirl': addFx(.8, (u, t) => spr('a_whirl', HX + 34, GY - 40, -t * 16, .55 + Math.sin(u * Math.PI) * .15, u < .1 ? u * 10 : u > .85 ? (1 - u) / .15 : .9)); break;
+    case 'stag': addFx(1.1, u => spr('a_stag', HX + 10 + u * 420, GY + 2, 0, .5, u < .1 ? u * 10 : u > .85 ? (1 - u) / .15 : 1)); break;
+    case 'pyre': later(.3, () => { for (const t of d.targets) { const [tx, ty] = mpos(t); addFx(.55, u => spr('a_pyreBurst', tx, ty, u, (.25 + u * .4) * (t.chapter ? 1.6 : 1), 1 - u * u)); } R.shake = .4; }); break;
+    case 'tempest': addFx(1.9, (u, t) => spr('a_stormCloud', 290 + Math.sin(t * 2) * 8, 54, 0, .6, Math.min(1, t * 4, (1 - u) * 6))); break;
+  }
+}
+function fxCast(d) {
+  const HX = Core.HX, h = R.hero;
+  if (h) h.play(d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast');
+  Snd.cast();
+  const f0 = d.targets[0];
+  switch (d.id) {
+    case 'moths': for (let i = 0; i < 7; i++) { const a0 = i / 7 * Math.PI * 2; addFx(2.2, (u, t) => { const a = a0 + t * 3, r = 42 - u * 18; spr('s_moth', HX + Math.cos(a) * r, GY - 45 - u * 55 + Math.sin(a) * 18, Math.sin(t * 20) * .3, .55, u > .8 ? (1 - u) * 5 : 1, Math.cos(t * 30) * .55); }, i * .05); } break;
+    case 'moon': addFx(3.4, (u, t) => { const a = Math.min(1, t * 3) * (u > .85 ? (1 - u) / .15 : 1); spr('s_pool', HX, GY - 3, 0, .6, a, Math.min(1, t * 3) * .6); spr('s_moonSky', HX + 6, GY - 150 + Math.min(1, t * 2) * 24, Math.sin(t) * .1, .6, a); for (let i = 0; i < 5; i++) { const ph = (t * .8 + i / 5) % 1; spr('s_bubble', HX - 30 + i * 14, GY - 6 - ph * 90, 0, .7, a * (1 - ph)); } }); Snd.heal(); break;
+    case 'tonic': addFx(1, u => spr('s_bottle', HX + 6, GY - 115 - u * 30, u * 5, .6, 1 - u)); break;
+    case 'roar': R.shake = .3; for (let i = 0; i < 4; i++) addFx(.7, u => spr('s_wave', HX + 30 + u * 230, GY - 70, 0, .5 + u * 1.3, 1 - u), i * .14); break;
+    case 'hawk': addFx(1.2, u => spr('s_eye', HX + 6, GY - 125 - u * 20, 0, .5 + Math.min(u * 3, 1) * .25, 1 - u * u)); break;
+    case 'ward': addFx(.4, u => spr('s_ward', HX, GY - 50, 0, .3 + u * .25, u)); break;
+    case 'pierce': { const x0 = HX + 30; addFx(.4, u => { const x = x0 + u * 420; ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x - x0, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, 1 - u * .3); ctx.restore(); spr('s_bigArrow', x, GY - 44, 0, .6); }); later(.4, () => addFx(.4, u => { ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 420, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, .7 * (1 - u)); ctx.restore(); })); break; }
+    case 'meteor': R.shake = .2; break;
+    case 'rage': R.shake = .3; addFx(.5, u => spr('a_rageAura', HX, GY, 0, .4 + u * .4, 1 - u)); break;
+  }
+}
+function bolts(xs, s = .5) { for (const x of xs) addFx(.35, u => spr('a_lightning', x, GY, 0, s, 1 - u * u)); }
+function advFx(d) {
+  const HX = Core.HX;
+  switch (d.id) {
+    case 'jolt': case 'tempest': { const [mx, my] = mpos(d.m); bolts([mx], d.id === 'jolt' ? .4 : .5); addFx(.25, u => spr('s_spark', mx, my, u * 3, .35 + u * .4, 1 - u)); if (d.id === 'tempest') R.shake = Math.max(R.shake, .15); break; }
+    case 'aegisWard': addFx(.4, u => spr('a_holyWard', HX, GY - 50, 0, .3 + u * .25, u)); break;
+    case 'mark': { const m = d.m, [mx, my] = mpos(m); proj('a_deadeyeArrow', ...HAND, mx, my, .35, 0, .75); addFx(6, (u, t) => { if (m.dead || m.hp <= 0) return; const [x, y] = mpos(m); spr('a_markReticle', x, y - (m.chapter ? 30 : 0), t * 1.5, (m.chapter ? .75 : .5) + Math.sin(t * 6) * .03, Math.min(1, t * 4, (1 - u) * 8) * .9); }); break; }
+    case 'dawn': { R.shake = .6; const xs = [...new Set(foes().map(m => Math.round(mpos(m)[0])))].slice(0, 5); addFx(.9, u => { for (const x of xs) spr('a_dawnPillar', x, GY, 0, .55, u < .15 ? u / .15 : 1 - (u - .15) / .85, .45 + Math.sin(u * Math.PI) * .15); spr('a_dawnPillar', HX, GY, 0, .5, (1 - u) * .7, .35); }); flash('#fff6c8', .5); break; }
+    case 'grove': for (const m of d.targets) { const x = m.x; addFx(1.6, (u, t) => spr('a_roots', x, GY + 4, 0, Math.min(1, t * 6) * (m.chapter ? .9 : .55), u > .8 ? (1 - u) * 5 : 1)); } R.shake = .4; break;
+    case 'phoenix': addFx(1, u => spr('a_phoenix', HX - 60 + u * 520, GY - 110 + Math.sin(u * Math.PI) * 50, Math.cos(u * Math.PI) * .3, .55, u < .1 ? u * 10 : u > .9 ? (1 - u) * 10 : 1)); break;
+    case 'eye': { addFx(1.1, (u, t) => spr('a_eyeStorm', 285, 58, t * .8, .65, Math.min(1, t * 5, (1 - u) * 5))); bolts(d.targets.map(m => mpos(m)[0]), .75); R.shake = .8; flash('#e8f4ff', .45); break; }
+  }
+}
+function flash(col, d) { addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .45; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }); }
+const foes = () => { const B = G.B; const a = B.mons.filter(m => !m.dead && m.hp > 0); if (B.boss && B.boss.hp > 0) a.push(B.boss); return a; };
+function num(x, y, txt, col = '#fff', big = 0) { R.nums.push({ x: x + (Math.random() - .5) * 18, y, txt, col, big, t: 0 }); }
+function banner(txt, sub, col = '#ffc94a', d = 2.2) { R.banner = { txt, sub, col, t: 0, d }; }
+function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; $('toasts').append(el); setTimeout(() => el.remove(), 1800); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); }
+const actorOf = m => m === G.B.boss ? R.boss : R.mons.get(m.id);
+function ensureMon(m) {
+  if (R.mons.has(m.id)) return R.mons.get(m.id);
+  const a = new Rig.Actor(rigs[m.k], animOf(m.k));
+  a.t = Math.random(); R.mons.set(m.id, a); a.m = m; return a;
+}
+function boomAt(x, y, s = 1) { addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
+function loot(x, y, gold, xp, chest) {
+  const nC = Math.min(6, 2 + Math.floor(Math.log10(gold + 1)));
+  for (let i = 0; i < nC; i++) R.drops.push({ k: 'coin', x, y: y - 20, vx: (Math.random() - .5) * 160, vy: -180 - Math.random() * 120, t: 0, tx: 20, ty: H + 20 });
+  R.drops.push({ k: 'gem', x, y: y - 20, vx: (Math.random() - .5) * 120, vy: -200, t: 0, tx: 60, ty: H + 20 });
+  if (chest) R.drops.push({ k: 'mini', x, y: y - 30, vx: (Math.random() - .5) * 60, vy: -260, t: 0, tx: 70, ty: H + 40, big: 1 });
+}
+G.on((t, d) => { curTint = tintFor(t, d); try { onEvent(t, d); } finally { curTint = null; } });
+function onEvent(t, d) {
+  const B = G.B, h = R.hero;
+  switch (t) {
+    case 'wave': for (const m of d.mons) ensureMon(m); break;
+    case 'heroSwing': if (h) {
+      const cls = G.s.cls;
+      h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
+      const pn = !d.core && RANGED[d.id];
+      if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
+    } break;
+    case 'heroHit': {
+      if (d.el && !d.dot && Math.random() < .6) { const [ex, ey] = mpos(d.m), k = ELFX[d.el]; addFx(.45, u => spr(k, ex + (Math.random() - .5) * 10, ey - 10 - u * 16, u * 2, .4 + u * .2, 1 - u)); }
+      const m = d.m, a = actorOf(m), sc = m === B.boss && B.boss.chapter ? 1 : m.sc || 1, [mx, my] = mpos(m);
+      if (a && !d.dot) { a.flash = .5; if (!(m === B.boss) || !B.boss.act) { if (a.name === 'idle' || a.name === 'hit') a.play('hit'); } }
+      if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u)); }
+      else if (d.src === 'smite') addFx(.25, u => spr('a_sunSlash', mx - 22, my - 4, 0, .5 + u * .2, 1 - u));
+      else if (!d.src || ['swing', 'hack', 'twin', 'rend', 'squire', 'hound', 'fox', 'maul', 'whirl'].includes(d.src)) { const fl = d.src === 'twin' && Math.random() < .5; addFx(.22, u => spr('slash', mx - 22, my - 4, fl ? .5 : 0, .5 + u * .2, 1 - u, fl ? -(.5 + u * .2) : undefined)); if (d.src === 'hack') addFx(.25, u => spr('s_smash', mx - 14, my, u, .25 + u * .2, 1 - u)); }
+      else if (d.src === 'spark' || d.src === 'wisp' || d.src === 'chain' || d.src === 'jolt' || d.src === 'tempest' || d.src === 'eye') addFx(.25, u => spr('s_spark', mx, my, u * 3, .35 + u * .4, 1 - u));
+      else if (d.src === 'frost') addFx(1.2, u => spr('s_chill', m.x, GY - 6, 0, .5, 1 - u));
+      num(m.x - (m.reach || 0) * .4, GY - 90 * sc - (m.chapter ? 70 : 0) - (d.dot ? 12 : 0), fmt(d.d) + (d.crit ? '!' : ''), d.shielded ? '#9fd8ff' : d.crit ? '#ffd84a' : SRCCOL[d.src] || '#fff', d.crit ? 1 : d.dot ? -1 : 0);
+      if (!d.dot) Snd.hit(d.crit); break;
+    }
+    case 'stun': stunFx(d.m, d.t); break;
+    case 'core': fxCore(d); break;
+    case 'cast': fxCast(d); break;
+    case 'arrowDrop': { const [mx, my] = mpos(d.m), k = d.big ? 'a_deadeyeArrow' : 's_arrow', ox = (Math.random() - .5) * 30; addFx(.18, u => spr(k, mx - 60 + ox + u * 60, -20 + (my + 20) * u, Math.atan2(my + 20, 60), FS)); break; }
+    case 'advFx': advFx(d); break;
+    case 'runeArc': { const a = mpos(d.from), b = mpos(d.to); bolt([a, b], .25); break; }
+    case 'runeEcho': { const [ex, ey] = mpos(d.m); addFx(.3, u => spr('slash', ex - 20, ey - 4, .3, .45 + u * .2, (1 - u) * .7)); break; }
+    case 'rune': if (d.isNew) toast(`New rune: ${runeName(d.id)}${d.auto ? ' (equipped)' : ''}`); skSig = ''; break;
+    case 'runes': skSig = ''; gearSig = ''; break;
+    case 'shards': { const [fx0, fy0] = mpos(d.from); boomAt(fx0, fy0, .45); d.to.forEach((t, i) => { const [tx, ty] = mpos(t); proj('s_shard', fx0, fy0, tx, ty + (i - 1) * 6, .2, 16, .55); }); break; }
+    case 'starFall': { const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
+    case 'quakeHit': { R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
+    case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, () => { boomAt(x, my + 10, .55); R.shake = .15; }); break; }
+    case 'summon': { const k = d.id, a = new Rig.Actor(rigs['sum_' + k], Skills.sumAnims(k)); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = [0, 1, 2].find(i => !used.includes(i)) ?? 0; R.sums.set(d.uid, { a, k, slot, x: [Core.HX + 52, Core.HX + 26, Core.HX + 78][slot] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
+    case 'sumSwing': { const x = R.sums.get(d.uid); if (x) x.a.play('attack'); break; }
+    case 'sumLeave': { const x = R.sums.get(d.uid); if (x) { x.a.play('leave', null); x.leaving = 1; } break; }
+    case 'block': { const x = [...R.sums.values()].find(v => v.k === 'golem'); num(x ? x.x : Core.HX + 40, GY - 90, 'Blocked', '#9fd8ff'); break; }
+    case 'wardHit': num(Core.HX, GY - 120, 'Absorbed', '#9be07a', -1); break;
+    case 'wardBreak': addFx(.4, u => spr('s_poof', Core.HX, GY - 50, 0, .4 + u * .4, 1 - u)); break;
+    case 'heal': num(Core.HX, GY - 118, '+' + fmt(d.v), '#7dff7a', d.v < G.st.hp * .04 ? -1 : 0); if (h && d.v >= G.st.hp * .04) { h.flash = .5; h.flashColor = '#7dff7a'; } break;
+    case 'class': R.heroKey = ''; heroRig(); addFx(.7, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .7, 1 - u)); banner('You are now a ' + Core.CLASS[d.cls].n + '!', 'New skills, talents and flex slot 2', '#ffc94a', 3); Snd.level(); gearSig = skSig = talSig = ''; for (const k in iconCache) delete iconCache[k]; break;
+    case 'talent': case 'loadout': skSig = talSig = ''; break;
+    case 'kill': {
+      const a = actorOf(d.m); if (a) a.play('death', null);
+      if (d.m === B.boss && R.boss) { R.dying.push({ a: R.boss, x: d.m.x, sc: d.m.chapter ? .62 : .62 * d.m.sc }); R.boss = null; }
+      if (d.gold) { loot(d.m.x, GY - 30, d.gold, d.xp, d.chest); Snd.coin(); }
+      break;
+    }
+    case 'monSwing': { const a = actorOf(d.m); if (a) a.play('attack'); break; }
+    case 'heroHurt': if (h && d.d >= 1) { h.flash = .6; if (h.name !== 'attack') h.play('hit'); num(Core.HX, GY - 110, '-' + fmt(d.d), '#ff7a8a', d.big ? 1 : 0); if (d.big) { R.shake = .6; if (G.B.boss && G.B.boss.chapter && G.B.boss.def.freeze) addFx(.5, u => spr('s_poof', Core.HX + 6, GY - 40, 0, .5 + u * .6, 1 - u)); else boomAt(Core.HX + 10, GY - 30, 1.1); Snd.big(); } else Snd.hurt(); } break;
+    case 'dodge': num(Core.HX, GY - 110, 'Dodge', '#9fd8ff'); break;
+    case 'counter': num(d.m.x, GY - 70, fmt(d.d), '#ffb02e'); break;
+    case 'heroDie': if (h) h.play('death', null); Snd.lose(); break;
+    case 'offline': toast(`Claimed ${fmt(d.gold)} gold, ${fmt(d.xp)} XP and ${d.chests} chests`); break;
+    case 'respawn': if (h) { h.play('idle'); R.heroFade = 0; } break;
+    case 'bossStart': {
+      const b = d, a = new Rig.Actor(rigs[b.k], animOf(b.k));
+      R.boss = a; a.m = b;
+      if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; banner(b.name, b.towerF ? `Tower floor ${b.towerF}` : 'Chapter boss', '#ff7a5a', 2.6); }
+      else if (b.towerF) banner(b.name, `Tower floor ${b.towerF}: ${Core.TMODS.find(t => t.id === b.mod).d}`, '#c9a8ff', 2);
+      else banner(b.name, 'Stage ' + G.s.stage + ' boss', '#ffb02e', 1.8);
+      Snd.boss(); break;
+    }
+    case 'bossAct': if (R.boss) { R.boss.play(d.anim, d.hold ? null : 'idle'); R.boss.speed = d.speed || 1; } const fz = d.b && d.b.def && d.b.def.freeze && d.b.def.big && d.anim === d.b.def.big[0] ? (d.b.def.freezeFx || ['z_frostBreath'])[0] : null; if (fz) later(.95, () => { if (!B.boss) return; const bx = B.boss.x - 58; addFx(.6, u => spr(fz, bx, GY - 108 + u * 40, -.2 - u * .1, .55 + u * .35, u < .2 ? u * 5 : 1 - (u - .2) / .8)); }); break;
+    case 'monShot': { const [mx, my] = mpos(d.m), k = SHOT[d.m.k] || 'z_ember'; proj(k, mx - 14, my - 6, Core.HX + 8, GY - 46, d.t, 14, k === 'z_iceShard' ? .7 : .55); break; }
+    case 'monSplit': { const [mx, my] = mpos(d.m); for (const c of d.kids) ensureMon(c); addFx(.45, u => spr('s_poof', mx, my, 0, .3 + u * .5, 1 - u)); num(mx, GY - 80, 'Split!', '#c9a8ff', -1); break; }
+    case 'monCast': { const a = actorOf(d.m); if (a) a.play(a.anims.cast ? 'cast' : 'attack'); Snd.cast(); break; }
+    case 'monHeal': { const t = d.t, sc = t.sc || 1; num(t.x, GY - 84 * sc, '+' + fmt(d.v), '#7dff7a', -1); addFx(.6, u => spr('s_plus', t.x, GY - 50 * sc - u * 30, 0, .45, 1 - u)); const a = actorOf(t); if (a) { a.flash = .5; a.flashColor = '#7dff7a'; } break; }
+    case 'monShield': { const t = d.t; addFx(.35, u => spr('s_ward', t.x, GY - 40 * (t.sc || 1), 0, (.15 + u * .2) * (t.sc || 1), u)); break; }
+    case 'bossSpores': { const cf = (d.b.def && d.b.def.dotFx) || 'z_sporeCloud'; addFx(d.dur, (u, tt) => spr(cf, Core.HX + Math.sin(tt * 2) * 4, GY - 56, 0, .55 + Math.sin(tt * 3) * .03, Math.min(1, tt * 4, (1 - u) * 6))); break; }
+    case 'heroDot': num(Core.HX + 14, GY - 100, '-' + fmt(d.d), '#d880ff', -1); break;
+    case 'bossRain': { const [ball, pool, straight] = (d.b.def && d.b.def.rainFx) || ['z_fireball', 'z_lavaPool'], hx = Core.HX + 6, tot = (d.n - 1) * d.gap + d.fall; addFx(tot, (u, tt) => spr(pool, hx, GY - 2, 0, .45, Math.min(1, tt * 3, (1 - u) * 8))); for (let i = 0; i < d.n; i++) { const x0 = straight ? hx + (Math.random() - .5) * 20 : hx + 120 + Math.random() * 80; addFx(d.fall, u => spr(ball, x0 + (hx - x0) * u, -40 + (GY - 30) * u, straight ? 0 : Math.atan2(GY + 10, hx - x0), .6), i * d.gap); } break; }
+    case 'rainHit': boomAt(Core.HX + 6, GY - 26, .8); R.shake = .4; break;
+    case 'heroFreeze': if (h) { addFx(.4, u => spr('s_poof', Core.HX, GY - 40, 0, .4 + u * .5, 1 - u)); num(Core.HX, GY - 128, 'Frozen!', '#9fe0ff', 1); } break;
+    case 'advReady': if (!G.s.advAsk) { G.s.advAsk = true; queue(advPick); } talSig = ''; break;
+    case 'adv': { R.heroKey = ''; heroRig(); const A = Core.ADV[d.adv]; addFx(.8, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .8, 1 - u)); banner('You are now a ' + A.n + '!', '3 new skills equipped and a new talent branch', '#ffc94a', 3); Snd.level(); gearSig = skSig = talSig = ''; break; }
+    case 'telegraph': R.warn = d.d; R.warnD = d.d; break;
+    case 'bigImpact': R.warn = 0; addFx(.6, u => spr('ring', Core.HX, GY, 0, .3 + u * 1.6, 1 - u)); break;
+    case 'bossShield': banner(d.name, 'Break the shield', '#9fe0ff', 1.6); break;
+    case 'shieldBreak': if (d === B.boss) { num(d.x, GY - 200, 'Shield broken!', '#9fe0ff', 1); R.shake = .3; } else { const sc = d.sc || 1; addFx(.35, u => spr('s_poof', d.x, GY - 40 * sc, 0, (.3 + u * .4) * sc, 1 - u)); } break;
+    case 'bossShell': num(d.b.x, GY - 180, 'Shell up!', '#9fe0ff', 1); break;
+    case 'bossAdds': for (const m of d.mons) ensureMon(m); banner('Reinforcements', '', '#ff9a5a', 1.4); break;
+    case 'bossEnrage': banner('Enraged!', 'Attacks faster', '#ff4a3a', 1.6); R.shake = .5; break;
+    case 'bossWin': {
+      Snd.win(); R.shake = .4;
+      banner(d.chapter ? 'Chapter clear!' : 'Stage clear!', `+${fmt(d.gold)} gold, +${d.chests} chests, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} egg${d.eggs > 1 ? 's' : ''}` : ''}`, '#7dff7a', 2.4);
+      for (let i = 0; i < d.chests; i++) R.drops.push({ k: 'mini', x: 280, y: GY - 80, vx: (Math.random() - .5) * 200, vy: -260 - Math.random() * 100, t: -i * .08, tx: 70, ty: H + 40, big: 1 });
+      break;
+    }
+    case 'bossFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('Defeated', 'Farming stage ' + d.stage + '. Upgrade and try again', '#ff7a8a', 2.6); R.warn = 0; break;
+    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}. Tower bonus +${G.s.tower}%`, '#c9a8ff', 2.6); towSig = ''; break;
+    case 'towerFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('The tower holds', `Floor ${d.f} was too much. Get stronger and climb again`, '#ff7a8a', 2.6); R.warn = 0; towSig = ''; break;
+    case 'petSwing': {
+      const a = R.pets[d.i]; if (!a) break;
+      a.play('attack', 'idle');
+      const px = PETX[d.i] + 12, py = GY - (a.rig.fly ? 46 : 26), k = 'p_' + PSHOT[d.id];
+      if (d.id === 'drake') later(.25, () => addFx(.5, u => spr(k, px, py, 0, .35 + u * .1, u < .2 ? u * 5 : 1 - (u - .2) / .8)));
+      else if (d.id === 'stormferret') later(.2, () => { const pts = [[px, py], ...d.targets.map(mpos)]; for (let j = 1; j < pts.length; j++) later((j - 1) * .08, () => bolt([pts[j - 1], pts[j]], .25)); });
+      else { const [tx, ty] = mpos(d.m); later(.2, () => proj(k, px, py, tx, ty, .18, d.id === 'mossnail' || d.id === 'gemhopper' ? 18 : 0, .5, d.id === 'gemhopper' ? 12 : 0)); }
+      break;
+    }
+    case 'pets': petSig = ''; break;
+    case 'eggBuy': petSig = ''; break;
+    case 'hatch': petSig = ''; break;
+    case 'petsReady': toast('Pets unlocked! You got an egg. Open the Pets tab to hatch it'); petSig = ''; break;
+    case 'towerReady': toast('The Lantern Tower is open. Check the Tower tab'); towSig = ''; break;
+    case 'timeout': banner('Out of time', '', '#ff7a8a', 1.4); break;
+    case 'stage': if (d.end) banner('End of this build', 'You beat all ' + Core.MAXSTAGE + ' stages', '#ffc94a', 3); else if (d.newZone) setTimeout(() => banner(G.zone().name, 'New zone', '#9fe0ff', 2.6), 2300); break;
+    case 'levelUp': Snd.level(); toast(`Level up! You're now level ${d.lvl}${G.s.cls !== 'novice' ? '. +1 talent point' : ''}`); if (d.lvl >= KC.classLv && G.s.cls === 'novice' && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (d.lvl === KC.flex1Lv) toast('Flex slot 1 is open. Check the Skills tab'); addFx(1, u => spr('lvl', Core.HX, GY - 120 - u * 30, u * 3, .6 + u * .5, 1 - u)); break;
+    case 'stats': bumpCp(); break;
+    case 'chestOpen': break;
+    case 'autoStop': openReveal(d.it, true); break;
+    case 'equip': if (d.it.slot === 'weapon') heroRig(); break;
+    case 'autoEquip': toast(`Equipped <span style="color:${T[d.it.r].c}">${d.it.name}</span>, +${fmt(d.gain)} combat power`); break;
+    case 'sell': if (G.s.auto.on) toast(`Sold <span style="color:${T[d.it.r].c}">${d.it.name}</span> for ${fmt(d.v.gold)} gold`); break;
+  }
+}
+let lastCp = 0;
+function bumpCp() { const c = G.st.cp; if (c > lastCp && lastCp) { const el = $('cpw'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } lastCp = c; }
+
+function drawBar(x, y, w, h, p, col, back = '#2b1d40', p2 = 0, col2 = '#9fe0ff') {
+  ctx.fillStyle = '#2b1d2f'; rr(x - 2, y - 2, w + 4, h + 4, h / 2 + 2); ctx.fill();
+  ctx.fillStyle = back; rr(x, y, w, h, h / 2); ctx.fill();
+  if (p > 0) { ctx.fillStyle = col; rr(x, y, Math.max(h, w * Math.min(1, p)), h, h / 2); ctx.fill(); }
+  if (p2 > 0) { ctx.fillStyle = col2; rr(x, y, Math.max(h, w * Math.min(1, p2)), h, h / 2); ctx.fill(); }
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function txt(s, x, y, size, col, align = 'center', stroke = 5) { ctx.font = `${size}px 'Lilita One'`; ctx.textAlign = align; ctx.lineJoin = 'round'; ctx.lineWidth = stroke; ctx.strokeStyle = '#2b1d2f'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); }
+
+let tAll = 0;
+function petActor(i) {
+  const s = G.s, id = s.petEq[i];
+  if (!id || !s.pets[id] || (i === 1 && s.best < Core.K.pet2Stage)) { R.pets[i] = null; return null; }
+  if (!R.pets[i] || R.pets[i].id !== id) { const a = new Rig.Actor(rigs['pet_' + id], PetArt.anims[id]()); a.id = id; a.play('idle'); R.pets[i] = a; }
+  return R.pets[i];
+}
+function drawPets(dt, walking) {
+  for (let i = 1; i >= 0; i--) {
+    const a = petActor(i); if (!a) continue;
+    a.update(dt);
+    const fly = a.rig.fly, bob = walking && !fly ? -Math.abs(Math.sin(tAll * 11 + i)) * 4 : 0;
+    Rig.shadow(ctx, PETX[i], GY, fly ? 8 : 12, fly ? .12 : .2);
+    Rig.draw(ctx, a.rig, a.pose(), PETX[i], GY + bob, .45, { flash: a.flash > 0 ? a.flash : 0 });
+  }
+}
+function render(dt) {
+  const B = G.B, s = G.s;
+  const k = cv.width / W;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  R.shake = Math.max(0, R.shake - dt);
+  ctx.save();
+  if (R.shake) ctx.translate((Math.random() - .5) * 10 * R.shake, (Math.random() - .5) * 6 * R.shake);
+  const walking = B.phase === 'walk';
+  if (walking) R.scroll += dt * 95;
+  let bgk = B.boss && B.boss.towerF ? 'tower' : G.zone().bg;
+  if (!bgs[bgk]) { loadBg(bgk); bgk = R.bgKey && bgs[R.bgKey] ? R.bgKey : Object.keys(bgs)[0]; }
+  if (bgk !== R.bgKey) { R.prevBg = R.bgKey ? bgs[R.bgKey] : null; R.bgKey = bgk; R.bgFade = R.prevBg ? 1 : 0; }
+  R.bgFade = Math.max(0, R.bgFade - dt * .8);
+  const bg = bgs[bgk];
+  const drawLayers = (bgx, from, to, alpha = 1) => {
+    ctx.save(); ctx.globalAlpha = alpha;
+    for (let i = from; i < to; i++) { const l = bgx.layers[i], w = bgx.W * BS, off = -((R.scroll * l.sp) % w); for (let x = off; x < W; x += w) ctx.drawImage(l.img.cv, x, 0, w + .5, bgx.H * BS); }
+    ctx.restore();
+  };
+  drawLayers(bg, 0, 4);
+  if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 0, 4, R.bgFade);
+  if (R.warn > 0) { R.warn -= dt; const p = 1 - R.warn / R.warnD; spr('warn', Core.HX, GY, 0, .55 + Math.sin(tAll * 18) * .04, .5 + p * .5); }
+  const h = R.hero;
+  if (h) {
+    if (walking && h.name !== 'walk' && h.name !== 'death') h.play('walk');
+    if (!walking && h.name === 'walk') h.play('idle');
+    if (h.name !== 'attack') h.speed = 1;
+    const froze = B.hero.stun > 0 && B.hero.hp > 0;
+    if (!froze) h.update(dt * (h.speed || 1));
+    if (R.heroFade < 1) R.heroFade = Math.min(1, R.heroFade + dt * 3);
+    drawPets(dt, walking);
+    Rig.shadow(ctx, Core.HX, GY, 24);
+    const bf = B.buf, bc = bf.atk || bf.rage ? '#ff4a3d' : bf.aspd || bf.fury ? '#ffb02e' : bf.crit ? '#ffd84a' : null;
+    if (bf.rage) spr('a_rageAura', Core.HX, GY + 2, 0, .52 + Math.sin(tAll * 10) * .02, .55 + Math.sin(tAll * 7) * .15);
+    Rig.draw(ctx, h.rig, h.pose(), Core.HX, GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade });
+    if (h.flash <= 0) h.flashColor = null;
+    if (froze) spr((B.boss && B.boss.def && B.boss.def.freezeFx || [0, 'z_frozen'])[1], Core.HX + 2, GY + 2, 0, .62, Math.min(1, B.hero.stun * 4));
+    if (B.hero.ward > 0) { if (B.hero.wardRef) { spr('s_wardFill', Core.HX, GY - 50, 0, .55); spr('s_ward', Core.HX, GY - 50, Math.sin(tAll * 2) * .05, .55); } else spr('a_holyWard', Core.HX, GY - 50, Math.sin(tAll * 2) * .04, .55, .85 + Math.sin(tAll * 5) * .1); }
+    if (bf.fury && B.fury) txt('Fury ' + B.fury.n, Core.HX, GY - 120, 12, '#ffb02e', 'center', 4);
+    if (bf.aspd) for (let i = 0; i < 3; i++) { const y = GY - 20 - i * 22, x = Core.HX - 30 - ((tAll * 260 + i * 40) % 70); ctx.save(); ctx.globalAlpha = .6; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 18, y); ctx.stroke(); ctx.restore(); }
+  }
+  for (const [id, x] of R.sums) {
+    x.a.update(dt);
+    if (x.leaving && x.a.done()) { R.sums.delete(id); continue; }
+    Rig.shadow(ctx, x.x, GY, 18);
+    Rig.draw(ctx, x.a.rig, x.a.pose(), x.x, GY, .48, { flash: x.a.flash });
+  }
+  if (B.buf.crit) { const f = B.boss || B.mons.find(m => !m.dead); if (f) { const [mx, my] = mpos(f); spr('s_reticle', mx, my, tAll * 2, .5, .85); } }
+  for (let i = R.tm.length - 1; i >= 0; i--) { R.tm[i].t -= dt; if (R.tm[i].t <= 0) { const { f, tint } = R.tm[i]; R.tm.splice(i, 1); curTint = tint; try { f(); } finally { curTint = null; } } }
+  const list = [...R.mons.entries()];
+  for (const [id, a] of list) {
+    a.update(dt);
+    const m = a.m;
+    if (m.dead && a.done()) { R.mons.delete(id); continue; }
+    if (!m.dead && !G.B.mons.includes(m)) { m.dead = true; a.play('death', null); }
+    const sc = monScale(m.k) * (m.sc || 1);
+    const bob = m.x > m.tx && !m.dead ? Math.abs(Math.sin(tAll * 12)) * -4 : 0;
+    Rig.shadow(ctx, m.x, GY, (a.rig.fly ? 16 : 22) * (m.sc || 1), a.rig.fly ? .14 : .22);
+    Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : null });
+    if (a.flash <= 0) a.flashColor = null;
+    if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); }
+  }
+  const b = B.boss;
+  if (R.boss && b) {
+    const a = R.boss;
+    a.update(dt * (a.speed || 1));
+    const sc = b.chapter ? .62 : .62 * b.sc;
+    Rig.shadow(ctx, b.x, GY, b.chapter ? 70 : 34, .25);
+    ctx.save();
+    if (a.name === 'enter') { ctx.beginPath(); ctx.rect(0, 0, W, GY + 2); ctx.clip(); }
+    const tele = b.act === 'tele';
+    Rig.draw(ctx, a.rig, a.pose(), b.x, GY, sc, { flash: a.flash > 0 ? a.flash : tele ? .3 + Math.sin(tAll * 20) * .15 : b.enraged ? .2 + Math.sin(tAll * 8) * .07 : 0, flashColor: a.flash > 0 ? null : tele || b.enraged ? '#ff3b2f' : null });
+    ctx.restore();
+    if (b.shield > 0 && b.chapter) spr(b.def.shieldFx || 'bark', b.x, GY - 95, Math.sin(tAll * 2) * .03, b.def.shieldFx ? .62 : .55, .5 + .5 * b.shield / b.shieldMax);
+    if (b.dr > 0 && b.chapter) spr('shell', b.x + 30, GY - 70, 0, .6 + Math.sin(tAll * 6) * .02, .9);
+  }
+  for (let i = R.dying.length - 1; i >= 0; i--) { const d = R.dying[i]; d.a.update(dt); d.t = (d.t || 0) + dt; const al = d.fade ? 1 - d.t / .6 : 1; if ((d.fade && al <= 0) || (!d.fade && d.a.done() && d.t > d.a.an.d + .2)) { R.dying.splice(i, 1); continue; } Rig.draw(ctx, d.a.rig, d.a.pose(), d.x, GY, d.sc, { alpha: al }); }
+  for (let i = R.fx.length - 1; i >= 0; i--) { const f = R.fx[i]; f.t += dt; if (f.t > f.d) { R.fx.splice(i, 1); continue; } if (f.t >= 0) { drawTint = f.tint; try { f.draw(f.t / f.d, f.t); } finally { drawTint = null; } } }
+  drawLayers(bg, 4, 5);
+  if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 4, 5, R.bgFade);
+  for (let i = R.drops.length - 1; i >= 0; i--) {
+    const d = R.drops[i]; d.t += dt; if (d.t < 0) continue;
+    if (d.t < .55) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 700 * dt; if (d.y > GY - 6) { d.y = GY - 6; d.vy *= -.4; d.vx *= .6; } }
+    else { const u = Math.min(1, (d.t - .55) / .4); d.x += (d.tx - d.x) * u * .35; d.y += (d.ty - d.y) * u * .35; if (u >= 1 || d.y > H) { R.drops.splice(i, 1); if (d.k === 'mini') bounceChest(); continue; } }
+    spr(d.k, d.x, d.y, d.k === 'coin' ? Math.sin(d.t * 12) * .3 : 0, d.k === 'mini' ? .26 : .8, 1, d.k === 'coin' ? Math.cos(d.t * 14) * .8 : undefined);
+  }
+  for (let i = R.nums.length - 1; i >= 0; i--) {
+    const n = R.nums[i]; n.t += dt; if (n.t > .9) { R.nums.splice(i, 1); continue; }
+    const sc = (n.t < .1 ? .5 + n.t / .1 * .7 : 1.2 - (n.t - .1) * .25) * (n.big > 0 ? 1.35 : n.big < 0 ? .75 : 1);
+    ctx.save(); ctx.globalAlpha = n.t > .65 ? 1 - (n.t - .65) / .25 : 1; ctx.translate(n.x, n.y - n.t * 40); ctx.scale(sc, sc); txt(n.txt, 0, 0, 17, n.col); ctx.restore();
+  }
+  ctx.restore();
+  if (h) { drawBar(Core.HX - 24, GY - 104, 48, 6, G.B.hero.hp / G.st.hp, '#7dff7a', '#2b1d40', B.hero.ward > 0 ? B.hero.ward / G.st.hp : 0, '#b8f08a'); drawBar(Core.HX - 24, GY - 95, 48, 4, B.hero.mana / KC.mana, '#4aa3ff'); }
+  for (const [, a] of R.mons) { const m = a.m; if (m.dead || m.x > W) continue; const sc = m.sc || 1; drawBar(m.x - 18 * sc, GY - 82 * sc - (a.rig.fly ? 4 : 0), 36 * sc, 5, m.hp / m.max, '#ff6a5a'); }
+  if (b) {
+    drawBar(70, 42, 260, 11, b.hp / b.max, '#ff5a4a', '#2b1d40', b.shield > 0 ? b.shield / b.max : 0);
+    txt(b.name, 200, 36, 15, '#fff');
+    const tl = Math.max(0, B.timer);
+    txt(Math.ceil(tl) + 's', 352, 53, 15, tl < 10 ? '#ff7a8a' : '#fff', 'left', 4);
+  }
+  const z = G.zone(), tf = b && b.towerF, tl1 = tf ? `Floor ${tf}` : `Stage ${s.stage}`;
+  txt(tl1, 10, 22, 19, '#fff', 'left');
+  ctx.font = "19px 'Lilita One'"; const sw = ctx.measureText(tl1).width;
+  txt(tf ? 'Lantern Tower' : z.name, 16 + sw, 21, 12, tf ? '#e6d8ff' : '#e6f4ff', 'left', 4);
+  if (!b) {
+    const ws = Math.min(18, 94 / G.WAVES), dw = Math.max(3, ws - 4);
+    for (let i = 0; i < G.WAVES; i++) { const done = i < B.wave - (B.phase === 'fight' ? 1 : 0), cur = i === B.wave - 1 && B.phase === 'fight'; ctx.fillStyle = '#2b1d2f'; rr(10 + i * ws, 28, dw, 8, Math.min(4, dw / 2)); ctx.fill(); ctx.fillStyle = done ? '#7dff7a' : cur ? '#ffc94a' : '#6a5a8a'; rr(10 + i * ws + Math.min(2, dw / 4), 30, Math.max(1, dw - 2 * Math.min(2, dw / 4)), 4, 2); ctx.fill(); }
+    txt(s.farm ? 'Farming' : G.isChapter(s.stage) ? 'Chapter boss next' : `Boss after wave ${G.WAVES}`, 108, 37, 11, s.farm ? '#ffb0a0' : '#fff', 'left', 3);
+  }
+  if (R.banner) {
+    const bn = R.banner; bn.t += dt;
+    if (bn.t > bn.d) R.banner = null;
+    else {
+      const a = bn.t < .2 ? bn.t / .2 : bn.t > bn.d - .3 ? (bn.d - bn.t) / .3 : 1, sc = bn.t < .2 ? .6 + bn.t * 2 : 1;
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(200, 118); ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(43,29,47,.55)'; rr(-170, -30, 340, bn.sub ? 60 : 44, 14); ctx.fill();
+      txt(bn.txt, 0, 6, 30, bn.col, 'center', 7); if (bn.sub) txt(bn.sub, 0, 24, 13, '#fff', 'center', 4);
+      ctx.restore();
+    }
+  }
+}
+function bounceChest() { const el = $('chimg'); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 250 }); }
+
+let hudT = 0;
+function hud() {
+  const s = G.s, st = G.st;
+  $('cp').textContent = fmt(st.cp);
+  $('gold').textContent = fmt(s.gold);
+  $('lv').textContent = 'Lv ' + s.lvl;
+  const need = Core.xpNeed(s.lvl);
+  $('xpb').style.width = (s.xp / need * 100).toFixed(1) + '%';
+  $('xpt').textContent = fmt(s.xp) + ' / ' + fmt(need);
+  $('chn').textContent = s.chests; $('tchn').hidden = !s.chests || !$('p-chest').hidden; $('tchn').textContent = s.chests > 99 ? '99+' : s.chests;
+  $('chest').classList.toggle('has', s.chests > 0);
+  const ci = chestImg(s.chestLv, 0); if ($('chimg').src !== ci) $('chimg').src = ci;
+  $('open').disabled = s.chests <= 0 || !!s.pending;
+  $('auto').textContent = s.auto.on ? 'Auto: on' : 'Auto-open';
+  $('auto').className = s.auto.on ? 'on' : 'alt';
+  $('stop').className = s.auto.stop && !s.auto.equip ? 'on' : 'alt';
+  $('stop').disabled = !!s.auto.equip;
+  $('stop').title = s.auto.equip ? 'Auto-equip is on, so upgrades go straight on' : 'Pause auto-open when a chest has an upgrade';
+  $('aeq').className = s.auto.equip ? 'on' : 'alt';
+  $('weak').className = s.auto.weak ? 'on' : 'alt';
+  $('below').value = s.auto.below;
+  $('chlv').textContent = `Chest Lv ${s.chestLv}`;
+  if (s.chestLv >= Core.CHEST_MAX) { $('chup').textContent = 'Max level'; $('chup').disabled = true; }
+  else { const c = Core.chestCost(s.chestLv); $('chup').innerHTML = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('chup').disabled = s.gold < c; }
+  const br = $('bossrow');
+  br.hidden = !s.farm;
+  if (s.farm) { $('bosstxt').textContent = s.best >= Core.MAXSTAGE ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`; $('retry').className = s.retry ? 'on' : 'alt'; $('chal').disabled = !!G.B.boss || s.best >= Core.MAXSTAGE; }
+  $('spd').textContent = s.speed + 'x';
+  $('snd').src = s.mute ? UI.sOff : UI.sOn;
+  if (!$('p-gear').hidden) gearPane();
+  if (!$('p-train').hidden) trainPane();
+  if (!$('p-pet').hidden) petPane();
+  if (!$('p-tow').hidden) towPane();
+  $('tpet').hidden = s.best < KC.petStage && !Object.keys(s.pets).length && !s.eggs;
+  $('ttow').hidden = s.best < KC.towerStage;
+  if (!$('p-skill').hidden) skillPane();
+  if (!$('p-tal').hidden) talPane();
+}
+const CATC = SD.TYPEC;
+const skName = id => SD.byId[id].n;
+function slotList() { const l = G.s.load; return [l.basic, l.core, ...l.flex]; }
+function buildSkrow() {
+  $('skrow').innerHTML = [0, 1, 'sep', 2, 3, 4].map(i => i === 'sep' ? '<span class="sep"></span>' : `<button class="ss" data-i="${i}" aria-label="${['Basic', 'Core', 'Flex 1', 'Flex 2', 'Flex 3'][i]} skill"><img alt=""><i class="cd"></i>${i === 1 ? '<b class="mn"><i></i></b>' : ''}</button>`).join('') + '<span class="info" id="skinfo"></span>';
+}
+let rowSig = '';
+function updSkrow() {
+  const s = G.s, B = G.B, ids = slotList(), op = Core.flexOpen(s);
+  const sig = ids.join() + op.join();
+  const btns = $('skrow').querySelectorAll('.ss');
+  if (sig !== rowSig) { rowSig = sig; btns.forEach((b, i) => { const id = ids[i]; b.querySelector('img').src = id ? skUrl(id) : i >= 2 && !op[i - 2] ? HEXL : HEXE; }); }
+  btns.forEach((b, i) => {
+    const id = ids[i], cd = b.querySelector('.cd');
+    if (i === 1) { const p = Math.min(1, B.hero.mana / G.coreCost()); b.querySelector('.mn i').style.width = (p * 100) + '%'; b.classList.toggle('ready', p >= 1); cd.style.setProperty('--p', ((1 - p) * 100) + '%'); }
+    else if (i >= 2 && id) { const c = B.cds[id], full = G.CD(id), p = c === undefined ? 0 : Math.max(0, c) / full; cd.style.setProperty('--p', (p * 100) + '%'); b.classList.toggle('ready', p <= 0); }
+    else cd.style.setProperty('--p', '0%');
+  });
+  const core = s.load.core && SD.byId[s.load.core];
+  $('skinfo').textContent = core ? `Mana ${Math.floor(B.hero.mana)} / ${Math.round(G.coreCost())} for ${core.n}` : '';
+}
+$('skrow').onclick = e => { const b = e.target.closest('.ss'); if (!b) return; const id = slotList()[+b.dataset.i]; if (id) skillDetail(id); else showTab('skill'); };
+let skSig = '', skFilter = 'all';
+function skillPane() {
+  const s = G.s, op = Core.flexOpen(s);
+  $('schn').textContent = s.sChests;
+  $('sch').classList.toggle('has', s.sChests > 0);
+  const ci = skChestImg(s.sChestLv, 0); if ($('schimg').src !== ci) $('schimg').src = ci;
+  $('sopen').disabled = $('sall').disabled = s.sChests <= 0;
+  const bc = Core.sChestCost(s);
+  $('sbuy').innerHTML = `Buy one <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(bc)}`; $('sbuy').disabled = s.gold < bc;
+  $('schlv').textContent = `Skill chest Lv ${s.sChestLv}`;
+  if (s.sChestLv >= Core.SCHEST_MAX) { $('schup').textContent = 'Max level'; $('schup').disabled = true; }
+  else { const c = Core.sChestUpCost(s.sChestLv); $('schup').innerHTML = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(c)}`; $('schup').disabled = s.gold < c; }
+  const sig = JSON.stringify([s.load, s.sk, s.cls, s.adv, op, skFilter, s.runeEq, Object.keys(s.runes).length]);
+  if (sig === skSig) return; skSig = sig;
+  const ids = slotList(), lab = ['Basic', 'Core', 'Flex 1', 'Flex 2', 'Flex 3'];
+  $('loadout').innerHTML = ids.map((id, i) => { const lock = i >= 2 && !op[i - 2]; return `<button data-i="${i}"><img src="${id ? skUrl(id) : lock ? HEXL : HEXE}" alt="">${lab[i]}<small>${id ? skName(id) : lock ? Core.FLEXWHY[i - 2] : 'Empty'}</small></button>`; }).join('');
+  const b = SD.byId[s.load.basic], c = SD.byId[s.load.core];
+  $('rnote').innerHTML = resLine();
+  $('mnote').textContent = `${b.n} builds ${b.m} mana per hit${['twin', 'nock'].includes(b.id) ? ', twice a swing' : ''}. ${c.n} fires automatically at ${Math.round(G.coreCost())} mana.`;
+  const pool = SD.LIST.filter(k => Core.canUse(s, k)), own = SD.LIST.filter(k => s.sk[k.id]);
+  $('sh').textContent = `Your skills (${pool.filter(k => s.sk[k.id]).length} of ${pool.length} found)`;
+  $('skf').innerHTML = ['all', ...SD.CATS].map(f => `<button data-f="${f}" class="${f === skFilter ? '' : 'alt'}" style="min-height:36px;padding:2px 10px">${f === 'all' ? 'All' : f}</button>`).join('');
+  const list = own.filter(k => skFilter === 'all' || k.cat === skFilter).sort((p, q) => SD.CATS.indexOf(p.cat) - SD.CATS.indexOf(q.cat) || Core.canUse(s, q) - Core.canUse(s, p) || q.r - p.r);
+  $('sgrid').innerHTML = list.length ? list.map(k => { const o = s.sk[k.id], need = Core.copies(o.lv); return `<button class="sc${ids.includes(k.id) ? ' eq' : ''}${Core.canUse(s, k) ? '' : ' no'}" data-id="${k.id}"><img src="${skUrl(k.id)}" alt="">${k.n}<small style="color:${T[k.r].c}">${k.cat} · Lv ${o.lv}</small><div class="pb"><i style="width:${o.lv >= SD.MAXLV ? 100 : o.c / need * 100}%"></i></div></button>`; }).join('') : '<p class="note">None of these yet. Open skill chests to find more.</p>';
+}
+$('skf').onclick = e => { const b = e.target.closest('button'); if (!b) return; skFilter = b.dataset.f; skSig = ''; skillPane(); };
+$('sgrid').onclick = e => { const b = e.target.closest('.sc'); if (b) skillDetail(b.dataset.id); };
+$('loadout').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, id = slotList()[i];
+  if (id) skillDetail(id); else if (i >= 2 && !Core.flexOpen(G.s)[i - 2]) toast(Core.FLEXWHY[i - 2]); else { skFilter = 'all'; skSig = ''; skillPane(); toast('Tap a Summon, Ultimate or Utility skill below to put it here'); }
+};
+const runeName = id => { const r = SD.RUNES[id]; return `${r.n} ${SD.byId[r.sk].n}`; };
+function runeBox(id) {
+  const s = G.s, set = SD.RUNESET[id]; if (!set) return '';
+  const eq = Core.runeOn(s, id);
+  return `<div class="runes"><h3>Runes</h3><p class="note">One rune per skill. Each changes how the skill works and its colour. Runes of the same element on your equipped skills add up: 2 give a resonance bonus, 4 give a bigger one. Runes drop from skill chests.</p>${set.map(e => { const rid = id + ':' + e, R = SD.RUNES[rid], o = s.runes[rid], E = SD.ELEM[R.el]; return `<div class="rn${o ? '' : ' lock'}${eq === rid ? ' on' : ''}"><img src="${runeUrl(rid)}" alt=""><div><b style="color:${E.c}">${R.n}</b> <small>${E.n}${o ? ` · Lv ${o.lv}${o.lv < SD.RUNEMAX ? ` (${o.c}/${SD.RUNECOPIES[o.lv - 1]})` : ' max'}` : ''}</small><p>${SD.runeDesc(rid, o ? o.lv : 1)}</p></div>${o ? `<button data-rune="${rid}" class="${eq === rid ? 'alt' : ''}">${eq === rid ? 'Remove' : 'Equip'}</button>` : '<span class="nx">Not found yet</span>'}</div>`; }).join('')}</div>`;
+}
+function resLine() {
+  const rs = Core.resonance(G.s), parts = [];
+  for (const el in rs) { const t = Core.resTier(rs[el]), E = SD.ELEM[el]; parts.push(`<span style="color:${E.c}">${E.n} ${rs[el]}</span>${t ? ` (+${E.v[t - 1]}% ${E.d})` : rs[el] === 1 ? ' (1 more for a bonus)' : ''}`); }
+  return parts.length ? 'Rune resonance: ' + parts.join(', ') : 'No runes on your equipped skills yet. Tap a skill to see its runes.';
+}
+function skillDetail(id) {
+  modalOpen = true;
+  const s = G.s, k = SD.byId[id], o = s.sk[id] || { lv: 1, c: 0 }, use = Core.canUse(s, k), need = Core.copies(o.lv);
+  const ids = slotList(), where = ids.indexOf(id), op = Core.flexOpen(s), flex = !['Basic', 'Core'].includes(k.cat);
+  let btns = '';
+  if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : 'Only a ' + (k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
+  else if (!flex) btns = `<div class="mbtn" style="grid-template-columns:1fr"><button id="seq" ${where >= 0 ? 'disabled' : ''}>${where >= 0 ? 'Equipped' : 'Equip as ' + k.cat}</button></div>`;
+  else btns = `<div class="mbtn" style="grid-template-columns:repeat(3,1fr)">${[0, 1, 2].map(i => `<button data-slot="${i}" class="${ids[i + 2] === id ? 'on' : ''}" ${op[i] && ids[i + 2] !== id ? '' : 'disabled'}>Slot ${i + 1}<small>${!op[i] ? 'Locked' : ids[i + 2] === id ? 'Here' : ids[i + 2] ? 'Swap ' + skName(ids[i + 2]) : 'Empty'}</small></button>`).join('')}</div>${where >= 2 ? '<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="sun" class="alt">Remove from loadout</button></div>' : ''}`;
+  $('mbox').innerHTML = `<div class="skd"><img class="big" src="${skUrl(id)}" alt=""><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:${T[k.r].c}">${T[k.r].n}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span></div>
+  <p><b>Level ${o.lv}</b>${o.lv < SD.MAXLV ? ` <span class="nx">(${o.c} / ${need} copies to level ${o.lv + 1})</span>` : ' <span class="nx">(max)</span>'}</p><p>${SD.desc(k, o.lv)}</p>${o.lv < SD.MAXLV ? `<p class="nx">Next level: ${SD.desc(k, o.lv + 1)}</p>` : ''}</div>${btns}${use && s.sk[id] ? runeBox(id) : ''}<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Close</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = closeModal;
+  const se = $('seq'); if (se) se.onclick = () => { G.equipSkill(id); Snd.click(); closeModal(); toast(`${k.n} equipped`); };
+  $('mbox').querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { G.equipSkill(id, +b.dataset.slot); Snd.click(); closeModal(); toast(`${k.n} is in flex slot ${+b.dataset.slot + 1}`); });
+  const su = $('sun'); if (su) su.onclick = () => { G.unequipSkill(where - 2); closeModal(); };
+  $('mbox').querySelectorAll('[data-rune]').forEach(b => b.onclick = () => { const r = b.dataset.rune; if (Core.runeOn(G.s, id) === r) G.unequipRune(id); else G.equipRune(r); Snd.click(); closeModal(true); skillDetail(id); });
+}
+function skillReveal(res) {
+  modalOpen = true;
+  const k = SD.byId[res.id], big = k.r >= 3, s = G.s;
+  const line = res.isNew ? (res.slot >= 0 ? `New skill! It went straight into flex slot ${res.slot + 1}.` : Core.canUse(s, k) ? 'New skill!' : 'New skill!') : res.max ? `Already at max level, so it turned into ${fmt(res.gold)} gold.` : res.up ? `Level up! ${k.n} is now level ${res.lv}.` : `+1 copy: ${res.c} / ${SD.COPIES[res.lv - 1]} toward level ${res.lv + 1}.`;
+  $('mbox').innerHTML = `<div class="flash" id="fl"></div><div class="reveal shake" id="rv" style="--rc:${T[k.r].c}"><div class="rays"></div><img class="chest" id="rch" src="${skChestImg(s.sChestLv, 0)}" alt=""><img class="item" src="${skUrl(k.id)}" alt=""><div class="ban" style="color:${T[k.r].c}">${T[k.r].n}${k.r >= 4 ? '!' : ''}</div></div>
+  <div id="rest" style="visibility:hidden" class="skd"><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span></div><p><b>${line}</b></p><p class="nx">${SD.desc(k, (s.sk[k.id] || {}).lv || 1)}</p>${res.rune ? `<p class="rnd"><img src="${runeUrl(res.rune.id)}" alt=""> <b>Bonus rune:</b> ${runeName(res.rune.id)}${res.rune.isNew ? ' (new!)' : res.rune.up ? ` now Lv ${res.rune.lv}` : res.rune.max ? ' (max, turned into gold)' : ' (+1 copy)'}</p>` : ''}
+  <div class="mbtn" style="margin-top:8px"><button id="sdet" class="alt">Skill details</button><button id="snext">${s.sChests > 0 ? `Open another (${s.sChests})` : 'Done'}</button></div></div>`;
+  $('modal').classList.add('show');
+  Snd.chest();
+  setTimeout(() => { $('rv').classList.remove('shake'); $('rch').src = skChestImg(s.sChestLv, 1); $('rv').classList.add('go'); if (big) { $('fl').classList.add('go'); } Snd.skill(k.r); $('rest').style.visibility = 'visible'; $('snext').focus(); }, big ? 900 : 450);
+  $('sdet').onclick = () => { closeModal(true); skillDetail(k.id); };
+  $('snext').onclick = () => { closeModal(true); if (G.s.sChests > 0) openSkill(); else closeModal(); };
+}
+function openSkill() { Snd.unlock(); if (G.s.sChests <= 0) return; const r = G.openSkillChest(); if (r) skillReveal(r); }
+function openAllSkills() {
+  Snd.unlock(); const res = [];
+  while (G.s.sChests > 0 && res.length < 60) res.push(G.openSkillChest());
+  if (!res.length) return;
+  modalOpen = true;
+  const best = Math.max(...res.map(r => SD.byId[r.id].r));
+  $('mbox').innerHTML = `<div class="dlg"><h2>${res.length} skill chests</h2><p class="note">${res.filter(r => r.isNew).length} new, ${res.filter(r => r.up).length} level ups, ${res.filter(r => r.rune).length} runes (${res.filter(r => r.rune && r.rune.isNew).length} new)</p></div><div class="res">${res.map(r => { const k = SD.byId[r.id]; return `<div style="border-color:${T[k.r].c}"><img src="${skUrl(r.id)}" alt="">${r.isNew ? '<span style="color:#7dff7a">New!</span>' : r.up ? `<span style="color:var(--gold)">Lv ${r.lv}</span>` : r.max ? 'Gold' : '+1'}</div>`; }).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:10px"><button id="mclose">Nice</button></div>`;
+  $('modal').classList.add('show'); Snd.skill(best); $('mclose').onclick = closeModal;
+}
+$('sopen').onclick = openSkill; $('sch').onclick = openSkill; $('sall').onclick = openAllSkills;
+function holdBtn(box, sel, act, done) {
+  let tm = null, n = 0, key = null;
+  const stop = () => { if (!tm && !n) return; clearTimeout(tm); tm = null; if (n) done(n, key); n = 0; };
+  const step = d => { if (!act(key)) { stop(); return; } n++; tm = setTimeout(() => step(Math.max(35, d * .82)), d); };
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest(sel); if (!b || b.disabled || e.button > 0) return;
+    e.preventDefault(); stop(); key = b.dataset.k || b.id; n = 0;
+    if (!act(key)) return; n = 1; tm = setTimeout(() => step(150), 380);
+  });
+  for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, stop);
+  box.addEventListener('contextmenu', e => { if (e.target.closest(sel)) e.preventDefault(); });
+  box.addEventListener('click', e => { const b = e.target.closest(sel); if (!b || b.disabled || e.detail) return; key = b.dataset.k || b.id; if (act(key)) done(1, key); });
+}
+const paid = f => { const g = G.s.gold; f(); return G.s.gold < g; };
+holdBtn($('sbuy'), '#sbuy', () => { if (!G.buySkillChest()) return false; Snd.coin(); skillPane(); return true; }, n => { if (n > 1) toast(`Bought ${n} skill chests`); });
+holdBtn($('schup'), '#schup', () => { if (!paid(G.upSkillChest)) return false; Snd.click(); skillPane(); return true; }, () => toast(`Skill chest level ${G.s.sChestLv}: rarer skills more often`));
+let talSig = '';
+function talPane() {
+  const s = G.s, sig = JSON.stringify([s.tal, s.lvl, s.cls, s.adv, s.best >= KC.advStage]);
+  if (sig === talSig) return; talSig = sig;
+  if (s.cls === 'novice') {
+    $('tal').innerHTML = `<h3>Talents</h3><p class="note">Each class has its own talent tree. It opens when you pick a class at level ${KC.classLv}, and you earn talent points every level from then on.</p>${s.lvl >= KC.classLv ? '<button id="tpick">Choose your class</button>' : `<p class="note">You're level ${s.lvl}. ${KC.classLv - s.lvl} more to go.</p>`}`;
+    const b = $('tpick'); if (b) b.onclick = classPick; return;
+  }
+  const advOpen = !s.adv && s.best >= KC.advStage;
+  const C = Core.CLASS[s.cls], pts = Core.talPts(s), sp = Core.talSpent(s), free = pts - sp, tl = Core.TAL[s.cls];
+  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${Core.className(s)} talents</h3><button id="tres" class="alt" ${sp ? '' : 'disabled'}>Reset</button></div>${advOpen ? '<button id="apick" style="width:100%;margin:6px 0">Choose your advanced class</button>' : s.adv ? '' : `<p class="note">Beat stage ${KC.advStage} to pick an advanced class.</p>`}<p class="note"><b style="color:var(--gold)">${free} point${free === 1 ? '' : 's'} to spend.</b> ${KC.talPerLv === 1 ? 'One point' : KC.talPerLv + ' points'} per level from level ${KC.classLv}. Resetting is free and gives every point back.</p>`;
+  for (let t = 0; t < 4; t++) {
+    const locked = sp < Core.TIERNEED[t];
+    h += `<div class="tier">${t === 3 ? 'Capstone' : 'Tier ' + (t + 1)}${t ? ` · ${locked ? 'needs' : 'opened at'} ${Core.TIERNEED[t]} points spent` : ''}</div><div class="tal">` + tl.filter(n => n.t === t).map(n => { const r = s.tal[n.id] || 0, can = !locked && free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)}${n.max > 1 ? ' per rank' : ''}</span></button>`; }).join('') + '</div>';
+  }
+  const at = s.adv && Core.TAL[s.adv];
+  if (at) h += `<div class="tier">${Core.ADV[s.adv].n} branch · open from the start</div><div class="tal">` + at.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
+  $('tal').innerHTML = h;
+  $('tres').onclick = () => { G.resetTal(); talSig = ''; talPane(); };
+  if (advOpen) $('apick').onclick = advPick;
+}
+$('tal').addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b || b.disabled) return; G.addTal(b.dataset.tal); Snd.click(); talSig = ''; talPane(); });
+function classPick() {
+  if (G.s.cls !== 'novice' || G.s.lvl < KC.classLv) return;
+  modalOpen = true;
+  const C = Core.CLASS;
+  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your class</h2><p class="note" style="margin-top:0">This choice is permanent for this hero. Your class brings its own Basic and Core skill, opens flex slot 2 and unlocks a talent tree.</p></div><div class="cls">${['warrior', 'archer', 'mage'].map(c => `<div class="cl"><img class="p" src="${portraits[c]}" alt=""><div><h4>${C[c].n}</h4><p>${Core.classDesc(c)}</p><div class="si"><img src="${skUrl(C[c].basic)}" alt="">${skName(C[c].basic)} <img src="${skUrl(C[c].core)}" alt="">${skName(C[c].core)}</div><button data-c="${c}" style="margin-top:6px;width:100%">Become a ${C[c].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => { closeModal(); toast('You can pick your class any time from the Talents tab'); };
+  $('mbox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeModal(true); const c = b.dataset.c; dialog(`<h2>Become a ${C[c].n}?</h2><p>You can't change class later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(classPick) }, { t: `Yes, ${C[c].n}`, f: () => { G.pickClass(c); } }]); });
+}
+function advPick() {
+  const s = G.s; if (s.cls === 'novice' || s.adv || s.best < KC.advStage) return;
+  modalOpen = true;
+  const A = Core.ADV, opts = Object.keys(A).filter(a => A[a].of === s.cls);
+  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your path</h2><p class="note" style="margin-top:0">Your ${Core.CLASS[s.cls].n} can now take an advanced class. You get its three skills right away, already equipped, plus its own talent branch and some extra stats. You keep everything you have now. This choice is permanent.</p></div><div class="cls">${opts.map(a => `<div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A[a].n}</h4><p>${Core.advDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.adv === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-a="${a}" style="margin-top:6px;width:100%">Become a ${A[a].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Talents tab'); };
+  $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a) }]); });
+}
+const dur = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+function offlineCheck() {
+  const o = G.offline(); if (!o) return;
+  G.s.saved = Date.now();
+  queue(() => dialog(`<h2>Welcome back</h2><p>Your hero kept farming stage ${G.s.stage} for ${dur(o.sec)}${o.sec >= KC.offHours * 3600 ? ` (the ${KC.offHours} hour cap)` : ''}.</p><div class="offl"><span><img src="${UI.coin}" alt="">${fmt(o.gold)}</span><span>${fmt(o.xp)} XP</span><span><img src="${chestImg(G.s.chestLv, 0)}" alt="">${o.chests}</span></div>`, [{ t: 'Claim', f: () => G.claimOffline(o) }]));
+}
+const RN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Mythic'];
+let petSig = '', towSig = '';
+function petPane() {
+  const s = G.s, c = Core.eggCost(s);
+  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c]);
+  if (sig === petSig) return; petSig = sig;
+  const tot = Core.EGGODDS.reduce((a, b) => a + b, 0);
+  $('eggimg').src = eggUrl(s.eggs ? 3 : 1);
+  $('eggn').textContent = s.eggs === 1 ? '1 egg' : s.eggs + ' eggs';
+  $('eggodds').innerHTML = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
+  $('hatch').disabled = $('hatchall').disabled = !s.eggs;
+  $('eggbuy').innerHTML = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
+  $('pslots').innerHTML = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPics[id]}" alt=""><b>${Core.PETS[id].n}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
+  $('pgrid').innerHTML = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}><img src="${petPics[id]}" alt="" class="${o ? '' : 'sil'}"><b>${o ? P.n : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && o.lv < KC.petMaxLv ? `<i style="width:${o.c / Core.petNeed(o.lv) * 100}%"></i>` : ''}</button>`; }).join('');
+}
+function petDetail(id) {
+  const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
+  const btns = at >= 0 ? [{ t: 'Send home', alt: 1, f: () => G.unequipPet(at) }] : [{ t: two ? 'Slot 1' : 'Bring along', f: () => G.equipPet(id, 0) }, ...(two ? [{ t: 'Slot 2', f: () => G.equipPet(id, 1) }] : [])];
+  dialog(`<img src="${petPics[id]}" alt="" style="width:150px;height:150px"><h2 style="color:${T[P.r - 1].c}">${P.n}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.lv < KC.petMaxLv ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv)}</p>${o.lv < KC.petMaxLv ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}`, [...btns, { t: 'Close', alt: 1 }]);
+}
+function hatchReveal(list) {
+  if (list.length === 1) {
+    const r = list[0], P = Core.PETS[r.id];
+    dialog(`<div class="hatchv" style="--rc:${T[P.r - 1].c}"><img class="egg" src="${eggUrl(P.r)}" alt=""><img class="pet" src="${petPics[r.id]}" alt=""></div><h2 style="color:${T[P.r - 1].c}">${P.n}</h2><p>${r.isNew ? 'New pet!' + (G.s.petEq.includes(r.id) ? ' It came along with you.' : '') : r.max ? `Already at max level, so it turned into ${fmt(r.gold)} gold.` : r.up ? `Level up! Now Lv ${r.lv}.` : '+1 copy toward the next level.'}</p><p class="note">${Core.petDesc(r.id, r.lv)}</p>`, [{ t: G.s.eggs ? `Hatch another (${G.s.eggs})` : 'Nice', f: () => { if (G.s.eggs) setTimeout(hatchOne, 130); } }, { t: 'Close', alt: 1 }]);
+  } else dialog(`<h2>${list.length} eggs hatched</h2><p class="note">${list.filter(r => r.isNew).length} new, ${list.filter(r => r.up).length} level ups</p><div class="res">${list.map(r => { const P = Core.PETS[r.id]; return `<div style="border-color:${T[P.r - 1].c}"><img src="${petPics[r.id]}" alt="">${r.isNew ? '<span style="color:#7dff7a">New!</span>' : r.up ? `<span style="color:var(--gold)">Lv ${r.lv}</span>` : r.max ? 'Gold' : '+1'}</div>`; }).join('')}</div>`, [{ t: 'Nice' }]);
+  Snd.chest();
+}
+function hatchOne() { const r = G.hatch(); if (r) hatchReveal([r]); }
+$('hatch').onclick = hatchOne;
+$('hatchall').onclick = () => { const out = []; while (G.s.eggs > 0 && out.length < 200) out.push(G.hatch()); if (out.length) hatchReveal(out); };
+$('pgrid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) petDetail(b.dataset.p); };
+$('pslots').onclick = e => { const b = e.target.closest('[data-ps]'); if (!b) return; const id = G.s.petEq[+b.dataset.ps]; if (id) petDetail(id); };
+holdBtn($('eggbuy'), '#eggbuy', () => { if (!G.buyEgg()) return false; Snd.coin(); petPane(); return true; }, n => { if (n > 1) toast(`Bought ${n} eggs`); });
+function towPane() {
+  const s = G.s, f = s.tower + 1, busy = !!G.B.boss;
+  const sig = JSON.stringify([s.tower, busy, s.best]);
+  if (sig === towSig) return; towSig = sig;
+  if (s.tower >= KC.towerMax) { $('tow').innerHTML = `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`; return; }
+  const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f);
+  const floors = Array.from({ length: 7 }, (_, i) => f + 3 - i).filter(x => x >= 1 && x <= KC.towerMax);
+  $('tow').innerHTML = `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
+<button id="climb" ${busy ? 'disabled' : ''}>${busy ? 'Finish the current boss first' : `Climb floor ${f}`}</button></div>
+<p class="note">Tower bonus now: +${s.tower * KC.towerBonus}% ATK and HP. Each floor cleared adds ${KC.towerBonus}% for good. Every 5th floor is a boss, and losing costs nothing.</p>
+<div class="floors">${floors.map(x => `<div class="fl${x === f ? ' cur' : x < f ? ' done' : ''}${Core.towerBoss(x) ? ' boss' : ''}"><span>Floor ${x}</span><b>${x < f ? 'Cleared' : x === f ? 'Next' : Core.towerBoss(x) ? 'Boss' : ''}</b></div>`).join('')}</div>`;
+  $('climb').onclick = () => { if (G.startTower()) { Snd.click(); towSig = ''; } };
+}
+function queue(f) { if (modalOpen) R.after.push(f); else f(); }
+function showTab(t) { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.t === t)); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'set']) $('p-' + p).hidden = p !== t; gearSig = trainSig = skSig = talSig = petSig = towSig = ''; hud(); }
+let gearSig = '';
+function gearPane() {
+  const s = G.s, st = G.st;
+  const sig = JSON.stringify(Object.values(s.eq).map(i => i && i.id)) + st.cp;
+  if (sig === gearSig) return; gearSig = sig;
+  $('slots').innerHTML = Core.SLOTS.map(sl => { const it = s.eq[sl]; return `<button class="slot" data-s="${sl}" aria-label="${it ? it.name : 'Empty ' + sl}"><div class="fr" style="${it ? frameBg(it.r) : ''}">${it ? `<img src="${itemIcon(it)}" alt=""><em>Lv ${it.ilvl}</em>` : `<img class="ghost" src="${itemIcon({ slot: sl, r: 0 })}" alt="">`}</div><span>${sl}</span></button>`; }).join('');
+  const L = [['Class', Core.className(s)], ['Skill power', '+' + Math.round(st.sf * 100) + '%'], ['ATK', fmt(st.atk)], ['HP', fmt(st.hp)], ['Attack speed', st.as.toFixed(2) + '/s'], ['Crit chance', st.crit.toFixed(1) + '%'], ['Crit damage', st.critDmg.toFixed(0) + '%'], ['Combo hit', st.combo.toFixed(1) + '%'], ['Lifesteal', st.life.toFixed(1) + '%'], ['Dodge', st.dodge.toFixed(1) + '%'], ['Stun', st.stun.toFixed(1) + '%'], ['Counterattack', st.counter.toFixed(1) + '%'], ['HP regen', st.regen.toFixed(1) + '%/s'], ['Boss damage', '+' + st.boss.toFixed(0) + '%'], ['Damage taken', '-' + st.dr.toFixed(0) + '%'], ['Mana gain', '+' + st.mana.toFixed(0) + '%'], ['Core damage', '+' + st.coreDmg.toFixed(0) + '%'], ['Cooldowns', '-' + st.cdr.toFixed(0) + '%']];
+  $('stats').innerHTML = L.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+}
+let trainSig = '';
+function trainPane() {
+  const s = G.s;
+  const sig = JSON.stringify(s.train) + Math.floor(Math.log2(s.gold + 1) * 4);
+  if (sig === trainSig) return; trainSig = sig;
+  $('trains').innerHTML = Object.entries(Core.TRAIN).map(([k, t]) => { const lv = s.train[k], max = lv >= t.max, c = Core.trainCost(k, lv); return `<div class="tr"><div><h4>${t.n} <span style="color:var(--mute);font-size:14px">Lv ${lv}</span></h4><p>${Core.trainDesc(k)} per level</p></div><button data-k="${k}" ${max || s.gold < c ? 'disabled' : ''}>${max ? 'Max' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</button></div>`; }).join('');
+}
+holdBtn($('trains'), 'button', k => { if (!paid(() => G.train(k))) return false; Snd.click(); trainSig = ''; hud(); return true; }, (n, k) => { if (n > 1) toast(`${Core.TRAIN[k].n} +${n} levels, now Lv ${G.s.train[k]}`); });
+$('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return; const it = G.s.eq[b.dataset.s]; if (it) showItem(it); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); };
+
+function statLine(k, v) { const n = k === 'atk' ? 'ATK' : k === 'hp' ? 'HP' : Core.SUBS[k][2]; return [n, k === 'atk' || k === 'hp' ? '+' + fmt(v) : '+' + v + (k === 'regen' ? '%/s' : '%')]; }
+function cardHtml(it, tag, other) {
+  if (!it) return `<div class="card"><div class="tag">${tag}</div><p class="note" style="margin:16px 0;text-align:center">Nothing in this slot yet</p></div>`;
+  const main = statLine(it.main.k, it.main.v);
+  let cmp = '';
+  if (other) { const dv = it.main.v - other.main.v; cmp = ` <span class="${dv >= 0 ? 'up' : 'dn'}">${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))}</span>`; }
+  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}</ul></div>`;
+}
+let modalOpen = false;
+function openReveal(it, fromAuto) {
+  if (modalOpen) return;
+  modalOpen = true;
+  const old = G.s.eq[it.slot];
+  const cpNew = G.cpWith(it), cpNow = G.st.cp, dcp = cpNew - cpNow;
+  const big = it.r >= 3;
+  const v = Core.sellVal(it);
+  $('mbox').innerHTML = `<div class="flash" id="fl"></div><div class="reveal shake" id="rv" style="--rc:${T[it.r].c}"><div class="rays"></div><img class="chest" id="rch" src="${chestImg(G.s.chestLv, 0)}" alt=""><img class="item" src="${itemIcon(it)}" alt=""><div class="ban" style="color:${T[it.r].c}">${T[it.r].n}${it.r >= 4 ? '!' : ''}</div></div>
+  <div id="rest" style="visibility:hidden">${fromAuto ? `<p class="note" style="text-align:center;margin:0">${dcp > 0 ? 'Auto-open stopped: this beats your current piece.' : 'Auto-open stopped: this is above your auto-sell rarity.'}</p>` : ''}
+  <div class="delta ${dcp > 0 ? 'up' : dcp < 0 ? 'dn' : ''}">${dcp > 0 ? '+' : dcp < 0 ? '-' : ''}${fmt(Math.abs(dcp))} combat power</div>
+  <div class="cmp">${cardHtml(old, 'Equipped')}${cardHtml(it, 'New', old)}</div>
+  <div class="mbtn" style="margin-top:10px"><button id="msell" class="alt">Sell<small>+${fmt(v.gold)} gold, +${fmt(v.xp)} XP</small></button><button id="mequip">Equip${old ? `<small>Old one sells for ${fmt(Core.sellVal(old).gold)}</small>` : '<small>Empty slot</small>'}</button></div></div>`;
+  $('modal').classList.add('show');
+  Snd.chest();
+  setTimeout(() => {
+    $('rv').classList.remove('shake'); $('rch').src = chestImg(G.s.chestLv, 1); $('rv').classList.add('go');
+    if (big) { $('fl').classList.add('go'); Snd.rare(it.r); }
+    $('rest').style.visibility = 'visible';
+    $('mequip').focus();
+  }, big ? 900 : 450);
+  $('msell').onclick = () => { G.sell(); closeModal(); };
+  $('mequip').onclick = () => { G.equip(); closeModal(); };
+}
+function showItem(it) {
+  modalOpen = true;
+  const v = Core.sellVal(it);
+  $('mbox').innerHTML = `${cardHtml(it, 'Equipped')}<div class="mbtn" style="margin-top:10px;grid-template-columns:1fr"><button id="mclose">Close</button></div><p class="note" style="text-align:center">Worth ${fmt(v.gold)} gold when replaced.</p>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = closeModal; $('mclose').focus();
+}
+function dialog(html, btns) {
+  modalOpen = true;
+  $('mbox').innerHTML = `<div class="dlg">${html}</div><div class="mbtn" style="margin-top:12px">${btns.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.t}</button>`).join('')}</div>`;
+  $('modal').classList.add('show');
+  $('mbox').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { closeModal(); btns[+el.dataset.i].f && btns[+el.dataset.i].f(); });
+}
+function closeModal(chain) { $('modal').classList.remove('show'); modalOpen = false; gearSig = skSig = talSig = ''; hud(); persist(); if (!chain && R.after.length) setTimeout(() => { if (!modalOpen && R.after.length) R.after.shift()(); }, 120); }
+function manualOpen() {
+  Snd.unlock();
+  if (G.s.pending) { openReveal(G.s.pending); return; }
+  const before = G.st.cp, it = G.openChest(); if (!it) return;
+  if (G.s.auto.equip && G.isUp(it)) { G.equip(); Snd.chest(); toast(`Equipped <span style="color:${T[it.r].c}">${it.name}</span>, +${fmt(G.st.cp - before)} combat power`); hud(); persist(); return; }
+  if (G.s.auto.weak && !G.isUp(it)) { const v = Core.sellVal(it); G.sell(); Snd.chest(); if (!G.s.auto.on) toast(`Sold <span style="color:${T[it.r].c}">${it.name}</span> for ${fmt(v.gold)} gold`); hud(); persist(); return; }
+  openReveal(it);
+}
+$('open').onclick = manualOpen;
+$('chest').onclick = manualOpen;
+$('auto').onclick = () => { Snd.unlock(); G.s.auto.on = !G.s.auto.on; if (G.s.pending && G.s.auto.on) openReveal(G.s.pending); hud(); };
+$('stop').onclick = () => { G.s.auto.stop = !G.s.auto.stop; hud(); };
+$('weak').onclick = () => { G.s.auto.weak = !G.s.auto.weak; hud(); toast(G.s.auto.weak ? 'Sell weaker on: anything below your gear sells, whatever its rarity' : 'Sell weaker off: Auto-sell rarity decides again'); };
+$('aeq').onclick = () => { G.s.auto.equip = !G.s.auto.equip; hud(); toast(G.s.auto.equip ? 'Auto-equip on: upgrades from chests you open go straight on' : 'Auto-equip off: you pick every upgrade'); };
+$('below').onchange = e => { G.s.auto.below = +e.target.value; };
+holdBtn($('chup'), '#chup', () => { if (!paid(G.upChest)) return false; Snd.click(); hud(); return true; }, () => toast(`Chest level ${G.s.chestLv}: better rarity odds`));
+$('chal').onclick = () => { G.challenge(); hud(); };
+$('retry').onclick = () => { G.s.retry = !G.s.retry; hud(); };
+$('spd').onclick = () => { G.s.speed = G.s.speed >= 5 ? 1 : G.s.speed + 1; hud(); };
+$('mute').onclick = () => { G.s.mute = !G.s.mute; Snd.unlock(); hud(); };
+$('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
+$('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
+$('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes your hero, gear and gold in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => restart(null) }]);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen && !G.s.pending) closeModal(); });
+function restart(o) { G = Core.create(o); G.on(onEvent); R.mons.clear(); R.sums.clear(); R.tm = []; R.fx = []; R.boss = null; R.pets = []; R.heroKey = ''; R.hero = null; heroRig(); lastCp = 0; gearSig = trainSig = skSig = talSig = rowSig = petSig = towSig = ''; for (const k in iconCache) delete iconCache[k]; persist(); hud(); }
+let frozen = false;
+function persist() { if (frozen) return; try { G.s.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(G.s)); } catch (e) { } }
+addEventListener('storage', e => {
+  if (e.key === TKEY) { loadTune(); G.recalc(); gearSig = trainSig = skSig = talSig = rowSig = petSig = towSig = ''; hud(); toast('Admin settings applied'); }
+  if (e.key === AKEY) { frozen = true; location.reload(); }
+});
+setInterval(persist, 5000);
+addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else offlineCheck(); });
+addEventListener('resize', sizeCanvas);
+
+let last = performance.now();
+function frame(now) {
+  const raw = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = raw * G.s.speed;
+  tAll += dt;
+  const n = Math.ceil(dt / .034);
+  for (let i = 0; i < n; i++) G.step(dt / n);
+  if (G.s.pending && !modalOpen && !G.s.auto.on) openReveal(G.s.pending);
+  render(dt);
+  hudT -= raw; if (hudT <= 0) { hudT = .12; hud(); }
+  updSkrow();
+  requestAnimationFrame(frame);
+}
+(async () => {
+  sizeCanvas();
+  await document.fonts.ready.catch(() => { });
+  await loadAssets();
+  lastCp = G.st.cp;
+  buildSkrow();
+  hud();
+  $('load').remove();
+  if (!save) toast('Your hero fights on their own. Tap the chest to open loot.');
+  else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } }
+  requestAnimationFrame(frame);
+})().catch(e => { $('load').textContent = 'Error: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

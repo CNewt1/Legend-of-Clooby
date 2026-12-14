@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legend of Clooby art sheet</title>
+<meta name="claude:search" content="Style sheet for an original idle RPG called Legend of Clooby. Shows animated cartoon heroes in three classes, five forest monsters, a tree boss with an entrance and three attacks, gear icons across six rarities, and a scrolling layered forest background. Chunky outlined cartoon art drawn as vector illustrations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1f3d;--panel:#3a2c55;--ink:#fff3dc;--mute:#cbb8e6;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(#4a3470,#2a1f3d);padding:28px 16px 20px;text-align:center}
+h1{font:400 clamp(34px,7vw,52px)/1.05 'Lilita One',sans-serif;margin:0;color:var(--gold);text-shadow:0 4px 0 #2b1d2f}
+h2{font:400 30px/1.1 'Lilita One',sans-serif;margin:0 0 6px;color:var(--gold)}
+header p{max-width:640px;margin:10px auto 0;color:var(--mute)}
+main{max-width:1180px;margin:0 auto;padding:8px 16px 60px}
+section{margin-top:34px}
+section>p{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{background:var(--panel);border-radius:18px;padding:10px;border:3px solid #2b1d2f;box-shadow:0 5px 0 #1d1430}
+.card canvas{display:block;width:100%;border-radius:12px;background:radial-gradient(ellipse at 50% 85%,#6a5a8a 0,#4a3a6a 45%,#3a2c55 75%)}
+.card h3{font:400 21px/1.1 'Lilita One',sans-serif;margin:8px 4px 2px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 4px 8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:800 14px Nunito,sans-serif;color:#2b1d2f;background:var(--gold);border:3px solid #2b1d2f;border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer;box-shadow:0 3px 0 #2b1d2f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1d2f}
+button.on{background:#ff8a3a}
+select{background:#fff3dc;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.boss{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:760px){.boss{grid-template-columns:minmax(0,1fr)}}
+.gear{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.slot{text-align:center}
+.fr{position:relative;aspect-ratio:1;border-radius:16px;border:3px solid #2b1d2f;box-shadow:0 4px 0 #1d1430,inset 0 0 0 3px rgba(255,255,255,.25);display:grid;place-items:center;overflow:hidden}
+.fr img{width:88%;height:88%}
+.fr::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%)}
+.slot b{display:block;font-size:14px;margin-top:6px;line-height:1.2}
+.slot span{font-size:13px;color:var(--mute)}
+.ladder{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:18px}
+@media(max-width:560px){.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#scene{width:100%;display:block;border-radius:16px;border:3px solid #2b1d2f;box-shadow:0 5px 0 #1d1430}
+.notes{background:var(--panel);border-radius:16px;padding:14px 18px;border:3px solid #2b1d2f}
+.notes li{margin:4px 0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 28px 'Lilita One',sans-serif;color:var(--gold);z-index:9}
+</style>
+</head>
+<body>
+<div id="load">Drawing...</div>
+<header>
+<h1>Legend of Clooby</h1>
+<p>Art sheet for sign-off. Everything here is drawn as layered vector art and animated by its joints, using the same renderer the game will use. Cards loop through their animations on their own; the buttons replay a single one.</p>
+</header>
+<main>
+<section>
+<h2>The hero</h2>
+<p>One hero, three classes from level 10 on. Their face and hair stay the same across classes, while outfit, headgear and weapon change. Switch rarity to see the equipped weapon change in the hero's hand.</p>
+<div class="bar"><label for="wt">Weapon rarity</label><select id="wt"></select></div>
+<div class="grid" id="heroes"></div>
+</section>
+<section>
+<h2>Bramblebottom Woods monsters</h2>
+<p>Zone 1 lineup. Each has its own silhouette and colour, so you can tell them apart at phone size.</p>
+<div class="grid" id="mons"></div>
+</section>
+<section>
+<h2>Chapter boss: Old Gnarlwood</h2>
+<div class="boss">
+<div class="card"><canvas id="bossc"></canvas></div>
+<div>
+<p>An angry old oak with a nesting bird that refuses to leave. It rises out of the ground for its entrance and has a separate animation for each attack.</p>
+<div class="btns" id="bossb"></div>
+<ul class="notes" style="margin-top:14px">
+<li><b>Root Slam</b>: both arms overhead, then a ground hit with a shockwave. This is the big telegraphed attack.</li>
+<li><b>Thorn Volley</b>: rears back, shakes its crown, flings thorns.</li>
+<li><b>Bellow</b>: opens its jaw and enrages, eyes flaring.</li>
+</ul>
+</div>
+</div>
+</section>
+<section>
+<h2>Gear</h2>
+<p>Each of the eight slots has its own art. Higher rarities add gold trim, gems, wings and finally a mythic flame aura.</p>
+<div class="gear" id="gear"></div>
+<div class="ladder" id="ladder"></div>
+</section>
+<section>
+<h2>Bramblebottom Woods</h2>
+<p>Five painted layers scrolling at different speeds. The scene below is a short preview of the battle view: walk, meet a monster, fight, move on.</p>
+<canvas id="scene"></canvas>
+</section>
+</main>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script>
+{
+const DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+const $ = id => document.getElementById(id);
+const fit = (cv, w, h) => { cv.width = w * DPR; cv.height = h * DPR; cv.style.aspectRatio = w + '/' + h; const c = cv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); return c; };
+const cards = [];
+let wt = 2;
+const fxArt = {
+  arrow: '<path d="M-30 0L22 0" stroke="#2b1d2f" stroke-width="7" stroke-linecap="round"/><path d="M-30 0L22 0" stroke="#b0773f" stroke-width="3.5" stroke-linecap="round"/><path d="M20 -7L34 0L20 7Z" fill="#dfe5ec" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-34 -8L-24 0L-34 8L-28 0Z" fill="#ff5a4a" stroke="#2b1d2f" stroke-width="2.5" stroke-linejoin="round"/>',
+  bolt: '<path d="M-40 0C-30 -8 -14 -10 0 -8C-14 -4 -30 -2 -40 0Z" fill="#9ff3ff" opacity=".6"/><path d="M-40 0C-30 8 -14 10 0 8C-14 4 -30 2 -40 0Z" fill="#9ff3ff" opacity=".6"/><path d="M0 -14L14 0L0 14L-14 0Z" fill="#6ae2ff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M0 -8L5 0L0 3Z" fill="#fff"/>',
+  slash: '<path d="M-10 -46C26 -36 40 -4 26 36C30 0 18 -26 -10 -46Z" fill="#fff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-4 -38C20 -28 30 -4 22 24" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>',
+  thorn: '<path d="M-22 -4L18 -2L28 0L18 2L-22 4Z" fill="#7a4a2a" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-10 -3L-14 -10L-4 -3ZM4 2L0 9L10 2Z" fill="#7a4a2a" stroke="#2b1d2f" stroke-width="2" stroke-linejoin="round"/>',
+  ring: '<path d="M-60 0C-60 -16 60 -16 60 0C60 16 -60 16 -60 0Z" fill="none" stroke="#fff3c8" stroke-width="6"/><path d="M-60 0C-60 -16 60 -16 60 0" fill="none" stroke="#c89a62" stroke-width="4"/>',
+  dust: '<path d="M-14 6C-18 -4 -8 -12 0 -8C6 -16 18 -10 16 -2C24 0 22 10 14 10L-10 10C-16 10 -18 8 -14 6Z" fill="#f2dcb0" stroke="#8a6a4a" stroke-width="2.5" stroke-linejoin="round"/>'
+};
+const fx = {};
+function spriteDraw(c, name, x, y, r = 0, s = 1, a = 1) {
+  const f = fx[name]; if (!f) return;
+  c.save(); c.globalAlpha = a; c.translate(x, y); c.rotate(r); c.scale(s, s);
+  c.drawImage(f.cv, f.b[0], f.b[1], f.b[2], f.b[3]); c.restore();
+}
+function numPop(list, x, y, txt, col = '#fff') { list.push({ x, y, txt, col, t: 0 }); }
+function drawNums(c, list, dt) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const n = list[i]; n.t += dt;
+    if (n.t > .9) { list.splice(i, 1); continue; }
+    const u = n.t / .9, s = n.t < .12 ? .6 + n.t / .12 * .6 : 1.2 - (n.t - .12) * .3;
+    c.save(); c.globalAlpha = u > .7 ? 1 - (u - .7) / .3 : 1;
+    c.translate(n.x, n.y - n.t * 50); c.scale(s, s);
+    c.font = "24px 'Lilita One'"; c.textAlign = 'center'; c.lineJoin = 'round';
+    c.lineWidth = 6; c.strokeStyle = '#2b1d2f'; c.strokeText(n.txt, 0, 0); c.fillStyle = n.col; c.fillText(n.txt, 0, 0); c.restore();
+  }
+}
+async function heroCard(cls, label, sub) {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<canvas></canvas><h3>${label}</h3><p class="sub">${sub}</p><div class="btns">${['idle', 'attack', 'hit', 'death'].map(a => `<button data-a="${a}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}</div>`;
+  $('heroes').append(el);
+  const cv = el.querySelector('canvas'), c = fit(cv, 240, 250);
+  const card = { c, w: 240, h: 250, cls, shots: [], nums: [] };
+  card.build = async () => { const rig = await Rig.load(Art.hero(cls, wt), 2.6); const a = new Rig.Actor(rig, Art.anims.hero(cls)); if (card.actor) { a.play(card.actor.name); a.t = card.actor.t; } card.actor = a; hookHero(card); };
+  await card.build();
+  card.seq = ['idle', 'attack', 'idle', 'attack', 'idle', 'hit', 'idle', 'death', 'idle'];
+  card.durs = [1.6, 0, 1, 0, .8, 0, 1, 1.8, 1];
+  setupCycle(card, el);
+  card.draw = dt => {
+    const { c } = card; c.clearRect(0, 0, 240, 250);
+    Rig.shadow(c, 96, 226, 44);
+    Rig.draw(c, card.actor.rig, card.actor.pose(), 96, 226, 1.08, { flash: card.actor.flash });
+    for (let i = card.shots.length - 1; i >= 0; i--) {
+      const s = card.shots[i]; s.t += dt;
+      if (s.t > s.d) { card.shots.splice(i, 1); continue; }
+      const u = s.t / s.d;
+      if (s.k === 'slash') spriteDraw(c, 'slash', 160, 150, 0, .9 + u * .3, 1 - u);
+      else spriteDraw(c, s.k, 130 + u * 140, 150 - Math.sin(u * Math.PI) * 6, 0, 1, 1);
+    }
+    drawNums(c, card.nums, dt);
+  };
+  cards.push(card);
+}
+function hookHero(card) {
+  card.actor.onHit = () => {
+    card.shots.push(card.cls === 'archer' ? { k: 'arrow', t: 0, d: .5 } : card.cls === 'mage' ? { k: 'bolt', t: 0, d: .5 } : { k: 'slash', t: 0, d: .25 });
+  };
+}
+function setupCycle(card, el) {
+  card.i = 0; card.wait = card.durs[0]; card.manual = 0;
+  const go = name => {
+    card.actor.play(name, name === 'death' ? null : 'idle');
+    if (name === 'hit') { card.actor.flash = 1; numPop(card.nums, card.w * .38, card.h * .35, '-' + (40 + Math.random() * 90 | 0), '#ff6a6a'); }
+  };
+  card.go = go;
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { card.manual = 3; go(b.dataset.a); });
+  card.tick = dt => {
+    if (card.manual > 0) { card.manual -= dt; if (card.manual <= 0) { card.i = 0; card.wait = 1; card.actor.play('idle'); } return; }
+    if (card.actor.an.loop || card.actor.done()) {
+      card.wait -= dt;
+      if (card.wait <= 0) { card.i = (card.i + 1) % card.seq.length; card.wait = card.durs[card.i]; go(card.seq[card.i]); }
+    }
+  };
+}
+async function monCard(key, label, sub) {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<canvas></canvas><h3>${label}</h3><p class="sub">${sub}</p><div class="btns">${['idle', 'attack', 'hit', 'death'].map(a => `<button data-a="${a}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}</div>`;
+  $('mons').append(el);
+  const cv = el.querySelector('canvas'), c = fit(cv, 240, 200);
+  const rig = await Rig.load(Art.monsters[key](), 2.6);
+  const card = { c, w: 240, h: 200, nums: [], actor: new Rig.Actor(rig, Art.anims[key]()) };
+  card.seq = ['idle', 'attack', 'idle', 'hit', 'idle', 'death', 'idle'];
+  card.durs = [1.4, 0, 1, 0, 1, 1.4, 1];
+  setupCycle(card, el);
+  card.draw = dt => {
+    c.clearRect(0, 0, 240, 200);
+    Rig.shadow(c, 130, 178, rig.fly ? 26 : 36, rig.fly ? .14 : .22);
+    Rig.draw(c, rig, card.actor.pose(), 130, 178, 1.05, { flash: card.actor.flash });
+    drawNums(c, card.nums, dt);
+  };
+  cards.push(card);
+}
+async function bossCard() {
+  const cv = $('bossc'), c = fit(cv, 520, 400);
+  const rig = await Rig.load(Art.bosses.gnarlwood(), 2.4);
+  const actor = new Rig.Actor(rig, Art.anims.gnarlwood());
+  const card = { c, w: 520, h: 400, actor, nums: [], fxs: [], shake: 0, enrage: 0 };
+  card.seq = ['enter', 'idle', 'slam', 'idle', 'volley', 'idle', 'roar', 'idle', 'hit', 'idle', 'death', 'idle'];
+  card.durs = [0, 1.2, 0, 1, 0, 1, 0, 1, 0, .8, 1.4, .3];
+  const names = { enter: 'Entrance', idle: 'Idle', slam: 'Root Slam', volley: 'Thorn Volley', roar: 'Bellow', hit: 'Hit', death: 'Death' };
+  $('bossb').innerHTML = Object.keys(names).map(a => `<button data-a="${a}">${names[a]}</button>`).join('');
+  setupCycle(card, $('bossb'));
+  const go0 = card.go;
+  card.go = n => { go0(n); if (n === 'enter') { card.enrage = 0; for (let i = 0; i < 8; i++) card.fxs.push({ k: 'dust', x: 200 + Math.random() * 180, y: 360, t: -Math.random() * 1.2, d: 1, vx: (Math.random() - .5) * 60 }); card.shake = 1.2; } if (n === 'roar') card.enrage = 1; if (n === 'death') card.enrage = 0; };
+  $('bossb').querySelectorAll('button').forEach(b => b.onclick = () => { card.manual = 4; card.go(b.dataset.a); });
+  actor.onHit = n => {
+    if (n === 'slam') { card.shake = .5; card.fxs.push({ k: 'ring', x: 180, y: 368, t: 0, d: .6 }); for (let i = 0; i < 6; i++) card.fxs.push({ k: 'dust', x: 120 + i * 30, y: 362, t: 0, d: .8, vx: (i - 3) * 30 }); }
+    if (n === 'volley') for (let i = 0; i < 5; i++) card.fxs.push({ k: 'thorn', x: 250, y: 180 + i * 14, t: -i * .06, d: .7, vx: -520, vy: (i - 2) * 30 });
+    if (n === 'roar') card.shake = .9;
+  };
+  card.draw = dt => {
+    c.clearRect(0, 0, 520, 400);
+    card.shake = Math.max(0, card.shake - dt);
+    const sx = card.shake > 0 ? (Math.random() - .5) * 8 * card.shake : 0;
+    c.save(); c.translate(sx, 0);
+    Rig.shadow(c, 300, 372, 110, .25);
+    c.save();
+    if (actor.name === 'enter') { c.beginPath(); c.rect(0, 0, 520, 374); c.clip(); }
+    Rig.draw(c, rig, actor.pose(), 300, 372, 1.12, { flash: actor.flash || (card.enrage ? .22 + Math.sin(performance.now() / 120) * .08 : 0), flashColor: actor.flash ? null : '#ff3b2f' });
+    c.restore();
+    for (let i = card.fxs.length - 1; i >= 0; i--) {
+      const f = card.fxs[i]; f.t += dt;
+      if (f.t > f.d) { card.fxs.splice(i, 1); continue; }
+      if (f.t < 0) continue;
+      const u = f.t / f.d;
+      if (f.k === 'ring') spriteDraw(c, 'ring', f.x, f.y, 0, .4 + u * 2.4, 1 - u);
+      else if (f.k === 'dust') spriteDraw(c, 'dust', f.x + f.vx * f.t, f.y - u * 30, 0, .8 + u * .8, 1 - u);
+      else if (f.k === 'thorn') spriteDraw(c, 'thorn', f.x + f.vx * f.t, f.y + f.vy * f.t, Math.PI + Math.atan2(f.vy, -f.vx) * 0, 1.1, 1);
+    }
+    c.restore();
+    drawNums(c, card.nums, dt);
+  };
+  cards.push(card);
+}
+function gear() {
+  const items = [
+    ['weapon', 0, 'warrior', 'Splinter Shortsword'], ['weapon', 3, 'warrior', 'Duskforged Blade'], ['weapon', 5, 'warrior', 'Emberwake'],
+    ['helmet', 2, '', 'Crested Sallet'], ['armor', 1, '', 'Riveted Cuirass'], ['gloves', 4, '', 'Sunwing Gauntlets'],
+    ['boots', 2, '', 'Brook-stride Boots'], ['belt', 0, '', 'Rope-knot Belt'], ['ring', 3, '', 'Violet Seal'], ['amulet', 5, '', 'Heart of the Last Lantern']
+  ];
+  const fr = t => { const T = Art.TIER[t]; return `background:radial-gradient(circle at 50% 40%,${Art.lt(T.c, .35)},${T.c} 55%,${Art.dk(T.c, .45)})`; };
+  const src = (s, t, cl) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Art.icon(s, t, cl || 'warrior'));
+  $('gear').innerHTML = items.map(([s, t, cl, n]) => `<div class="slot"><div class="fr" style="${fr(t)}"><img alt="${n}" src="${src(s, t, cl)}"></div><b>${n}</b><span>${Art.TIER[t].n} ${s}</span></div>`).join('');
+  $('ladder').innerHTML = Art.TIER.map((T, t) => `<div class="slot"><div class="fr" style="${fr(t)}"><img alt="${T.n} helmet" src="${src('helmet', t)}"></div><span>${T.n}</span></div>`).join('');
+}
+async function scene() {
+  const cv = $('scene'), W = 800, Hh = 420, c = fit(cv, W, Hh);
+  const bg = Art.bgWoods();
+  const layers = await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.6, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r }))));
+  const hero = new Rig.Actor(await Rig.load(Art.hero('warrior', wt), 2), Art.anims.hero('warrior'));
+  const monKeys = ['snapjaw', 'gobbin', 'boar', 'bogblob', 'duskwing'];
+  const mons = {};
+  for (const k of monKeys) mons[k] = await Rig.load(Art.monsters[k](), 2);
+  const st = { x: 0, phase: 'walk', t: 0, mi: 0, nums: [], slash: 0 };
+  hero.play('walk');
+  let mon = null;
+  const G = bg.ground;
+  hero.onHit = () => { if (!mon) return; mon.a.flash = 1; mon.hp--; st.slash = .25; numPop(st.nums, mon.x - 10, G - 110, (120 + Math.random() * 80 | 0) + '', '#fff'); if (mon.hp <= 0) mon.a.play('death', null); else mon.a.play('hit'); };
+  const scene = { draw(dt) {
+    st.t += dt;
+    if (st.phase === 'walk') {
+      st.x += dt * 110;
+      if (st.t > 2.4) { st.phase = 'meet'; st.t = 0; const k = monKeys[st.mi++ % monKeys.length]; mon = { k, x: W + 80, hp: 3, a: new Rig.Actor(mons[k], Art.anims[k]()) }; hero.play('idle'); }
+    } else if (st.phase === 'meet') {
+      mon.x += (500 - mon.x) * Math.min(1, dt * 4);
+      if (st.t > .9) { st.phase = 'fight'; st.t = 0; st.turn = 0; }
+    } else if (st.phase === 'fight') {
+      if (st.t > .9) {
+        st.t = 0;
+        if (mon.hp <= 0) { st.phase = 'walk'; mon = null; hero.play('walk'); }
+        else if (st.turn++ % 2 === 0) hero.play('attack');
+        else { mon.a.play('attack'); mon.a.onHit = () => { hero.flash = 1; hero.play('hit'); numPop(st.nums, 250, G - 130, '-' + (20 + Math.random() * 30 | 0), '#ff6a6a'); }; }
+      }
+    }
+    if (st.phase === 'walk' && hero.name !== 'walk') hero.play('walk');
+    if (st.phase !== 'walk' && hero.name === 'walk') hero.play('idle');
+    c.clearRect(0, 0, W, Hh);
+    for (const l of layers) {
+      const off = -((st.x * l.sp) % bg.W);
+      for (let x = off; x < W; x += bg.W) c.drawImage(l.img.cv, x, 0, bg.W + .5, bg.H);
+      if (l.sp === 1) {
+        Rig.shadow(c, 240, G, 38);
+        Rig.draw(c, hero.rig, hero.pose(), 240, G, .9, { flash: hero.flash });
+        if (mon) { Rig.shadow(c, mon.x, G, mon.a.rig.fly ? 26 : 36, mon.a.rig.fly ? .14 : .22); Rig.draw(c, mon.a.rig, mon.a.pose(), mon.x, G, 1, { flash: mon.a.flash }); }
+        if (st.slash > 0) { st.slash -= dt; spriteDraw(c, 'slash', 320, G - 90, 0, 1.1, Math.max(0, st.slash / .25)); }
+      }
+    }
+    drawNums(c, st.nums, dt);
+  }, tick(dt) { hero.update(dt); if (mon) mon.a.update(dt); } };
+  cards.push({ draw: scene.draw, tick: scene.tick, actor: { update() { } } });
+}
+(async () => {
+  await document.fonts.ready.catch(() => { });
+  for (const k in fxArt) fx[k] = await Rig.bake(fxArt[k], 2.4);
+  $('wt').innerHTML = Art.TIER.map((T, i) => `<option value="${i}"${i === wt ? ' selected' : ''}>${T.n}</option>`).join('');
+  await heroCard('warrior', 'Warrior', 'Plumed sallet, shield on the back, sword hand forward.');
+  await heroCard('archer', 'Archer', 'Leaf hood with a feather, quiver, recurve bow.');
+  await heroCard('mage', 'Mage', 'Floppy star hat, spectacles, crystal staff.');
+  await monCard('snapjaw', 'Snapjaw', 'Walking flytrap. Lunges and chomps.');
+  await monCard('bogblob', 'Bogblob', 'Jelly with a lily-pad hat. Belly flops.');
+  await monCard('boar', 'Thornback', 'Bramble-backed boar. Charges.');
+  await monCard('gobbin', 'Pot Gobbin', 'Goblin cook with a ladle and a pot lid.');
+  await monCard('duskwing', 'Duskwing', 'Fluffy moth. Swoops from the air.');
+  await bossCard();
+  gear();
+  await scene();
+  $('wt').onchange = async e => { wt = +e.target.value; for (const cd of cards) if (cd.build) await cd.build(); };
+  $('load').remove();
+  let last = performance.now();
+  const loop = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    for (const cd of cards) { cd.actor.update(dt); cd.tick && cd.tick(dt); cd.draw(dt); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})().catch(e => { $('load').textContent = 'Error: ' + e.message; console.error(e); });
+}
+</script>
+</body>
+</html>

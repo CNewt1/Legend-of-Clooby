@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zone 4 preview</title>
+<style>
+body{margin:0;background:#21182f;color:#fff3dc;font:14px Nunito,system-ui,sans-serif;padding:10px}
+canvas{display:block;background:#8fd0f0;margin:6px 0;border:3px solid #2b1d2f}
+h2{margin:8px 0 2px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<h2>Game scale</h2>
+<canvas id="game" width="800" height="600" style="width:800px;height:600px"></canvas>
+<h2>Monsters: idle, attack at hit, hit, extra</h2>
+<canvas id="mons" width="1200" height="900"></canvas>
+<h2>Rimeclaw</h2>
+<canvas id="boss" width="1400" height="760"></canvas>
+<h2>FX</h2>
+<canvas id="fx" width="1000" height="300"></canvas>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../zone4.js"></script>
+<script>
+const q = new URLSearchParams(location.search), T = +(q.get('t') || 0), SCROLL = +(q.get('s') || 0);
+const Z = ArtZ4;
+(async () => {
+  const bgd = Z.bg();
+  const layers = await Promise.all(bgd.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bgd.W, bgd.H]).then(r => ({ ...l, img: r }))));
+  const rigs = {};
+  for (const [k, f] of Object.entries(Z.monsters)) rigs[k] = await Rig.load(f(), 1.6);
+  rigs.rimeclaw = await Rig.load(Z.bosses.rimeclaw(), 1.4);
+  const hero = await Rig.load(Art.hero('warrior', 2), 1.6);
+  const fxi = {};
+  for (const k in Z.fx) fxi[k] = await Rig.bake(Z.fx[k], 2);
+  const act = (k, an, t) => { const a = new Rig.Actor(rigs[k], Z.anims[k]()); a.play(an); a.update(t); return a; };
+  const spr = (ctx, k, x, y, s = 1, al = 1) => { const im = fxi[k]; ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(im.cv, im.b[0], im.b[1], im.b[2], im.b[3]); ctx.restore(); };
+
+  const g = $ => document.getElementById($).getContext('2d');
+  const gc = g('game'); gc.scale(2, 2);
+  const W = 400, H = 300, BS = 300 / 420, GY = 384 * BS;
+  const drawBg = (from, to) => { for (let i = from; i < to; i++) { const l = layers[i], w = bgd.W * BS, off = -((SCROLL * l.sp) % w); for (let x = off; x < W; x += w) gc.drawImage(l.img.cv, x, 0, w + .5, bgd.H * BS); } };
+  drawBg(0, 4);
+  Rig.shadow(gc, 90, GY, 24); Rig.draw(gc, hero, new Rig.Actor(hero, Art.anims.hero('warrior')).pose(), 90, GY, .55);
+  if (q.get('boss')) {
+    const b = act('rimeclaw', q.get('boss'), T); Rig.shadow(gc, 280, GY, 70, .25); Rig.draw(gc, rigs.rimeclaw, b.pose(), 280, GY, .62);
+    if (q.get('armor')) spr(gc, 'iceArmor', 280, GY - 90, .55);
+    if (q.get('breath')) spr(gc, 'frostBreath', 250, GY - 110, .6);
+    if (q.get('frozen')) spr(gc, 'frozen', 90, GY, .6);
+  } else {
+    const set = (q.get('set') || 'snowpup,frostimp,yetling').split(',');
+    set.forEach((k, i) => { const x = 200 + i * 58, a = act(k, 'idle', T + i * .3); Rig.shadow(gc, x, GY, rigs[k].fly ? 16 : 22, rigs[k].fly ? .14 : .22); Rig.draw(gc, rigs[k], a.pose(), x, GY, .62); });
+    spr(gc, 'iceShard', 150, GY - 50, .6);
+  }
+  drawBg(4, 5);
+
+  const mc = g('mons'); mc.fillStyle = '#9fc4e8'; mc.fillRect(0, 0, 1200, 900);
+  const keys = Object.keys(Z.monsters);
+  keys.forEach((k, r) => {
+    const an = Z.anims[k](), extra = an.cast ? 'cast' : null;
+    [['idle', T], ['attack', an.attack.hit], ['hit', .07], [extra || 'death', extra ? .4 : .5]].forEach(([n, t], c) => {
+      const a = act(k, n, t), x = 140 + c * 280, y = 160 + r * 170;
+      Rig.shadow(mc, x, y, 30); Rig.draw(mc, rigs[k], a.pose(), x, y, 1);
+      mc.fillStyle = '#21182f'; mc.fillText(k + ' ' + n, x - 60, y + 14);
+    });
+  });
+  const bc = g('boss'); bc.fillStyle = '#9fc4e8'; bc.fillRect(0, 0, 1400, 760);
+  [['idle', T], ['enter', +(q.get('et') || 1.2)], ['swipe', .3], ['swipe', .5], ['breath', 1.1], ['roar', .6], ['hit', .08], ['death', 1.4]].forEach(([n, t], i) => {
+    const a = act('rimeclaw', n, t), x = 180 + (i % 4) * 340, y = 340 + Math.floor(i / 4) * 380;
+    Rig.shadow(bc, x, y, 80); Rig.draw(bc, rigs.rimeclaw, a.pose(), x, y, .95);
+    bc.fillStyle = '#21182f'; bc.fillText(n + ' @' + t, x - 40, y + 16);
+  });
+  const fc = g('fx'); fc.fillStyle = '#5a7ab0'; fc.fillRect(0, 0, 1000, 300);
+  spr(fc, 'iceShard', 60, 150, 2); spr(fc, 'iceArmor', 300, 150, 1); spr(fc, 'frostBreath', 700, 150, 1); spr(fc, 'frozen', 880, 250, 1.6);
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>

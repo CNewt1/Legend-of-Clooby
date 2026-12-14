@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Legend of Clooby admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#21182f;--panel:#3a2c55;--panel2:#4a3870;--ink:#fff3dc;--mute:#cbb8e6;--gold:#ffc94a;--line:#2b1d2f;--chg:#7dff7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif}
+body{background:radial-gradient(circle at 50% 0,#3d2a5c,#21182f 60%) fixed}
+h1,h2,h3{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;letter-spacing:.3px;margin:0}
+h1{font-size:26px}
+h2{font-size:21px}
+h3{font-size:17px;margin:14px 0 6px;color:var(--gold)}
+button,a.btn,label.btn{font:900 14px Nunito,sans-serif;color:var(--line);background:var(--gold);border:3px solid var(--line);border-radius:12px;padding:6px 12px;min-height:40px;cursor:pointer;box-shadow:0 3px 0 var(--line);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.alt,a.btn.alt{background:#5a4a7a;color:var(--ink)}
+button.bad{background:#ff7a8a}
+button:disabled{background:#6a5a8a;color:#b8a8d0;cursor:default;transform:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select,textarea{font:800 14px Nunito,sans-serif;background:#241a36;color:var(--ink);border:2px solid #5a4a7a;border-radius:8px;padding:5px 7px}
+input[type=number]{width:84px}
+input.chg{border-color:var(--chg);background:#1d3324}
+textarea{width:100%;min-height:90px;font:600 12px ui-monospace,monospace}
+header{position:sticky;top:0;z-index:5;background:#2a1f3dee;backdrop-filter:blur(6px);border-bottom:3px solid var(--line);padding:10px 14px}
+.hd{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.hd .grow{flex:1}
+#count{color:var(--mute);font-weight:800}
+#count b{color:var(--chg)}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 60px;display:grid;grid-template-columns:200px 1fr;gap:16px}
+nav{position:sticky;top:78px;align-self:start;display:flex;flex-direction:column;gap:4px}
+nav a{color:var(--mute);text-decoration:none;font-weight:800;padding:6px 10px;border-radius:8px}
+nav a:hover{background:var(--panel);color:var(--ink)}
+nav a em{font-style:normal;color:var(--chg);font-size:12px;margin-left:4px}
+section{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;scroll-margin-top:84px}
+section>.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.note{color:var(--mute);font-size:13px;margin:4px 0 8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px}
+.f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #5a4a7a}
+.f>span{font-weight:800;font-size:13.5px}
+.f>span small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.f>div{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.rs{background:none;border:0;box-shadow:none;color:var(--chg);min-height:0;padding:2px 4px;font-size:16px;visibility:hidden}
+.rs.on{visibility:visible}
+.tw{overflow-x:auto;margin:4px 0 10px}
+table{border-collapse:collapse;font-size:13px}
+th,td{padding:4px 6px;text-align:left;border-bottom:1px solid #4d3d6d;vertical-align:middle}
+th{color:var(--mute);font-weight:800;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+td.n{font-weight:900;white-space:nowrap}
+td.n small{display:block;color:var(--mute);font-weight:600}
+td.d{color:var(--mute);font-size:12px;min-width:260px;max-width:420px}
+td input[type=number]{width:72px}
+.r0{color:#d8d0c0}.r1{color:#7dff7a}.r2{color:#5ab8ff}.r3{color:#c77dff}.r4{color:#ffb02e}.r5{color:#ff5a7a}
+.glance th,.glance td{text-align:right}
+.glance td:first-child,.glance th:first-child{text-align:left}
+#q{width:220px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.sv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+.gs{background:var(--panel2);border-radius:10px;padding:8px}
+.gs b{display:block}
+.gs .it{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:var(--line);font-weight:900;padding:8px 16px;border-radius:12px;border:3px solid var(--line);opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.hide{display:none!important}
+@media (max-width:760px){header{position:static;padding:8px 10px}h1{font-size:21px}.hd .grow{display:none}#q{flex:1 1 140px;width:auto}.wrap{grid-template-columns:1fr;padding:10px 8px 60px}nav{position:static;flex-direction:row;flex-wrap:wrap}nav a{background:var(--panel);font-size:13px;padding:4px 8px}section{padding:10px;scroll-margin-top:8px}.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<h1>Legend of Clooby admin</h1>
+<span id="count"></span>
+<span class="grow"></span>
+<input id="q" type="search" placeholder="Find a setting" aria-label="Find a setting">
+<a class="btn alt" href="index.html">Back to game</a>
+</div></header>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="skilldata.js"></script>
+<script src="game.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'clooby.save.v1', TKEY = 'clooby.tune.v1', AKEY = 'clooby.admin.rev';
+for (const k of ['save.v1', 'tune.v1']) if (localStorage.getItem('lanternkin.' + k) && !localStorage.getItem('clooby.' + k)) localStorage.setItem('clooby.' + k, localStorage.getItem('lanternkin.' + k));
+const D = Core.DEFAULTS, T = Core.TUNABLE, SD = Core.SD, K = Core.K, fmt = Core.fmt, RN = Core.RNAME;
+let over = {};
+try { over = JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch (e) { over = {}; }
+Core.tune(over);
+over = { ...Core.tuned };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const num = v => +(+v).toFixed(6);
+let tt;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600); };
+const get = p => p.split('.').reduce((o, k) => o == null ? o : o[k], T);
+
+const KF = [
+  ['econ', 'Economy and rewards', 'How fast gold, XP and gear chests come in.', [
+    ['goldBase', 'Gold per kill at stage 1'], ['goldGrow', 'Gold growth per stage', 'Multiplier, 1.21 means +21% each stage'], ['killGoldSpread', 'Gold roll spread', '% either side of the average'],
+    ['xpBase', 'XP per kill at stage 1'], ['xpGrow', 'XP growth per stage'], ['chestDrop', 'Gear chest drop chance', '% per kill'],
+    ['startChests', 'Gear chests for a new hero'], ['sellGold', 'Sell value: gold', 'Times stage gold'], ['sellGoldRarity', 'Sell gold bonus per rarity step'],
+    ['sellXp', 'Sell value: XP', 'Times stage XP'], ['sellXpRarity', 'Sell XP bonus per rarity step'], ['dupeGold', 'Max-level skill copy gold', 'Times stage gold, scaled by rarity']]],
+  ['mons', 'Monsters and difficulty', 'Monster strength by stage and the wall. Per-monster multipliers are in the table below.', [
+    ['monHp', 'Monster HP at stage 1'], ['monHpGrow', 'Monster HP growth per stage'], ['monAtk', 'Monster ATK at stage 1'], ['monAtkGrow', 'Monster ATK growth per stage'], ['lateStage', 'Late game starts after stage', 'Growth below replaces the two above from here'], ['lateHpGrow', 'Late monster HP growth per stage'], ['lateAtkGrow', 'Late monster ATK growth per stage'], ['lateWallKeep', 'Late zones: wall kept from the last zone', 'Lower lets each late zone start easier'],
+    ['earlyHp', 'Extra HP multiplier', 'Eases in over the stages below'], ['earlyAtk', 'Extra ATK multiplier'], ['earlyStages', 'Stages to ease the extra in'],
+    ['wallStage', 'Wall starts after stage', 'Zones 1 and 2'], ['wallGrow', 'Wall growth per stage', 'Stacks on top of normal growth'], ['wallFrom', 'Zone 3+: wall starts after stage in zone', 'Counted from the zone\'s first stage'], ['wallKeep', 'Zone 3+: wall carried over', 'Fraction of the previous chapter\'s wall each new zone starts with'], ['wallAtkExp', 'Wall effect on ATK', '0 none, 0.5 half, 1 full'],
+    ['monAtkEvery', 'Seconds between monster attacks', 'Divided by each monster\'s speed'], ['waves', 'Waves before the boss'], ['waveHeal', 'Hero heal after a wave', '% of max HP'],
+    ['armorDr', 'Armored monsters: damage blocked', '%'], ['splitHp', 'Splitters: each half\'s HP', '% of the parent'], ['healEvery', 'Healers: seconds between heals'], ['healPct', 'Healers: heal size', '% of the target\'s max HP'],
+    ['shieldEvery', 'Shielders: seconds between shields'], ['shieldPct', 'Shielders: shield size', '% of the target\'s max HP'], ['shotTime', 'Ranged monsters: shot travel time', 'Seconds']]],
+  ['hero', 'Hero and levels', 'Base stats, levelling and unlocks.', [
+    ['heroAtk', 'Base ATK at level 1'], ['heroHp', 'Base HP at level 1'], ['heroGrow', 'Stat growth per level'], ['heroCrit', 'Base crit chance', '%'], ['heroCritDmg', 'Base crit damage', '%'],
+    ['heroReach', 'Attack reach', 'Pixels in front of the hero'], ['xpNeedBase', 'XP to reach level 2'], ['xpNeedGrow', 'XP needed growth per level'],
+    ['classLv', 'Class pick level'], ['advStage', 'Advanced class after beating stage'], ['talPerLv', 'Talent points per level'], ['flex1Lv', 'Flex slot 1 opens at level'], ['flex3Stage', 'Flex slot 3 opens after stage'],
+    ['cpOff', 'Combat power: offense weight'], ['cpDef', 'Combat power: defense weight']]],
+  ['gear', 'Gear and chests', 'Item power, the gear chest and its rarity odds.', [
+    ['itemAtk', 'ATK items at item level 1', 'Weapon, gloves, ring, amulet before slot multiplier'], ['itemHp', 'HP items at item level 1'], ['itemGrow', 'Item power growth per level'],
+    ['itemSpread', 'Main stat roll spread', '% either side'], ['subRarity', 'Secondary stat boost per rarity', '%'], ['ilvlDrop', 'Chance an item is one level lower', '%'],
+    ['chestCost', 'Chest upgrade cost at level 1'], ['chestCostGrow', 'Chest upgrade cost growth'], ['chestMax', 'Chest max level'], ['autoOpenEvery', 'Auto-open interval', 'Seconds']]],
+  ['boss', 'Bosses', 'Elites close every normal stage, chapter bosses every 10th.', [
+    ['eliteHp', 'Elite HP', 'Times a normal monster'], ['eliteAtk', 'Elite ATK'], ['eliteTime', 'Elite timer', 'Seconds'],
+    ['bossAtk', 'Chapter boss ATK', 'Times stage monster ATK'], ['bossTime', 'Chapter boss timer', 'Seconds'], ['enrageTime', 'Enrage when timer below', 'Seconds'], ['enrageSpeed', 'Enrage speed'],
+    ['addsHp', 'Boss adds HP'], ['addsAtk', 'Boss adds ATK'], ['bossGold', 'Chapter boss gold', 'Times stage gold'], ['eliteGold', 'Elite gold'],
+    ['bossXp', 'Chapter boss XP', 'Times stage XP'], ['eliteXp', 'Elite XP'], ['bossChests', 'Chapter boss gear chests'], ['eliteChests', 'Elite gear chests'],
+    ['bossSChests', 'Chapter boss skill chests'], ['eliteSChests', 'Elite skill chests']]],
+  ['combat', 'Combat rules', 'Odds and ends of how hits resolve.', [
+    ['stunProc', 'Stun from gear', 'Seconds'], ['bossStunMult', 'Chapter boss stun length', 'Times normal, skills only'], ['counterDmg', 'Counterattack damage', '% ATK'], ['shieldBreakMult', 'Ironbreaker damage to shields', 'Multiplier']]],
+  ['sksys', 'Skill system', 'Mana, levels, skill chests, summons and buff timers. Per-skill numbers are in the Skills section.', [
+    ['mana', 'Mana bar size'], ['maxLv', 'Skill max level'], ['skBase', 'Skill power per equipped skill', '% added to ATK'], ['skRarity', 'Skill power per rarity step', '%'], ['skLevel', 'Skill power per skill level', '%'],
+    ['cdStart', 'Cooldown left when a skill is equipped', '% of the full cooldown'], ['sChestStart', 'Skill chests for a new hero'], ['sChestCost', 'Skill chest price', 'Times stage gold'], ['sChestGrow', 'Skill chest price growth per purchase'],
+    ['sChestUp', 'Skill chest upgrade cost at level 1'], ['sChestUpGrow', 'Skill chest upgrade growth'], ['sChestMax', 'Skill chest max level'],
+    ['sumEvery', 'Summon attack interval', 'Seconds'], ['golemEvery', 'Golem attack interval'], ['golemBlock', 'Golem block chance', '%'],
+    ['wardTime', 'Ward duration'], ['roarTime', 'War Roar duration'], ['hawkTime', 'Hawk Eye duration'], ['mothsTime', 'Moth heal duration'], ['moonTime', 'Moonwell heal duration'], ['runeDrop', 'Rune drop chance', '% per skill chest opened']]],
+  ['pets', 'Pets', 'Eggs, hatching and pet attacks. Per-pet numbers are in the Pet table.', [
+    ['petStage', 'Pets open after beating stage'], ['pet2Stage', 'Second pet slot opens after stage'], ['petMaxLv', 'Pet max level'], ['eggCost', 'Egg price', 'Times stage gold'], ['eggGrow', 'Egg price growth per purchase'],
+    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks']]],
+  ['tower', 'Lantern Tower', 'One foe per floor. A floor plays like a stage further along than your floor number.', [
+    ['towerStage', 'Tower opens after beating stage'], ['towerMax', 'Floors'], ['towerBase', 'Floor strength offset'], ['towerStep', 'Stages per floor', 'A floor plays like stage offset + floor × this'], ['towerHp', 'Tower foe HP multiplier'],
+    ['towerTime', 'Floor timer', 'Seconds'], ['towerBossTime', 'Boss floor timer', 'Seconds'], ['towerBonus', 'ATK and HP per floor cleared', '%'], ['towerGold', 'Floor gold', 'Times stage gold, doubled on boss floors'],
+    ['towerSChests', 'Skill chests per floor', 'Doubled on boss floors'], ['towerEggs', 'Eggs per boss floor']]],
+  ['off', 'Offline rewards', 'What you get when you come back.', [
+    ['offHours', 'Offline cap', 'Hours'], ['offRate', 'Offline efficiency', '% of online kill rate'], ['offChestRate', 'Offline chest rate', '% of online drop rate'], ['offChestCap', 'Offline chest cap'], ['offMin', 'Minimum time away', 'Seconds']]]
+];
+
+const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];
+
+function field(p, label, help) {
+  const v = get(p), ch = p in over;
+  return `<label class="f" data-s="${esc((label + ' ' + (help || '') + ' ' + p).toLowerCase())}"><span>${esc(label)}${help ? `<small>${esc(help)}</small>` : ''}</span><div><input type="number" step="any" data-p="${p}" value="${num(v)}" class="${ch ? 'chg' : ''}" title="Default ${num(D[p])}"><button type="button" class="rs${ch ? ' on' : ''}" data-r="${p}" aria-label="Reset to default" title="Reset to ${num(D[p])}">↺</button></div></label>`;
+}
+const cell = p => p in D ? `<input type="number" step="any" data-p="${p}" value="${num(get(p))}" class="${p in over ? 'chg' : ''}" title="Default ${num(D[p])}" aria-label="${esc(p)}">` : '<span style="color:#6a5a8a">–</span>';
+function table(rows, cols, opts = {}) {
+  return `<div class="tw"><table><thead><tr><th>${opts.first || ''}</th>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}${opts.extra ? `<th>${opts.extra}</th>` : ''}</tr></thead><tbody>${rows.map(r => `<tr data-s="${esc((r.s || r.n).toLowerCase())}"><td class="n">${r.n}</td>${cols.map(c => `<td>${cell(r.p + '.' + c[0])}</td>`).join('')}${opts.extra ? `<td class="d" data-x="${r.x || ''}">${r.d || ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+}
+const sec = (id, title, note, body, btns = '') => `<section id="s-${id}"><div class="top"><h2>${title}</h2><div class="row">${btns}<button type="button" class="alt" data-rsec="${id}">Reset section</button></div></div>${note ? `<p class="note">${note}</p>` : ''}${body}</section>`;
+
+function build() {
+  let h = '';
+  for (const [id, title, note, list] of KF) {
+    let body = `<div class="fields">${list.map(([k, l, hl]) => field('K.' + k, l, hl)).join('')}</div>`;
+    if (id === 'mons') body += `<h3>At a glance</h3><div class="tw" id="glance"></div>`;
+    h += sec(id, title, note, body);
+  }
+  const rcols = RN.map((n, i) => [i, n]);
+  h += sec('tables', 'Gear tables', 'Rarity power, secondary stat rolls, stat caps and chest odds. Chest odds slide from the level 1 row to the max level row.',
+    `<h3>Rarity power multiplier</h3>${table([{ n: 'Main stat ×', p: 'RMULT' }].map(r => ({ ...r, p: 'RMULT' })), rcols)}
+    <h3>Main stat by slot</h3>${table(Core.SLOTS.map(sl => ({ n: `${sl}<small>${T.MAIN[sl][0].toUpperCase()}</small>`, s: sl, p: 'MAIN.' + sl })), [[1, 'Share of base']])}
+    <h3>Secondary stats</h3><p class="note">Rolled between min and max, then boosted per rarity step. Higher rarities roll more secondaries (one per step).</p>${table(Object.keys(T.SUBS).map(k => ({ n: T.SUBS[k][2], s: k, p: 'SUBS.' + k })), [[0, 'Min'], [1, 'Max']])}
+    <h3>Stat caps</h3>${table([{ n: 'Cap', p: 'CAP' }], Object.keys(T.CAP).map(k => [k, k]))}
+    <h3>Gear chest rarity odds (weights)</h3>${table([{ n: 'Chest level 1', p: 'ODDS.start' }, { n: 'Chest max level', p: 'ODDS.end' }], rcols)}
+    <h3>Skill chest rarity odds (weights)</h3><p class="note">If the skill chest max level is above ${T.SCHEST.length}, each extra level keeps the step between the last two rows going.</p>${table(T.SCHEST.map((_, i) => ({ n: 'Skill chest level ' + (i + 1), p: 'SCHEST.' + i })), rcols)}
+    <h3>Skill copies to level up</h3>${table([{ n: 'Copies', p: 'COPIES' }], T.COPIES.map((_, i) => [i, `Lv ${i + 1}→${i + 2}`]))}`);
+  h += sec('mtab', 'Monster table', 'Multipliers on the stage curve. Hit is the wind-up before the blow lands, in seconds.',
+    table(Object.keys(T.MON).map(k => ({ n: T.MON[k].n + (T.MON[k].b ? `<small>${T.MON[k].b}</small>` : ''), s: k + ' ' + (T.MON[k].b || ''), p: 'MON.' + k })), [['hp', 'HP ×'], ['atk', 'ATK ×'], ['spd', 'Speed ×'], ['hit', 'Wind-up (s)']]));
+  const bf = [['hpM', 'HP × stage monster'], ['enter', 'Entrance (s)'], ['basic.1', 'Basic: wind-up (s)'], ['basic.2', 'Basic: every (s)'], ['basic.3', 'Basic: damage ×'], ['big.1', 'Big: wind-up (s)'], ['big.2', 'Big: every (s)'], ['big.3', 'Big: damage ×'], ['big.4', 'Big: warning (s)'], ['shieldAt', 'Shield at HP fraction'], ['shieldPct', 'Shield size (fraction of HP)'], ['shell.0', 'Shell: every (s)'], ['shell.1', 'Shell: lasts (s)'], ['shell.2', 'Shell: damage blocked (fraction)'], ['dot.0', 'Spores: every (s)'], ['dot.2', 'Spores: wind-up (s)'], ['dot.3', 'Spores: last (s)'], ['dot.4', 'Spores: total damage ×'], ['rain.0', 'Fire rain: every (s)'], ['rain.2', 'Fire rain: wind-up (s)'], ['rain.3', 'Fire rain: rocks'], ['rain.4', 'Fire rain: damage × per rock'], ['freeze', 'Big hit freezes hero (s)'], ['addsAt', 'Adds at HP fraction'], ['enrageAt', 'Enrage at HP fraction']];
+  const bk = Object.keys(T.BOSS);
+  h += sec('btab', 'Boss mechanics', 'Chapter boss patterns. HP fractions run from 1 (full) to 0.',
+    `<div class="tw"><table><thead><tr><th></th>${bk.map(b => `<th>${esc(Core.ZONES.find(z => z.boss === b).bossName)}</th>`).join('')}</tr></thead><tbody>${bf.map(([f, l]) => `<tr data-s="${esc(l.toLowerCase())}"><td class="n">${esc(l)}</td>${bk.map(b => `<td>${cell('BOSS.' + b + '.' + f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+  h += sec('ptab', 'Pet table', 'Rarity is 1 (common) to 5 (mythic). Attack is % ATK per pet hit, and Growth is what each level adds. Passive bonuses use the same keys as talents.',
+    table(Object.keys(T.PETS).map(k => ({ n: T.PETS[k].n, s: k, p: 'PETS.' + k, x: 'pe:' + k })), [['r', 'Rarity'], ['atk', 'Attack %'], ['atkG', 'Attack growth'], ...[...new Set(Object.values(T.PETS).flatMap(P => Object.keys(P.k)))].flatMap(k => [['k.' + k, k], ['kG.' + k, k + ' growth']])], { extra: 'Level 1 text' }) +
+    `<h3>Egg rarity odds (weights)</h3>${table([{ n: 'Egg', p: 'EGGODDS' }], [1, 2, 3, 4, 5].map(i => [i, RN[i - 1]]))}`);
+  h += sec('train', 'Training', 'Gold upgrades on the Train tab. Cost is base × growth ^ level.',
+    table(Object.keys(T.TRAIN).map(k => ({ n: T.TRAIN[k].n, s: k, p: 'TRAIN.' + k, x: 'tr:' + k })), [['v', 'Bonus per level'], ['base', 'Base cost'], ['gr', 'Cost growth'], ['max', 'Max level']], { extra: 'Shows as' }));
+  h += sec('cls', 'Classes', 'Stat multipliers each class applies. Attack speed is a flat % bonus.',
+    table(Object.keys(T.CLASS).map(k => ({ n: T.CLASS[k].n, s: k, p: 'CLASS.' + k, x: 'cl:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %']], { extra: 'Shows as' }) +
+    `<h3>Advanced classes</h3><p class="note">Picked after beating the stage set under Hero and levels. Multipliers stack on the base class. Bonuses are flat % added to the matching stat.</p>${table(Object.keys(T.ADV).map(k => ({ n: `${T.ADV[k].n}<small>from ${T.CLASS[T.ADV[k].of].n}</small>`, s: k + ' ' + T.ADV[k].of, p: 'ADV.' + k, x: 'ad:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %'], ...[...new Set(Object.values(T.ADV).flatMap(a => Object.keys(a.k)))].map(k => ['k.' + k, k])], { extra: 'Shows as' })}`);
+  let tb = `<h3>Points spent to open each tier</h3>${table([{ n: 'Points', p: 'TIERNEED' }], Core.TIERNEED.map((_, i) => [i, i === 3 ? 'Capstone' : 'Tier ' + (i + 1)]))}`;
+  for (const c of Object.keys(T.TAL)) {
+    const ks = [...new Set(T.TAL[c].flatMap(t => Object.keys(t.k)))];
+    tb += `<h3>${(T.CLASS[c] || T.ADV[c]).n}${T.ADV[c] ? ' branch' : ''}</h3>${table(T.TAL[c].map((t, i) => ({ n: t.n, s: t.n + ' ' + c, p: `TAL.${c}.${i}`, x: `ta:${c}:${i}` })), [['t', 'Tier (0-3)'], ['max', 'Max rank'], ...ks.map(k => ['k.' + k, k])], { extra: 'Per rank' })}`;
+  }
+  h += sec('tal', 'Talents', 'Bonus per rank for each node. Tier is 0 to 3, where 3 is the capstone.', tb);
+  const sk = SD.LIST.map(x => ({ n: `<span class="r${x.r}">${esc(x.n)}</span><small>${x.cls === 'any' ? 'Shared' : x.adv ? T.ADV[x.adv].n : x.cls[0].toUpperCase() + x.cls.slice(1)} ${x.cat}</small>`, s: `${x.n} ${x.cls} ${x.adv || ''} ${x.cat} ${x.id}`, p: 'SKILLS.' + x.id, x: 'sk:' + x.id }));
+  h += sec('skills', 'Skills', 'Rarity is 0 (common) to 5 (mythic). Mana: gained per hit for Basics, cost for Cores. Value 1 and 2 are the numbers in the description, and Growth is what each skill level adds. Utility, Summon and Ultimate skills use the cooldown. Summon lifetimes are under Skill system.',
+    table(sk, [['r', 'Rarity'], ['m', 'Mana'], ['cd', 'Cooldown'], ['v.0', 'Value 1'], ['g.0', 'Growth 1'], ['v.1', 'Value 2'], ['g.1', 'Growth 2']], { extra: 'Level 1 text' }) +
+    `<h3>Summon lifetimes</h3>${table([{ n: 'Seconds', p: 'SUMT' }], Object.keys(T.SUMT).map(k => [k, SD.byId[k].n]))}`);
+  h += `<section id="s-save"></section>`;
+  h += sec('io', 'Import and export', 'Settings are saved in this browser as you type and apply to the game the next time it loads (or right away if it is open in another tab). Copy the code to send the settings to someone, or to keep a preset.',
+    `<div class="row"><button type="button" id="cexp">Copy settings code</button><button type="button" class="alt" id="cimp">Load settings code</button><button type="button" class="bad" id="call">Reset every setting</button></div><textarea id="ccode" placeholder="Settings code appears here, or paste one to load" aria-label="Settings code"></textarea>`);
+  $('main').innerHTML = h;
+  $('nav').innerHTML = SECS.map(([id, t]) => `<a href="#s-${id}" data-n="${id}">${t}<em></em></a>`).join('');
+  saveEd();
+  refresh();
+}
+
+function sectionOf(p) {
+  if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
+  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  return m[p.split('.')[0]];
+}
+
+function refresh() {
+  const n = Object.keys(over).length;
+  $('count').innerHTML = n ? `<b>${n}</b> setting${n === 1 ? '' : 's'} changed from default` : 'All settings at default';
+  const per = {};
+  for (const p in over) { const s = sectionOf(p); if (s) per[s] = (per[s] || 0) + 1; }
+  document.querySelectorAll('#nav a').forEach(a => a.querySelector('em').textContent = per[a.dataset.n] ? per[a.dataset.n] : '');
+  document.querySelectorAll('[data-x]').forEach(td => {
+    const [t, a, b] = td.dataset.x.split(':');
+    try {
+      if (t === 'sk') td.textContent = SD.desc(SD.byId[a], 1);
+      else if (t === 'pe') td.textContent = Core.petDesc(a, 1);
+      else if (t === 'tr') td.textContent = Core.trainDesc(a);
+      else if (t === 'cl') td.textContent = a === 'novice' ? 'Starting class' : Core.classDesc(a);
+      else if (t === 'ad') td.textContent = Core.advDesc(a);
+      else if (t === 'ta') td.textContent = Core.talDesc(T.TAL[a][+b]);
+    } catch (e) { td.textContent = ''; }
+  });
+  const g = $('glance');
+  if (g) {
+    const st = [1, 5, 10, 11, 15, 18, 20], C = Core.curves;
+    const rows = [['Monster HP', C.mhp], ['Monster ATK', C.matk], ['Gold per kill', C.gold], ['XP per kill', C.xp], ['Weapon ATK (common)', s => C.itemBase('atk', s) * T.MAIN.weapon[1]], ['Armor HP (common)', s => C.itemBase('hp', s) * T.MAIN.armor[1]]];
+    g.innerHTML = `<table class="glance"><thead><tr><th>Stage</th>${st.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td>${l}</td>${st.map(s => `<td>${fmt(f(s))}</td>`).join('')}</tr>`).join('')}<tr><td>Hero XP for next level</td>${st.map(s => `<td title="At hero level ${s}">${fmt(Core.xpNeed(s))}</td>`).join('')}</tr></tbody></table><p class="note">Hero XP row uses the stage number as the hero level.</p>`;
+  }
+}
+
+function store() {
+  try { localStorage.setItem(TKEY, JSON.stringify(over)); } catch (e) { toast('Could not save settings'); }
+  Core.tune(over);
+  refresh();
+}
+function setVal(p, v) {
+  if (!(p in D)) return;
+  if (!isFinite(v) || v === D[p]) delete over[p]; else over[p] = v;
+  document.querySelectorAll(`[data-p="${p}"]`).forEach(i => { if (document.activeElement !== i) i.value = num(get(p) ?? D[p]); i.classList.toggle('chg', p in over); });
+  document.querySelectorAll(`[data-r="${p}"]`).forEach(b => b.classList.toggle('on', p in over));
+}
+$('main').addEventListener('input', e => {
+  const i = e.target.closest('[data-p]'); if (!i) return;
+  if (i.value.trim() === '' || !isFinite(+i.value)) return;
+  setVal(i.dataset.p, +i.value);
+  Core.tune(over);
+  i.classList.toggle('chg', i.dataset.p in over);
+  clearTimeout(store.t); store.t = setTimeout(store, 250);
+});
+$('main').addEventListener('change', e => { const i = e.target.closest('[data-p]'); if (!i) return; if (i.value.trim() === '' || !isFinite(+i.value)) { i.value = num(get(i.dataset.p)); } store(); });
+$('main').addEventListener('click', e => {
+  const r = e.target.closest('[data-r]');
+  if (r) { e.preventDefault(); const p = r.dataset.r; delete over[p]; Core.tune(over); setVal(p, D[p]); store(); return; }
+  const s = e.target.closest('[data-rsec]');
+  if (s) { const id = s.dataset.rsec; let n = 0; for (const p of Object.keys(over)) if (sectionOf(p) === id) { delete over[p]; n++; } Core.tune(over); for (const p in D) if (sectionOf(p) === id) setVal(p, D[p]); store(); toast(n ? `Reset ${n} setting${n === 1 ? '' : 's'}` : 'Nothing to reset'); }
+});
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim().toLowerCase();
+  document.querySelectorAll('#main [data-s]').forEach(el => el.classList.toggle('hide', !!q && !el.dataset.s.includes(q)));
+  document.querySelectorAll('#main section').forEach(sc => {
+    if (sc.id === 's-save' || sc.id === 's-io') { sc.classList.toggle('hide', !!q); return; }
+    const title = !!q && sc.querySelector('h2').textContent.toLowerCase().includes(q);
+    if (title) sc.querySelectorAll('[data-s]').forEach(el => el.classList.remove('hide'));
+    sc.querySelectorAll('.tw').forEach(tw => {
+      const rows = [...tw.querySelectorAll('tbody tr')], show = !q || title || !rows.length || rows.some(r => !r.classList.contains('hide'));
+      tw.classList.toggle('hide', !show);
+      let el = tw.previousElementSibling;
+      while (el && (el.tagName === 'P' || el.tagName === 'H3')) { el.classList.toggle('hide', !show); if (el.tagName === 'H3') break; el = el.previousElementSibling; }
+    });
+    const any = !q || title || [...sc.querySelectorAll('[data-s]')].some(el => !el.classList.contains('hide'));
+    sc.classList.toggle('hide', !any);
+  });
+});
+
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s ? Core.create(s).s : null; } catch (e) { return null; } }
+let S = null;
+function saveEd(draft) {
+  S = draft || loadSave();
+  const el = $('s-save');
+  if (!S) { el.innerHTML = `<div class="top"><h2>Save editor</h2></div><p class="note">No save in this browser yet. Play the game for a few seconds, then come back.</p><div class="row"><button type="button" id="snew">Create a new hero save</button></div>`; $('snew').onclick = () => { localStorage.setItem(KEY, JSON.stringify(Core.fresh())); saveEd(); }; return; }
+  const f = (k, l, v = S[k]) => `<label class="f" data-s="${esc(l.toLowerCase())}"><span>${l}</span><div><input type="number" step="any" data-sv="${k}" value="${v}"></div></label>`;
+  const ok = sk => (sk.cls === 'any' || sk.cls === S.cls) && (!sk.adv || sk.adv === S.adv);
+  const owned = SD.LIST.filter(x => S.sk[x.id]);
+  const opt = (cat, cur) => `<option value="">(empty)</option>` + owned.filter(x => (cat === 'flex' ? !['Basic', 'Core'].includes(x.cat) : x.cat === cat) && Core.canUse(S, x)).map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
+  const it = i => i ? `<span class="r${i.r}">${esc(i.name)}</span> · ${RN[i.r]} · item level ${i.ilvl} · ${i.main.k.toUpperCase()} ${fmt(i.main.v)}${i.subs.length ? ' · ' + i.subs.map(x => `${Core.SUBS[x.k][2]} ${x.v}`).join(', ') : ''}` : 'Empty';
+  el.innerHTML = `<div class="top"><h2>Save editor</h2><div class="row"><button type="button" class="alt" id="sreload">Reload from game</button><button type="button" id="swrite">Save to game</button></div></div>
+  <p class="note">Edits here stay on this page until you press Save to game. If the game is open in another tab it reloads with your changes.</p>
+  <h3>Hero</h3><div class="sv">${f('gold', 'Gold')}${f('lvl', 'Level')}${f('xp', 'XP into this level')}${f('stage', 'Current stage (1 to ' + Core.MAXSTAGE + ')')}${f('best', 'Best stage beaten')}${f('chests', 'Gear chests')}${f('chestLv', 'Gear chest level')}${f('sChests', 'Skill chests')}${f('sChestLv', 'Skill chest level')}${f('eggs', 'Pet eggs')}${f('tower', 'Tower floors cleared')}
+  ${f('train.atk', 'Strength level', S.train.atk)}${f('train.hp', 'Toughness level', S.train.hp)}${f('train.crit', 'Precision level', S.train.crit)}
+  <label class="f"><span>Class</span><div><select id="scls">${Object.keys(Core.CLASS).map(c => `<option value="${c}" ${c === S.cls ? 'selected' : ''}>${Core.CLASS[c].n}</option>`).join('')}</select></div></label>
+  <label class="f"><span>Advanced class</span><div><select id="sadv"><option value="">None</option>${Object.keys(Core.ADV).filter(a => Core.ADV[a].of === S.cls).map(a => `<option value="${a}" ${a === S.adv ? 'selected' : ''}>${Core.ADV[a].n}</option>`).join('')}</select></div></label>
+  <label class="f"><span>Farming (boss beat you)</span><div><input type="checkbox" id="sfarm" ${S.farm ? 'checked' : ''}></div></label></div>
+  <div class="row"><button type="button" class="alt" id="stal">Refund all talent points</button><span class="note">${Core.talSpent(S)} of ${Core.talPts(S)} talent points spent</span></div>
+  <h3>Skills</h3><p class="note">Level 0 means not owned. Only skills your class can use show up in the loadout.</p>
+  <div class="row"><button type="button" class="alt" id="sall">Own every skill</button><button type="button" class="alt" id="smax">Max every owned skill</button></div>
+  <div class="tw"><table><thead><tr><th>Skill</th><th>Level</th><th>Copies</th></tr></thead><tbody>${SD.LIST.map(x => { const o = S.sk[x.id]; return `<tr data-s="${esc((x.n + ' ' + x.cls).toLowerCase())}"><td class="n"><span class="r${x.r}">${esc(x.n)}</span><small>${x.cls === 'any' ? 'Shared' : x.cls} ${x.cat}${ok(x) ? '' : ' · other class'}</small></td><td><input type="number" min="0" max="${SD.MAXLV}" data-sk="${x.id}" value="${o ? o.lv : 0}"></td><td><input type="number" min="0" data-skc="${x.id}" value="${o ? o.c : 0}"></td></tr>`; }).join('')}</tbody></table></div>
+  <h3>Loadout</h3><div class="row"><label>Basic <select data-ld="basic">${opt('Basic', S.load.basic)}</select></label><label>Core <select data-ld="core">${opt('Core', S.load.core)}</select></label>${[0, 1, 2].map(i => `<label>Flex ${i + 1} <select data-ld="${i}">${opt('flex', S.load.flex[i])}</select></label>`).join('')}</div>
+  <h3>Gear</h3><div class="gear">${Core.SLOTS.map(sl => `<div class="gs"><b>${sl[0].toUpperCase() + sl.slice(1)}</b><div class="it">${it(S.eq[sl])}</div><div class="row"><select data-gr="${sl}" aria-label="Rarity">${RN.map((n, i) => `<option value="${i}" ${S.eq[sl] && S.eq[sl].r === i ? 'selected' : ''}>${n}</option>`).join('')}</select><input type="number" min="1" data-gl="${sl}" value="${S.eq[sl] ? S.eq[sl].ilvl : Math.max(1, S.stage)}" aria-label="Item level" title="Item level"><button type="button" data-gg="${sl}">Make</button><button type="button" class="alt" data-gc="${sl}">Clear</button></div></div>`).join('')}</div>
+  <div class="row"><select id="gallr" aria-label="Rarity for all">${RN.map((n, i) => `<option value="${i}">${n}</option>`).join('')}</select><input type="number" min="1" id="gallv" value="${Math.max(1, S.stage)}" aria-label="Item level for all"><button type="button" id="gall">Make a full set</button></div>
+  <h3>Raw save</h3><p class="note">Everything in the save as JSON, for anything the fields above don't cover.</p><textarea id="sraw" style="min-height:160px" aria-label="Raw save JSON"></textarea><div class="row"><button type="button" class="alt" id="srawap">Apply raw JSON</button><button type="button" class="bad" id="sfresh">Replace with a brand new hero</button></div>`;
+  $('sraw').value = JSON.stringify(S, null, 1);
+  const sync = () => { $('sraw').value = JSON.stringify(S, null, 1); };
+  el.oninput = e => {
+    const t = e.target;
+    if (t.dataset.sv) { const a = t.dataset.sv.split('.'); const v = +t.value; if (!isFinite(v)) return; if (a.length === 2) S[a[0]][a[1]] = v; else S[a[0]] = v; sync(); }
+    if (t.dataset.sk) { const v = Math.max(0, Math.min(SD.MAXLV, Math.round(+t.value || 0))); if (v === 0) delete S.sk[t.dataset.sk]; else S.sk[t.dataset.sk] = { lv: v, c: (S.sk[t.dataset.sk] || {}).c || 0 }; sync(); }
+    if (t.dataset.skc) { const o = S.sk[t.dataset.skc]; if (o) { o.c = Math.max(0, Math.round(+t.value || 0)); sync(); } }
+  };
+  el.onchange = e => {
+    const t = e.target;
+    if (t.id === 'scls') { S.cls = t.value; S.tal = {}; const C = Core.CLASS[S.cls]; if (C.basic) { for (const id of [C.basic, C.core]) if (!S.sk[id]) S.sk[id] = { lv: 1, c: 0 }; S.load.basic = C.basic; S.load.core = C.core; } else { S.load.basic = 'swing'; S.load.core = 'ember'; } S.classAsk = true; S.adv = null; S.advAsk = false; S.load.flex = S.load.flex.map(id => id && Core.canUse(S, SD.byId[id]) ? id : null); saveEd2(); }
+    if (t.id === 'sadv') { S.adv = t.value || null; S.advAsk = !!S.adv; S.advSk = false; sync(); }
+    if (t.id === 'sfarm') { S.farm = t.checked; sync(); }
+    if (t.dataset.ld) { const k = t.dataset.ld, v = t.value || null; if (k === 'basic' || k === 'core') { if (v) S.load[k] = v; } else { S.load.flex = S.load.flex.map(x => x === v ? null : x); S.load.flex[+k] = v; } saveEd2(); }
+    if (t.dataset.sk) saveEd2();
+  };
+  el.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const mk = (sl, r, lv) => { S.eq[sl] = Core.rollItem(S, Math.max(1, Math.round(lv)), sl, r); };
+    if (t.id === 'sreload') { saveEd(); toast('Loaded the current save'); }
+    else if (t.id === 'swrite') writeSave();
+    else if (t.id === 'stal') { S.tal = {}; saveEd2(); }
+    else if (t.id === 'sall') { for (const x of SD.LIST) if (!S.sk[x.id]) S.sk[x.id] = { lv: 1, c: 0 }; saveEd2(); }
+    else if (t.id === 'smax') { for (const id in S.sk) S.sk[id] = { lv: SD.MAXLV, c: 0 }; saveEd2(); }
+    else if (t.dataset.gg) { const sl = t.dataset.gg; mk(sl, +el.querySelector(`[data-gr="${sl}"]`).value, +el.querySelector(`[data-gl="${sl}"]`).value || 1); saveEd2(); }
+    else if (t.dataset.gc) { delete S.eq[t.dataset.gc]; saveEd2(); }
+    else if (t.id === 'gall') { for (const sl of Core.SLOTS) mk(sl, +$('gallr').value, +$('gallv').value || 1); saveEd2(); }
+    else if (t.id === 'srawap') { try { const o = JSON.parse($('sraw').value); if (!o || typeof o !== 'object') throw 0; S = Core.create(o).s; saveEd2(); toast('Raw JSON applied, press Save to game'); } catch (err) { toast('That JSON has an error'); } }
+    else if (t.id === 'sfresh') { if (confirm('Replace your hero with a brand new one? This happens when you press Save to game.')) { S = Core.fresh(); saveEd2(); } }
+  };
+}
+function saveEd2() { const y = scrollY; saveEd(S); scrollTo(0, y); }
+function writeSave() {
+  S.stage = Math.max(1, Math.min(Core.MAXSTAGE, Math.round(S.stage)));
+  S.lvl = Math.max(1, Math.round(S.lvl));
+  S.saved = Date.now(); delete S.pending;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(AKEY, String(Date.now())); toast('Saved to the game'); } catch (e) { toast('Could not save'); }
+}
+
+$('main').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'cexp') { const c = 'LKT1:' + btoa(unescape(encodeURIComponent(JSON.stringify(over)))); $('ccode').value = c; $('ccode').select(); try { navigator.clipboard.writeText(c).then(() => toast('Copied'), () => toast('Code is in the box, copy it from there')); } catch (err) { toast('Code is in the box, copy it from there'); } }
+  if (t.id === 'cimp') { try { const c = $('ccode').value.trim(); if (!c.startsWith('LKT1:')) throw 0; const o = JSON.parse(decodeURIComponent(escape(atob(c.slice(5))))); over = {}; for (const p in o) if (p in D && typeof o[p] === 'number') over[p] = o[p]; store(); build(); toast(`Loaded ${Object.keys(over).length} settings`); } catch (err) { toast('That is not a settings code'); } }
+  if (t.id === 'call') { if (!Object.keys(over).length) return toast('Everything is already default'); if (confirm('Put every setting back to its default?')) { over = {}; store(); build(); toast('All settings reset'); } }
+});
+build();
+}
+</script>
+</body>
+</html>

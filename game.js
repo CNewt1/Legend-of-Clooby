@@ -1,0 +1,1022 @@
+const Core = (() => {
+const SD = typeof SkillData !== 'undefined' ? SkillData : require('./skilldata.js');
+const SLOTS = ['weapon', 'helmet', 'armor', 'gloves', 'boots', 'belt', 'ring', 'amulet'];
+const MAIN = { weapon: ['atk', 1], gloves: ['atk', .45], ring: ['atk', .55], amulet: ['atk', .4], helmet: ['hp', .6], armor: ['hp', 1], boots: ['hp', .45], belt: ['hp', .5] };
+const RMULT = [1, 1.45, 2.1, 3, 4.3, 6.2];
+const RNAME = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+const SUBS = {
+  crit: [2, 5, 'Crit chance'], critDmg: [10, 25, 'Crit damage'], aspd: [3, 7, 'Attack speed'], life: [2, 5, 'Lifesteal'],
+  dodge: [2, 5, 'Dodge'], combo: [3, 7, 'Combo hit'], stun: [2, 4, 'Stun'], counter: [4, 9, 'Counterattack'],
+  regen: [.3, .8, 'HP regen /s'], boss: [5, 12, 'Boss damage'], atkP: [3, 8, 'ATK'], hpP: [3, 8, 'HP']
+};
+const CAP = { crit: 75, dodge: 50, aspd: 150, combo: 60, stun: 35, counter: 60, life: 40, regen: 5, dr: 50, cdr: 40, costRed: 40 };
+const PRE = [['Plain', 'Worn', 'Simple', 'Patched'], ['Sturdy', 'Brookside', 'Fine', 'Mossy'], ['Gilded', 'Keen', 'Tidewrought', 'Bright'], ['Duskforged', 'Starlit', 'Runed', 'Moonlit'], ['Sunwing', 'Kingsfall', 'Ember-crowned', 'Gloamking'], ['Lanternheart', 'Worldroot', 'Ninth Dawn', 'Everflame']];
+const NOUN = { weapon: ['Shortsword', 'Blade', 'Saber'], helmet: ['Sallet', 'Helm', 'Cap'], armor: ['Cuirass', 'Mail', 'Plate'], gloves: ['Gauntlets', 'Grips', 'Gloves'], boots: ['Boots', 'Striders', 'Greaves'], belt: ['Belt', 'Girdle', 'Sash'], ring: ['Ring', 'Band', 'Seal'], amulet: ['Amulet', 'Pendant', 'Charm'] };
+const ZONES = [
+  { name: 'Bramblebottom Woods', bg: 'woods', mons: ['snapjaw', 'bogblob', 'boar', 'gobbin', 'duskwing'], boss: 'gnarlwood', bossName: 'Old Gnarlwood' },
+  { name: 'Saltspray Shore', bg: 'shore', mons: ['pinchy', 'jellypuff', 'spikepuff', 'gull', 'tideturtle'], boss: 'clamjaw', bossName: 'Captain Clamjaw' },
+  { name: 'Glowcap Caverns', bg: 'caves', mons: ['sporeling', 'glimmerbat', 'spitcap', 'rockmite', 'gloomslime'], boss: 'glowqueen', bossName: 'The Glowcap Queen' },
+  { name: 'Frostfang Pass', bg: 'frost', mons: ['snowpup', 'flurry', 'frostimp', 'yetling', 'penguard'], boss: 'rimeclaw', bossName: 'Old Rimeclaw' },
+  { name: 'Cinderpeak', bg: 'volcano', mons: ['cinderling', 'ashbat', 'lavaslug', 'basalt', 'pyreshaman'], boss: 'forgemaw', bossName: 'Forgemaw' },
+  { name: 'Gloommire', bg: 'mire', mons: ['mirefrog', 'reedling', 'wisplet', 'mudhulk', 'bogwitch'], boss: 'mirelurk', bossName: 'Mother Mirelurk' },
+  { name: 'Sunscour Dunes', bg: 'dunes', mons: ['sandimp', 'scorpling', 'dustdevil', 'dunebeetle', 'cactoid'], boss: 'colossus', bossName: 'The Dune Colossus' },
+  { name: 'Skyreach Isles', bg: 'sky', mons: ['puffcloud', 'harpling', 'windsprite', 'stormram', 'skymonk'], boss: 'thunderwing', bossName: 'Thunderwing' },
+  { name: 'Hollowgrave', bg: 'grave', mons: ['bonepup', 'wraithling', 'ectoslime', 'tombknight', 'candlewraith'], boss: 'hollowking', bossName: 'The Hollow King' },
+  { name: 'The Starless Rift', bg: 'rift', mons: ['voidling', 'gazer', 'nebuslime', 'starmite', 'astralmage'], boss: 'unlit', bossName: 'The Unlit' }
+];
+const MAXSTAGE = ZONES.length * 10;
+const MON = {
+  snapjaw: { n: 'Snapjaw', hit: .4, hp: 1, atk: 1, spd: 1 }, bogblob: { n: 'Bogblob', hit: .45, hp: 1.3, atk: .8, spd: .9 },
+  boar: { n: 'Thornback', hit: .52, hp: 1.2, atk: 1.2, spd: .8 }, gobbin: { n: 'Pot Gobbin', hit: .38, hp: .9, atk: 1.1, spd: 1.15 },
+  duskwing: { n: 'Duskwing', hit: .45, hp: .75, atk: .9, spd: 1.3 },
+  pinchy: { n: 'Pinchy', hit: .4, hp: 1, atk: 1.1, spd: 1 }, jellypuff: { n: 'Jellypuff', hit: .45, hp: .8, atk: 1, spd: 1.2 },
+  spikepuff: { n: 'Spikepuff', hit: .52, hp: 1.1, atk: 1, spd: .95 }, gull: { n: 'Gull Bandit', hit: .36, hp: .9, atk: 1.2, spd: 1.15 },
+  tideturtle: { n: 'Tideturtle', hit: .55, hp: 1.6, atk: .8, spd: .8 },
+  sporeling: { n: 'Sporeling', hit: .4, hp: 1, atk: 1, spd: 1 }, glimmerbat: { n: 'Glimmerbat', hit: .36, hp: .7, atk: .95, spd: 1.35 },
+  spitcap: { n: 'Spitcap', hit: .5, hp: .8, atk: 1.1, spd: .9, b: 'ranged' }, rockmite: { n: 'Rockmite', hit: .5, hp: 1.2, atk: .9, spd: .85, b: 'armor' },
+  gloomslime: { n: 'Gloomslime', hit: .45, hp: 1.1, atk: .9, spd: .9, b: 'split' },
+  snowpup: { n: 'Snowpup', hit: .36, hp: .85, atk: 1.05, spd: 1.3 }, flurry: { n: 'Flurry', hit: .4, hp: .8, atk: 1, spd: 1.2 },
+  frostimp: { n: 'Frost Imp', hit: .45, hp: .75, atk: 1.15, spd: 1, b: 'ranged' }, yetling: { n: 'Yetling', hit: .55, hp: 1.6, atk: .9, spd: .8 },
+  penguard: { n: 'Penguard', hit: .45, hp: 1.1, atk: .8, spd: .9, b: 'shield' },
+  cinderling: { n: 'Cinderling', hit: .36, hp: .85, atk: 1.1, spd: 1.3 }, ashbat: { n: 'Ashbat', hit: .38, hp: .75, atk: 1, spd: 1.3 },
+  lavaslug: { n: 'Lavaslug', hit: .6, hp: 1.7, atk: .9, spd: .75 }, basalt: { n: 'Basalt Golem', hit: .55, hp: 1.3, atk: 1, spd: .8, b: 'armor' },
+  pyreshaman: { n: 'Pyre Shaman', hit: .5, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  mirefrog: { n: 'Mirefrog', hit: .42, hp: 1.2, atk: .95, spd: .9 }, reedling: { n: 'Reedling', hit: .28, hp: .8, atk: 1.05, spd: 1.35 },
+  wisplet: { n: 'Wisplet', hit: .45, hp: .75, atk: 1.1, spd: 1, b: 'ranged' }, mudhulk: { n: 'Mudhulk', hit: .55, hp: 1.4, atk: .95, spd: .8, b: 'armor' },
+  bogwitch: { n: 'Bog Witch', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  sandimp: { n: 'Sand Imp', hit: .28, hp: .8, atk: 1.1, spd: 1.35 }, scorpling: { n: 'Scorpling', hit: .42, hp: 1, atk: 1.1, spd: 1 },
+  dustdevil: { n: 'Dust Devil', hit: .42, hp: 1.1, atk: .9, spd: 1, b: 'split' }, dunebeetle: { n: 'Dune Beetle', hit: .55, hp: 1.4, atk: .95, spd: .8, b: 'armor' },
+  cactoid: { n: 'Cactoid', hit: .42, hp: 1.1, atk: .8, spd: .9, b: 'shield' },
+  puffcloud: { n: 'Puffcloud', hit: .38, hp: 1.1, atk: .95, spd: 1 }, harpling: { n: 'Harpling', hit: .3, hp: .8, atk: 1.1, spd: 1.35 },
+  windsprite: { n: 'Windsprite', hit: .45, hp: .75, atk: 1.1, spd: 1, b: 'ranged' }, stormram: { n: 'Stormram', hit: .52, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
+  skymonk: { n: 'Sky Monk', hit: .42, hp: 1.1, atk: .8, spd: .9, b: 'shield' },
+  bonepup: { n: 'Bonepup', hit: .3, hp: .85, atk: 1.1, spd: 1.35 }, wraithling: { n: 'Wraithling', hit: .45, hp: .75, atk: 1.15, spd: 1, b: 'ranged' },
+  ectoslime: { n: 'Ectoslime', hit: .45, hp: 1.1, atk: .9, spd: .9, b: 'split' }, tombknight: { n: 'Tomb Knight', hit: .45, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
+  candlewraith: { n: 'Candlewraith', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  voidling: { n: 'Voidling', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, gazer: { n: 'Gazer', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  nebuslime: { n: 'Nebuslime', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, starmite: { n: 'Starmite', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
+  astralmage: { n: 'Astral Mage', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield' }
+};
+const BOSS = {
+  gnarlwood: { hpM: 15, basic: ['volley', .72, 2.4, 1], big: ['slam', .85, 9, 3.2, 1.8], shieldAt: .66, shieldPct: .2, shieldName: 'Bark Shield', shieldAnim: 'roar', addsAt: .5, adds: 'snapjaw', enrageAt: .3, enrageAnim: 'roar', enter: 2.6 },
+  clamjaw: { hpM: 17, basic: ['snap', .55, 2.2, 1], big: ['crash', 1, 10, 3.4, 2], shell: [13, 3.5, .85], addsAt: .6, adds: 'pinchy', enrageAt: .25, enrageAnim: 'call', enter: 2.4 },
+  glowqueen: { hpM: 18, basic: ['swat', .5, 2.3, 1], big: ['stomp', 1, 9, 3.3, 1.8], dot: [11, 'spores', .6, 5, 2.4], addsAt: .6, adds: 'sporeling', enrageAt: .3, enrageAnim: 'call', enter: 2.4 },
+  rimeclaw: { hpM: 20, basic: ['swipe', .5, 2.2, 1], big: ['breath', 1.1, 10, 3, 2], freeze: 1.6, shieldAt: .6, shieldPct: .22, shieldName: 'Ice Armor', shieldAnim: 'roar', shieldFx: 'z_iceArmor', addsAt: .4, adds: 'snowpup', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
+  forgemaw: { hpM: 22, basic: ['claw', .5, 2.2, 1], big: ['slam', 1, 9, 3.4, 1.8], rain: [12, 'erupt', .7, 3, 1.4], addsAt: .5, adds: 'cinderling', enrageAt: .3, enrageAnim: 'call', enter: 2.4 },
+  mirelurk: { hpM: 23, basic: ['lash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 1.9], dot: [10, 'belch', .6, 5, 2.6], dotFx: 'z_bogCloud', addsAt: .55, adds: 'mirefrog', enrageAt: .3, enrageAnim: 'call', enter: 2.4 },
+  colossus: { hpM: 24, basic: ['smash', .5, 2.3, 1], big: ['quake', 1, 10, 3.4, 2], shell: [14, 3.5, .85], rain: [12, 'hurl', .7, 3, 1.4], rainFx: ['z_boulder', 'z_sandPool'], addsAt: .5, adds: 'sandimp', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
+  thunderwing: { hpM: 25, basic: ['peck', .5, 2.1, 1], big: ['dive', 1, 9, 3.2, 1.9], rain: [11, 'storm', .7, 4, 1.2], rainFx: ['z_boltStrike', 'z_scorch', 1], shieldAt: .6, shieldPct: .22, shieldName: 'Storm Shield', shieldAnim: 'roar', shieldFx: 'z_stormShield', addsAt: .4, adds: 'puffcloud', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
+  hollowking: { hpM: 27, basic: ['slash', .5, 2.2, 1], big: ['dread', 1.1, 10, 3, 2], freeze: 1.8, freezeFx: ['z_dreadWave', 'z_chains'], shieldAt: .6, shieldPct: .24, shieldName: 'Soul Shield', shieldAnim: 'roar', shieldFx: 'z_soulShield', addsAt: .45, adds: 'bonepup', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
+  unlit: { hpM: 30, basic: ['grasp', .5, 2.2, 1], big: ['crush', 1, 9, 3.3, 2], dot: [13, 'gloom', .6, 5, 2.4], dotFx: 'z_gloomCloud', rain: [14, 'starfall', .7, 3, 1.4], rainFx: ['z_deadStar', 'z_voidPool'], shieldAt: .5, shieldPct: .2, shieldName: 'Void Shield', shieldAnim: 'roar', shieldFx: 'z_voidShield', addsAt: .35, adds: 'voidling', enrageAt: .2, enrageAnim: 'roar', enter: 2.4 }
+};
+const ZPRE = {
+  2: [['Damp', 'Mossy', 'Musty', 'Pale'], ['Glowcap', 'Lichen', 'Spore-touched', 'Cavern'], ['Luminous', 'Crystal', 'Deepstone', 'Mycelial'], ['Gloomspun', 'Shimmering', 'Hollowheart', 'Glimmering'], ["Queen's", 'Sporecrowned', 'Starless', 'Undercrown'], ['Everglow', 'Heartspore', 'Worldcap', 'Dreamlight']],
+  3: [['Chilly', 'Frosted', 'Snowy', 'Thin-ice'], ['Frostbitten', 'Pinewood', 'Snowdrift', 'Icy'], ['Rimeforged', 'Glacial', 'Frostfang', 'Hoarfrost'], ['Winterborn', 'Avalanche', 'Blizzard', 'Shatterice'], ["Rimeclaw's", 'Northwind', 'Everwinter', 'Frostcrown'], ['Starfrost', 'Aurora', 'Glacierheart', 'Polar Dawn']],
+  4: [['Sooty', 'Scorched', 'Smoky', 'Charred'], ['Ashen', 'Ember', 'Cinder', 'Sulfur'], ['Cinderforged', 'Magma', 'Obsidian', 'Searing'], ['Molten', 'Pyreborn', 'Flamewrought', 'Basalt'], ["Forgemaw's", 'Inferno', 'Volcanic', 'Sunfire'], ['Phoenixfire', 'Primordial', 'Worldforge', 'Coreflame']],
+  5: [['Soggy', 'Mud-caked', 'Reedy', 'Dank'], ['Mirewoven', 'Bogwood', 'Toadskin', 'Murk'], ['Fenlight', 'Wisp-touched', 'Mangrove', 'Swampsilk'], ['Gloomwater', 'Hexbound', 'Deepmire', 'Lurkscale'], ["Mirelurk's", 'Witchlight', 'Mossking', 'Fogheart'], ['Elderfen', 'Primeval', 'Worldroot', 'Bogstar']],
+  6: [['Sandy', 'Dusty', 'Sunbleached', 'Gritty'], ['Dunewalker', 'Scarab', 'Sandstone', 'Mirage'], ['Sunscoured', 'Duneforged', 'Oasis', 'Amberglass'], ['Sandstorm', 'Sunstone', 'Sphinxlike', 'Goldsand'], ["Colossus's", 'Highsun', 'Desertcrown', 'Sunheart'], ['Noonfire', 'Ancient', 'Sunwrought', 'Eternal Dune']],
+  7: [['Breezy', 'Feathered', 'Misty', 'Cloudy'], ['Windborne', 'Skyhook', 'Gale', 'Featherlight'], ['Skyreach', 'Stormspun', 'Cloudforged', 'Aerie'], ['Thunderous', 'Tempest', 'Highwind', 'Skysteel'], ["Thunderwing's", 'Stormcrown', 'Zenith', 'Heavenward'], ['Skyfather', 'Celestial', 'Worldwind', 'Firmament']],
+  8: [['Dusty', 'Creaky', 'Ghostly', 'Faded'], ['Gravewood', 'Bone', 'Candlelit', 'Haunted'], ['Hollowforged', 'Wraithbound', 'Spectral', 'Tombstone'], ['Soulbound', 'Moonlit', 'Dreadful', 'Cryptborn'], ["Hollow King's", 'Deathless', 'Nightcrown', 'Soulheart'], ['Undying', 'Eternal Night', 'Lichlight', 'Gravelord']],
+  9: [['Dim', 'Shadowy', 'Starlit', 'Void-touched'], ['Riftborn', 'Nebula', 'Stardust', 'Eclipse'], ['Starforged', 'Voidwoven', 'Astral', 'Cosmic'], ['Starless', 'Riftsteel', 'Gravity', 'Darkstar'], ["Unlit's", 'Worldsend', 'Blackstar', 'Voidcrown'], ['Lanternlight', 'First Light', 'Starheart', 'Last Lantern']]
+};
+const HX = 90, SLOTX = [200, 258, 316], BACKX = 330;
+const K = {
+  goldBase: 4, goldGrow: 1.21, xpBase: 5, xpGrow: 1.17, killGoldSpread: 20, chestDrop: 32,
+  monHp: 20, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
+  wallStage: 12, wallGrow: 1.18, wallAtkExp: .5, wallFrom: 2, wallKeep: .92, monAtkEvery: 1.7, waves: 5, waveHeal: 30,
+  armorDr: 40, splitHp: 35, healEvery: 4.5, healPct: 12, shieldEvery: 6, shieldPct: 25, shotTime: .35,
+  heroAtk: 10, heroHp: 100, heroGrow: 1.07, heroCrit: 5, heroCritDmg: 150, heroReach: 190, xpNeedBase: 20, xpNeedGrow: 1.32,
+  itemAtk: 2.6, itemHp: 26, itemGrow: 1.24, itemSpread: 10, subRarity: 22, ilvlDrop: 30,
+  chestCost: 120, chestCostGrow: 1.85, chestMax: 15, startChests: 3, autoOpenEvery: .45,
+  sellGold: 2.2, sellGoldRarity: 1.6, sellXp: 1.2, sellXpRarity: 1,
+  eliteHp: 9, eliteAtk: 2.1, eliteTime: 30, bossAtk: 2.4, bossTime: 60, enrageTime: 15, enrageSpeed: 1.6, addsHp: .9, addsAtk: .9,
+  bossGold: 40, eliteGold: 12, bossXp: 25, eliteXp: 8, bossChests: 6, eliteChests: 2, bossSChests: 5, eliteSChests: 1,
+  stunProc: 1.2, bossStunMult: .5, counterDmg: 50, shieldBreakMult: 2,
+  mana: 100, maxLv: 10, skBase: 4, skRarity: 3, skLevel: .8, cdStart: 30,
+  sChestStart: 2, sChestCost: 60, sChestGrow: 1.045, sChestUp: 3000, sChestUpGrow: 4, sChestMax: 5, dupeGold: 8,
+  sumEvery: 1.1, golemEvery: 1.6, golemBlock: 50, wardTime: 8, roarTime: 8, hawkTime: 7, mothsTime: 3, moonTime: 5,
+  classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30,
+  runeDrop: 30,
+  petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8,
+  towerStage: 15, towerMax: 60, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
+  offHours: 12, offRate: 80, offChestRate: 50, offChestCap: 150, offMin: 60,
+  cpOff: 5, cpDef: .5
+};
+const SUMT = { hound: 12, squire: 15, fox: 14, golem: 16 };
+const PETS = {
+  glowbug: { n: 'Pip the Glowbug', r: 1, atk: 50, atkG: 6, k: { atkP: 4 }, kG: { atkP: 1 }, f: 'Its lantern belly fires little light orbs.' },
+  mossnail: { n: 'Shellby', r: 1, atk: 45, atkG: 5, k: { hpP: 6 }, kG: { hpP: 1.5 }, fx: 'slow', f: 'Spits sticky moss that slows enemies.' },
+  emberpup: { n: 'Ember Pup', r: 2, atk: 55, atkG: 6, k: { crit: 2 }, kG: { crit: .4 }, fx: 'burn', f: 'Barks fireballs that leave a burn.' },
+  puffowl: { n: 'Puffowl', r: 2, atk: 50, atkG: 6, k: { gold: 10 }, kG: { gold: 3 }, f: 'Brings back extra gold from every fight.' },
+  tidepup: { n: 'Tidepup', r: 3, atk: 55, atkG: 6, k: { regen: .2 }, kG: { regen: .05 }, fx: 'heal', f: 'Its bubbles heal you a little on every hit.' },
+  gemhopper: { n: 'Gemhopper', r: 3, atk: 60, atkG: 7, k: { xp: 10 }, kG: { xp: 3 }, fx: 'stun', f: 'Crystal shards that can stun. Extra XP too.' },
+  stormferret: { n: 'Stormferret', r: 4, atk: 65, atkG: 8, k: { aspd: 5 }, kG: { aspd: 1 }, fx: 'chain', f: 'Zaps up to three enemies at once.' },
+  drake: { n: 'Lantern Drake', r: 5, atk: 80, atkG: 10, k: { atkP: 10, hpP: 10 }, kG: { atkP: 2.5, hpP: 2.5 }, fx: 'breath', f: 'A baby dragon whose fire breath hits every enemy.' }
+};
+const EGGODDS = [0, 50, 30, 14, 5, 1];
+const PETK = { atkP: 'ATK', hpP: 'HP', crit: 'crit chance', gold: 'gold', xp: 'XP', regen: 'max HP regen /s', aspd: 'attack speed' };
+const petVal = (id, lv) => { const P = PETS[id], o = {}; for (const k in P.k) o[k] = +(P.k[k] + (P.kG[k] || 0) * (lv - 1)).toFixed(2); return o; };
+const petAtk = (id, lv) => Math.round(PETS[id].atk + PETS[id].atkG * (lv - 1));
+const petDesc = (id, lv = 1) => `${PETS[id].f} Attacks for ${petAtk(id, lv)}% ATK. ${Object.entries(petVal(id, lv)).map(([k, v]) => `+${v}% ${PETK[k]}`).join(', ')} while it's with you.`;
+const petNeed = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
+const eggCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.eggCost * Math.pow(K.eggGrow, (s.tot && s.tot.eggs) || 0));
+const TMODS = [
+  { id: 'swift', n: 'Swift', d: 'Attacks 40% faster' },
+  { id: 'armored', n: 'Armored', d: 'Blocks 30% of damage' },
+  { id: 'giant', n: 'Giant', d: '60% more HP, hits 20% harder' },
+  { id: 'regen', n: 'Regenerating', d: 'Heals 1.5% of its HP every second' }
+];
+const runeOn = (s, sk) => { const id = s.runeEq && s.runeEq[sk]; return id && SD.RUNES[id] && s.runes && s.runes[id] ? id : null; };
+const loadIds = s => s.load ? [s.load.basic, s.load.core, ...s.load.flex].filter(Boolean) : [];
+function resonance(s) {
+  const n = {};
+  for (const sk of loadIds(s)) { const id = runeOn(s, sk); if (id) n[SD.RUNES[id].el] = (n[SD.RUNES[id].el] || 0) + 1; }
+  return n;
+}
+const resTier = c => c >= 4 ? 2 : c >= 2 ? 1 : 0;
+const towerN = f => K.towerBase + Math.round(f * K.towerStep);
+const towerBoss = f => f % 5 === 0;
+const towerMod = f => towerBoss(f) ? null : TMODS[(f * 7 + 3) % TMODS.length];
+const towerFoe = f => { const z = ZONES[clamp(Math.floor((towerN(f) - 1) / 10), 0, ZONES.length - 1)]; if (towerBoss(f)) return { k: z.boss, name: z.bossName }; const k = z.mons[(f * 3 + 1) % z.mons.length]; return { k, name: MON[k].n }; };
+const towerReward = (f, best = 0) => ({ gold: Math.round(g(Math.max(towerN(f), best)) * K.towerGold * (towerBoss(f) ? 2 : 1)), sChests: K.towerSChests * (towerBoss(f) ? 2 : 1), eggs: towerBoss(f) ? K.towerEggs : 0 });
+const ODDS = { start: [72, 21, 5.8, 1.05, .14, .01], end: [24, 32, 25, 13, 5, 1] };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const g = s => K.goldBase * Math.pow(K.goldGrow, s - 1);
+const xpk = s => K.xpBase * Math.pow(K.xpGrow, s - 1);
+function wallExp(s) {
+  const z = Math.floor((s - 1) / 10), i = (s - 1) % 10 + 1;
+  if (z === 0) return Math.max(0, s - K.wallStage);
+  if (z === 1) return Math.max(0, s - K.wallStage);
+  return (z * 10 >= K.lateStage ? K.lateWallKeep : K.wallKeep) * wallExp(z * 10) + Math.max(0, i - K.wallFrom);
+}
+const ramp = s => Math.pow(K.wallGrow, wallExp(s));
+const tu = (k, s) => 1 + (K[k] - 1) * Math.min(1, (s - 1) / Math.max(1, K.earlyStages));
+const grow = (g, lg, s) => Math.pow(g, Math.min(s, K.lateStage) - 1) * Math.pow(lg, Math.max(0, s - K.lateStage));
+const mhp = s => tu('earlyHp', s) * K.monHp * grow(K.monHpGrow, K.lateHpGrow, s) * ramp(s);
+const matk = s => tu('earlyAtk', s) * K.monAtk * grow(K.monAtkGrow, K.lateAtkGrow, s) * Math.pow(ramp(s), K.wallAtkExp);
+const itemBase = (k, s) => (k === 'atk' ? K.itemAtk : K.itemHp) * Math.pow(K.itemGrow, s - 1);
+const xpNeed = L => Math.round(K.xpNeedBase * Math.pow(K.xpNeedGrow, L - 1));
+const chestCost = lv => Math.round(K.chestCost * Math.pow(K.chestCostGrow, lv - 1));
+function chestOdds(lv) {
+  const u = K.chestMax > 1 ? Math.min(1, (lv - 1) / (K.chestMax - 1)) : 1;
+  return ODDS.start.map((v, i) => v + (ODDS.end[i] - v) * u);
+}
+const TRAIN = {
+  atk: { n: 'Strength', v: 6, base: 25, gr: 1.16, max: 999 },
+  hp: { n: 'Toughness', v: 6, base: 25, gr: 1.16, max: 999 },
+  crit: { n: 'Precision', v: .5, base: 60, gr: 1.24, max: 40 }
+};
+const trainDesc = k => `+${+TRAIN[k].v.toFixed(2)}% ${k === 'atk' ? 'ATK' : k === 'hp' ? 'HP' : 'crit chance'}`;
+const trainCost = (k, lv) => Math.round(TRAIN[k].base * Math.pow(TRAIN[k].gr, lv));
+const CLASS = {
+  novice: { n: 'Novice', atk: 1, hp: 1, aspd: 0 },
+  warrior: { n: 'Warrior', atk: 1.18, hp: 1.3, aspd: 0, basic: 'hack', core: 'cleave', f: 'A tough frontliner. Bleeds, sweeping cleaves and shield-cracking blows.' },
+  archer: { n: 'Archer', atk: 1.05, hp: 1, aspd: 15, basic: 'shot', core: 'rain', f: 'Quick and precise. Poison, crits and animal friends.' },
+  mage: { n: 'Mage', atk: 1.2, hp: .9, aspd: 0, basic: 'spark', core: 'chain', f: 'A glass cannon. Huge area damage and mana tricks.' }
+};
+const ADV = {
+  paladin: { n: 'Paladin', of: 'warrior', atk: 1.03, hp: 1.12, aspd: 0, k: { dr: 4, regen: .25 }, f: 'A shining shield-bearer who shrugs off blows.' },
+  berserker: { n: 'Berserker', of: 'warrior', atk: 1.1, hp: 1.02, aspd: 5, k: { life: 3 }, f: 'A wild axe-swinger who heals by hitting hard.' },
+  sharpshooter: { n: 'Sharpshooter', of: 'archer', atk: 1.07, hp: 1, aspd: 5, k: { crit: 4, critDmg: 20 }, f: 'A deadeye who lands crit after crit.' },
+  warden: { n: 'Warden', of: 'archer', atk: 1.03, hp: 1.08, aspd: 3, k: { sumDmg: 20, dotP: 15 }, f: 'A forest keeper with fierce animal friends and nasty poisons.' },
+  pyromancer: { n: 'Pyromancer', of: 'mage', atk: 1.12, hp: 1, aspd: 0, k: { coreDmg: 15, dotP: 15 }, f: 'A fire mage whose Core spells scorch everything.' },
+  stormcaller: { n: 'Stormcaller', of: 'mage', atk: 1.07, hp: 1.03, aspd: 0, k: { cdr: 5, ultDmg: 20, mana: 8 }, f: 'A storm mage who casts big spells more often.' }
+};
+const ADVK = { dr: 'less damage taken', regen: 'HP regen /s', life: 'lifesteal', crit: 'crit chance', critDmg: 'crit damage', sumDmg: 'summon damage', dotP: 'damage over time', coreDmg: 'Core damage', cdr: 'faster cooldowns', ultDmg: 'Ultimate damage', mana: 'mana from Basics' };
+function advDesc(a) {
+  const A = ADV[a], p = [];
+  if (A.atk !== 1) p.push(pctTxt(A.atk, 'ATK'));
+  if (A.hp !== 1) p.push(pctTxt(A.hp, 'HP'));
+  if (A.aspd) p.push(`+${A.aspd}% attack speed`);
+  for (const k in A.k) if (A.k[k]) p.push(`+${+A.k[k].toFixed(2)}% ${ADVK[k] || k}`);
+  return `${A.f} ${p.join(', ')}.`;
+}
+const advOf = cls => Object.keys(ADV).filter(a => ADV[a].of === cls);
+const className = s => s.adv && ADV[s.adv] ? ADV[s.adv].n : CLASS[s.cls || 'novice'].n;
+const pctTxt = (m, what) => { const v = Math.round((m - 1) * 100); return v >= 0 ? `+${v}% ${what}` : `${-v}% less ${what}`; };
+function classDesc(c) {
+  const C = CLASS[c], a = [];
+  if (C.atk !== 1) a.push(pctTxt(C.atk, 'ATK'));
+  if (C.hp !== 1) a.push(pctTxt(C.hp, 'HP'));
+  if (C.aspd) a.push(`${C.aspd > 0 ? '+' : ''}${C.aspd}% attack speed`);
+  return `${C.f}${a.length ? ' ' + a.join(', ') + '.' : ''}`;
+}
+const TAL = {
+  warrior: [
+    { id: 'brawn', n: 'Brawn', t: 0, max: 5, k: { atkP: 4 } }, { id: 'hide', n: 'Thick Hide', t: 0, max: 5, k: { hpP: 6 } },
+    { id: 'heavy', n: 'Heavy Hands', t: 1, max: 5, k: { coreDmg: 10 } }, { id: 'grit', n: 'Grit', t: 1, max: 5, k: { dr: 2 } },
+    { id: 'blood', n: 'Bloodletter', t: 2, max: 5, k: { dotP: 15 } }, { id: 'cry', n: 'War Cry', t: 2, max: 5, k: { cdr: 3 } },
+    { id: 'jugg', n: 'Juggernaut', t: 3, max: 1, k: { boss: 25, hpP: 10 } }],
+  archer: [
+    { id: 'keen', n: 'Keen Eye', t: 0, max: 5, k: { crit: 1.5 } }, { id: 'feet', n: 'Light Feet', t: 0, max: 5, k: { aspd: 3 } },
+    { id: 'quiver', n: 'Deep Quiver', t: 1, max: 5, k: { mana: 8 } }, { id: 'sharp', n: 'Sharpshooter', t: 1, max: 5, k: { critDmg: 12 } },
+    { id: 'venom', n: 'Venom', t: 2, max: 5, k: { dotP: 15 } }, { id: 'beast', n: 'Beastmaster', t: 2, max: 5, k: { sumDmg: 15 } },
+    { id: 'deadeye', n: 'Deadeye', t: 3, max: 1, k: { crit: 8, ultDmg: 40 } }],
+  mage: [
+    { id: 'focus', n: 'Focus', t: 0, max: 5, k: { mana: 8 } }, { id: 'might', n: 'Arcane Might', t: 0, max: 5, k: { atkP: 4 } },
+    { id: 'over', n: 'Overcharge', t: 1, max: 5, k: { coreDmg: 12 } }, { id: 'skin', n: 'Mana Skin', t: 1, max: 5, k: { hpP: 5, dr: 1 } },
+    { id: 'quick', n: 'Quickcast', t: 2, max: 5, k: { cdr: 3 } }, { id: 'earth', n: 'Earthbond', t: 2, max: 5, k: { sumDmg: 15 } },
+    { id: 'arch', n: 'Archmage', t: 3, max: 1, k: { costRed: 20, ultDmg: 25 } }],
+  paladin: [
+    { id: 'radiant', n: 'Radiant Edge', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'bulwark', n: 'Bulwark', t: 0, max: 3, k: { dr: 2 } },
+    { id: 'lightb', n: 'Lightbearer', t: 0, max: 3, k: { regen: .15 } }, { id: 'dawnw', n: 'Morning Glory', t: 0, max: 3, k: { ultDmg: 10 } }],
+  berserker: [
+    { id: 'bloodl', n: 'Bloodlust', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'thirst', n: 'Thirst', t: 0, max: 3, k: { life: 1.5 } },
+    { id: 'wild', n: 'Wild Swings', t: 0, max: 3, k: { aspd: 3 } }, { id: 'redmist', n: 'Red Mist', t: 0, max: 3, k: { coreDmg: 8 } }],
+  sharpshooter: [
+    { id: 'steady', n: 'Steady Aim', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'hair', n: 'Hair Trigger', t: 0, max: 3, k: { crit: 1.5 } },
+    { id: 'pinpt', n: 'Pinpoint', t: 0, max: 3, k: { critDmg: 10 } }, { id: 'quivm', n: 'Quiver Master', t: 0, max: 3, k: { ultDmg: 10 } }],
+  warden: [
+    { id: 'oldgr', n: 'Old Growth', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'bark', n: 'Barkskin', t: 0, max: 3, k: { hpP: 4 } },
+    { id: 'thornb', n: 'Thornblood', t: 0, max: 3, k: { dotP: 10 } }, { id: 'pack', n: 'Packleader', t: 0, max: 3, k: { sumDmg: 10 } }],
+  pyromancer: [
+    { id: 'kindle', n: 'Kindling', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'fanned', n: 'Fanned Flames', t: 0, max: 3, k: { dotP: 10 } },
+    { id: 'searc', n: 'Searing Core', t: 0, max: 3, k: { coreDmg: 8 } }, { id: 'phxh', n: 'Phoenix Heart', t: 0, max: 3, k: { ultDmg: 10 } }],
+  stormcaller: [
+    { id: 'charged', n: 'Charged', t: 0, max: 3, k: { advDmg: 6 } }, { id: 'static', n: 'Static', t: 0, max: 3, k: { mana: 5 } },
+    { id: 'quicken', n: 'Quickening', t: 0, max: 3, k: { cdr: 2 } }, { id: 'thund', n: 'Thunderhead', t: 0, max: 3, k: { ultDmg: 10 } }]
+};
+const talsOf = s => [...(TAL[s.cls] || []), ...(s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls ? TAL[s.adv] || [] : [])];
+const TIERNEED = [0, 5, 10, 15];
+const TALK = {
+  atkP: v => `+${v}% ATK`, hpP: v => `+${v}% HP`, crit: v => `+${v}% crit chance`, critDmg: v => `+${v}% crit damage`, aspd: v => `+${v}% attack speed`,
+  mana: v => `+${v}% mana from Basics`, coreDmg: v => `+${v}% Core skill damage`, dr: v => `${v}% less damage taken`, dotP: v => `+${v}% bleed, burn and poison damage`,
+  cdr: v => `${v}% faster cooldowns`, sumDmg: v => `+${v}% summon damage`, ultDmg: v => `+${v}% Ultimate damage`, boss: v => `+${v}% boss damage`, costRed: v => `Core skills cost ${v}% less mana`, regen: v => `+${v}% max HP regen per second`, life: v => `+${v}% lifesteal`, advDmg: v => `+${v}% advanced skill damage`
+};
+const talDesc = t => Object.entries(t.k).filter(([, v]) => v).map(([k, v]) => TALK[k](+v.toFixed(2))).join(' and ');
+const talPts = s => s.cls === 'novice' ? 0 : Math.max(0, Math.floor((s.lvl - K.classLv + 1) * K.talPerLv));
+const talSpent = s => Object.values(s.tal || {}).reduce((a, b) => a + b, 0);
+const flexOpen = s => [s.lvl >= K.flex1Lv, s.lvl >= K.classLv && s.cls !== 'novice', s.best >= K.flex3Stage];
+const flexWhy = () => [`Opens at hero level ${K.flex1Lv}`, 'Opens when you pick a class', `Opens after the stage ${K.flex3Stage} boss`];
+const sChestCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.sChestCost * Math.pow(K.sChestGrow, s.tot.bought || 0));
+const sChestUpCost = lv => Math.round(K.sChestUp * Math.pow(K.sChestUpGrow, lv - 1));
+const copies = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
+const TUNABLE = { K, PETS, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
+const leaves = (o, pre, out) => {
+  for (const k in o) {
+    const v = o[k], p = pre ? pre + '.' + k : k;
+    if (typeof v === 'number') out[p] = v;
+    else if (v && typeof v === 'object') leaves(v, p, out);
+  }
+  return out;
+};
+const DEFAULTS = leaves(TUNABLE, '', {});
+function setPath(p, v) {
+  const a = p.split('.');
+  let o = TUNABLE;
+  for (let i = 0; i < a.length - 1; i++) { o = o[a[i]]; if (!o) return; }
+  const last = a[a.length - 1];
+  if (typeof o[last] === 'number') o[last] = v;
+}
+let tuned = {};
+function tune(over) {
+  for (const p in DEFAULTS) setPath(p, DEFAULTS[p]);
+  tuned = {};
+  for (const p in over || {}) if (p in DEFAULTS && typeof over[p] === 'number' && isFinite(over[p])) { setPath(p, over[p]); tuned[p] = over[p]; }
+  SD.MANA = K.mana; SD.MAXLV = Math.max(1, Math.round(K.maxLv));
+}
+const canUse = (s, sk) => (sk.cls === 'any' || sk.cls === s.cls) && (!sk.adv || sk.adv === s.adv);
+function fresh() {
+  return {
+    v: 2, gold: 0, xp: 0, lvl: 1, stage: 1, best: 0, farm: false, retry: true, chests: K.startChests, chestLv: 1,
+    train: { atk: 0, hp: 0, crit: 0 }, eq: {}, auto: { on: false, below: 2, stop: true, equip: false, weak: false }, speed: 1, mute: false, nid: 1,
+    cls: 'novice', adv: null, advAsk: false, sk: { swing: { lv: 1, c: 0 }, ember: { lv: 1, c: 0 } }, load: { basic: 'swing', core: 'ember', flex: [null, null, null] },
+    sChests: K.sChestStart, sChestLv: 1, tal: {}, classAsk: false, runes: {}, runeEq: {}, pets: {}, petEq: [null, null], eggs: 0, tower: 0,
+    tot: { kills: 0, chests: 0, play: 0, skills: 0 }, saved: Date.now()
+  };
+}
+function sChestOdds(lv) {
+  const t = SD.CHEST, n = t.length;
+  lv = Math.max(1, Math.round(lv) || 1);
+  if (lv <= n) return t[lv - 1];
+  const a = t[n - 1], b = t[Math.max(0, n - 2)], o = a.map((v, i) => Math.max(0, v + (v - b[i]) * (lv - n)));
+  return o.some(v => v > 0) ? o : a;
+}
+function rollSkill(s) {
+  const pool = SD.LIST.filter(x => canUse(s, x));
+  const odds = sChestOdds(s.sChestLv);
+  const rs = [...new Set(pool.map(x => x.r))];
+  let x = Math.random() * rs.reduce((a, r) => a + odds[r], 0), r = rs[0];
+  for (const q of rs) { x -= odds[q]; if (x <= 0) { r = q; break; } }
+  return pick(pool.filter(y => y.r === r)).id;
+}
+function rollItem(s, stage, slot, forceR) {
+  slot = slot || pick(SLOTS);
+  const odds = chestOdds(s.chestLv);
+  let r = 0, x = Math.random() * odds.reduce((a, b) => a + b);
+  for (let i = 0; i < 6; i++) { x -= odds[i]; if (x <= 0) { r = i; break; } }
+  if (forceR != null) r = forceR;
+  const ilvl = Math.max(1, stage - (Math.random() * 100 < K.ilvlDrop ? 1 : 0));
+  const [mk, mm] = MAIN[slot];
+  const main = { k: mk, v: Math.round(itemBase(mk, ilvl) * mm * RMULT[r] * rnd(1 - K.itemSpread / 100, 1 + K.itemSpread / 100)) || 1 };
+  const keys = Object.keys(SUBS), subs = [];
+  while (subs.length < r) {
+    const key = pick(keys);
+    if (subs.some(x => x.k === key)) continue;
+    const [lo, hi] = SUBS[key];
+    subs.push({ k: key, v: +(rnd(lo, hi) * (1 + r * K.subRarity / 100)).toFixed(1) });
+  }
+  const zp = ZPRE[Math.floor((Math.min(stage, MAXSTAGE) - 1) / 10)];
+  return { id: s.nid++, slot, r, ilvl, main, subs, name: pick((zp || PRE)[r]) + ' ' + pick(NOUN[slot]) };
+}
+function stats(s, eq = s.eq) {
+  const L = s.lvl, C = CLASS[s.cls || 'novice'], A = s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls ? ADV[s.adv] : null;
+  let atk = K.heroAtk * Math.pow(K.heroGrow, L - 1) * C.atk * (A ? A.atk : 1), hp = K.heroHp * Math.pow(K.heroGrow, L - 1) * C.hp * (A ? A.hp : 1);
+  const o = { crit: K.heroCrit + s.train.crit * TRAIN.crit.v, critDmg: K.heroCritDmg, aspd: C.aspd + (A ? A.aspd : 0), life: 0, dodge: 0, combo: 0, stun: 0, counter: 0, regen: 0, boss: 0, atkP: 0, hpP: 0, mana: 0, coreDmg: 0, cdr: 0, sumDmg: 0, ultDmg: 0, dotP: 0, costRed: 0, dr: 0, advDmg: 0, gold: 0, xp: 0 };
+  for (const id of s.petEq || []) { if (!id || !PETS[id] || !(s.pets || {})[id]) continue; const v = petVal(id, s.pets[id].lv); for (const k in v) o[k] += v[k]; }
+  if (s.tower) { o.atkP += s.tower * K.towerBonus; o.hpP += s.tower * K.towerBonus; }
+  const rs = resonance(s); for (const el in rs) { const t = resTier(rs[el]); if (t) o[SD.ELEM[el].k] += SD.ELEM[el].v[t - 1]; }
+  for (const t of talsOf(s)) { const r = (s.tal || {})[t.id]; if (r) for (const k in t.k) o[k] += t.k[k] * r; }
+  if (A) for (const k in A.k) o[k] += A.k[k];
+  for (const sl of SLOTS) {
+    const it = eq[sl]; if (!it) continue;
+    if (it.main.k === 'atk') atk += it.main.v; else hp += it.main.v;
+    for (const x of it.subs) o[x.k] += x.v;
+  }
+  atk *= (1 + o.atkP / 100) * (1 + s.train.atk * TRAIN.atk.v / 100);
+  hp *= (1 + o.hpP / 100) * (1 + s.train.hp * TRAIN.hp.v / 100);
+  for (const k in CAP) o[k] = Math.min(CAP[k], o[k]);
+  o.atk = Math.round(atk); o.hp = Math.round(hp);
+  o.as = 1 + o.aspd / 100;
+  let sf = 0;
+  if (s.load) for (const id of [s.load.basic, s.load.core, ...s.load.flex]) { if (!id || !SD.byId[id]) continue; const sk = SD.byId[id]; sf += (K.skBase + sk.r * K.skRarity + ((s.sk[id] || {}).lv || 1) * K.skLevel) / 100; }
+  o.sf = sf;
+  const off = (1 + sf) * o.atk * o.as * (1 + o.crit / 100 * (o.critDmg / 100 - 1)) * (1 + o.combo / 100) * (1 + o.stun / 200) * (1 + o.boss / 400);
+  const def = o.hp / (1 - o.dodge / 100) / (1 - o.dr / 100) * (1 + o.life / 70) * (1 + o.regen * .08) * (1 + o.counter / 400);
+  o.cp = Math.round(off * K.cpOff + def * K.cpDef);
+  return o;
+}
+function cpWith(s, it) { const eq = { ...s.eq, [it.slot]: it }; return stats(s, eq).cp; }
+const sellVal = it => ({ gold: Math.round(g(it.ilvl) * K.sellGold * (1 + it.r * K.sellGoldRarity)), xp: Math.round(xpk(it.ilvl) * K.sellXp * (1 + it.r * K.sellXpRarity)) });
+
+function create(save) {
+  const s = Object.assign(fresh(), save || {});
+  s.v = 2; s.tot = Object.assign({ kills: 0, chests: 0, play: 0, skills: 0 }, s.tot);
+  s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
+  const ls = [];
+  const emit = (t, d) => { for (const f of ls) f(t, d); };
+  let st = stats(s);
+  const B = { pets: [], phase: 'walk', t: 1, wave: 0, mons: [], hero: { hp: st.hp, atkT: .3, swing: -1, stun: 0, mana: 0, ward: 0, wardT: 0, hot: [], dots: [], healAcc: 0 }, boss: null, timer: 0, autoT: 0, fx: 0, cds: {}, sums: [], q: [], buf: {} };
+  const H = B.hero;
+  if (s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls && !s.advSk) { grantAdv(s.adv); st = stats(s); H.hp = st.hp; }
+  const later = (t, f) => B.q.push({ t, f });
+  const alive = m => !!m && !m.dead && m.hp > 0 && (m === B.boss || B.mons.includes(m));
+  const foes = () => { const a = B.mons.filter(alive); if (B.boss && alive(B.boss)) a.push(B.boss); return a.sort((p, q) => p.x - q.x); };
+  const inReach = m => m.x - (m.reach || 0) - HX <= K.heroReach;
+  const buf = k => B.buf[k] ? B.buf[k].v : 0;
+  const lvOf = id => (s.sk[id] || { lv: 1 }).lv;
+  const V = id => SD.vals(SD.byId[id], lvOf(id));
+  const rune = sk => { const id = runeOn(s, sk); return id ? { e: SD.RUNES[id].e, v: SD.runeVal(id, s.runes[id].lv), el: SD.RUNES[id].el } : null; };
+  const rv = (sk, e) => { const r = rune(sk); return r && r.e === e ? r.v : 0; };
+  const ext = sk => 1 + rv(sk, 'extend') / 100;
+  const CD = id => SD.byId[id].cd * (1 - st.cdr / 100) * (1 - rv(id, 'swift') / 100);
+  const coreCost = () => s.load.core ? SD.byId[s.load.core].m * (1 - st.costRed / 100) * (1 - rv(s.load.core, 'swift') / 100) : Infinity;
+  const coreReady = () => !!s.load.core && H.mana >= coreCost();
+  function gainMana(n) { H.mana = Math.min(K.mana, H.mana + n * (1 + st.mana / 100)); }
+  function strike(m, pct, o = {}) {
+    if (!alive(m)) return 0;
+    const ru = !o.noRune && o.src && rune(o.src);
+    const crit = o.alwaysCrit || (!o.noCrit && Math.random() * 100 < st.crit + buf('crit') + (o.critB || 0) + (ru && ru.e === 'crit' ? ru.v : 0));
+    let d = st.atk * (1 + (buf('atk') + buf('rage')) / 100) * pct / 100 * (o.mult || 1) * rnd(.92, 1.08);
+    if (ru && ru.e === 'power') d *= 1 + ru.v / 100;
+    if (ru && ru.e === 'execute' && m.hp / m.max < .35) d *= 1 + ru.v / 100;
+    if (crit) d *= (st.critDmg + buf('critDmg')) / 100;
+    if (o.src && SD.byId[o.src] && SD.byId[o.src].adv) d *= 1 + st.advDmg / 100;
+    if (m.vulnT > 0) d *= 1 + m.vuln / 100;
+    if (m === B.boss || m.elite) d *= 1 + st.boss / 100;
+    if (o.shieldX && m.shield > 0) d *= K.shieldBreakMult;
+    const dealt = dmgTo(m, d, o.pierce);
+    const ls = (o.life ? st.life : 0) + buf('rageLife');
+    if (ls > 0) H.hp = Math.min(st.hp, H.hp + dealt * ls / 100);
+    let stunned = false;
+    if (o.proc && st.stun && Math.random() * 100 < st.stun && !(m === B.boss && m.chapter)) { stunMon(m, K.stunProc); stunned = true; }
+    emit('heroHit', { m, d: dealt, crit, stunned, src: o.src, shielded: m.shield > 0 || (m.dr > 0 && !o.pierce), el: ru ? ru.el : null });
+    if (ru) runeHit(m, pct, o, ru, dealt);
+    if (m.hp <= 0) kill(m);
+    return dealt;
+  }
+  function stunMon(m, t, skill) {
+    if (!alive(m)) return;
+    if (m === B.boss && m.chapter) { if (!skill) return; t *= K.bossStunMult; }
+    m.stun = Math.max(m.stun || 0, t); m.swing = -1;
+    if (m === B.boss && m.act === 'swing') m.act = null;
+    emit('stun', { m, t });
+  }
+  function dot(m, pct, dur, kind) {
+    if (!alive(m)) return;
+    (m.dots || (m.dots = [])).push({ dps: st.atk * pct / 100 / dur * (1 + st.dotP / 100), t: dur, kind, acc: 0, tick: 0 });
+  }
+  function runeHit(m, pct, o, ru, dealt) {
+    const q = { ...o, noRune: 1, life: 0, proc: 0 };
+    switch (ru.e) {
+      case 'burn': dot(m, pct * ru.v / 100, 3, 'burn'); break;
+      case 'poison': dot(m, pct * ru.v / 100, 4, 'poison'); break;
+      case 'chill': if (alive(m)) { m.slow = 2; m.slowP = Math.max(m.slowP || 0, ru.v); } break;
+      case 'leech': healHero(dealt * ru.v / 100); break;
+      case 'expose': if (alive(m)) { m.vuln = Math.max(m.vulnT > 0 ? m.vuln : 0, ru.v); m.vulnT = Math.max(m.vulnT || 0, 4); } break;
+      case 'stun': if (Math.random() * 100 < ru.v) stunMon(m, 1, 1); break;
+      case 'chain': { const t = foes().find(x => x !== m); if (t) { emit('runeArc', { from: m, to: t }); later(.1, () => strike(t, pct * ru.v / 100, q)); } break; }
+      case 'echo': if (Math.random() * 100 < ru.v) later(.15, () => { if (alive(m)) { emit('runeEcho', { m }); strike(m, pct * .5, q); } }); break;
+    }
+  }
+  function runeCast(id) { const v = rv(id, 'ward'); if (v) { H.ward = Math.max(H.ward, st.hp * v / 100); H.wardT = 6; H.wardRef = 0; emit('advFx', { id: 'aegisWard' }); } }
+  function healHero(v) { if (v <= 0 || H.hp <= 0) return; H.hp = Math.min(st.hp, H.hp + v); H.healAcc += v; }
+  function tickDots(dt) {
+    for (const m of foes()) {
+      if (m.vulnT > 0) m.vulnT -= dt;
+      if (!m.dots || !m.dots.length) continue;
+      for (const d of m.dots) {
+        d.acc += d.dps * Math.min(dt, d.t); d.t -= dt; d.tick += dt;
+        if ((d.tick >= .5 || d.t <= 0) && d.acc > 0 && alive(m)) { const v = dmgTo(m, d.acc); emit('heroHit', { m, d: v, src: d.kind, dot: 1 }); d.acc = 0; d.tick = 0; if (m.hp <= 0) { kill(m); break; } }
+      }
+      m.dots = m.dots.filter(d => d.t > 0);
+    }
+  }
+  function doBasic(id, m) {
+    const v = V(id), sk = SD.byId[id];
+    const one = t => { strike(t, v[0], { src: id, life: 1, proc: 1, critB: id === 'snipe' ? v[1] : 0 }); gainMana(sk.m); };
+    one(m);
+    switch (id) {
+      case 'twin': case 'nock': later(.14, () => { const t = alive(m) ? m : foes()[0]; if (t && inReach(t)) one(t); }); break;
+      case 'rend': dot(m, v[1], 3, 'bleed'); break;
+      case 'thorn': dot(m, v[1], 4, 'poison'); break;
+      case 'frost': if (alive(m)) { m.slow = 2; m.slowP = v[1]; } break;
+      case 'wisp': foes().filter(x => x !== m).slice(0, v[1]).forEach((x, i) => later(.2 * (i + 1), () => strike(x, v[0], { src: 'wisp' }))); break;
+      case 'smite': healHero(st.hp * v[1] / 100); break;
+      case 'maul': { const n = Math.min(5, (B.fury ? B.fury.n : 0) + 1); B.fury = { n }; B.buf.fury = { v: n * v[1], t: 4 }; break; }
+      case 'vine': if (alive(m)) { m.slow = 2; m.slowP = 30; dot(m, v[1], 4, 'poison'); } break;
+      case 'scorch': dot(m, v[1], 3, 'burn'); break;
+      case 'jolt': if (Math.random() * 100 < v[1]) later(.15, () => { if (alive(m)) { emit('advFx', { id: 'jolt', m }); strike(m, 150, { src: 'jolt' }); } }); break;
+    }
+  }
+  function doCore(id, m) {
+    const v = V(id), o = { src: id, mult: 1 + st.coreDmg / 100 }, f = foes();
+    emit('core', { id, m, targets: f }); runeCast(id);
+    switch (id) {
+      case 'ember': later(.3, () => { strike(m, v[0], o); foes().filter(x => x !== m).forEach(x => strike(x, v[1], o)); }); break;
+      case 'cleave': f.forEach((x, i) => later(.05 + i * .07, () => strike(x, v[0], o))); break;
+      case 'bash': strike(m, v[0], { ...o, shieldX: 1 }); stunMon(m, v[1], 1); break;
+      case 'rain': for (let i = 0; i < v[0]; i++) later(.35 + i * .1, () => { const a = foes(); if (a.length) { const t = pick(a); emit('arrowDrop', { m: t }); strike(t, v[1], o); } }); break;
+      case 'split': later(.2, () => { strike(m, v[0], o); const a = foes().filter(x => x !== m); emit('shards', { from: m, to: a.slice(0, 3) }); later(.2, () => { for (let i = 0; i < 3 && a.length; i++) strike(a[i % a.length], v[1], o); }); }); break;
+      case 'chain': for (let i = 0; i < v[1]; i++) later(i * .12, () => { const a = foes(); if (a.length) strike(a[i % a.length], v[0], o); }); break;
+      case 'cinder': f.forEach(x => later(Math.max(0, x.x - HX - 40) / 380, () => { strike(x, v[0], o); dot(x, v[1], 3, 'burn'); })); break;
+      case 'aegis': later(.15, () => { strike(m, v[0], { ...o, shieldX: 1 }); H.ward = Math.max(H.ward, st.hp * v[1] / 100); H.wardT = 6; H.wardRef = 0; emit('advFx', { id: 'aegisWard' }); }); break;
+      case 'whirl': for (let i = 0; i < v[1]; i++) later(.1 + i * .22, () => foes().forEach(x => strike(x, v[0], { ...o, life: 1 }))); break;
+      case 'mark': { const t = f.reduce((a, b) => b.hp > a.hp ? b : a); emit('advFx', { id: 'mark', m: t }); later(.35, () => { if (!alive(t)) return; t.vuln = v[1]; t.vulnT = 6; strike(t, v[0], { ...o, alwaysCrit: 1 }); }); break; }
+      case 'stag': f.forEach(x => later(Math.max(0, x.x - HX - 30) / 420, () => { strike(x, v[0], o); dot(x, v[1], 4, 'poison'); })); break;
+      case 'pyre': later(.3, () => foes().forEach(x => { const burning = x.dots && x.dots.some(d => d.kind === 'burn'); strike(x, v[0] + (burning ? v[1] : 0), o); })); break;
+      case 'tempest': for (let i = 0; i < v[1]; i++) later(.35 + i * .2, () => { const a = foes(); if (!a.length) return; const t = pick(a); emit('advFx', { id: 'tempest', m: t }); strike(t, v[0], o); stunMon(t, .3); }); break;
+    }
+  }
+  function tryCast(id) {
+    const sk = SD.byId[id], f = foes(), near = f.filter(inReach), hp = H.hp / st.hp, tele = B.boss && B.boss.act === 'tele';
+    let ok;
+    if (id === 'moths') ok = hp < .6;
+    else if (id === 'moon') ok = hp < .6 || (tele && hp < .95) || H.mana < K.mana * .2 && near.length > 0;
+    else if (id === 'ward') ok = near.length > 0 && (hp < .75 || tele);
+    else ok = near.length > 0;
+    if (!ok || (sk.cat === 'Summon' && B.sums.some(x => x.id === id))) return;
+    const v = V(id), o = { src: id, mult: 1 + st.ultDmg / 100 };
+    B.cds[id] = CD(id);
+    emit('cast', { id, targets: f }); runeCast(id);
+    switch (id) {
+      case 'moths': H.hot.push({ hps: st.hp * v[0] / 100 / K.mothsTime, t: K.mothsTime }); break;
+      case 'moon': H.hot.push({ hps: st.hp * v[0] / 100 / K.moonTime, t: K.moonTime * ext(id) }); H.mana = Math.min(K.mana, H.mana + v[1]); H.stun = 0; break;
+      case 'tonic': B.buf.aspd = { v: v[0], t: v[1] }; break;
+      case 'ward': H.ward = st.hp * v[0] / 100; H.wardT = K.wardTime; H.wardRef = v[1]; break;
+      case 'roar': B.buf.atk = { v: v[0], t: K.roarTime * ext(id) }; B.buf.dr = { v: v[1], t: K.roarTime * ext(id) }; break;
+      case 'hawk': B.buf.crit = { v: v[0], t: K.hawkTime * ext(id) }; B.buf.critDmg = { v: v[1], t: K.hawkTime * ext(id) }; break;
+      case 'star': { const m = f.reduce((a, b) => b.hp > a.hp ? b : a); emit('starFall', { m }); later(.55, () => { strike(m, v[0], o); stunMon(m, v[1], 1); }); break; }
+      case 'quake': later(.45, () => { emit('quakeHit', {}); for (const m of foes()) { if (m.shield > 0) { m.shield = 0; emit('shieldBreak', m); } strike(m, v[0], o); stunMon(m, v[1], 1); } }); break;
+      case 'pierce': f.forEach(m => later(.15 + Math.max(0, m.x - HX) / 900, () => strike(m, v[0], { ...o, pierce: 1 }))); break;
+      case 'meteor': for (let i = 0; i < v[0]; i++) later(.3 + i * .18, () => { const a = foes(); if (!a.length) return; const m = pick(a); emit('meteor', { m }); later(.4, () => strike(m, v[1], o)); }); break;
+      case 'dawn': later(.5, () => { emit('advFx', { id: 'dawn' }); foes().forEach(m => strike(m, v[0], o)); healHero(st.hp * v[1] / 100); }); break;
+      case 'rage': B.buf.rage = { v: v[0], t: 8 * ext(id) }; B.buf.rageLife = { v: v[1], t: 8 * ext(id) }; break;
+      case 'volley': for (let i = 0; i < v[0]; i++) later(.25 + i * 2 / v[0], () => { const a = foes(); if (!a.length) return; const m = pick(a); emit('arrowDrop', { m, big: 1 }); strike(m, v[1], { ...o, critB: 50 }); }); break;
+      case 'grove': later(.3, () => { emit('advFx', { id: 'grove', targets: foes() }); foes().forEach(m => { strike(m, v[0], o); stunMon(m, v[1], 1); }); for (const x of B.sums) x.t += 4; }); break;
+      case 'phoenix': later(.2, () => { emit('advFx', { id: 'phoenix' }); foes().forEach(m => later(Math.max(0, m.x - HX) / 500, () => { strike(m, v[0], o); dot(m, v[1], 4, 'burn'); })); }); break;
+      case 'eye': later(.6, () => { emit('advFx', { id: 'eye', targets: foes() }); foes().forEach(m => strike(m, v[0], o)); H.mana = Math.min(K.mana, H.mana + v[1]); }); break;
+      default: { const sm = { id, t: SUMT[id] * ext(id), atkT: .9, uid: Math.random() }; B.sums.push(sm); emit('summon', sm); }
+    }
+  }
+  function sumAI(dt) {
+    for (const x of B.sums) {
+      x.t -= dt; x.atkT -= dt;
+      if (x.t > 0 && x.atkT <= 0) { const m = foes()[0]; if (m && inReach(m)) { x.atkT = x.id === 'golem' ? K.golemEvery : K.sumEvery; emit('sumSwing', x); later(.3, () => sumHit(x, m)); } }
+    }
+    B.sums = B.sums.filter(x => { if (x.t > 0) return true; emit('sumLeave', x); return false; });
+  }
+  function sumHit(x, m) {
+    if (!alive(m)) return;
+    const v = V(x.id), mult = 1 + st.sumDmg / 100;
+    strike(m, v[0], { src: x.id, mult });
+    if ((x.id === 'hound' || x.id === 'golem') && Math.random() * 100 < v[1]) stunMon(m, 1, 1);
+    if (x.id === 'fox') dot(m, v[1] * mult, 3, 'bleed');
+  }
+  function heroDots(dt) {
+    if (!H.dots.length) return;
+    let d = 0;
+    for (const x of H.dots) { d += x.dps * Math.min(dt, x.t); x.t -= dt; }
+    H.dots = H.dots.filter(x => x.t > 0);
+    if (H.ward > 0) { const ab = Math.min(H.ward, d); H.ward -= ab; d -= ab; if (H.ward <= 0) { H.ward = 0; emit('wardBreak', {}); } }
+    d *= 1 - st.dr / 100;
+    H.hp -= d; H.dotAcc = (H.dotAcc || 0) + d; H.dotT = (H.dotT || 0) + dt;
+    if (H.dotT >= .5) { emit('heroDot', { d: H.dotAcc }); H.dotAcc = 0; H.dotT = 0; }
+    if (H.hp <= 0) heroDie();
+  }
+  function heroTick(dt) {
+    for (const k in B.buf) { B.buf[k].t -= dt; if (B.buf[k].t <= 0) { delete B.buf[k]; if (k === 'fury') B.fury = null; } }
+    if (H.ward > 0) { H.wardT -= dt; if (H.wardT <= 0) { H.ward = 0; emit('wardBreak', {}); } }
+    let heal = 0;
+    for (const x of H.hot) { const u = Math.min(dt, x.t); heal += x.hps * u; x.t -= dt; }
+    H.hot = H.hot.filter(x => x.t > 0);
+    if (heal > 0) { H.hp = Math.min(st.hp, H.hp + heal); H.healAcc += heal; }
+    if (H.healAcc > 0 && (!H.hot.length || (H.healT = (H.healT || 0) + dt) > .6)) { emit('heal', { v: H.healAcc }); H.healAcc = 0; H.healT = 0; }
+    for (let i = 0; i < 3; i++) {
+      const id = s.load.flex[i]; if (!id) continue;
+      if (B.cds[id] === undefined) B.cds[id] = CD(id) * K.cdStart / 100;
+      B.cds[id] -= dt;
+      if (B.cds[id] <= 0) { B.cds[id] = 0; tryCast(id); }
+    }
+  }
+  function runQ(dt) {
+    if (!B.q.length) return;
+    const due = [];
+    for (const x of B.q) { x.t -= dt; if (x.t <= 0) due.push(x); }
+    B.q = B.q.filter(x => x.t > 0);
+    for (const x of due) x.f();
+  }
+  const zoneOf = n => ZONES[Math.floor((n - 1) / 10)];
+  const isChapter = n => n % 10 === 0;
+  function recalc() { const hpPct = B.hero.hp / st.hp; st = stats(s); B.hero.hp = Math.min(st.hp, Math.max(1, hpPct * st.hp)); emit('stats', st); }
+  function mkMon(k, n, mult = {}, x = 440, slot = 0) {
+    const d = MON[k];
+    const hp = mhp(n) * d.hp * (mult.hp || 1);
+    const m = { id: Math.random(), k, x, tx: SLOTX[slot] ?? SLOTX[2] + 50 * (slot - 2), hp, max: hp, atk: matk(n) * d.atk * (mult.atk || 1), spd: d.spd, hit: d.hit, atkT: rnd(.3, 1.2), swing: -1, stun: 0, elite: !!mult.elite, sc: mult.sc || 1, arrived: false, b: d.b || null, castT: rnd(1.5, 3) };
+    if (d.b === 'armor') m.dr = K.armorDr / 100;
+    return m;
+  }
+  function spawnWave() {
+    const n = s.stage, z = zoneOf(n), inZ = (n - 1) % 10;
+    const pool = z.mons.slice(0, Math.min(5, 2 + Math.floor(inZ / 2)));
+    const cnt = n <= 2 ? 1 + (Math.random() < .5 ? 1 : 0) : n <= 5 ? 2 : 2 + (Math.random() < .5 ? 1 : 0);
+    B.mons = Array.from({ length: cnt }, (_, i) => mkMon(pick(pool), n, {}, 430 + i * 60, i));
+    reslot();
+    B.wave++;
+    B.phase = 'fight';
+    emit('wave', { wave: B.wave, mons: B.mons });
+  }
+  function petAI(dt) {
+    for (let i = 0; i < 2; i++) {
+      const id = s.petEq[i]; if (!id || !s.pets[id] || (i === 1 && s.best < K.pet2Stage)) continue;
+      const P = PETS[id], lv = s.pets[id].lv;
+      B.pets[i] = (B.pets[i] ?? (.6 + i * .7)) - dt;
+      if (B.pets[i] > 0) continue;
+      const f = foes(); if (!f.length || !f.some(inReach)) { B.pets[i] = .3; continue; }
+      B.pets[i] = K.petEvery * (1 + i * .12);
+      const m = f[0], pct = petAtk(id, lv), o = { src: 'pet', noCrit: 0 };
+      const tg = P.fx === 'chain' ? f.slice(0, 3) : P.fx === 'breath' ? f : [m];
+      emit('petSwing', { i, id, m, targets: tg });
+      later(.35, () => {
+        for (const t of tg) {
+          if (!alive(t)) continue;
+          strike(t, pct, o);
+          if (P.fx === 'slow') { t.slow = 2; t.slowP = 25; }
+          if (P.fx === 'burn') dot(t, pct * .6, 3, 'burn');
+          if (P.fx === 'stun' && Math.random() < .15) stunMon(t, 1);
+        }
+        if (P.fx === 'heal') healHero(st.hp * .012);
+      });
+    }
+  }
+  function bossN() { return B.boss && B.boss.towerF ? towerN(B.boss.towerF) : s.stage; }
+  function startTower() {
+    if (B.boss || s.best < K.towerStage || s.tower >= K.towerMax) return false;
+    B.wantTower = true; B.wave = K.waves;
+    if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; }
+    emit('challenge', {}); return true;
+  }
+  function spawnTower() {
+    const f = s.tower + 1, n = towerN(f), foe = towerFoe(f), mod = towerMod(f);
+    B.hero.hp = st.hp; B.hero.swing = -1; B.mons = [];
+    if (towerBoss(f)) {
+      const def = BOSS[foe.k], hp = mhp(n) * def.hpM * K.towerHp;
+      B.boss = { id: 'boss', k: foe.k, chapter: 1, towerF: f, name: foe.name, x: 280, tx: 280, reach: 80, hp, max: hp, atk: matk(n) * K.bossAtk, def, basicT: 2, bigT: 6, tele: 0, act: null, actT: 0, shield: 0, shieldMax: 0, dr: 0, shellT: def.shell ? 7 : 0, enraged: false, addsDone: false, shieldDone: false, stun: 0, arrived: true, sc: 1 };
+      B.timer = K.towerBossTime; B.phase = 'bossIntro'; B.t = def.enter;
+    } else {
+      const m = mkMon(foe.k, n, { hp: K.eliteHp * K.towerHp * (mod.id === 'giant' ? 1.6 : 1), atk: K.eliteAtk * (mod.id === 'giant' ? 1.2 : 1), elite: 1, sc: mod.id === 'giant' ? 1.85 : 1.5 }, 430, 0);
+      m.tx = 250;
+      if (mod.id === 'swift') m.spd *= 1.4;
+      if (mod.id === 'armored') m.dr = .3;
+      if (mod.id === 'regen') m.regen = .015;
+      Object.assign(m, { name: mod.n + ' ' + foe.name, towerF: f, mod: mod.id, bigT: 6, tele: 0, act: null, actT: 0, basicT: 1.5, shield: 0 });
+      B.boss = m; B.timer = K.towerTime; B.phase = 'bossIntro'; B.t = 1.4;
+    }
+    emit('bossStart', B.boss);
+  }
+  function endTower(win) {
+    const f = B.boss.towerF;
+    if (win) {
+      const r = towerReward(f, s.best);
+      s.tower = Math.max(s.tower, f); s.gold += r.gold; s.sChests += r.sChests; s.eggs += r.eggs;
+      recalc();
+      emit('towerWin', { f, ...r });
+    } else emit('towerFail', { f });
+    B.boss = null; B.mons = []; B.wave = 0; B.q = [];
+    B.phase = 'walk'; B.t = 2;
+    B.hero.hp = st.hp; B.hero.stun = 0; B.hero.dots = [];
+  }
+  function startBoss() {
+    const n = s.stage, z = zoneOf(n);
+    B.hero.hp = st.hp; B.hero.swing = -1; B.mons = [];
+    if (isChapter(n)) {
+      const def = BOSS[z.boss];
+      const hp = mhp(n) * def.hpM;
+      B.boss = { id: 'boss', k: z.boss, chapter: 1, name: z.bossName, x: 280, tx: 280, reach: 80, hp, max: hp, atk: matk(n) * K.bossAtk, def, basicT: 2, bigT: 6, tele: 0, act: null, actT: 0, shield: 0, shieldMax: 0, dr: 0, shellT: def.shell ? 7 : 0, enraged: false, addsDone: false, shieldDone: false, stun: 0, arrived: true, sc: 1 };
+      B.timer = K.bossTime;
+      B.phase = 'bossIntro'; B.t = def.enter;
+    } else {
+      const k = z.mons[(n * 3) % z.mons.length];
+      const m = mkMon(k, n, { hp: K.eliteHp, atk: K.eliteAtk, elite: 1, sc: 1.5 }, 430, 0);
+      m.tx = 250;
+      Object.assign(m, { name: 'Elite ' + MON[k].n, bigT: 6, tele: 0, act: null, actT: 0, basicT: 1.5, shield: 0, dr: 0 });
+      B.boss = m;
+      B.timer = K.eliteTime;
+      B.phase = 'bossIntro'; B.t = 1.4;
+    }
+    emit('bossStart', B.boss);
+  }
+  function endBoss(win) {
+    const b = B.boss;
+    if (b && b.towerF) { endTower(win); return; }
+    if (win) {
+      const n = s.stage;
+      const ch = b.chapter ? K.bossChests : K.eliteChests, sch = b.chapter ? K.bossSChests : K.eliteSChests;
+      s.chests += ch; s.sChests += sch;
+      const eggs = s.best >= K.petStage || n >= K.petStage ? (b.chapter ? K.bossEggs : Math.random() * 100 < K.eliteEggChance ? 1 : 0) : 0; s.eggs += eggs;
+      const gold = Math.round(g(n) * (b.chapter ? K.bossGold : K.eliteGold) * (1 + st.gold / 100)), xp = Math.round(xpk(n) * (b.chapter ? K.bossXp : K.eliteXp) * (1 + st.xp / 100));
+      s.gold += gold; addXp(xp);
+      emit('bossWin', { gold, xp, chests: ch, sChests: sch, eggs, chapter: !!b.chapter, stage: n });
+      const was = s.best;
+      s.best = Math.max(s.best, n);
+      if (was < K.petStage && s.best >= K.petStage) emit('petsReady', {});
+      if (was < K.towerStage && s.best >= K.towerStage) emit('towerReady', {});
+      if (was < K.advStage && s.best >= K.advStage && s.cls !== 'novice' && !s.adv) emit('advReady', {});
+      if (n < MAXSTAGE) { s.stage = n + 1; s.farm = false; emit('stage', { stage: s.stage, newZone: isChapter(n) }); }
+      else { s.farm = true; emit('stage', { stage: s.stage, end: true }); }
+    } else {
+      s.farm = true;
+      emit('bossFail', { stage: s.stage });
+    }
+    B.boss = null; B.mons = []; B.wave = 0; B.q = [];
+    B.phase = 'walk'; B.t = win ? 2.2 : 2;
+    B.hero.hp = st.hp; B.hero.stun = 0; B.hero.dots = [];
+  }
+  function addXp(x) {
+    s.xp += x;
+    let up = 0;
+    while (s.xp >= xpNeed(s.lvl)) { s.xp -= xpNeed(s.lvl); s.lvl++; up++; }
+    if (up) { recalc(); B.hero.hp = st.hp; emit('levelUp', { lvl: s.lvl }); }
+  }
+  function front() {
+    const all = B.boss ? [...B.mons.filter(m => !m.dead), B.boss] : B.mons.filter(m => !m.dead);
+    return all.filter(m => m.hp > 0).sort((a, b) => a.x - b.x)[0];
+  }
+  function dmgTo(m, amt, pierce) {
+    if (m.dr && !pierce) amt *= 1 - m.dr;
+    if (m.shield > 0 && !pierce) { const ab = Math.min(m.shield, amt); m.shield -= ab; amt -= ab; if (m.shield <= 0) emit('shieldBreak', m); }
+    m.hp -= amt;
+    return amt;
+  }
+  function reslot() {
+    const live = B.mons.filter(x => !x.dead && x.hp > 0), melee = live.filter(x => x.b !== 'ranged').sort((p, q) => p.x - q.x), far = live.filter(x => x.b === 'ranged');
+    melee.forEach((x, i) => { x.tx = SLOTX[Math.min(i, 2)] + Math.max(0, i - 2) * 50; });
+    far.forEach((x, i) => { x.tx = melee.length ? Math.max(BACKX, melee[melee.length - 1].tx + 60) + i * 46 : SLOTX[Math.min(i, 2)] + Math.max(0, i - 2) * 50; });
+  }
+  function kill(m) {
+    m.dead = true;
+    if (m === B.boss) { emit('kill', { m, gold: 0, xp: 0 }); endBoss(true); return; }
+    if (m.b === 'split' && !m.mini) {
+      const kids = [-22, 26].map((dx, i) => { const c = mkMon(m.k, s.stage, { hp: K.splitHp / 100, atk: .6, sc: .62 }, m.x + dx, i); c.mini = 1; c.b = null; c.arrived = true; c.atkT = rnd(.6, 1.2); c.hp = c.max = m.max * K.splitHp / 100; return c; });
+      B.mons.push(...kids);
+      emit('monSplit', { m, kids });
+    }
+    reslot();
+    const n = s.stage, cut = m.mini ? .5 : 1;
+    const gold = Math.round(g(n) * cut * (1 + st.gold / 100) * rnd(1 - K.killGoldSpread / 100, 1 + K.killGoldSpread / 100)), xp = Math.round(xpk(n) * cut * (1 + st.xp / 100));
+    s.gold += gold; addXp(xp); s.tot.kills++;
+    const chest = Math.random() * 100 < K.chestDrop;
+    if (chest) s.chests++;
+    emit('kill', { m, gold, xp, chest });
+  }
+  function resolveSwing() {
+    const m = alive(H.tgt) ? H.tgt : front();
+    if (!m || !inReach(m)) return;
+    if (H.cur === s.load.core && coreReady()) { H.mana -= coreCost(); doCore(H.cur, m); }
+    else doBasic(s.load.basic, m);
+  }
+  function monStrike(m, mult = 1, big = false) {
+    if (B.hero.hp <= 0) return;
+    if (!big && Math.random() * 100 < st.dodge) { emit('dodge', { m }); return; }
+    const gol = B.sums.find(x => x.id === 'golem');
+    if (gol && !big && Math.random() * 100 < K.golemBlock) { emit('block', { m, by: gol }); return; }
+    let d = m.atk * mult * rnd(.9, 1.1) * (1 - st.dr / 100) * (1 - buf('dr') / 100);
+    if (B.sums.some(x => x.id === 'squire')) d *= 1 - V('squire')[1] / 100;
+    if (H.ward > 0) {
+      const ab = Math.min(H.ward, d); H.ward -= ab; d -= ab;
+      emit('wardHit', { m, ab });
+      const ref = H.wardRef; later(.1, () => strike(m, ref, { src: 'ward', noCrit: 1 }));
+      if (H.ward <= 0) { H.ward = 0; emit('wardBreak', {}); }
+    }
+    B.hero.hp -= d;
+    emit('heroHurt', { m, d, big });
+    if (st.counter && Math.random() * 100 < st.counter && alive(m)) {
+      const c = dmgTo(m, st.atk * K.counterDmg / 100);
+      emit('counter', { m, d: c });
+      if (m.hp <= 0) kill(m);
+    }
+    if (B.hero.hp <= 0) heroDie();
+  }
+  function heroDie() {
+    B.hero.hp = 0;
+    emit('heroDie', {});
+    B.sums.forEach(x => emit('sumLeave', x)); B.sums = []; B.q = []; H.ward = 0; H.hot = []; H.dots = []; H.stun = 0;
+    if (B.boss) { B.phase = 'dead'; B.t = 2; B.failBoss = true; }
+    else { B.phase = 'dead'; B.t = 1.8; B.failBoss = false; }
+  }
+  function bossAI(b, dt) {
+    if (b.regen && b.hp < b.max) b.hp = Math.min(b.max, b.hp + b.max * b.regen * dt);
+    if (b.stun > 0) { b.stun -= dt; return; }
+    if (b.slow > 0) { b.slow -= dt; dt *= 1 - b.slowP / 100; }
+    if (b.chapter) {
+      const def = b.def, pct = b.hp / b.max;
+      if (def.shieldAt && !b.shieldDone && pct <= def.shieldAt) { b.shieldDone = true; b.shield = b.shieldMax = b.max * def.shieldPct; emit('bossShield', { b, name: def.shieldName }); emit('bossAct', { b, anim: def.shieldAnim }); b.act = 'wait'; b.actT = 1.2; return; }
+      if (def.addsAt && !b.addsDone && pct <= def.addsAt) { b.addsDone = true; B.mons.push(mkMon(def.adds, bossN(), { hp: K.addsHp, atk: K.addsAtk }, 440, 0), mkMon(def.adds, bossN(), { hp: K.addsHp, atk: K.addsAtk }, 480, 1)); emit('bossAdds', { b, mons: B.mons }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.2; return; }
+      if (!b.enraged && (pct <= def.enrageAt || B.timer <= K.enrageTime)) { b.enraged = true; emit('bossEnrage', { b }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.4; return; }
+      if (def.dot) {
+        b.dotT = (b.dotT ?? def.dot[0] * .5) - dt;
+        if (b.act === 'dot') { b.actT -= dt; if (b.actT <= 0) { b.act = null; const [, , , dur, mult] = def.dot; H.dots.push({ dps: b.atk * mult / dur, t: dur }); emit('bossSpores', { b, dur }); } return; }
+        if (b.dotT <= 0 && !b.act) { b.dotT = def.dot[0]; b.act = 'dot'; b.actT = def.dot[2]; emit('bossAct', { b, anim: def.dot[1] }); return; }
+      }
+      if (def.rain) {
+        b.rainT = (b.rainT ?? def.rain[0] * .6) - dt;
+        if (b.act === 'rain') { b.actT -= dt; if (b.actT <= 0) { b.act = null; const [, , , n, mult] = def.rain; emit('bossRain', { b, n, gap: .55, fall: .7 }); for (let i = 0; i < n; i++) later(.7 + i * .55, () => { if (B.boss === b && alive(b)) { emit('rainHit', { b }); monStrike(b, mult, true); } }); } return; }
+        if (b.rainT <= 0 && !b.act) { b.rainT = def.rain[0]; b.act = 'rain'; b.actT = def.rain[2]; emit('bossAct', { b, anim: def.rain[1] }); return; }
+      }
+      if (def.shell) {
+        b.shellT -= dt;
+        if (b.act === 'shell') { b.actT -= dt; if (b.actT <= 0) { b.act = null; b.dr = 0; emit('bossAct', { b, anim: 'unshell' }); emit('bossShellEnd', { b }); } return; }
+        if (b.shellT <= 0 && !b.act) { b.shellT = def.shell[0]; b.act = 'shell'; b.actT = def.shell[1]; b.dr = def.shell[2]; emit('bossAct', { b, anim: 'shell', hold: 1 }); emit('bossShell', { b }); return; }
+      }
+    }
+    const sp = b.enraged ? K.enrageSpeed : 1;
+    if (b.act === 'wait') { b.actT -= dt; if (b.actT <= 0) b.act = null; return; }
+    if (b.act === 'tele') { b.actT -= dt; if (b.actT <= 0) { b.act = 'bigSwing'; b.actT = b.bigHit; emit('bossAct', { b, anim: b.bigAnim }); } return; }
+    if (b.act === 'bigSwing') { b.actT -= dt; if (b.actT <= 0) { b.act = null; monStrike(b, b.bigMult, true); emit('bigImpact', { b }); if (b.chapter && b.def.freeze && H.hp > 0) { H.stun = Math.max(H.stun, b.def.freeze); H.swing = -1; emit('heroFreeze', { t: b.def.freeze }); } } return; }
+    if (b.act === 'swing') { b.actT -= dt; if (b.actT <= 0) { b.act = null; monStrike(b, b.basicMult); } return; }
+    b.bigT -= dt * sp; b.basicT -= dt * sp;
+    if (b.bigT <= 0) {
+      if (b.chapter) { const [an, hit, ev, mult, tele] = b.def.big; Object.assign(b, { bigAnim: an, bigHit: hit, bigMult: mult, bigT: ev }); b.act = 'tele'; b.actT = tele; }
+      else { Object.assign(b, { bigAnim: 'attack', bigHit: b.hit, bigMult: 2.5, bigT: 7 }); b.act = 'tele'; b.actT = 1.3; }
+      emit('telegraph', { b, d: b.actT });
+      return;
+    }
+    if (b.basicT <= 0) {
+      if (b.chapter) { const [an, hit, ev, mult] = b.def.basic; b.basicT = ev; b.basicMult = mult; b.act = 'swing'; b.actT = hit / sp; emit('bossAct', { b, anim: an, speed: sp }); }
+      else { b.basicT = 1.6 / b.spd; b.basicMult = 1; b.act = 'swing'; b.actT = b.hit; emit('bossAct', { b, anim: 'attack' }); }
+    }
+  }
+  function monAI(m, dt) {
+    if (m.dead) return;
+    if (m.x > m.tx) { m.x = Math.max(m.tx, m.x - 170 * dt); if (m.x - m.tx > 30 || m.swing < 0) return; }
+    m.arrived = true;
+    if (m.stun > 0) { m.stun -= dt; return; }
+    if (m.slow > 0) { m.slow -= dt; dt *= 1 - m.slowP / 100; }
+    if (m.swing >= 0) { m.swing -= dt; if (m.swing < 0) { m.swing = -1; if (m.b === 'ranged') { emit('monShot', { m, t: K.shotTime }); later(K.shotTime, () => { if (alive(m)) monStrike(m); }); } else monStrike(m); } return; }
+    if (m.b === 'heal' || m.b === 'shield') {
+      m.castT -= dt;
+      if (m.castT <= 0) {
+        const allies = B.mons.filter(x => alive(x) && x !== m);
+        if (m.b === 'heal') {
+          const t = [m, ...allies].filter(x => x.hp < x.max).sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
+          if (t) { const v = Math.min(t.max - t.hp, t.max * K.healPct / 100); t.hp += v; m.castT = K.healEvery; emit('monCast', { m }); emit('monHeal', { m, t, v }); return; }
+        } else {
+          const t = allies.filter(x => !(x.shield > 0)).sort((p, q) => p.x - q.x)[0] || (m.shield > 0 ? null : m);
+          if (t) { t.shield = t.max * K.shieldPct / 100; m.castT = K.shieldEvery; emit('monCast', { m }); emit('monShield', { m, t }); return; }
+        }
+        m.castT = 1;
+      }
+    }
+    m.atkT -= dt;
+    if (m.atkT <= 0) { m.atkT = K.monAtkEvery / m.spd; m.swing = m.hit; emit('monSwing', { m }); }
+  }
+  function step(dt) {
+    s.tot.play += dt;
+    autoOpen(dt);
+    const h = B.hero;
+    if (B.phase === 'walk') { B.t -= dt; if (B.t <= 0) { if (B.wantTower) { B.wantTower = false; spawnTower(); } else if (B.wave >= K.waves && (!s.farm || s.retry || B.wantBoss)) { B.wantBoss = false; startBoss(); } else { if (B.wave >= K.waves) B.wave = 0; spawnWave(); } } return; }
+    if (B.phase === 'bossIntro') { B.t -= dt; if (B.boss.x > B.boss.tx) B.boss.x = Math.max(B.boss.tx, B.boss.x - 200 * dt); if (B.t <= 0) B.phase = 'boss'; return; }
+    if (B.phase === 'dead') { B.t -= dt; if (B.t <= 0) { if (B.failBoss) endBoss(false); else { h.hp = st.hp; B.wave = Math.max(0, B.wave - 1); B.mons = []; B.phase = 'walk'; B.t = .6; emit('respawn', {}); } } return; }
+    runQ(dt);
+    if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    tickDots(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    heroTick(dt); sumAI(dt); petAI(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    heroDots(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    if (st.regen) h.hp = Math.min(st.hp, h.hp + st.hp * st.regen / 100 * dt);
+    if (B.phase === 'boss') {
+      B.timer -= dt;
+      if (B.timer <= 0) { emit('timeout', {}); B.phase = 'dead'; B.t = 1.2; B.failBoss = true; return; }
+      if (B.boss.x > B.boss.tx) B.boss.x = Math.max(B.boss.tx, B.boss.x - 170 * dt);
+      bossAI(B.boss, dt);
+      if (!B.boss) return;
+    }
+    for (const m of B.mons) monAI(m, dt);
+    if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    if (h.stun > 0) { h.stun -= dt; }
+    else if (h.swing >= 0) { h.swing -= dt; if (h.swing < 0) { h.swing = -1; resolveSwing(); if (B.phase !== 'fight' && B.phase !== 'boss') return; } }
+    else {
+      h.atkT -= dt;
+      const f = front();
+      if (h.atkT <= 0 && f && inReach(f)) {
+        const as = st.as * (1 + (buf('aspd') + buf('fury') + rv(s.load.basic, 'swift')) / 100), core = coreReady();
+        const combo = !core && Math.random() * 100 < st.combo && h.lastCombo !== true;
+        h.lastCombo = combo;
+        h.atkT = combo ? .05 : 1 / as;
+        h.swing = (core ? .45 : .36) / Math.max(1, as);
+        h.cur = core ? s.load.core : s.load.basic; h.tgt = f;
+        emit('heroSwing', { speed: Math.max(1, as), combo, id: h.cur, core, m: f, dur: h.swing });
+      }
+    }
+    if (B.phase === 'fight' && B.mons.every(m => m.dead || m.hp <= 0)) {
+      B.mons = [];
+      h.hp = Math.min(st.hp, h.hp + st.hp * K.waveHeal / 100);
+      B.phase = 'walk'; B.t = .8;
+      emit('waveClear', { wave: B.wave });
+    }
+  }
+  function openChest() {
+    if (s.chests <= 0 || s.pending) return null;
+    s.chests--; s.tot.chests++;
+    const it = rollItem(s, s.stage);
+    s.pending = it;
+    emit('chestOpen', { it, up: isUp(it) });
+    return it;
+  }
+  const isUp = it => cpWith(s, it) > st.cp;
+  function equip() { const it = s.pending; if (!it) return; const old = s.eq[it.slot]; if (old) gain(sellVal(old)); s.eq[it.slot] = it; s.pending = null; recalc(); emit('equip', { it, old }); }
+  function sell() { const it = s.pending; if (!it) return; const v = sellVal(it); gain(v); s.pending = null; emit('sell', { it, v }); }
+  function gain(v) { s.gold += v.gold; addXp(v.xp); }
+  function autoOpen(dt) {
+    if (!s.auto.on || s.pending) return;
+    B.autoT -= dt;
+    if (B.autoT > 0) return;
+    B.autoT = K.autoOpenEvery;
+    if (s.chests <= 0) return;
+    const it = openChest();
+    const up = isUp(it);
+    if (up) { if (!s.auto.stop || s.auto.equip) { const cp = st.cp; equip(); emit('autoEquip', { it, gain: st.cp - cp }); } else { s.auto.on = false; emit('autoStop', { it, why: 'up' }); } }
+    else if (it.r < s.auto.below || s.auto.weak) sell();
+    else { s.auto.on = false; emit('autoStop', { it, why: 'rarity' }); }
+  }
+  function upChest() { if (s.chestLv >= K.chestMax) return; const c = chestCost(s.chestLv); if (s.gold < c) return; s.gold -= c; s.chestLv++; emit('chestUp', { lv: s.chestLv }); }
+  function doTrain(k) { const lv = s.train[k]; if (lv >= TRAIN[k].max) return; const c = trainCost(k, lv); if (s.gold < c) return; s.gold -= c; s.train[k]++; recalc(); emit('train', { k }); }
+  function challenge() { if (B.boss) return; B.wantBoss = true; B.wave = K.waves; if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; } emit('challenge', {}); }
+  function addSkill(id) {
+    const r = s.sk[id], sk = SD.byId[id];
+    if (!r) {
+      s.sk[id] = { lv: 1, c: 0 };
+      let slot = -1;
+      if (canUse(s, sk) && !['Basic', 'Core'].includes(sk.cat) && !s.load.flex.includes(id)) { const op = flexOpen(s); slot = s.load.flex.findIndex((x, i) => !x && op[i]); if (slot >= 0) { s.load.flex[slot] = id; B.cds[id] = CD(id) * K.cdStart / 100; } }
+      recalc();
+      return { id, isNew: true, lv: 1, c: 0, slot };
+    }
+    if (r.lv >= SD.MAXLV) { const gold = Math.round(g(s.best + 1) * K.dupeGold * (1 + sk.r)); s.gold += gold; return { id, max: true, lv: r.lv, gold }; }
+    r.c++;
+    let up = false;
+    while (r.lv < SD.MAXLV && r.c >= copies(r.lv)) { r.c -= copies(r.lv); r.lv++; up = true; }
+    if (r.lv >= SD.MAXLV) r.c = 0;
+    if (up) recalc();
+    return { id, lv: r.lv, c: r.c, up };
+  }
+  function openSkillChest() {
+    if (s.sChests <= 0) return null;
+    const id = rollSkill(s);
+    if (!id) return null;
+    s.sChests--; s.tot.skills++;
+    const res = addSkill(id);
+    if (Math.random() * 100 < K.runeDrop) res.rune = dropRune();
+    emit('skillChest', res);
+    return res;
+  }
+  function dropRune() {
+    const pool = Object.values(SD.RUNES).filter(r => { const sk = SD.byId[r.sk]; return canUse(s, sk) && s.sk[r.sk]; });
+    if (!pool.length) return null;
+    const r = pick(pool), o = s.runes[r.id];
+    let res;
+    if (!o) { s.runes[r.id] = { lv: 1, c: 0 }; res = { id: r.id, isNew: true, lv: 1 }; if (!s.runeEq[r.sk]) { s.runeEq[r.sk] = r.id; res.auto = true; } }
+    else if (o.lv >= SD.RUNEMAX) { const gold = Math.round(g(s.best + 1) * K.dupeGold); s.gold += gold; res = { id: r.id, max: true, lv: o.lv, gold }; }
+    else { o.c++; let up = false; while (o.lv < SD.RUNEMAX && o.c >= SD.RUNECOPIES[o.lv - 1]) { o.c -= SD.RUNECOPIES[o.lv - 1]; o.lv++; up = true; } res = { id: r.id, up, lv: o.lv }; }
+    recalc(); emit('rune', res);
+    return res;
+  }
+  function equipRune(id) { const r = SD.RUNES[id]; if (!r || !s.runes[id]) return; s.runeEq[r.sk] = id; recalc(); emit('runes', {}); }
+  function unequipRune(sk) { delete s.runeEq[sk]; recalc(); emit('runes', {}); }
+  function buySkillChest() { const c = sChestCost(s); if (s.gold < c) return false; s.gold -= c; s.sChests++; s.tot.bought = (s.tot.bought || 0) + 1; emit('sChestBuy', {}); return true; }
+  function upSkillChest() { if (s.sChestLv >= K.sChestMax) return; const c = sChestUpCost(s.sChestLv); if (s.gold < c) return; s.gold -= c; s.sChestLv++; emit('sChestUp', { lv: s.sChestLv }); }
+  function equipSkill(id, slot) {
+    const sk = SD.byId[id]; if (!sk || !s.sk[id] || !canUse(s, sk)) return false;
+    if (sk.cat === 'Basic') s.load.basic = id;
+    else if (sk.cat === 'Core') s.load.core = id;
+    else {
+      if (!flexOpen(s)[slot]) return false;
+      const was = s.load.flex.indexOf(id);
+      if (was >= 0) s.load.flex[was] = s.load.flex[slot];
+      s.load.flex[slot] = id;
+      if (was < 0) B.cds[id] = CD(id) * K.cdStart / 100;
+    }
+    recalc(); emit('loadout', {}); return true;
+  }
+  function unequipSkill(slot) { s.load.flex[slot] = null; recalc(); emit('loadout', {}); }
+  function pickClass(cls) {
+    if (s.cls !== 'novice' || !CLASS[cls] || !CLASS[cls].basic || s.lvl < K.classLv) return;
+    s.cls = cls; s.tal = {};
+    const c = CLASS[cls];
+    for (const id of [c.basic, c.core]) if (!s.sk[id]) s.sk[id] = { lv: 1, c: 0 };
+    s.load.basic = c.basic; s.load.core = c.core;
+    H.mana = 0; recalc(); H.hp = st.hp;
+    emit('class', { cls });
+  }
+  function grantAdv(a) {
+    const ids = SD.LIST.filter(x => x.adv === a);
+    for (const x of ids) if (!s.sk[x.id]) s.sk[x.id] = { lv: 1, c: 0 };
+    for (const x of ids) {
+      if (x.cat === 'Basic') s.load.basic = x.id;
+      else if (x.cat === 'Core') s.load.core = x.id;
+      else if (!s.load.flex.includes(x.id)) {
+        const op = flexOpen(s), old = s.load.flex.findIndex(y => y && SD.byId[y].cat === x.cat && SD.byId[y].cls === s.cls);
+        const slot = old >= 0 ? old : s.load.flex.findIndex((y, i) => !y && op[i]);
+        if (slot >= 0) { if (s.load.flex[slot]) delete B.cds[s.load.flex[slot]]; s.load.flex[slot] = x.id; }
+      }
+    }
+    s.advSk = true;
+  }
+  function pickAdv(a) {
+    if (!ADV[a] || ADV[a].of !== s.cls || s.adv || s.best < K.advStage) return;
+    s.adv = a; grantAdv(a);
+    recalc(); H.hp = st.hp;
+    emit('adv', { adv: a });
+  }
+  function addTal(id) {
+    const t = talsOf(s).find(x => x.id === id); if (!t) return;
+    const r = s.tal[id] || 0;
+    if (r >= t.max || talSpent(s) >= talPts(s) || talSpent(s) < TIERNEED[t.t]) return;
+    s.tal[id] = r + 1; recalc(); emit('talent', { id });
+  }
+  function resetTal() { s.tal = {}; recalc(); emit('talent', {}); }
+  function offline(now = Date.now()) {
+    const sec = Math.min(K.offHours * 3600, Math.max(0, (now - (s.saved || now)) / 1000));
+    if (sec < K.offMin) return null;
+    const n = s.stage, dps = st.atk * st.as * (1.5 + st.sf * 3);
+    const ttk = Math.max(.9, mhp(n) * 1.1 / dps) + .4;
+    const kills = Math.floor(sec / ttk * K.offRate / 100);
+    return { sec, kills, gold: Math.round(kills * g(n)), xp: Math.round(kills * xpk(n)), chests: Math.min(K.offChestCap, Math.floor(kills * K.chestDrop / 100 * K.offChestRate / 100)) };
+  }
+  function buyEgg() { const c = eggCost(s); if (s.gold < c) return false; s.gold -= c; s.eggs++; s.tot.eggs = (s.tot.eggs || 0) + 1; emit('eggBuy', {}); return true; }
+  function rollPet() {
+    let x = Math.random() * EGGODDS.reduce((a, b) => a + b, 0), r = 1;
+    for (let i = 1; i < EGGODDS.length; i++) { x -= EGGODDS[i]; if (x <= 0) { r = i; break; } }
+    const pool = Object.keys(PETS).filter(id => PETS[id].r === r);
+    return pick(pool.length ? pool : Object.keys(PETS));
+  }
+  function hatch() {
+    if (s.eggs <= 0) return null;
+    const id = rollPet(); s.eggs--;
+    const o = s.pets[id];
+    let res;
+    if (!o) { s.pets[id] = { lv: 1, c: 0 }; res = { id, isNew: true, lv: 1 }; const e = s.petEq.indexOf(null); if (e === 0 || (e === 1 && s.best >= K.pet2Stage)) s.petEq[e] = id; }
+    else if (o.lv >= K.petMaxLv) { const gold = Math.round(g(s.best + 1) * K.dupeGold * (1 + PETS[id].r)); s.gold += gold; res = { id, max: true, lv: o.lv, gold }; }
+    else { o.c++; let up = false; while (o.lv < K.petMaxLv && o.c >= petNeed(o.lv)) { o.c -= petNeed(o.lv); o.lv++; up = true; } res = { id, up, lv: o.lv }; }
+    recalc(); emit('hatch', res);
+    return res;
+  }
+  function equipPet(id, slot) {
+    if (!s.pets[id] || (slot === 1 && s.best < K.pet2Stage)) return;
+    const j = s.petEq.indexOf(id); if (j >= 0) s.petEq[j] = s.petEq[slot];
+    s.petEq[slot] = id; B.pets = []; recalc(); emit('pets', {});
+  }
+  function unequipPet(slot) { s.petEq[slot] = null; B.pets = []; recalc(); emit('pets', {}); }
+  function claimOffline(o) { s.gold += o.gold; s.chests += o.chests; s.tot.kills += o.kills; addXp(o.xp); s.saved = Date.now(); emit('offline', o); }
+  return {
+    s, B, get st() { return st; }, on: f => ls.push(f), step, openChest, equip, sell, upChest, train: doTrain, challenge, isUp, cpWith: it => cpWith(s, it), recalc,
+    equipRune, unequipRune, rune, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,
+    zone: () => zoneOf(s.stage), isChapter, get WAVES() { return K.waves; }
+  };
+}
+const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
+function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
+function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+})();
+if (typeof module !== 'undefined') module.exports = Core;

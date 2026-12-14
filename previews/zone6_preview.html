@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gloommire preview</title>
+<style>
+body{margin:0;background:#21182f;color:#fff3dc;font:14px Nunito,system-ui,sans-serif;padding:12px}
+h2{margin:14px 0 6px;font-size:18px}
+canvas{display:block;background:#2a2036;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>Scene at game scale</h2>
+<canvas id="scene" width="800" height="600" style="width:800px;height:600px"></canvas>
+<h2>Monsters: idle, attack (at hit), hit, cast</h2>
+<canvas id="mons" width="1000" height="900"></canvas>
+<h2>Mirelurk</h2>
+<canvas id="boss" width="1200" height="720"></canvas>
+<h2>FX</h2>
+<canvas id="fx" width="600" height="160"></canvas>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../zone6.js"></script>
+<script>
+(async () => {
+  const Z = ArtZ6, BS = 300 / 420, GY = 384 * BS;
+  const bg = Z.bg();
+  const layers = await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r }))));
+  const rigs = {};
+  for (const k in Z.monsters) rigs[k] = await Rig.load(Z.monsters[k](), 1.6);
+  rigs.mirelurk = await Rig.load(Z.bosses.mirelurk(), 1.4);
+  const fxi = {};
+  for (const k in Z.fx) fxi[k] = await Rig.bake(Z.fx[k], 2);
+  const pose = (k, a, t) => { const an = Z.anims[k]()[a]; return Rig.sample(an, t == null ? (an.hit ?? an.d * .5) : t); };
+  const T = +(new URLSearchParams(location.search).get('t') || 0);
+
+  const sc = document.getElementById('scene').getContext('2d');
+  sc.scale(2, 2);
+  const scroll = T * 95;
+  for (let i = 0; i < 4; i++) { const l = layers[i], w = bg.W * BS, off = -((scroll * l.sp) % w); for (let x = off; x < 400; x += w) sc.drawImage(l.img.cv, x, 0, w + .5, bg.H * BS); }
+  const row = [['mirefrog', 150], ['wisplet', 205], ['bogwitch', 255], ['mudhulk', 305], ['reedling', 360]];
+  for (const [k, x] of row) { Rig.shadow(sc, x, GY, 22); Rig.draw(sc, rigs[k], pose(k, 'idle', T % 1), x, GY, .62); }
+  for (let i = 4; i < 5; i++) { const l = layers[i], w = bg.W * BS, off = -((scroll * l.sp) % w); for (let x = off; x < 400; x += w) sc.drawImage(l.img.cv, x, 0, w + .5, bg.H * BS); }
+
+  const mc = document.getElementById('mons').getContext('2d');
+  const ks = Object.keys(Z.monsters);
+  ks.forEach((k, i) => {
+    const as = ['idle', 'attack', 'hit', ...(Z.anims[k]().cast ? ['cast'] : [])];
+    as.forEach((a, j) => { const x = 110 + j * 220, y = 160 + i * 175; Rig.shadow(mc, x, y, 34); Rig.draw(mc, rigs[k], pose(k, a, a === 'idle' ? T % 1 : a === 'hit' ? .07 : null), x, y, 1); mc.fillStyle = '#cbb8e6'; mc.fillText(k + ' ' + a, x - 60, y + 12); });
+  });
+
+  const bc = document.getElementById('boss').getContext('2d');
+  const bs = [['idle', T % 2], ['enter', 1.1], ['enter', 2], ['lash', .28], ['lash', .5], ['slam', .7], ['slam', 1], ['belch', .6], ['call', .6], ['hit', .08], ['death', 1.2], ['death', .4]];
+  bs.forEach(([a, t], i) => { const x = 110 + (i % 6) * 195, y = 330 + Math.floor(i / 6) * 360; bc.save(); bc.beginPath(); bc.rect(x - 97, y - 320, 194, 340); bc.clip(); Rig.shadow(bc, x, y, 60); Rig.draw(bc, rigs.mirelurk, pose('mirelurk', a, t), x, y, .62); bc.restore(); bc.fillStyle = '#cbb8e6'; bc.fillText(a + ' ' + t, x - 40, y + 16); });
+
+  const fc = document.getElementById('fx').getContext('2d');
+  let fx = 80;
+  for (const k in fxi) { const im = fxi[k]; fc.drawImage(im.cv, fx + im.b[0], 80 + im.b[1], im.b[2], im.b[3]); fc.fillStyle = '#cbb8e6'; fc.fillText(k, fx - 20, 150); fx += 190; }
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Advanced skill art</title>
+<style>body{margin:0;background:#2a2140;color:#fff;font:12px sans-serif}#ic{display:grid;grid-template-columns:repeat(6,110px);gap:10px;padding:14px}#ic div{text-align:center}#ic img{width:80px;height:80px}#ic img.s{width:40px;height:40px}canvas{display:block}</style>
+</head><body><div id="ic"></div><canvas id="cv" width="1200" height="900"></canvas>
+<script src="../art.js"></script><script src="../rig.js"></script><script src="../skilldata.js"></script><script src="../skills.js"></script><script src="../advskills.js"></script>
+<script>
+const { O, TIER, dk, lt } = Art, { G, sparkle } = Art.h;
+function badge(r, inner) {
+  const T = TIER[r], id = 'b' + Math.random().toString(36).slice(2, 8);
+  return `<defs><radialGradient id="${id}" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="${lt(T.c, .45)}"/><stop offset=".6" stop-color="${T.c}"/><stop offset="1" stop-color="${dk(T.c, .5)}"/></radialGradient></defs><path d="M32 2L58 16L58 48L32 62L6 48L6 16Z" fill="url(#${id})" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>` + G('translate(32 33) scale(.78) translate(-32 -32)', inner) + (r >= 4 ? sparkle(52, 12, 4) + sparkle(10, 50, 3) : '');
+}
+const url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+for (const x of SkillData.LIST.filter(x => x.adv)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${badge(x.r, AdvArt.ICON[x.id]())}</svg>`;
+  document.getElementById('ic').insertAdjacentHTML('beforeend', `<div><img src="${url(svg)}"><img class="s" src="${url(svg)}"><br>${x.id}</div>`);
+}
+(async () => {
+  const bottom = ['dawnPillar', 'rageAura', 'stag', 'roots', 'lightning'];
+  const wrap = document.createElement('div'); wrap.id = 'fx'; wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:10px;width:1180px'; document.body.append(wrap);
+  for (const sc of [.6, 1]) for (const k of Object.keys(AdvArt.FX)) {
+    const f = await Rig.bake(AdvArt.FX[k], 1.5), bt = bottom.includes(k);
+    const w = Math.ceil(Math.max(140, f.b[2] * sc + 30)), h = Math.ceil(Math.max(130, f.b[3] * sc + 40));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+    c.fillStyle = '#6a7a9a'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a3048'; c.fillRect(0, h - 24, w, 24);
+    c.save(); c.translate(w / 2, bt ? h - 24 : (h - 24) / 2); c.scale(sc, sc); c.drawImage(f.cv, f.b[0], f.b[1], f.b[2], f.b[3]); c.restore();
+    c.fillStyle = '#fff'; c.font = '12px sans-serif'; c.fillText(k + ' ' + sc, 4, h - 8);
+    wrap.append(cv);
+  }
+  document.getElementById('cv').remove();
+  document.title = 'done';
+})().catch(e => { document.title = 'err ' + e.message; console.error(e); });
+</script></body></html>

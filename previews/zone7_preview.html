@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zone 7 preview</title>
+<style>
+body{margin:0;background:#21182f;color:#fff3dc;font:14px Nunito,system-ui,sans-serif;padding:10px}
+canvas{display:block;margin:6px 0;border:3px solid #2b1d2f}
+</style>
+</head>
+<body>
+<canvas id="mons" width="1100" height="1050"></canvas>
+<canvas id="boss" width="1500" height="700"></canvas>
+<canvas id="fx" width="800" height="200"></canvas>
+<canvas id="game" width="800" height="600" style="width:800px;height:600px"></canvas>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../zone7.js"></script>
+<script>
+const Z = ArtZ7;
+(async () => {
+  const bgd = Z.bg();
+  const layers = await Promise.all(bgd.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bgd.W, bgd.H]).then(r => ({ ...l, img: r }))));
+  const rigs = {};
+  for (const [k, f] of Object.entries({ ...Z.monsters })) rigs[k] = await Rig.load(f(), 1.6);
+  for (const [k, f] of Object.entries(Z.bosses)) rigs[k] = await Rig.load(f(), 1.4);
+  const fxi = {}; for (const k in Z.fx) fxi[k] = await Rig.bake(Z.fx[k], 2);
+  const act = (k, an, t) => { const a = new Rig.Actor(rigs[k], Z.anims[k]()); a.play(an, null); a.update(t); return a; };
+  const spr = (ctx, k, x, y, s = 1) => { const im = fxi[k]; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.drawImage(im.cv, im.b[0], im.b[1], im.b[2], im.b[3]); ctx.restore(); };
+  const g = id => document.getElementById(id).getContext('2d');
+  const mc = g('mons'); mc.fillStyle = '#f0d0a0'; mc.fillRect(0, 0, 1100, 1050); mc.font = '13px sans-serif';
+  Object.keys(Z.monsters).forEach((k, r) => {
+    const an = Z.anims[k]();
+    [['idle', .2], ['attack', an.attack.hit], ['hit', .07], ['cast', an.cast ? an.cast.hit : 0], ['death', .6]].forEach(([n, t], c) => {
+      if (!an[n]) return;
+      const a = act(k, n, t), x = 110 + c * 200, y = 180 + r * 200;
+      Rig.shadow(mc, x, y, 30); Rig.draw(mc, rigs[k], a.pose(), x, y, 1);
+      mc.fillStyle = '#21182f'; mc.fillText(k + ' ' + n, x - 50, y + 16);
+    });
+  });
+  const bc = g('boss'); bc.fillStyle = '#f0d0a0'; bc.fillRect(0, 0, 1500, 700); bc.font = '13px sans-serif';
+  const ban = Z.anims.colossus();
+  [['idle', .3], ['enter', 1.2], ['smash', .5], ['quake', .7], ['shell', .6], ['hurl', .7], ['call', .5], ['roar', .5], ['hit', .08], ['death', 1]].forEach(([n, t], i) => {
+    const a = act('colossus', n, t), x = 150 + (i % 5) * 290, y = 320 + Math.floor(i / 5) * 340;
+    Rig.draw(bc, rigs.colossus, a.pose(), x, y, .9); bc.fillStyle = '#21182f'; bc.fillText(n, x - 20, y + 14);
+  });
+  const fc = g('fx'); fc.fillStyle = '#3a3066'; fc.fillRect(0, 0, 800, 200);
+  spr(fc, 'boulder', 80, 110, 1.2); spr(fc, 'sandPool', 300, 110, 1.2); spr(fc, 'sandBurst', 560, 130, 1.2);
+  const gc = g('game'); gc.scale(2, 2);
+  const W = 400, BS = 300 / 420, GY = 384 * BS, SC = +(new URLSearchParams(location.search).get('s') || 0);
+  const drawBg = (from, to) => { for (let i = from; i < to; i++) { const l = layers[i], w = bgd.W * BS, off = -((SC * l.sp) % w); for (let x = off; x < W; x += w) gc.drawImage(l.img.cv, x, 0, w + .5, bgd.H * BS); } };
+  drawBg(0, 4);
+  [['sandimp', 200], ['scorpling', 250], ['dustdevil', 300], ['cactoid', 350]].forEach(([k, x]) => { const a = act(k, 'idle', .2); Rig.shadow(gc, x, GY, 22); Rig.draw(gc, rigs[k], a.pose(), x, GY, .62); });
+  { const a = act('dunebeetle', 'idle', .2); Rig.shadow(gc, 140, GY, 22); Rig.draw(gc, rigs.dunebeetle, a.pose(), 140, GY, .62); }
+  drawBg(4, 5);
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>

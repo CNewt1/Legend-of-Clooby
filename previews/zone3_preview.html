@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zone 3 preview</title>
+<style>
+body{margin:0;background:#21182f;color:#fff3dc;font:14px Nunito,system-ui,sans-serif;padding:10px}
+h2{margin:10px 0 4px;font-size:16px}
+canvas{background:#2a2040;border-radius:8px;margin:2px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+.c{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#cbb8e6}
+</style>
+</head>
+<body>
+<h2>Scene at game scale (x2)</h2>
+<div class="row"><canvas id="scene" width="800" height="600"></canvas><canvas id="scene2" width="800" height="600"></canvas></div>
+<h2>Monsters</h2>
+<div id="mons"></div>
+<h2>Boss</h2>
+<div class="row" id="boss"></div>
+<h2>FX</h2>
+<div class="row" id="fx"></div>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../zone3.js"></script>
+<script>
+(async () => {
+const q = new URLSearchParams(location.search), f = +(q.get('f') || .5);
+const A = ArtZ3, BS = 300 / 420, GY = 384 * BS;
+const bg = A.bg();
+const layers = await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r }))));
+const rigs = {};
+for (const k in A.monsters) rigs[k] = await Rig.load(A.monsters[k](), 1.6);
+rigs.glowqueen = await Rig.load(A.bosses.glowqueen(), 1.4);
+const pose = (k, an) => { const a = new Rig.Actor(rigs[k], A.anims[k]()); a.play(an); a.t = a.an.d * f; return a.pose(); };
+const scene = (id, list, scroll) => {
+  const c = document.getElementById(id).getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+  for (const l of layers.slice(0, 4)) { const w = bg.W * BS, off = -((scroll * l.sp) % w); for (let x = off; x < 400; x += w) c.drawImage(l.img.cv, x, 0, w + .5, bg.H * BS); }
+  for (const [k, x, an, s] of list) { Rig.shadow(c, x, GY, k === 'glowqueen' ? 70 : 22); Rig.draw(c, rigs[k], pose(k, an), x, GY, s); }
+  const l = layers[4], w = bg.W * BS, off = -((scroll * l.sp) % w); for (let x = off; x < 400; x += w) c.drawImage(l.img.cv, x, 0, w + .5, bg.H * BS);
+};
+scene('scene', [['sporeling', 160, 'idle', .62], ['rockmite', 218, 'idle', .62], ['spitcap', 276, 'idle', .62], ['glimmerbat', 330, 'idle', .62], ['gloomslime', 372, 'idle', .62]], +(q.get('s') || 0));
+scene('scene2', [['glowqueen', 280, q.get('ba') || 'idle', .62]], 300);
+const box = (w, h, lbl) => { const d = document.createElement('div'); d.className = 'c'; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; d.append(cv, lbl); return [d, cv.getContext('2d')]; };
+const mons = document.getElementById('mons');
+for (const k in A.monsters) {
+  const row = document.createElement('div'); row.className = 'row';
+  for (const an of ['idle', 'attack', 'hit', 'death']) { const [d, c] = box(200, 170, k + ' ' + an); Rig.shadow(c, 100, 150, 30); Rig.draw(c, rigs[k], pose(k, an), 100, 150, 1); row.append(d); }
+  mons.append(row);
+}
+for (const an of Object.keys(A.anims.glowqueen())) { const [d, c] = box(300, 320, 'glowqueen ' + an); c.save(); c.beginPath(); c.rect(0, 0, 300, 300); c.clip(); Rig.shadow(c, 150, 300, 80); Rig.draw(c, rigs.glowqueen, pose('glowqueen', an), 150, 300, 1); c.restore(); document.getElementById('boss').append(d); }
+for (const k in A.fx) { const r = await Rig.bake(A.fx[k], 2); const [d, c] = box(220, 120, k); c.drawImage(r.cv, 110 + r.b[0], 60 + r.b[1], r.b[2], r.b[3]); document.getElementById('fx').append(d); }
+document.body.dataset.ready = 1;
+})();
+</script>
+</body>
+</html>

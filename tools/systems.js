@@ -1,0 +1,47 @@
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+const SD = Core.SD;
+(async () => {
+  const b = await chromium.launch();
+  const cls = process.env.CLS || 'mage', a = process.env.ADV || 'stormcaller';
+  const s = Core.fresh(); s.lvl = 100; s.cls = cls; s.stage = 33; s.best = 40; s.farm = true; s.classAsk = true; s.adv = a; s.advAsk = true;
+  const C = Core.CLASS[cls], FL = { warrior: ['hound', 'roar'], archer: ['fox', 'hawk'], mage: ['golem', 'moon'] }[cls];
+  for (const id of [C.basic, C.core, ...FL]) s.sk[id] = { lv: 6, c: 0 };
+  s.load = { basic: C.basic, core: C.core, flex: [null, ...FL] };
+  const g = Core.create(s); g.s.chests = 300; g.s.chestLv = 15; for (let i = 0; i < 300; i++) { const it = g.openChest(); if (g.isUp(it)) g.equip(); else g.sell(); } g.s.chests = 0;
+  g.s.sChests = 150; for (let i = 0; i < 150; i++) g.openSkillChest();
+  g.s.eggs = 30; for (let i = 0; i < 25; i++) g.hatch();
+  g.s.tower = 7; g.s.saved = Date.now();
+  console.log('runes', Object.keys(g.s.runes).length, 'eq', JSON.stringify(g.s.runeEq), 'pets', JSON.stringify(g.s.petEq), 'res', JSON.stringify(Core.resonance(g.s)));
+  const ctx = await b.newContext({ viewport: { width: 480, height: 900 } });
+  await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(g.s));
+  const p = await ctx.newPage();
+  p.on('pageerror', e => console.log('pageerror:', e.message, (e.stack || '').split('\n')[1]));
+  p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
+  await p.goto('file://' + ROOT + '/index.html');
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  for (let i = 0; i < 8; i++) { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/pu_play${i}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); }
+  await p.getByRole('button', { name: 'Skills', exact: true }).click(); await p.waitForTimeout(400);
+  await p.screenshot({ path: OUT + '/pu_skills.png', fullPage: true });
+  await p.locator('#loadout button').first().click(); await p.waitForTimeout(400);
+  await p.screenshot({ path: OUT + '/pu_skdet.png', fullPage: true });
+  await p.keyboard.press('Escape'); await p.evaluate(() => closeModal());
+  await p.getByRole('button', { name: 'Pets', exact: true }).click(); await p.waitForTimeout(400);
+  await p.screenshot({ path: OUT + '/pu_pets.png', fullPage: true });
+  await p.locator('#hatch').click(); await p.waitForTimeout(1200);
+  await p.screenshot({ path: OUT + '/pu_hatch.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
+  await p.evaluate(() => closeModal());
+  await p.locator('#pgrid [data-p]:not([disabled])').first().click(); await p.waitForTimeout(300);
+  await p.screenshot({ path: OUT + '/pu_petdet.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
+  await p.evaluate(() => closeModal());
+  await p.getByRole('button', { name: 'Tower', exact: true }).click(); await p.waitForTimeout(400);
+  await p.screenshot({ path: OUT + '/pu_tower.png', fullPage: true });
+  await p.locator('#climb').click(); await p.evaluate(() => scrollTo(0, 0));
+  for (let i = 0; i < 14; i++) { await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/pu_tw${String(i).padStart(2, '0')}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); }
+  console.log('tower now', await p.evaluate(() => document.querySelector('#tow').innerText.slice(0, 300)));
+  await p.screenshot({ path: OUT + '/pu_tower2.png', fullPage: true });
+  await b.close();
+})();
