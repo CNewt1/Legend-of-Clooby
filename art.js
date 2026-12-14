@@ -45,7 +45,8 @@ const TIER = [
   { n: 'Rare', c: '#4aa3ff', m: '#9ec8ff', t: '#ffcc4d', g: '#3d9bff', b: '#c4e2ff' },
   { n: 'Epic', c: '#b46bff', m: '#c6a3ff', t: '#ffcc4d', g: '#c25cff', b: '#e6d2ff' },
   { n: 'Legendary', c: '#ffb02e', m: '#ffd86a', t: '#ff9a2e', g: '#ff4a4a', b: '#fff1b8' },
-  { n: 'Mythic', c: '#ff4d7d', m: '#ff9fbf', t: '#ffd84d', g: '#4ff2ff', b: '#ffd6e4' }
+  { n: 'Mythic', c: '#ff4d7d', m: '#ff9fbf', t: '#ffd84d', g: '#4ff2ff', b: '#ffd6e4' },
+  { n: 'Cursed', c: '#7b3fe4', m: '#5a4a72', t: '#7dff9a', g: '#5effa8', b: '#d6c8ff' }
 ];
 
 const gem = (x, y, r, c) => S(`M${x} ${y - r}L${n1(x + r * .9)} ${y}L${x} ${y + r}L${n1(x - r * .9)} ${y}Z`, c, { w: 2.5, s: r * .6, l: 1 }) + F(`M${x} ${y - r * .6}L${n1(x + r * .4)} ${y - r * .1}L${x} ${y}Z`, '#fff', .7);
@@ -59,11 +60,12 @@ const flame = (x, y, h, w, c1 = '#ff5a36', c2 = '#ffd24a') =>
 
 function sword(t) {
   const T = TIER[t], len = 50 + t * 3, w = 5 + (t > 2 ? 1.5 : 0);
-  const blade = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6'][t];
+  const blade = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050'][t];
   const guard = t === 0 ? '#9a6a3e' : t === 1 ? '#9aa8b8' : T.t;
   let s = '';
-  if (t >= 4) s += aura(0, -len * .55, len * .65, t === 5 ? '#ff7a9a' : '#ffe27a', t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t >= 4) s += aura(0, -len * .55, len * .65, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
   if (t === 5) s += flame(-6, -12, len * .9, 12, '#ff3d6e', '#ffb2c8') + flame(7, -18, len * .8, 10, '#ff7a3d', '#ffd24a');
+  if (t === 6) s += flame(-6, -12, len * .9, 12, '#7b3fe4', '#c9a8ff') + flame(7, -18, len * .8, 10, '#3fd47a', '#b8ffcf');
   const tip = t >= 3 ? `L${w + 4} ${-len + 8}L0 ${-len - 14}L${-w - 4} ${-len + 8}` : `L0 ${-len - 11}`;
   s += S(`M${-w} -10L${-w} ${-len}${tip}L${w} ${-len}L${w} -10Z`, blade, { s: 4, in: L(`M0 -14L0 ${-len - 2}`, 2, dk(blade, .3)) });
   if (t >= 2) s += L(`M${w - 2} -16L${w - 2} ${-len + 2}`, 1.6, '#fff', .8);
@@ -80,9 +82,9 @@ function sword(t) {
 }
 function bow(t) {
   const T = TIER[t];
-  const wood = ['#b0773f', '#b0773f', '#4a7fd8', '#8a4ad8', '#f2b53a', '#e8365d'][t];
+  const wood = ['#b0773f', '#b0773f', '#4a7fd8', '#8a4ad8', '#f2b53a', '#e8365d', '#3a2a52'][t];
   let s = '';
-  if (t >= 4) s += aura(4, 0, 52, t === 5 ? '#ff7a9a' : '#ffe27a', t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t >= 4) s += aura(4, 0, 52, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
   s += L('M-9 -48L-9 48', 1.8, '#fff7e0') + L('M-9 -48L-9 48', 3.6, O, .25);
   const up = 'M2 -5C15 -18 15 -40 -2 -49C-6 -51 -10 -50 -11 -46';
   const dn = 'M2 5C15 18 15 40 -2 49C-6 51 -10 50 -11 46';
@@ -92,13 +94,14 @@ function bow(t) {
   s += S('M2 -10C9 -10 11 -4 11 0C11 4 9 10 2 10C-2 10 -3 4 -3 0C-3 -4 -2 -10 2 -10Z', t >= 2 ? T.t : '#6a3f22', { w: 3, s: 2.5 });
   if (t >= 2) s += gem(5, 0, 4, T.g);
   if (t === 5) s += flame(10, -34, 18, 7, '#ff3d6e', '#ffb2c8') + flame(10, 44, 18, 7, '#ff7a3d', '#ffd24a');
+  if (t === 6) s += flame(10, -34, 18, 7, '#7b3fe4', '#c9a8ff') + flame(10, 44, 18, 7, '#3fd47a', '#b8ffcf');
   if (t >= 4) s += sparkle(18, -20, 4.5) + sparkle(-18, 16, 3.5);
   return s;
 }
 function staff(t) {
   const T = TIER[t];
-  const wood = ['#9a6a3e', '#9a6a3e', '#6f5a9a', '#5a3a8a', '#c88a2a', '#7a1f3d'][t];
-  const cr = ['#a9f0ff', '#8affb0', '#6ab8ff', '#d07bff', '#ff6a4a', '#5ff2ff'][t];
+  const wood = ['#9a6a3e', '#9a6a3e', '#6f5a9a', '#5a3a8a', '#c88a2a', '#7a1f3d', '#2a2038'][t];
+  const cr = ['#a9f0ff', '#8affb0', '#6ab8ff', '#d07bff', '#ff6a4a', '#5ff2ff', '#7dff9a'][t];
   let s = aura(0, -70, t >= 4 ? 34 : 22, lt(cr, .5), cr);
   s += S('M-3.8 42L-3.8 -50L3.8 -50L3.8 42C3.8 46 -3.8 46 -3.8 42Z', wood, { w: 3.5, s: 3, in: L('M-4 -20l8 3M-4 -14l8 3', 1.6, '#000', .25) });
   if (t >= 1) s += S('M-6 -24h12v6h-12Z', T.t, { w: 2.5, s: 2 });
@@ -107,6 +110,7 @@ function staff(t) {
   s += S('M0 -84L9 -68L0 -52L-9 -68Z', cr, { w: 3, s: 3 }) + F('M0 -79L4 -70L0 -66Z', '#fff', .8);
   if (t >= 4) s += L(E(0, -68, 18, 6), 2.5, T.t) + sparkle(18, -86, 5) + sparkle(-16, -52, 3.5);
   if (t === 5) s += flame(-10, -76, 20, 7, '#ff3d6e', '#ffb2c8') + flame(10, -80, 22, 8, '#4fd2ff', '#c8fbff');
+  if (t === 6) s += flame(-10, -76, 20, 7, '#7b3fe4', '#c9a8ff') + flame(10, -80, 22, 8, '#3fd47a', '#b8ffcf');
   return s;
 }
 const weaponArt = { warrior: sword, novice: sword, archer: bow, mage: staff };
@@ -187,8 +191,15 @@ const eyesSvg = () => eyeD(96, 85, 4.6, 6.6) + eyeD(111, 84, 3.9, 6);
 const headSvg = () => S(E(82, 80, 35, 32), SKIN, { s: 6 }) + S(E(51, 88, 7, 9), SKIN, { s: 3 }) + L('M50 84q3 4 0 8', 2.5);
 const handSvg = (x, y, b) => S(E(x, y, 7.5, 7), b ? dk(SKIN, .2) : SKIN, { s: 3 });
 
-function hero(cls, wt = 0, adv = null, gear = null) {
-  const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}) };
+const OUTFIT = {
+  shadow: { tun: '#3a2e52', pant: '#221a30', boot: '#4a3a66', arm: '#5a5070', trim: '#9a6aff', hood: '#2a2240', vest: '#4a3a66', scarf: '#9a6aff', hat: '#2a2240', shield: '#3a2e52', plume: '#9a6aff', plumeHi: '#c9a8ff' },
+  frost: { tun: '#9fd8f4', pant: '#3a5a7a', boot: '#e6f4ff', arm: '#d6ecff', trim: '#ffffff', hood: '#5aa8d8', vest: '#cfe8f8', scarf: '#ffffff', hat: '#5aa8d8', shield: '#9fd8f4', plume: '#e6f8ff', plumeHi: '#ffffff' },
+  royal: { tun: '#b0203a', pant: '#3a1a2a', boot: '#ffcf4a', arm: '#f0d27a', trim: '#ffcf4a', hood: '#7a1428', vest: '#ffcf4a', scarf: '#ffe27a', hat: '#7a1428', shield: '#b0203a', plume: '#ffcf4a', plumeHi: '#fff1b8' },
+  verdant: { tun: '#3f9a4a', pant: '#4a3a24', boot: '#6a4a2a', arm: '#8ac860', trim: '#ff9ad6', hood: '#2e6b3a', vest: '#7a5a3a', scarf: '#ff9ad6', hat: '#2e6b3a', shield: '#3f9a4a', plume: '#ff9ad6', plumeHi: '#ffd0ec' },
+  ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' }
+};
+function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
+  const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(OUTFIT[outfit] || {}) };
   const gt = k => Math.max(0, Math.min(5, (gear && gear[k]) | 0)), bt = gt('boots');
   let back = '', torso, hair = '', hat = '', flop = null, armFs, armBs, extraHead = '';
   const sleeveF = 'M90 114C98 108 108 112 108 120L110 140C106 146 98 146 96 140Z';
@@ -428,6 +439,7 @@ function gnarlwood() {
 }
 
 function rarityMark(t) {
+  if (t >= 6) return `<rect x="49" y="52" width="13" height="11" rx="5" fill="${O}" fill-opacity=".8"/>` + F('M55.5 53.5C59 53.5 60.5 56 60 58.5L58.5 59.5V61.5H52.5V59.5L51 58.5C50.5 56 52 53.5 55.5 53.5Z', '#7dff9a') + F(E(53.6, 57.2, 1.2), O) + F(E(57.4, 57.2, 1.2), O);
   const n = t % 3 + 1, st = t >= 3, w = n * 7 + 3, x0 = 62 - w;
   let s = `<rect x="${x0}" y="53" width="${w}" height="9" rx="4.5" fill="${O}" fill-opacity=".72"/>`;
   for (let i = 0; i < n; i++) { const x = x0 + 5 + i * 7; s += st ? F(star(x, 57.5, 3.8, 1.7), '#fff4c8') : F(E(x, 57.5, 2.1), '#fff'); }
@@ -704,7 +716,7 @@ anims.gnarlwood = () => ({
 
 return {
   h: { S, E, F, L, P, G, N, fluff, star, eyeD, eyeW, gem, aura, flame, sparkle, k, n1 },
-  O, TIER, dk, lt, mix, icon, iconInner, hero, sword, bow, staff, bgWoods, anims,
+  O, TIER, OUTFIT, dk, lt, mix, icon, iconInner, hero, sword, bow, staff, bgWoods, anims,
   monsters: { snapjaw, bogblob, boar, gobbin, duskwing }, bosses: { gnarlwood }
 };
 })();

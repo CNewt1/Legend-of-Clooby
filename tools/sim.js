@@ -29,6 +29,7 @@ function run(mins, cls) {
     if (shopT <= 0) { shopT = 5;
       if (G.s.lvl >= 10 && G.s.cls === 'novice') { G.pickClass(cls); lv10 = Math.round(G.s.tot.play); }
       if (!process.env.NOACH) { for (const a of Core.ACH) while (G.claimAch(a.id)); if (G.s.daily) { G.s.daily.goals.forEach((q, i) => G.claimDaily(i)); G.claimDaily('bonus'); } for (const id in G.s.pets) G.evolvePet(id); }
+      if (!process.env.NOCURSE && !G.s.pending) { G.shopCheck(); G.s.shop.deals.forEach((q, i) => { if (!G.s.pending) { G.buyDeal(i); if (G.s.pending) { if (G.isUp(G.s.pending)) G.equip(); else G.sell(); } } }); for (const sl of Core.SLOTS) if (G.s.curse >= Core.cgCost(G.s) && !(G.s.eq[sl] && G.s.eq[sl].r >= 6)) { G.buyCursed(sl); if (G.isUp(G.s.pending)) G.equip(); else G.sell(); } }
       while (G.s.sChests > 0) G.openSkillChest();
       bestLoad(G);
       if (!process.env.NOPET) { while (G.s.eggs > 0) G.hatch(); const own = Object.keys(G.s.pets).sort((x, y) => (Core.PETS[y].r * 10 + G.s.pets[y].lv) - (Core.PETS[x].r * 10 + G.s.pets[x].lv)); if (own[0] && G.s.petEq[0] !== own[0]) G.equipPet(own[0], 0); if (own[1] && G.s.best >= Core.K.pet2Stage && G.s.petEq[1] !== own[1]) G.equipPet(own[1], 1); }
@@ -43,7 +44,7 @@ function run(mins, cls) {
     }
   }
   const s = G.s;
-  return { log, fails, bt, lv10, end: ['tower' + s.tower, 'pets' + JSON.stringify(s.petEq), 'runes' + Object.keys(s.runes).length, s.stage, G.st.cp, s.lvl, s.chestLv, 'sk'+s.sChestLv, 'bought'+spent.sk, JSON.stringify(s.load), Object.entries(s.sk).map(([k,v])=>k+v.lv).join(',')] };
+  return { log, fails, bt, lv10, end: ['tower' + s.tower + ' ce' + (s.tot.curse || 0) + ' cg' + (s.cgBought || 0), 'pets' + JSON.stringify(s.petEq), 'runes' + Object.keys(s.runes).length, s.stage, G.st.cp, s.lvl, s.chestLv, 'sk'+s.sChestLv, 'bought'+spent.sk, JSON.stringify(s.load), Object.entries(s.sk).map(([k,v])=>k+v.lv).join(',')] };
 }
 const mins = +process.argv[2] || 60;
 const classes = ['warrior','archer','mage'];

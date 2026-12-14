@@ -42,6 +42,18 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);b
 @keyframes bump{30%{transform:scale(1.25);color:#7dff7a}}
 .gold{display:flex;align-items:center;gap:4px;font:400 15px/1 'Lilita One',sans-serif}
 .gold img,.cp img{width:18px;height:18px}
+.ce{display:flex;align-items:center;gap:4px;font:400 15px/1 'Lilita One',sans-serif;color:#d6b8ff;background:#3a2458;border:2px solid var(--line);border-radius:10px;box-shadow:0 2px 0 var(--line);min-height:0;padding:1px 6px 1px 3px}
+.ce img{width:18px;height:18px}.ce.on{background:#6a3aa8;color:#fff}.ce[hidden]{display:none}.ce.pulse{animation:pulse 1.1s ease-in-out infinite}
+.shoph{display:flex;align-items:center;gap:8px;background:#2e1c48;border:3px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px}
+.shoph img{width:34px;height:34px}.shoph b{font:400 24px/1 'Lilita One',sans-serif;color:#d6b8ff}.shoph small{display:block;color:var(--mute);font-size:12px;font-weight:800}
+.q button .cei,.cg .cei{width:16px;height:16px;vertical-align:-3px}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.cg>div{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cg>div.wear{border-color:#b88aff;box-shadow:0 0 0 2px rgba(184,138,255,.35)}
+.cg img{width:100%;aspect-ratio:1;object-fit:contain}.cg small{color:var(--mute);font-weight:800}
+.cg button{min-height:32px;padding:2px 6px;font-size:12px;width:100%}
+.sw{width:70%;aspect-ratio:1;border-radius:50%;border:3px solid var(--line);margin:4px auto}
+.card li.cu b{color:#7dff9a}.card li.cd b{color:#ff7a8a}
 .lvl{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--panel);border-bottom:3px solid var(--line)}
 .lvl .badge{font:400 18px 'Lilita One',sans-serif;background:var(--gold);color:var(--line);border:3px solid var(--line);border-radius:10px;padding:0 8px}
 .xp{position:relative;height:9px;background:#2b1d40;border-bottom:2px solid var(--line);overflow:hidden}
@@ -269,6 +281,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="bar">
 <div class="cp" id="cpw"><span class="badge" id="lv">Lv 1</span><img id="cpi" alt="Combat power"><b id="cp">0</b></div>
 <div class="gold"><img id="gi" alt="Gold"><span id="gold">0</span></div>
+<button class="ce" id="cew" hidden aria-label="Cursed energy shop"><img id="cei" alt=""><span id="ce">0</span></button>
 </div></div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
 <div class="boss" id="bossrow" hidden><p id="bosstxt"></p><button id="retry" class="alt">Auto-retry</button><button id="chal">Challenge</button></div>
@@ -312,6 +325,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <p class="note">Eggs drop from chapter bosses, sometimes from stage bosses, and from tower boss floors. Hatching a pet you already have adds a copy toward its next level.</p>
 </div>
 <div class="pane" id="p-tow" hidden><div id="tow"></div></div>
+<div class="pane" id="p-shop" hidden><div id="shoph"></div><div class="sub" id="ssub"></div><div id="sbody"></div></div>
 <div class="pane" id="p-quest" hidden><div class="sub" id="qsub"></div><div id="qbody"></div></div>
 <div class="pane" id="p-set" hidden>
 <h3>Settings</h3>
@@ -328,7 +342,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <p class="note">Tweak every balance number, skill, class and talent, or edit your save. Changes stay in this browser.</p>
 <div class="row"><a class="btn alt" id="admin" href="admin.html">Open admin settings</a></div>
 <h3>About this build</h3>
-<p class="note">Legend of Clooby: 100 stages across ten zones, with classes, advanced classes, skills and runes, talents, pets and evolutions, the Lantern Tower, gear sets, daily goals, achievements, a monster codex and offline rewards (up to 12 hours).</p>
+<p class="note">Legend of Clooby: 100 stages across ten zones, with classes, advanced classes, skills and runes, talents, pets and evolutions, the Lantern Tower, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, and offline rewards (up to 12 hours).</p>
 </div>
 </div>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
@@ -405,7 +419,8 @@ const UI = {
   sOff: svgUrl(wrapSvg('<path d="M-10 -4h5l7 -7v22l-7 -7h-5Z" fill="#b8a8d0" stroke="#2b1d2f" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 -5l8 10M13 -5l-8 10" stroke="#ff7a8a" stroke-width="3" stroke-linecap="round"/>', '-13 -13 26 26')),
   gear: svgUrl(wrapSvg('<path d="' + Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2, b = a + .22, c = a + .56, d = a + .78; return `${i ? 'L' : 'M'}${(Math.cos(a) * 8).toFixed(2)} ${(Math.sin(a) * 8).toFixed(2)}L${(Math.cos(b) * 11.5).toFixed(2)} ${(Math.sin(b) * 11.5).toFixed(2)}L${(Math.cos(c) * 11.5).toFixed(2)} ${(Math.sin(c) * 11.5).toFixed(2)}L${(Math.cos(d) * 8).toFixed(2)} ${(Math.sin(d) * 8).toFixed(2)}`; }).join('') + 'Z" fill="#fff3dc" stroke="#2b1d2f" stroke-width="2.2" stroke-linejoin="round"/><circle r="3.6" fill="#4a3870" stroke="#2b1d2f" stroke-width="2"/>', '-14 -14 28 28'))
 };
-$('gi').src = UI.coin; $('cpi').src = UI.cp; $('gearimg').src = UI.gear;
+UI.ce = svgUrl(wrapSvg('<path d="M0 -13C5 -7 11 -3 10 5C9 11 4 14 0 14C-4 14 -9 11 -10 5C-11 -2 -6 -6 -4 -11C-3 -6 -1 -4 1 -4C2 -7 1 -10 0 -13Z" fill="#7b3fe4" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -1C3 2 6 4 5 8C4 11 2 12 0 12C-2 12 -5 11 -5 8C-6 4 -2 3 0 -1Z" fill="#5effa8"/><circle cx="-2.4" cy="6.5" r="1.3" fill="#2b1d2f"/><circle cx="2.4" cy="6.5" r="1.3" fill="#2b1d2f"/>', '-13 -15 26 30'));
+$('gi').src = UI.coin; $('cpi').src = UI.cp; $('gearimg').src = UI.gear; $('cei').src = UI.ce;
 const chestUrls = {};
 const chestImg = (lv, open) => { const k = (lv >= 15 ? 3 : lv >= 10 ? 2 : lv >= 5 ? 1 : 0) + '' + open; return chestUrls[k] || (chestUrls[k] = svgUrl(wrapSvg(Art2.chest(lv, open), '-70 -76 140 132'))); };
 
@@ -517,6 +532,23 @@ function loadPet(k, evo) {
   })());
 }
 const petPic = id => { const o = G.s.pets[id]; return (o && o.evo && petPics[id + '_e']) || petPics[id]; };
+const SKINF = { shadow: 'brightness(.62) saturate(1.5) hue-rotate(235deg) contrast(1.15)', golden: 'sepia(.85) saturate(2.6) hue-rotate(-12deg) brightness(1.12)' };
+const petSkin = id => G.s.cos.pet[id] || null;
+const petStyle = id => petSkin(id) ? ` style="filter:${SKINF[petSkin(id)]}"` : '';
+const AURAC = { void: ['#9a5aff', '#5effa8'], ember: ['#ff7a2e', '#ffd24a'], frost: ['#8ad8ff', '#ffffff'], gilded: ['#ffcf4a', '#fff6c8'], verdant: ['#5fd068', '#ff9ad6'] };
+function drawAura(k, x, y) {
+  const [c1, c2] = AURAC[k], p = .5 + Math.sin(tAll * 3) * .5;
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y - 44, 6, x, y - 44, 58 + p * 6); g.addColorStop(0, c1 + 'cc'); g.addColorStop(.55, c1 + '66'); g.addColorStop(1, c1 + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - 44, 46 + p * 4, 62 + p * 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = c2;
+  for (let i = 0; i < 7; i++) {
+    const ph = (tAll * .45 + i / 7) % 1, a = i * 2.4 + tAll * (k === 'gilded' ? 1.4 : .6), r = 22 + (i % 3) * 7;
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * .9; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y - 8 - ph * 92, k === 'frost' ? 2.6 : 3.2, 0, 7); ctx.fill();
+  }
+  if (k === 'gilded') { ctx.globalAlpha = .9; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x - 2, y - 112 + Math.sin(tAll * 2) * 2, 15, 5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = c1; ctx.lineWidth = 2.6; ctx.stroke(); }
+  ctx.restore();
+}
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
 async function portrait(c, adv) {
   const rig = await Rig.load(Art.hero(c, 2, adv), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
@@ -524,10 +556,10 @@ async function portrait(c, adv) {
   return cc.toDataURL();
 }
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, gt = gearTiers(), key = cls + t + (adv || '') + Object.values(gt).join('');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, gt = gearTiers(), key = cls + t + (adv || '') + Object.values(gt).join('') + (G.s.cos.outfit || '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const rig = await Rig.load(Art.hero(cls, t, adv, gt), 1.6);
+  const rig = await Rig.load(Art.hero(cls, t, adv, gt, G.s.cos.outfit), 1.6);
   if (key !== R.heroKey) return;
   const a = new Rig.Actor(rig, Art.anims.hero(cls));
   if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
@@ -695,6 +727,7 @@ function onEvent(t, d) {
       const a = actorOf(d.m); if (a) a.play('death', null);
       if (d.m === B.boss && R.boss) { R.dying.push({ a: R.boss, x: d.m.x, sc: d.m.chapter ? .62 : .62 * d.m.sc }); R.boss = null; }
       if (d.gold) { loot(d.m.x, GY - 30, d.gold, d.xp, d.chest); Snd.coin(); }
+      if (d.ce) { num(d.m.x, GY - 120, `+${d.ce} cursed`, '#c9a8ff', 1); addFx(.7, u => spr('s_poof', d.m.x, GY - 40, 0, .4 + u * .6, (1 - u) * .8)); Snd.ding(); }
       break;
     }
     case 'monSwing': { const a = actorOf(d.m); if (a) a.play('attack'); break; }
@@ -703,10 +736,12 @@ function onEvent(t, d) {
     case 'counter': num(d.m.x, GY - 70, fmt(d.d), '#ffb02e', 0, d.d); break;
     case 'heroDie': if (h) h.play('death', null); Snd.lose(); break;
     case 'offline': toast(`Claimed ${fmt(d.gold)} gold, ${fmt(d.xp)} XP and ${d.chests} chests`); break;
-    case 'ach': { const a = Core.ACH.find(x => x.id === d.id); toast(`${a.n} ${['', 'bronze', 'silver', 'gold'][d.t]} medal: +${d.sChests} skill chests${d.eggs && G.s.best >= KC.petStage ? `, +${d.eggs} eggs` : ''}`); Snd.ding(); buzz(30); break; }
+    case 'ach': { const a = Core.ACH.find(x => x.id === d.id); toast(`${a.n} ${['', 'bronze', 'silver', 'gold'][d.t]} medal: +${d.sChests} skill chests${d.eggs && G.s.best >= KC.petStage ? `, +${d.eggs} eggs` : ''}${G.s.curseOn ? `, +${d.ce} cursed` : ''}`); Snd.ding(); buzz(30); break; }
     case 'dailyDone': { const q = Core.DAILY.find(x => x.id === d.id); toast(`Daily goal done: ${q.d(q.n)}. Claim it in Quests`); Snd.ding(); break; }
     case 'dailyClaim': Snd.coin(); break;
     case 'evolve': petSig = ''; break;
+    case 'curseReady': setTimeout(() => { card('zone', 'Cursed energy', 'Unlocked', '#c9a8ff', 3); toast('Spend Cursed energy in the shop. Tap the purple counter up top'); }, 2600); break;
+    case 'cos': if (d.type === 'outfit') { R.heroKey = ''; heroRig(); } petSig = ''; shopHtml = ''; break;
     case 'towerAuto': towSig = ''; break;
     case 'lock': gearSig = ''; break;
     case 'respawn': if (h) { h.play('idle'); R.heroFade = 0; } break;
@@ -740,12 +775,12 @@ function onEvent(t, d) {
     case 'bossEnrage': banner('Enraged!', 'Attacks faster', '#ff4a3a', 1.6); R.shake = .5; break;
     case 'bossWin': {
       Snd.win(); R.shake = .4; if (d.chapter) buzz([30, 50, 80]);
-      banner(d.chapter ? 'Chapter clear!' : 'Stage clear!', `+${fmt(d.gold)} gold, +${d.chests} chests, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} egg${d.eggs > 1 ? 's' : ''}` : ''}`, '#7dff7a', 2.4);
+      banner(d.chapter ? 'Chapter clear!' : 'Stage clear!', `+${fmt(d.gold)} gold, +${d.chests} chests, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} egg${d.eggs > 1 ? 's' : ''}` : ''}${d.ce ? `, +${d.ce} cursed` : ''}`, '#7dff7a', 2.4);
       for (let i = 0; i < d.chests; i++) R.drops.push({ k: 'mini', x: 280, y: GY - 80, vx: (Math.random() - .5) * 200, vy: -260 - Math.random() * 100, t: -i * .08, tx: 70, ty: H + 40, big: 1 });
       break;
     }
     case 'bossFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('Defeated', 'Farming stage ' + d.stage + '. Upgrade and try again', '#ff7a8a', 2.6); R.warn = 0; break;
-    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}. Tower bonus +${G.s.tower}%`, '#c9a8ff', 2.6); towSig = ''; break;
+    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}${d.ce ? `, +${d.ce} cursed` : ''}. Tower bonus +${G.s.tower}%`, '#c9a8ff', 2.6); towSig = ''; break;
     case 'towerFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('The tower holds', `Floor ${d.f} was too much. Get stronger and climb again`, '#ff7a8a', 2.6); R.warn = 0; towSig = ''; break;
     case 'petSwing': {
       const a = R.pets[d.i]; if (!a) break;
@@ -798,7 +833,9 @@ function drawPets(dt, walking) {
     a.update(dt);
     const fly = a.rig.fly, bob = walking && !fly ? -Math.abs(Math.sin(tAll * 11 + i)) * 4 : 0;
     Rig.shadow(ctx, PETX[i], GY, fly ? 8 : 12, fly ? .12 : .2);
+    const sk = petSkin(a.id); if (sk) ctx.filter = SKINF[sk];
     Rig.draw(ctx, a.rig, a.pose(), PETX[i], GY + bob, .45, { flash: a.flash > 0 ? a.flash : 0 });
+    if (sk) ctx.filter = 'none';
   }
 }
 function render(dt) {
@@ -835,6 +872,7 @@ function render(dt) {
     drawPets(dt, walking);
     Rig.shadow(ctx, Core.HX, GY, 24);
     const bf = B.buf, bc = bf.atk || bf.rage ? '#ff4a3d' : bf.aspd || bf.fury ? '#ffb02e' : bf.crit ? '#ffd84a' : null;
+    if (G.s.cos.aura && AURAC[G.s.cos.aura]) drawAura(G.s.cos.aura, Core.HX, GY);
     if (bf.rage) spr('a_rageAura', Core.HX, GY + 2, 0, .52 + Math.sin(tAll * 10) * .02, .55 + Math.sin(tAll * 7) * .15);
     Rig.draw(ctx, h.rig, h.pose(), Core.HX, GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade });
     if (h.flash <= 0) h.flashColor = null;
@@ -860,7 +898,8 @@ function render(dt) {
     const sc = monScale(m.k) * (m.sc || 1);
     const bob = m.x > m.tx && !m.dead ? Math.abs(Math.sin(tAll * 12)) * -4 : 0;
     Rig.shadow(ctx, m.x, GY, (a.rig.fly ? 16 : 22) * (m.sc || 1), a.rig.fly ? .14 : .22);
-    Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : null });
+    if (m.cursed && !m.dead) { ctx.save(); const gx = m.x, gy = GY - 30 * (m.sc || 1), gr = ctx.createRadialGradient(gx, gy, 4, gx, gy, 52); gr.addColorStop(0, '#9a5aff99'); gr.addColorStop(1, '#9a5aff00'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, 52, 0, 7); ctx.fill(); ctx.fillStyle = '#5effa8'; for (let i = 0; i < 5; i++) { const ph = (tAll * .7 + i / 5) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.arc(gx + Math.sin(i * 3.1 + tAll * 2) * 22, GY - 4 - ph * 70, 2.4, 0, 7); ctx.fill(); } ctx.restore(); }
+    Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : m.cursed ? .22 + Math.sin(tAll * 6) * .08 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : m.cursed ? '#8a4aff' : null });
     if (a.flash <= 0) a.flashColor = null;
     if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); }
   }
@@ -969,6 +1008,8 @@ function hud() {
   $('spd').textContent = s.speed + 'x';
   $('snd').src = s.mute ? UI.sOff : UI.sOn;
   Music.play(musicKey());
+  $('cew').hidden = !s.curseOn; $('ce').textContent = fmt(s.curse);
+  if (!$('p-shop').hidden) shopPane();
   badges();
   if (!$('p-quest').hidden) questPane();
   if (!$('p-gear').hidden) gearPane();
@@ -1153,7 +1194,7 @@ const RN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Mythic'];
 let petSig = '', towSig = '';
 function petPane() {
   const s = G.s, c = Core.eggCost(s);
-  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c, Object.keys(petPics).length]);
+  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c, Object.keys(petPics).length, s.cos.pet]);
   if (sig === petSig) return; petSig = sig;
   const tot = Core.EGGODDS.reduce((a, b) => a + b, 0);
   $('eggimg').src = eggUrl(s.eggs ? 3 : 1);
@@ -1161,15 +1202,15 @@ function petPane() {
   $('eggodds').innerHTML = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
   $('hatch').disabled = $('hatchall').disabled = !s.eggs;
   $('eggbuy').innerHTML = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
-  $('pslots').innerHTML = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
-  $('pgrid').innerHTML = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
+  $('pslots').innerHTML = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
+  $('pgrid').innerHTML = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
 }
 function petDetail(id) {
   const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
   const btns = at >= 0 ? [{ t: 'Send home', alt: 1, f: () => G.unequipPet(at) }] : [{ t: two ? 'Slot 1' : 'Bring along', f: () => G.equipPet(id, 0) }, ...(two ? [{ t: 'Slot 2', f: () => G.equipPet(id, 1) }] : [])];
   const maxed = o.lv >= KC.petMaxLv, canEvo = maxed && !o.evo && o.c >= KC.evoCopies;
   const evoTxt = maxed && !o.evo ? `<p class="nx">Evolution: ${o.c}/${KC.evoCopies} copies. Evolving turns it into ${P.en}: passives x${KC.evoBonus}, attack x${KC.evoAtk}.</p>` : '';
-  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
+  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
 }
 async function evolve(id) {
   if (!G.evolvePet(id)) return;
@@ -1217,6 +1258,7 @@ const HINTS = [
   { k: 'tal', tab: 'tal', c: s => s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s) },
   { k: 'pet', tab: 'pet', c: s => s.eggs > 0 },
   { k: 'tow', tab: 'tow', c: s => s.best >= KC.towerStage },
+  { k: 'shop', tab: 'shop', el: 'cew', c: s => s.curseOn && s.curse >= 20 },
   { k: 'quest', tab: 'quest', c: () => questReady(), t: 'A reward is waiting in Quests' }
 ];
 const hintSaid = {};
@@ -1262,7 +1304,7 @@ function questPane() {
     const d = s.daily;
     if (!d) h = '<p class="note">Loading today\'s goals…</p>';
     else {
-      h = `<p class="note">Three new goals every day. Each gives 3 skill chests and ${fmt(G.dailyGold())} gold. New goals in ${untilReset()}.</p>` + d.goals.map((q, i) => { const D = Core.DAILY.find(x => x.id === q.id); return qRow(uiUrl('daily'), D.d(q.need), `${q.have} / ${q.need}`, q.have / q.need, q.claimed ? '<span class="nx">Claimed</span>' : `<button data-qd="${i}" ${q.have >= q.need ? '' : 'disabled'}>Claim</button>`); }).join('');
+      h = `<p class="note">Three new goals every day. Each gives 3 skill chests, ${fmt(G.dailyGold())} gold${s.curseOn ? ` and ${KC.ceDaily} cursed energy` : ''}. New goals in ${untilReset()}.</p>` + d.goals.map((q, i) => { const D = Core.DAILY.find(x => x.id === q.id); return qRow(uiUrl('daily'), D.d(q.need), `${q.have} / ${q.need}`, q.have / q.need, q.claimed ? '<span class="nx">Claimed</span>' : `<button data-qd="${i}" ${q.have >= q.need ? '' : 'disabled'}>Claim</button>`); }).join('');
       const all = d.goals.every(q => q.claimed), br = s.best >= KC.petStage ? '2 eggs' : '5 skill chests';
       h += qRow(uiUrl('gift'), 'Finish all three', `Bonus: ${br}`, d.goals.filter(q => q.claimed).length / 3, d.bonus ? '<span class="nx">Claimed</span>' : `<button data-qd="bonus" ${all ? '' : 'disabled'}>Claim</button>`);
     }
@@ -1281,7 +1323,7 @@ function questPane() {
       h += `<h3>${z.name}</h3><div class="cdx">${[...z.mons, z.boss].map(k => { const n = s.codex[k] || 0, need = Core.codexNeed(k), nm = k === z.boss ? z.bossName : Core.MON[k].n; return `<div class="${n >= need ? 'ok' : ''}"><img src="${monPic(k)}" alt="" class="${n ? '' : 'sil'}">${n ? nm : '???'}<small>${n >= need ? 'Complete' : `${fmtN(n)} / ${need}`}</small></div>`; }).join('')}</div>`;
     }
   } else {
-    const t = s.tot, L = [['Time played', dur(t.play)], ['Best stage', s.best], ['Hero level', s.lvl], ['Monsters defeated', fmtN(t.kills)], ['Bosses beaten', fmtN(t.bosses || 0)], ['Chapter bosses', fmtN(t.chapters || 0)], ['Gear chests opened', fmtN(t.chests)], ['Mythic gear found', t.myth || 0], ['Skill chests opened', fmtN(t.skills || 0)], ['Gold earned', fmt(t.gold || 0)], ['Tower floors', s.tower], ['Pets found', `${Object.keys(s.pets).length} / ${Object.keys(Core.PETS).length}`], ['Runes found', `${Object.keys(s.runes).length}`], ['Daily goals done', t.daily || 0], ['Medals', `${Core.achScore(s)} / ${Core.ACH.length * 3}`], ['Codex entries', Core.codexDone(s)]];
+    const t = s.tot, L = [['Time played', dur(t.play)], ['Best stage', s.best], ['Hero level', s.lvl], ['Monsters defeated', fmtN(t.kills)], ['Bosses beaten', fmtN(t.bosses || 0)], ['Chapter bosses', fmtN(t.chapters || 0)], ['Gear chests opened', fmtN(t.chests)], ['Mythic gear found', t.myth || 0], ['Skill chests opened', fmtN(t.skills || 0)], ['Gold earned', fmt(t.gold || 0)], ['Tower floors', s.tower], ['Pets found', `${Object.keys(s.pets).length} / ${Object.keys(Core.PETS).length}`], ['Runes found', `${Object.keys(s.runes).length}`], ['Daily goals done', t.daily || 0], ['Cursed energy earned', fmtN(t.curse || 0)], ['Medals', `${Core.achScore(s)} / ${Core.ACH.length * 3}`], ['Codex entries', Core.codexDone(s)]];
     h = `<div class="stats">${L.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   }
   if (h !== qHtml) { $('qbody').innerHTML = qHtml = h; }
@@ -1314,8 +1356,53 @@ async function checkVer() {
   if (!/^https?:$/.test(location.protocol)) return;
   try { const r = await fetch('version.json', { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (ver && v && v !== ver) $('upd').hidden = false; ver = ver || v; } catch (e) { }
 }
+let sTab = 'deals', shopHtml = '';
+const outfitPics = {};
+async function outfitPic(o) {
+  const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null, k = cls + (adv || '') + o;
+  if (outfitPics[k]) return outfitPics[k];
+  const rig = await Rig.load(Art.hero(cls, 2, adv, null, o), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), 84, 176, .9);
+  outfitPics[k] = cc.toDataURL(); shopHtml = ''; return outfitPics[k];
+}
+const ceTag = c => `<img class="cei" src="${UI.ce}" alt="">${fmt(c)}`;
+const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
+function cosCard(type, id, name, img, cost, wearing) {
+  const own = G.s.cos.own[type + ':' + id];
+  return `<div class="${wearing ? 'wear' : ''}">${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost)}</button></div>`;
+}
+function shopPane() {
+  const s = G.s, sh = G.shopCheck();
+  $('shoph').innerHTML = `<div class="shoph"><img src="${UI.ce}" alt=""><div><b>${fmt(s.curse)}</b><small>Cursed energy. Earn it from bosses, purple Cursed elites, tower floors, daily goals and medals.</small></div></div>`;
+  $('ssub').innerHTML = [['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}</button>`).join('');
+  let h = '';
+  if (sTab === 'deals') {
+    h = `<p class="note">Four deals a day, one of each. New stock in ${untilReset()}.</p>` + sh.deals.map((q, i) => {
+      const d = Core.DEALS.find(x => x.id === q.id), sub = d.d || (d.gold ? 'A big bag of gold for your stage' : 'Delivered right away');
+      return qRow(dealImg(d), d.n, sub, null, q.bought ? '<span class="nx">Sold out</span>' : `<button data-deal="${i}" ${s.curse >= d.c && !s.pending ? '' : 'disabled'}>${ceTag(d.c)}</button>`);
+    }).join('');
+  } else if (sTab === 'gear') {
+    const c = Core.cgCost(s);
+    h = `<p class="note">Cursed gear is a rarity above Mythic that only this shop sells. Each piece rolls at your best stage with six bonus stats and a curse: one big bonus with a drawback. Every purchase raises the price a little.</p><div class="cg">${Core.SLOTS.map(sl => { const it = s.eq[sl], cur = it && it.r >= 6; return `<div class="${cur ? 'wear' : ''}"><div class="fr" style="${frameBg(6)};width:100%"><img src="${itemIcon({ slot: sl, r: 6, z: Math.min(9, Math.floor((Math.max(1, s.best) - 1) / 10)) })}" alt=""></div>${sl}<small>${cur ? 'Cursed on' : it ? T[it.r].n + ' on' : 'Empty'}</small><button data-cg="${sl}" ${s.curse >= c && !s.pending ? '' : 'disabled'}>${ceTag(c)}</button></div>`; }).join('')}</div>`;
+  } else {
+    h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, KC.auraCost, s.cos.aura === a.id); }).join('')}</div>`;
+    h += `<h3>Outfits</h3><p class="note">Recolours for your current class.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, KC.outfitCost, s.cos.outfit === o.id); }).join('')}</div>`;
+    const pets = Object.keys(s.pets);
+    h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, KC.skinCost, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
+  }
+  if (h !== shopHtml) $('sbody').innerHTML = shopHtml = h;
+}
+$('cew').onclick = () => { Snd.click(); showTab($('p-shop').hidden ? 'shop' : 'chest'); };
+$('ssub').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; sTab = b.dataset.st; shopHtml = ''; Snd.click(); shopPane(); $('p-shop').scrollTop = 0; };
+$('sbody').onclick = e => {
+  const d = e.target.closest('[data-deal]'), g = e.target.closest('[data-cg]'), c = e.target.closest('[data-cos]');
+  if (d) { const r = G.buyDeal(+d.dataset.deal); if (r) { Snd.coin(); if (r.it) openReveal(r.it); else toast(r.sChests ? `+${r.sChests} skill chests` : r.eggs ? `+${r.eggs} eggs` : r.dust ? `+${r.dust} rune dust` : r.chests ? `+${r.chests} gear chests` : `+${fmt(r.gold)} gold`); } }
+  if (g) { const it = G.buyCursed(g.dataset.cg); if (it) { Snd.fanfare(true); flash('#9a5aff', .6); buzz([40, 40, 90]); openReveal(it); } }
+  if (c) { const type = c.dataset.cos, id = c.dataset.id; if (G.s.cos.own[type + ':' + id]) G.wearCos(type, id); else if (G.buyCos(type, id)) { Snd.ding(); buzz(30); toast('Unlocked and equipped'); } Snd.click(); }
+  shopHtml = ''; shopPane(); hud();
+};
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.t === t)); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set']) $('p-' + p).hidden = p !== t; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); } hud(); }
+function showTab(t) { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.t === t)); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); } hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st;
@@ -1339,13 +1426,15 @@ $('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return;
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); };
 
 const setText = (k, v) => ({ hpP: `+${v}% HP`, regen: `+${v}% HP regen per second`, crit: `+${v}% crit chance`, dr: `-${v}% damage taken`, atkP: `+${v}% ATK`, life: `+${v}% lifesteal`, critDmg: `+${v}% crit damage`, aspd: `+${v}% attack speed`, boss: `+${v}% boss damage`, cdr: `-${v}% cooldowns` })[k];
+const CUN = { atkP: 'ATK', hpP: 'HP', critDmg: 'Crit damage', dr: 'Damage taken', aspd: 'Attack speed', boss: 'Boss damage', life: 'Lifesteal', cdr: 'Cooldowns', crit: 'Crit chance' };
+const cuv = (k, v) => { const inv = k === 'dr' || k === 'cdr'; return ((v > 0) !== inv ? '+' : '-') + Math.abs(v) + '%'; };
 function statLine(k, v) { const n = k === 'atk' ? 'ATK' : k === 'hp' ? 'HP' : Core.SUBS[k][2]; return [n, k === 'atk' || k === 'hp' ? '+' + fmt(v) : '+' + v + (k === 'regen' ? '%/s' : '%')]; }
 function cardHtml(it, tag, other) {
   if (!it) return `<div class="card"><div class="tag">${tag}</div><p class="note" style="margin:16px 0;text-align:center">Nothing in this slot yet</p></div>`;
   const main = statLine(it.main.k, it.main.v);
   let cmp = '';
   if (other) { const dv = it.main.v - other.main.v; cmp = ` <span class="${dv >= 0 ? 'up' : 'dn'}">${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))}</span>`; }
-  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}</ul></div>`;
+  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul></div>`;
 }
 let modalOpen = false;
 function openReveal(it, fromAuto) {

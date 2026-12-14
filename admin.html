@@ -143,6 +143,11 @@ const KF = [
     ['towerStage', 'Tower opens after beating stage'], ['towerMax', 'Floors'], ['towerBase', 'Floor strength offset'], ['towerStep', 'Stages per floor', 'A floor plays like stage offset + floor × this'], ['towerHp', 'Tower foe HP multiplier'],
     ['towerTime', 'Floor timer', 'Seconds'], ['towerBossTime', 'Boss floor timer', 'Seconds'], ['towerBonus', 'ATK and HP per floor cleared', '%'], ['towerGold', 'Floor gold', 'Times stage gold, doubled on boss floors'],
     ['towerSChests', 'Skill chests per floor', 'Doubled on boss floors'], ['towerEggs', 'Eggs per boss floor']]],
+  ['curse', 'Cursed energy and shop', 'The second currency and what it buys.', [
+    ['curseStage', 'Unlocks after beating chapter boss at stage'], ['ceBoss', 'Energy per stage boss'], ['ceChapter', 'Energy per chapter boss'], ['cePerZone', 'Extra energy per zone', 'Doubled for chapter bosses, halved for elites'],
+    ['cursedChance', 'Cursed elite chance', '% per wave'], ['cursedHp', 'Cursed elite HP multiplier'], ['cursedAtk', 'Cursed elite ATK multiplier'], ['ceElite', 'Energy per Cursed elite'],
+    ['ceTower', 'Energy per tower floor'], ['ceTowerBoss', 'Energy per tower boss floor'], ['ceDaily', 'Energy per daily goal'], ['ceDailyBonus', 'Energy for finishing all dailies'], ['ceAch', 'Energy per medal tier', 'Times the tier'],
+    ['cgCost', 'Cursed gear price'], ['cgGrow', 'Cursed gear price growth per purchase'], ['cgCurse', 'Curse bonus multiplier'], ['auraCost', 'Aura price'], ['outfitCost', 'Outfit price'], ['skinCost', 'Pet skin price']]],
   ['goals', 'Medals and codex', 'Permanent bonuses from medals and codex entries.', [
     ['achBonus', 'ATK and HP per medal', '%'], ['codexKills', 'Kills to complete a monster entry'], ['codexBoss', 'Kills to complete a boss entry'], ['codexBonus', 'ATK per codex entry', '%']]],
   ['off', 'Offline rewards', 'What you get when you come back.', [
@@ -170,7 +175,7 @@ function build() {
   }
   const rcols = RN.map((n, i) => [i, n]);
   h += sec('tables', 'Gear tables', 'Rarity power, secondary stat rolls, stat caps and chest odds. Chest odds slide from the level 1 row to the max level row.',
-    `<h3>Rarity power multiplier</h3>${table([{ n: 'Main stat ×', p: 'RMULT' }].map(r => ({ ...r, p: 'RMULT' })), rcols)}
+    `<h3>Rarity power multiplier</h3>${table([{ n: 'Main stat ×', p: 'RMULT' }].map(r => ({ ...r, p: 'RMULT' })), [...rcols, [6, 'Cursed']])}
     <h3>Main stat by slot</h3>${table(Core.SLOTS.map(sl => ({ n: `${sl}<small>${T.MAIN[sl][0].toUpperCase()}</small>`, s: sl, p: 'MAIN.' + sl })), [[1, 'Share of base']])}
     <h3>Secondary stats</h3><p class="note">Rolled between min and max, then boosted per rarity step. Higher rarities roll more secondaries (one per step).</p>${table(Object.keys(T.SUBS).map(k => ({ n: T.SUBS[k][2], s: k, p: 'SUBS.' + k })), [[0, 'Min'], [1, 'Max']])}
     <h3>Stat caps</h3>${table([{ n: 'Cap', p: 'CAP' }], Object.keys(T.CAP).map(k => [k, k]))}
