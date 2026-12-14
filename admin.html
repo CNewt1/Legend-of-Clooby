@@ -134,16 +134,19 @@ const KF = [
     ['cdStart', 'Cooldown left when a skill is equipped', '% of the full cooldown'], ['sChestStart', 'Skill chests for a new hero'], ['sChestCost', 'Skill chest price', 'Times stage gold'], ['sChestGrow', 'Skill chest price growth per purchase'],
     ['sChestUp', 'Skill chest upgrade cost at level 1'], ['sChestUpGrow', 'Skill chest upgrade growth'], ['sChestMax', 'Skill chest max level'],
     ['sumEvery', 'Summon attack interval', 'Seconds'], ['golemEvery', 'Golem attack interval'], ['golemBlock', 'Golem block chance', '%'],
-    ['wardTime', 'Ward duration'], ['roarTime', 'War Roar duration'], ['hawkTime', 'Hawk Eye duration'], ['mothsTime', 'Moth heal duration'], ['moonTime', 'Moonwell heal duration'], ['runeDrop', 'Rune drop chance', '% per skill chest opened']]],
+    ['wardTime', 'Ward duration'], ['roarTime', 'War Roar duration'], ['hawkTime', 'Hawk Eye duration'], ['mothsTime', 'Moth heal duration'], ['moonTime', 'Moonwell heal duration'], ['runeDrop', 'Rune drop chance', '% per skill chest opened'], ['dustDupe', 'Rune dust per duplicate'], ['dustMax', 'Rune dust per max-level duplicate'], ['forgeCost', 'Rune forge cost', 'Dust']]],
   ['pets', 'Pets', 'Eggs, hatching and pet attacks. Per-pet numbers are in the Pet table.', [
     ['petStage', 'Pets open after beating stage'], ['pet2Stage', 'Second pet slot opens after stage'], ['petMaxLv', 'Pet max level'], ['eggCost', 'Egg price', 'Times stage gold'], ['eggGrow', 'Egg price growth per purchase'],
-    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks']]],
+    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'],
+    ['evoCopies', 'Copies to evolve', 'At max level'], ['evoBonus', 'Evolved passive multiplier'], ['evoAtk', 'Evolved attack multiplier']]],
   ['tower', 'Lantern Tower', 'One foe per floor. A floor plays like a stage further along than your floor number.', [
     ['towerStage', 'Tower opens after beating stage'], ['towerMax', 'Floors'], ['towerBase', 'Floor strength offset'], ['towerStep', 'Stages per floor', 'A floor plays like stage offset + floor × this'], ['towerHp', 'Tower foe HP multiplier'],
     ['towerTime', 'Floor timer', 'Seconds'], ['towerBossTime', 'Boss floor timer', 'Seconds'], ['towerBonus', 'ATK and HP per floor cleared', '%'], ['towerGold', 'Floor gold', 'Times stage gold, doubled on boss floors'],
     ['towerSChests', 'Skill chests per floor', 'Doubled on boss floors'], ['towerEggs', 'Eggs per boss floor']]],
+  ['goals', 'Medals and codex', 'Permanent bonuses from medals and codex entries.', [
+    ['achBonus', 'ATK and HP per medal', '%'], ['codexKills', 'Kills to complete a monster entry'], ['codexBoss', 'Kills to complete a boss entry'], ['codexBonus', 'ATK per codex entry', '%']]],
   ['off', 'Offline rewards', 'What you get when you come back.', [
-    ['offHours', 'Offline cap', 'Hours'], ['offRate', 'Offline efficiency', '% of online kill rate'], ['offChestRate', 'Offline chest rate', '% of online drop rate'], ['offChestCap', 'Offline chest cap'], ['offMin', 'Minimum time away', 'Seconds']]]
+    ['offHours', 'Offline cap', 'Hours'], ['offRate', 'Offline efficiency', '% of online kill rate'], ['offChestRate', 'Offline chest rate', '% of online drop rate'], ['offChestCap', 'Offline chest cap'], ['offSChestEvery', 'Offline skill chest every', 'Seconds'], ['offSChestCap', 'Offline skill chest cap'], ['offEggEvery', 'Offline egg every', 'Seconds, once pets are open'], ['offEggCap', 'Offline egg cap'], ['offMin', 'Minimum time away', 'Seconds']]]
 ];
 
 const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];

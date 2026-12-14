@@ -6,8 +6,8 @@ const shine = (x, y, rx, ry, op = .45) => F(E(x, y, rx, ry), '#fff', op);
 const blush = (x, y, r = 5) => F(E(x, y, r, r * .6), '#ff7aa0', .55);
 const smile = (x, y, w = 6) => L(`M${x - w} ${y}q${w} ${w * .8} ${w * 2} 0`, 2.6);
 
-function glowbug() {
-  const body = '#4a5ac8', lamp = '#ffe25a';
+function glowbug(evo = 0) {
+  const body = evo ? '#2e3aa0' : '#4a5ac8', lamp = evo ? '#fff27a' : '#ffe25a';
   const wing = b => S(b ? 'M78 70C70 44 82 26 100 30C110 34 106 52 90 70Z' : 'M70 72C54 50 56 30 74 28C88 28 90 48 82 72Z', b ? '#b8d8ff' : '#dcecff', { w: 3, s: 3, lc: '#fff', in: L(b ? 'M88 66C92 50 98 40 102 36' : 'M76 68C70 52 70 40 74 32', 1.8, '#8ab0e8') });
   return {
     k: 'pet', fly: 1, box: [0, 10, 150, 130], root: N('root', [75, 172], '', [
@@ -23,8 +23,8 @@ function glowbug() {
   };
 }
 
-function mossnail() {
-  const skin = '#ffc8a0', shell = '#a8784a', moss = '#6ac85a';
+function mossnail(evo = 0) {
+  const skin = evo ? '#ffd2a8' : '#ffc8a0', shell = evo ? '#8a5a30' : '#a8784a', moss = evo ? '#4ab84a' : '#6ac85a';
   return {
     k: 'pet', box: [0, 30, 150, 115], root: N('root', [75, 140], '', [
       N('body', [80, 128], S('M14 136C14 124 30 120 50 120L96 118C104 104 108 88 112 78C116 70 130 70 134 80C138 92 132 110 128 124C126 132 120 138 110 138L22 140C16 140 14 138 14 136Z', skin, { s: 6, in: shine(118, 84, 5, 8) + L('M30 132h70', 2, dk(skin, .2)) }), [
@@ -39,8 +39,8 @@ function mossnail() {
   };
 }
 
-function emberpup() {
-  const fur = '#ff9a4a', belly = '#ffe2b8';
+function emberpup(evo = 0) {
+  const fur = evo ? '#ff6a2e' : '#ff9a4a', belly = evo ? '#ffe08a' : '#ffe2b8';
   const leg = (x, b) => S(`M${x - 6} 112L${x - 7} 136C${x - 7} 140 ${x + 7} 140 ${x + 7} 136L${x + 6} 112Z`, b ? dk(fur, .25) : fur, { w: 3.5, s: 2 }) + F(E(x, 136, 7, 3), b ? dk(belly, .2) : belly);
   return {
     k: 'pet', box: [0, 30, 150, 115], root: N('root', [75, 140], '', [
@@ -57,8 +57,8 @@ function emberpup() {
   };
 }
 
-function puffowl() {
-  const c = '#fff0dc', wingC = '#c8a8f0', face = '#ffffff';
+function puffowl(evo = 0) {
+  const c = evo ? '#d8e0f8' : '#fff0dc', wingC = evo ? '#5a6ad8' : '#c8a8f0', face = '#ffffff';
   const wing = b => S(b ? 'M92 76C112 70 126 82 124 100C116 104 104 104 94 98Z' : 'M56 78C36 76 24 92 28 108C38 112 50 108 60 98Z', b ? dk(wingC, .2) : wingC, { w: 3.5, s: 3, in: L(b ? 'M100 86l16 6M98 94l18 2' : 'M50 86l-16 8M52 96l-18 6', 2, dk(wingC, .35)) });
   return {
     k: 'pet', fly: 1, box: [10, 20, 130, 120], root: N('root', [75, 172], '', [
@@ -74,8 +74,8 @@ function puffowl() {
   };
 }
 
-function tidepup() {
-  const c = '#9ab4cc', belly = '#e4eef6', hat = '#ff9ab8';
+function tidepup(evo = 0) {
+  const c = evo ? '#5a9ad8' : '#9ab4cc', belly = evo ? '#e0f4ff' : '#e4eef6', hat = evo ? '#ff7aa8' : '#ff9ab8';
   return {
     k: 'pet', box: [0, 30, 150, 115], root: N('root', [75, 140], '', [
       N('tail', [30, 128], S('M34 128C22 124 12 128 8 136C16 140 26 138 36 134Z', dk(c, .2), { w: 3.5, s: 2 }) + S('M34 130C26 136 22 142 26 146C32 144 36 138 40 134Z', dk(c, .2), { w: 3.5, s: 2 }), [], -1),
@@ -90,8 +90,8 @@ function tidepup() {
   };
 }
 
-function gemhopper() {
-  const fur = '#f4ecff', crys1 = '#ff7ac8', crys2 = '#6ff2ff';
+function gemhopper(evo = 0) {
+  const fur = evo ? '#fff4ff' : '#f4ecff', crys1 = evo ? '#ff4ab8' : '#ff7ac8', crys2 = evo ? '#4ae8ff' : '#6ff2ff';
   const ear = (x, c, r) => G(`rotate(${r} ${x} 62)`, S(`M${x - 7} 62L${x - 8} 30L${x} 16L${x + 8} 30L${x + 7} 62Z`, c, { w: 3.2, s: 3, lc: '#fff', in: F(`M${x - 3} 58L${x - 4} 30L${x} 22Z`, '#fff', .6) }));
   return {
     k: 'pet', box: [0, 10, 150, 135], root: N('root', [75, 140], '', [
@@ -108,8 +108,8 @@ function gemhopper() {
   };
 }
 
-function stormferret() {
-  const c = '#8a5ad8', belly = '#e8d8ff', bolt = '#ffe25a';
+function stormferret(evo = 0) {
+  const c = evo ? '#5a3ab8' : '#8a5ad8', belly = evo ? '#e0d0ff' : '#e8d8ff', bolt = evo ? '#fff27a' : '#ffe25a';
   const leg = (x, b) => S(`M${x - 5} 110L${x - 6} 134C${x - 6} 138 ${x + 6} 138 ${x + 6} 134L${x + 5} 110Z`, b ? dk(c, .25) : c, { w: 3.2, s: 2 });
   return {
     k: 'pet', box: [0, 40, 150, 105], root: N('root', [75, 140], '', [
@@ -125,8 +125,8 @@ function stormferret() {
   };
 }
 
-function drake() {
-  const c = '#3fc8b0', belly = '#ffd86a', wingC = '#2a8a9a', horn = '#fff3c8';
+function drake(evo = 0) {
+  const c = evo ? '#2aa89a' : '#3fc8b0', belly = evo ? '#ffc84a' : '#ffd86a', wingC = evo ? '#1a6a8a' : '#2a8a9a', horn = evo ? '#ffe8a0' : '#fff3c8';
   const wing = b => S(b ? 'M80 72C82 46 100 30 124 30C118 40 124 48 132 52C122 56 124 66 128 72C116 70 104 74 92 84Z' : 'M64 74C58 48 40 32 16 32C22 42 16 50 8 54C18 58 16 68 12 74C26 72 40 76 54 86Z', b ? dk(wingC, .2) : wingC, { w: 3.5, s: 3, in: L(b ? 'M92 80L118 36M96 82L128 56' : 'M56 82L22 38M52 84L14 60', 2, lt(wingC, .3)) });
   return {
     k: 'pet', fly: 1, box: [0, 10, 150, 140], root: N('root', [75, 176], '', [
@@ -282,5 +282,58 @@ function bgTower() {
   return { W, H, ground: 384, layers: [{ svg: sky, sp: .04 }, { svg: far, sp: .12 }, { svg: mid, sp: .45 }, { svg: near, sp: 1 }, { svg: front, sp: 1.35 }] };
 }
 
-return { rigs: { glowbug, mossnail, emberpup, puffowl, tidepup, gemhopper, stormferret, drake }, anims, fx, egg, bgTower, ui };
+
+const findN = (n, id) => n.id === id ? n : n.c.reduce((r, c) => r || findN(c, id), null);
+const EVO = {
+  glowbug: { s: 1.12, glow: ['#fff6b0', '#9ab0ff', 75, 96, 56], add: {
+    head: S('M116 58C118 44 128 34 142 32C136 40 134 48 132 56Z', '#5a6ae8', { w: 3, s: 2, lc: '#aab8ff' }) + gem(132, 40, 4.5, '#ffe25a'),
+    body: S('M70 90C70 78 80 72 90 72C88 84 84 98 78 108C72 104 70 98 70 90Z', '#6a7af0', { w: 2.6, s: 2, lc: '#c8d0ff' }) + sparkle(96, 96, 4, '#fff8b0'),
+    lamp: sparkle(30, 82, 6, '#fffbe0') + sparkle(66, 120, 5, '#fffbe0') + sparkle(24, 112, 4, '#fff') } },
+  mossnail: { s: 1.12, glow: ['#e0ffd0', '#6ac85a', 75, 110, 58], add: {
+    shell: S('M30 78C26 66 34 58 42 62C40 54 50 48 56 56C60 46 74 48 74 58C82 52 92 60 88 68C96 70 96 80 90 84Z', '#3a9a3a', { w: 3, s: 3, lc: '#9ae07a' }) +
+      S('M78 64C78 58 86 56 88 62C90 66 86 70 82 70C80 70 78 68 78 64Z', '#ff6a5a', { w: 2.4, s: 1.5 }) + F(E(81, 62, 1.4), '#fff') + F(E(86, 65, 1.2), '#fff') + L('M60 96m-10 0a10 10 0 1 1 20 0', 2.4, '#ffd86a', .8),
+    head: S('M98 46C92 40 94 32 102 34C102 40 102 44 98 46Z', '#5ac85a', { w: 2.4, s: 1.5 }) + S('M146 44C152 38 150 30 142 32C142 38 142 42 146 44Z', '#5ac85a', { w: 2.4, s: 1.5 }) } },
+  emberpup: { s: 1.14, glow: ['#fff0a0', '#ff5a2e', 75, 104, 56], add: {
+    body: flame(80, 86, 26, 11, '#ff3a1e', '#ffe25a') + flame(92, 84, 30, 12, '#ff5a2e', '#fff3a0') + S('M90 92C96 96 104 96 108 92', 'none', { w: 0 }) + L('M88 94C96 100 106 98 110 92', 5, O) + L('M88 94C96 100 106 98 110 92', 3, '#3a2a4a') + gem(99, 98, 4.5, '#ff4a6a'),
+    tail: flame(18, 72, 40, 15, '#ff3a1e', '#ffe25a') + sparkle(12, 50, 4, '#fff3a0'),
+    head: flame(104, 54, 22, 9, '#ff5a2e', '#ffe25a') + flame(114, 52, 26, 10, '#ff3a1e', '#fff3a0') } },
+  puffowl: { s: 1.12, glow: ['#e0e8ff', '#6a7aff', 76, 92, 56], add: {
+    body: S('M48 58L40 32L60 52Z', '#5a6ad8', { w: 3, s: 2, lc: '#9aaaff' }) + S('M106 56L118 30L98 50Z', '#5a6ad8', { w: 3, s: 2, lc: '#9aaaff' }) +
+      L('M74 100l6 -8l-2 8l6 -8', 4, O) + L('M74 100l6 -8l-2 8l6 -8', 2.2, '#ffe25a'),
+    wingF: L('M40 92l-6 8l6 0l-6 8', 3.6, O) + L('M40 92l-6 8l6 0l-6 8', 2, '#ffe25a'),
+    eyes: L('M66 66l14 4M114 64l-12 4', 3.4) } },
+  tidepup: { s: 1.12, glow: ['#d8f8ff', '#4ab8ff', 75, 112, 58], add: {
+    hat: S('M92 40L88 24L98 34L104 18L110 32L120 22L120 40Z', '#ffb86a', { w: 3, s: 2, lc: '#ffe8b0' }) + gem(104, 34, 3.6, '#6ff2ff'),
+    body: L('M92 98C98 104 110 104 116 98', 4, O) + [0, 1, 2, 3].map(i => S(E(94 + i * 7, 101 + (i % 3 ? 2 : 0), 3), '#fff8f0', { w: 2, s: 1 })).join(''),
+    tail: S('M6 124C0 116 4 106 12 108C10 116 12 120 18 124Z', '#aee8ff', { w: 2.6, s: 1.5, lc: '#fff' }) + sparkle(4, 104, 4, '#fff') } },
+  gemhopper: { s: 1.12, glow: ['#fff0ff', '#c87aff', 72, 106, 58], add: {
+    body: gem(50, 92, 6, '#6ff2ff') + gem(60, 86, 7.5, '#ff7ac8') + gem(72, 84, 6, '#b08aff') + sparkle(42, 80, 4, '#fff'),
+    earF: gem(80, 24, 5, '#b08aff') + sparkle(96, 14, 4, '#fff'),
+    head: gem(124, 64, 3.6, '#ffe25a') } },
+  stormferret: { s: 1.12, glow: ['#fff8c0', '#8a5aff', 70, 104, 56], add: {
+    head: L('M110 82L114 66L108 70L114 54', 5, O) + L('M110 82L114 66L108 70L114 54', 2.8, '#fff27a') + L('M122 80L130 68L124 70L132 58', 4.6, O) + L('M122 80L130 68L124 70L132 58', 2.6, '#fff27a'),
+    tail: L('M2 64L10 54L6 52L16 42', 5, O) + L('M2 64L10 54L6 52L16 42', 3, '#fff27a') + sparkle(20, 40, 5, '#fffbe0'),
+    body: L('M60 94l-4 8l6 0l-4 8M96 96l-4 8l6 0l-4 8', 2.4, '#fff27a') + sparkle(36, 96, 4, '#fffbe0') } },
+  drake: { s: 1.15, glow: ['#fff6c0', '#ffb02e', 74, 90, 62], add: {
+    head: S('M94 42C86 30 84 18 90 8C96 18 100 30 102 38Z', '#ffe8a0', { w: 3, s: 1.5 }) + S('M114 36C116 22 122 12 132 8C130 20 124 30 120 38Z', '#ffe8a0', { w: 3, s: 1.5 }) + gem(106, 46, 4, '#ff4a6a'),
+    body: L('M74 84v8', 4) + S('M66 92h16l2 4v12l-2 4h-16l-2 -4v-12Z', '#ffd24a', { w: 3, s: 2, lc: '#fffbe0', in: F(E(74, 102, 4, 6), '#fff8c0') }) + aura(74, 102, 18, '#fff8c0', '#ffb02e'),
+    tail: S('M28 116L22 106L34 112Z', '#ffe8a0', { w: 2.4, s: 1 }) + S('M40 108L36 98L46 104Z', '#ffe8a0', { w: 2.4, s: 1 }) } }
+};
+function evolve(id, rig) {
+  const e = EVO[id], R = rig.root.p, sc = e.s;
+  for (const [nid, svg] of Object.entries(e.add)) { const n = findN(rig.root, nid); if (n) n.svg += svg; }
+  const [gc, gc2, gx, gy, gr] = e.glow;
+  rig.root.svg = aura(gx, gy, gr, gc, gc2) + [[-.8, -.6, 5], [.9, -.8, 4], [-.6, .3, 3.5], [.7, .2, 4.5]].map(([dx, dy, r]) => sparkle(gx + dx * gr * .9, gy + dy * gr * .8, r, '#fffbe0')).join('');
+  const tr = `translate(${R[0]} ${R[1]}) scale(${sc}) translate(${-R[0]} ${-R[1]})`;
+  const walk = n => { if (n.svg) n.svg = G(tr, n.svg); n.p = [R[0] + (n.p[0] - R[0]) * sc, R[1] + (n.p[1] - R[1]) * sc]; n.c.forEach(walk); };
+  walk(rig.root);
+  const b = rig.box; rig.box = [R[0] + (b[0] - R[0]) * sc, R[1] + (b[1] - R[1]) * sc, b[2] * sc, b[3] * sc];
+  rig.evo = 1;
+  return rig;
+}
+const BASE = { glowbug, mossnail, emberpup, puffowl, tidepup, gemhopper, stormferret, drake };
+const rigs = Object.fromEntries(Object.entries(BASE).map(([id, f]) => [id, (evo = 0) => evo ? evolve(id, f(1)) : f()]));
+const EVONAME = { glowbug: 'Lumen Beetle', mossnail: 'Grovesnail', emberpup: 'Blazehound', puffowl: 'Stormowl', tidepup: 'Tidecaller', gemhopper: 'Prismhare', stormferret: 'Thunderferret', drake: 'Lantern Wyrm' };
+
+return { rigs, evoName: EVONAME, evoScale: 1, anims, fx, egg, bgTower, ui };
 })();

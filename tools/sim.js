@@ -28,6 +28,7 @@ function run(mins, cls) {
     shopT -= dt;
     if (shopT <= 0) { shopT = 5;
       if (G.s.lvl >= 10 && G.s.cls === 'novice') { G.pickClass(cls); lv10 = Math.round(G.s.tot.play); }
+      if (!process.env.NOACH) { for (const a of Core.ACH) while (G.claimAch(a.id)); if (G.s.daily) { G.s.daily.goals.forEach((q, i) => G.claimDaily(i)); G.claimDaily('bonus'); } for (const id in G.s.pets) G.evolvePet(id); }
       while (G.s.sChests > 0) G.openSkillChest();
       bestLoad(G);
       if (!process.env.NOPET) { while (G.s.eggs > 0) G.hatch(); const own = Object.keys(G.s.pets).sort((x, y) => (Core.PETS[y].r * 10 + G.s.pets[y].lv) - (Core.PETS[x].r * 10 + G.s.pets[x].lv)); if (own[0] && G.s.petEq[0] !== own[0]) G.equipPet(own[0], 0); if (own[1] && G.s.best >= Core.K.pet2Stage && G.s.petEq[1] !== own[1]) G.equipPet(own[1], 1); }

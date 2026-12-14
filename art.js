@@ -126,11 +126,58 @@ const ADVC = {
   pyromancer: { tun: '#d8452c', pant: '#7a2a2a', boot: '#ff8a2e', hat: '#c8352c', trim: '#ffcf4a', arm: '#d8452c' },
   stormcaller: { tun: '#2f8fb0', pant: '#24405a', boot: '#3ac0d8', hat: '#245a8a', trim: '#bff4ff', arm: '#2f8fb0' }
 };
-function leg(x, c, b) {
-  const p = b ? dk(c.pant, .25) : c.pant, bo = b ? dk(c.boot, .25) : c.boot;
-  return S(`M${x - 6} 142h13v28h-13Z`, p, { s: 3 }) +
-    S(`M${x - 7} 168L${x + 8} 168L${x + 8} 177C${x + 15} 177 ${x + 20} 181 ${x + 20} 186C${x + 20} 190 ${x + 17} 192 ${x + 13} 192L${x - 6} 192C${x - 9} 192 ${x - 9} 189 ${x - 8} 185Z`, bo) +
-    S(`M${x - 10} 164h20v8h-20Z`, lt(bo, .18), { s: 2.5, w: 3.5 });
+function leg(x, c, b, t = 0) {
+  const p = b ? dk(c.pant, .25) : c.pant, bo = b ? dk(c.boot, .25) : c.boot, T = TIER[t], d = v => b ? dk(v, .25) : v;
+  let s = S(`M${x - 6} 142h13v28h-13Z`, p, { s: 3 }) +
+    S(`M${x - 7} 168L${x + 8} 168L${x + 8} 177C${x + 15} 177 ${x + 20} 181 ${x + 20} 186C${x + 20} 190 ${x + 17} 192 ${x + 13} 192L${x - 6} 192C${x - 9} 192 ${x - 9} 189 ${x - 8} 185Z`, bo);
+  if (t >= 4) s = S(`M${x - 8} 178C${x - 18} 176 ${x - 24} 168 ${x - 24} 160C${x - 19} 165 ${x - 15} 166 ${x - 10} 167C${x - 15} 163 ${x - 16} 158 ${x - 15} 154C${x - 11} 162 ${x - 6} 167 ${x - 2} 170Z`, d('#fff4e0'), { w: 2.5, s: 2 }) + s;
+  if (t) s += L(`M${x - 7} 190L${x + 14} 190`, 2.5, d(T.c));
+  s += t ? S(`M${x - 11} 163h22v10h-22Z`, d(T.c), { s: 2.5, w: 3.5, in: t >= 3 ? L(`M${x - 9} 166h18`, 1.6, d(T.t)) : '' }) : S(`M${x - 10} 164h20v8h-20Z`, lt(bo, .18), { s: 2.5, w: 3.5 });
+  if (t >= 2) s += gem(x + 5, 181, 3.6, d(T.g));
+  if (t === 5 && !b) s += sparkle(x + 18, 176, 3.5, '#fff7c2');
+  return s;
+}
+const wing = (x, y, k, f, dir = -1) => G(`translate(${x} ${y}) scale(${dir * -k} ${k})`, S('M0 0C-8 -2 -18 -12 -20 -28C-15 -24 -11 -22 -6 -22C-11 -27 -12 -33 -10 -38C-6 -30 -1 -25 4 -22C2 -28 3 -34 6 -38C9 -28 10 -14 6 -2Z', f, { w: 3 / k, s: 2, in: L('M-14 -21C-9 -15 -4 -10 2 -6M-3 -26C0 -18 2 -12 3 -6', 1.6 / k, dk(f, .25)) }));
+const GLOVE = { a: [[95, 136, 111, 136, 112, 143, 95, 143], [59, 136, 75, 136, 74, 143, 59, 143]], m: [[95, 139, 116, 139, 118, 146, 94, 146], [57, 139, 75, 139, 74, 146, 56, 146]] };
+function gearFx(cls, c, h, a, g) {
+  const o = { back0: '', head0: '', head1: '', torso: '', armF: '', armB: '' }, M = cls === 'mage';
+  if (h) {
+    const T = TIER[h];
+    if (h === 5) o.head0 += aura(82, 70, 60, '#ffe0ec', T.c);
+    const wp = { warrior: [60, 52], archer: [56, 56], mage: [62, 50], novice: [52, 66] }[cls];
+    if (h >= 3) o.head0 += (h >= 4 ? wing(wp[0] + 6, wp[1] - 2, .9, dk('#fff4e0', .12)) : '') + wing(wp[0], wp[1], h >= 4 ? 1.15 : .9, '#fff4e0');
+    if (cls === 'warrior') o.head1 += L('M114 71C106 62 95 59 85 61C75 63 67 72 66 86', 5, T.c) + S('M64 44C78 34 100 34 112 46L108 52C98 43 80 43 69 51Z', T.c, { w: 3.5, s: 3 });
+    if (cls === 'archer') o.head1 += L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 6.5, O) + L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 3.5, T.c);
+    if (M) o.head1 += S('M55 54C70 49 92 49 101 53L102 60C90 56 70 56 55 62Z', T.c, { w: 3, s: 2 });
+    if (cls === 'novice') o.head1 += L('M50 76C58 58 96 50 121 66', 9, O) + L('M50 76C58 58 96 50 121 66', 5.5, T.c);
+    const gp = { warrior: [88, 61], archer: [90, 63], mage: [80, 55], novice: [88, 57] }[cls];
+    if (h >= 2) o.head1 += gem(gp[0], gp[1], h >= 4 ? 6 : 5, T.g);
+    if (h >= 4) o.head1 += sparkle(gp[0] + 9, gp[1] - 8, 3.5);
+  }
+  if (a) {
+    const T = TIER[a], hem = M ? 'M55 168C72 176 96 176 113 168' : 'M60 150C70 160 100 160 108 150';
+    o.torso += L(hem, 8, O) + L(hem, 4.5, T.c);
+    if (a >= 4) o.torso += L(M ? 'M57 165C72 172 96 172 111 165' : 'M62 147C72 156 98 156 106 147', 1.6, T.t);
+    if (a >= 3) {
+      const cp = { warrior: [74, 128], archer: [74, 132], mage: [74, 122], novice: [74, 126] }[cls];
+      o.torso += a >= 4 ? S(star(cp[0], cp[1], 9, 5, 8), T.t, { w: 2.5, s: 2 }) + gem(cp[0], cp[1], 4.5, T.g) : S(E(cp[0], cp[1], 7), T.t, { w: 2.5, s: 2 }) + gem(cp[0], cp[1], 4, T.g);
+      const cape = 'M68 108C60 126 50 148 38 168C52 178 72 176 86 168L96 110Z', cc = dk(T.c, .2);
+      o.back0 += S(cape, cc, { s: 5, in: L('M62 124C56 140 50 152 44 162M74 120C70 138 66 154 62 170', 2, dk(cc, .3)) }) + (a >= 4 ? L('M38 168C52 178 72 176 86 168', 3, T.t) : '');
+    }
+    if (a === 5) o.back0 = aura(84, 130, 74, '#ffe0ec', T.c) + o.back0;
+    if (a >= 2) {
+      const pm = mix(c.arm || c.tun, T.m, .55);
+      o.armF += S('M87 120C86 109 110 106 112 119C106 125 93 126 87 120Z', pm, { s: 4 }) + L('M90 118C95 112 105 111 109 117', 3, T.c) + (a >= 4 ? F(E(99, 112, 2), T.t) + F(E(91, 115, 1.8), T.t) + F(E(107, 115, 1.8), T.t) : '');
+      o.armB += S('M55 118C55 105 77 103 81 116C75 124 61 125 55 118Z', dk(pm, .25), { s: 4 }) + L('M58 116C63 110 73 109 78 115', 3, dk(T.c, .25));
+    }
+  }
+  if (g) {
+    const T = TIER[g], gc = mix(T.c, '#5a3a2a', .3), [f, b] = GLOVE[M ? 'm' : 'a'], hf = M ? [104, 148] : [104, 147], hb = M ? [65, 148] : [66, 147];
+    const cuff = (p, cl, gm) => S(`M${p[0]} ${p[1]}C${p[0] + 5} ${p[1] - 3} ${p[2] - 5} ${p[3] - 3} ${p[2]} ${p[3]}L${p[4]} ${p[5]}C${p[4] - 5} ${p[5] + 4} ${p[6] + 5} ${p[7] + 4} ${p[6]} ${p[7]}Z`, cl, { s: 2.5, w: 3.5, in: g >= 3 ? L(`M${p[0] + 1} ${p[1] + 3}L${p[2] - 1} ${p[3] + 3}`, 1.6, T.t) : '' }) + (gm ? gem((p[0] + p[2]) / 2, p[1] + 3, 3.4, T.g) : '');
+    o.armF += S(E(hf[0], hf[1], 7.5, 7), gc, { s: 3 }) + L(`M${hf[0] - 3} ${hf[1] - 4}l4 0`, 1.6, lt(gc, .5)) + cuff(f, T.c, g >= 2) + (g >= 4 ? S(`M${f[2]} ${f[3] + 1}C${f[2] + 8} ${f[3] - 2} ${f[2] + 11} ${f[3] - 8} ${f[2] + 10} ${f[3] - 14}C${f[2] + 7} ${f[3] - 9} ${f[2] + 4} ${f[3] - 7} ${f[2] - 1} ${f[3] - 5}Z`, '#fff4e0', { w: 2.5, s: 2 }) : '') + (g === 5 ? sparkle(hf[0] + 10, hf[1] + 6, 3.5, '#fff7c2') : '');
+    o.armB += S(E(hb[0], hb[1], 7.5, 7), dk(gc, .25), { s: 3 }) + cuff(b, dk(T.c, .25), 0);
+  }
+  return o;
 }
 const faceSvg = () =>
   F(E(91, 95, 5.5, 3.2), '#ff7d8a', .55) + F(E(115, 94, 3.2, 2.6), '#ff7d8a', .55) +
@@ -140,8 +187,9 @@ const eyesSvg = () => eyeD(96, 85, 4.6, 6.6) + eyeD(111, 84, 3.9, 6);
 const headSvg = () => S(E(82, 80, 35, 32), SKIN, { s: 6 }) + S(E(51, 88, 7, 9), SKIN, { s: 3 }) + L('M50 84q3 4 0 8', 2.5);
 const handSvg = (x, y, b) => S(E(x, y, 7.5, 7), b ? dk(SKIN, .2) : SKIN, { s: 3 });
 
-function hero(cls, wt = 0, adv = null) {
+function hero(cls, wt = 0, adv = null, gear = null) {
   const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}) };
+  const gt = k => Math.max(0, Math.min(5, (gear && gear[k]) | 0)), bt = gt('boots');
   let back = '', torso, hair = '', hat = '', flop = null, armFs, armBs, extraHead = '';
   const sleeveF = 'M90 114C98 108 108 112 108 120L110 140C106 146 98 146 96 140Z';
   const sleeveB = 'M60 116C62 109 72 109 76 115L74 140C70 146 62 146 60 140Z';
@@ -207,11 +255,13 @@ function hero(cls, wt = 0, adv = null) {
     if (adv === 'pyromancer') torso += flame(72, 156, 12, 5, '#ff8a2e', '#ffe27a') + flame(98, 152, 10, 4, '#ff8a2e', '#ffe27a');
     if (adv === 'stormcaller') torso += S('M74 140L68 152L73 152L69 162L80 148L75 148L79 140Z', c.trim, { w: 2, s: 1.5 }) + S('M100 124L95 133L99 133L96 141L104 130L100 130L103 124Z', c.trim, { w: 2, s: 1.5 });
   }
-  if (cls === 'mage') { var legs = [N('legB', [78, 150], leg(76, c, 1)), N('legF', [92, 150], leg(90, c))]; }
-  else { var legs = [N('legB', [78, 146], leg(76, c, 1)), N('legF', [92, 146], leg(90, c))]; }
+  if (cls === 'mage') { var legs = [N('legB', [78, 150], leg(76, c, 1, bt)), N('legF', [92, 150], leg(90, c, 0, bt))]; }
+  else { var legs = [N('legB', [78, 146], leg(76, c, 1, bt)), N('legF', [92, 146], leg(90, c, 0, bt))]; }
   const wr = { warrior: 40, novice: 40, archer: 18, mage: 30 }[cls];
   const wpn = N('wpn', [104, 147], G(`translate(104 147) rotate(${wr})`, weaponArt[cls](wt)));
   if (cls === 'archer') wpn.svg = G('translate(104 147) rotate(18) scale(.9)', bow(wt));
+  const gx = gearFx(cls, c, gt('helmet'), gt('armor'), gt('gloves'));
+  back = gx.back0 + back; torso += gx.torso; armFs += gx.armF; armBs += gx.armB;
   const headKids = [N('eyes', [104, 84], eyesSvg())];
   if (flop) headKids.push(flop);
   const armF = N('armF', [98, 120], armFs, [wpn], 0);
@@ -223,7 +273,7 @@ function hero(cls, wt = 0, adv = null) {
       N('armB', [68, 120], armBs),
       ...legs,
       N('torso', [84, 150], torso),
-      N('head', [82, 110], headSvg() + hair + faceSvg() + hat + extraHead, headKids),
+      N('head', [82, 110], gx.head0 + headSvg() + hair + faceSvg() + hat + extraHead + gx.head1, headKids),
       armF
     ])
   };
@@ -377,9 +427,35 @@ function gnarlwood() {
   };
 }
 
-function frameIcon(inner) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${inner}</svg>`; }
-function iconInner(slot, t, cls = 'warrior') {
-  const T = TIER[t], m = T.m, tr = T.t, g = T.g;
+function rarityMark(t) {
+  const n = t % 3 + 1, st = t >= 3, w = n * 7 + 3, x0 = 62 - w;
+  let s = `<rect x="${x0}" y="53" width="${w}" height="9" rx="4.5" fill="${O}" fill-opacity=".72"/>`;
+  for (let i = 0; i < n; i++) { const x = x0 + 5 + i * 7; s += st ? F(star(x, 57.5, 3.8, 1.7), '#fff4c8') : F(E(x, 57.5, 2.1), '#fff'); }
+  return s;
+}
+function frameIcon(inner, t) { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${inner}${t == null ? '' : rarityMark(t)}</svg>`; }
+const ZONE = [null,
+  { m: '#f0d2b4', a: '#ffb8a8' }, { m: '#8e80b0', a: '#c86adf' }, { m: '#bfe4ff', a: '#e6f8ff' }, { m: '#5e4046', a: '#ff6a2e' },
+  { m: '#7a9a52', a: '#ff9ad6' }, { m: '#e2b872', a: '#ffcf4a' }, { m: '#eef2ff', a: '#8ad0ff' }, { m: '#868a98', a: '#f4ead0' }, { m: '#4a3a86', a: '#d68aff' }];
+function motif(z) {
+  const a = ZONE[z].a;
+  const d = [, S('M-7 4C-8 -4 -3 -8 0 -8C3 -8 8 -4 7 4Z', a, { w: 2.5, s: 2, in: L('M0 4V-6M-3 4L-4 -5M3 4L4 -5', 1.3, dk(a, .35)) }) + S('M-3 3h6v4h-6Z', a, { w: 2, s: 1 }),
+    S('M-3 0h6v7h-6Z', '#fff1d6', { w: 2.5, s: 1 }) + S('M-8 1C-8 -6 -4 -8 0 -8C4 -8 8 -6 8 1Z', a, { w: 2.5, s: 2, in: F(E(-3, -4, 1.6), '#fff') + F(E(3, -2, 1.3), '#fff') }),
+    L('M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5', 4.5, O) + L('M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5', 2.2, a),
+    flame(0, 8, 17, 7, a, '#ffe27a'),
+    S(E(0, 4, 8, 3.6), '#5aa84a', { w: 2.5, s: 1.5 }) + S(star(0, -1, 7, 2.6, 5), a, { w: 2.2, s: 1.5 }) + F(E(0, -1, 1.8), '#ffe27a'),
+    S(star(0, 0, 8.5, 5, 8), a, { w: 2.2, s: 1.5 }) + S(E(0, 0, 4.2), '#ffe27a', { w: 2, s: 1 }),
+    S('M-6 8C-7 -2 0 -8 8 -8C7 0 2 6 -6 8Z', '#f8faff', { w: 2.5, s: 2, in: L('M-6 8L5 -5', 1.4, a) }),
+    S('M-7 -1C-7 -6 -4 -8 0 -8C4 -8 7 -6 7 -1C7 2 5 3 4 4L4 7H-4V4C-5 3 -7 2 -7 -1Z', a, { w: 2.5, s: 1.5 }) + F(E(-3, -1, 1.8, 2.2), O) + F(E(3, -1, 1.8, 2.2), O),
+    S(star(0, 0, 9, 3, 4, 0), a, { w: 2.2, s: 1.5 }) + F(E(0, 0, 1.8), '#fff')][z];
+  return G('translate(11.5 11.5) scale(1.3)', F(E(0, 0, 9.5), O, .4) + d);
+}
+function iconInner(slot, t, cls = 'warrior', z = 0) {
+  return zoneInner(slot, t, cls, z) + (ZONE[z] ? motif(z) : '');
+}
+function zoneInner(slot, t, cls, z) {
+  const T = TIER[t], Z = ZONE[z], tr = Z ? mix(T.t, Z.a, .35) : T.t, g = T.g, m = Z ? mix(T.m, Z.m, .5) : T.m;
+  const bs = c0 => t === 0 ? (Z ? Z.m : c0) : m, wd = c0 => Z ? dk(Z.m, .4) : c0;
   let s = '';
   const hiAura = t >= 4 ? aura(32, 34, 30, t === 5 ? '#ff9ab8' : '#ffe27a', t === 5 ? '#ff3d6e' : '#ffb02e') : '';
   const myth = t === 5 ? flame(10, 52, 22, 7, '#ff3d6e', '#ffb2c8') + flame(54, 50, 20, 6, '#ff7a3d', '#ffd24a') : '';
@@ -390,54 +466,54 @@ function iconInner(slot, t, cls = 'warrior') {
     return G(tr2, f(t)) + (t >= 4 ? sparkle(52, 50, 3) : '');
   }
   if (slot === 'helmet') {
-    const base = t === 0 ? '#b07a48' : m;
+    const base = bs('#b07a48');
     s += hiAura + myth;
     if (t >= 4) for (const sg of [-1, 1]) s += S(sg < 0 ? 'M14 34C4 30 0 20 2 10C8 16 12 18 18 20C12 14 12 8 14 4C18 12 22 18 24 26Z' : 'M50 34C60 30 64 20 62 10C56 16 52 18 46 20C52 14 52 8 50 4C46 12 42 18 40 26Z', '#fff4e0', { w: 2.5, s: 2 });
     if (t >= 3 && t < 4) for (const sg of [-1, 1]) s += S(sg < 0 ? 'M16 30C8 26 6 16 10 8C12 16 16 20 22 24Z' : 'M48 30C56 26 58 16 54 8C52 16 48 20 42 24Z', '#fff4d6', { w: 2.5, s: 2 });
     if (t >= 2 && t < 4) s += S('M24 16C22 6 30 2 38 4C44 6 46 12 42 18Z', t === 2 ? '#ff4a3d' : '#ffcc3a', { w: 3, s: 2 });
     s += S('M12 42C10 20 22 10 32 10C42 10 54 20 52 42L52 50C46 46 18 46 12 50Z', base, { s: 5, in: F(E(24, 22, 6, 4), '#fff', .45) });
     if (t >= 1) s += S('M29 34h6v16h-6Z', dk(base, .15), { w: 2.5, s: 2 });
-    s += S('M9 40Q32 32 55 40L55 47Q32 39 9 47Z', t === 0 ? '#7a4a2a' : tr, { w: 3, s: 2 });
+    s += S('M9 40Q32 32 55 40L55 47Q32 39 9 47Z', t === 0 ? wd('#7a4a2a') : tr, { w: 3, s: 2 });
     if (t >= 2) s += gem(32, 40, 5, g);
     if (t === 5) s += S('M20 14L24 4L28 12L32 2L36 12L40 4L44 14Z', tr, { w: 2.5, s: 2 });
     if (t === 0) s += L('M18 30C24 26 40 26 46 30', 2, dk(base, .4));
     return s + spk;
   }
   if (slot === 'armor') {
-    const base = t === 0 ? '#c08a52' : m;
+    const base = bs('#c08a52');
     s += hiAura + myth;
     if (t >= 4) for (const sg of [-1, 1]) s += S(sg < 0 ? 'M8 20L2 8L14 14Z' : 'M56 20L62 8L50 14Z', tr, { w: 2.5, s: 2 });
     s += S('M14 14C20 10 26 12 32 17C38 12 44 10 50 14L56 26L49 31L48 54C38 59 26 59 16 54L15 31L8 26Z', base, { s: 6, in: L('M32 20L32 52', 2.5, dk(base, .3)) + F(E(24, 30, 5, 7), '#fff', .3) });
-    s += S('M22 13C26 20 38 20 42 13L38 11C36 15 28 15 26 11Z', t === 0 ? '#8a5a32' : tr, { w: 3, s: 1.5 });
+    s += S('M22 13C26 20 38 20 42 13L38 11C36 15 28 15 26 11Z', t === 0 ? wd('#8a5a32') : tr, { w: 3, s: 1.5 });
     if (t >= 1) s += S('M6 22C6 14 18 10 22 16L18 28C12 30 6 28 6 22Z', dk(base, .1), { w: 3, s: 2 }) + S('M58 22C58 14 46 10 42 16L46 28C52 30 58 28 58 22Z', dk(base, .1), { w: 3, s: 2 });
-    s += S('M16 44C26 48 38 48 48 44L48 50C38 54 26 54 16 50Z', t === 0 ? '#7a4a2a' : tr, { w: 3, s: 2 });
+    s += S('M16 44C26 48 38 48 48 44L48 50C38 54 26 54 16 50Z', t === 0 ? wd('#7a4a2a') : tr, { w: 3, s: 2 });
     if (t >= 3) s += gem(32, 32, 6, g); else if (t >= 2) s += gem(32, 32, 4.5, g);
     if (t === 0) s += L('M20 24l4 3M40 26l4 -3M22 38l3 2', 2, dk(base, .45));
     return s + spk;
   }
   if (slot === 'gloves') {
-    const base = t === 0 ? '#b98352' : m;
+    const base = bs('#b98352');
     s += hiAura + myth;
     s += S('M18 50L18 38C14 34 13 27 17 23L19 13C19 8 26 8 26 13L26 22L28 9C28 4 35 4 35 9L35 22L37 11C37 6 44 6 44 11L43 24L45 18C46 13 52 14 51 19L48 36C47 44 44 48 42 52Z', base, { s: 5, in: L('M26 22L26 30M35 22L35 30', 2, dk(base, .3)) + F(E(24, 34, 4, 6), '#fff', .3) });
-    s += S('M14 48h32v12h-32Z', t === 0 ? '#7a4a2a' : tr, { w: 3.5, s: 2.5 });
-    if (t >= 1) s += [21, 30, 39].map(x => F(E(x, 54, 2), dk(t === 0 ? '#7a4a2a' : tr, .4))).join('');
+    s += S('M14 48h32v12h-32Z', t === 0 ? wd('#7a4a2a') : tr, { w: 3.5, s: 2.5 });
+    if (t >= 1) s += [21, 30, 39].map(x => F(E(x, 54, 2), dk(t === 0 ? wd('#7a4a2a') : tr, .4))).join('');
     if (t >= 2) s += gem(31, 38, 4.5, g);
     if (t >= 4) s += S('M46 50C54 46 60 38 60 28C54 34 50 36 46 38Z', '#fff4e0', { w: 2.5, s: 2 });
     return s + spk;
   }
   if (slot === 'boots') {
-    const base = t === 0 ? '#9a6238' : m;
+    const base = bs('#9a6238');
     s += hiAura + myth;
     s += S('M20 8h20v30c10 2 18 6 18 13v6H14C14 46 18 40 20 34Z', base, { s: 5, in: F(E(26, 20, 3.5, 7), '#fff', .3) + L('M22 26h16', 2, dk(base, .3)) });
     s += S('M12 54h48v6h-48Z', dk(base, .4), { w: 3, s: 2 });
-    s += S('M16 6h28v8h-28Z', t === 0 ? '#7a4a2a' : tr, { w: 3, s: 2 });
+    s += S('M16 6h28v8h-28Z', t === 0 ? wd('#7a4a2a') : tr, { w: 3, s: 2 });
     if (t >= 2) s += gem(30, 30, 4.5, g);
     if (t >= 4) s += S('M20 26C10 24 4 14 4 4C10 10 14 12 20 14Z', '#fff4e0', { w: 2.5, s: 2 });
     return s + spk;
   }
   if (slot === 'belt') {
     s += hiAura + myth;
-    const st = t === 0 ? '#8a5a32' : t >= 3 ? dk(m, .35) : '#7a4a2a';
+    const st = t === 0 ? wd('#8a5a32') : t >= 3 ? dk(m, .35) : '#7a4a2a';
     s += S('M4 26Q32 18 60 26L60 38Q32 30 4 38Z', st, { s: 4, in: L('M6 29Q32 21 58 29M6 35Q32 27 58 35', 1.5, '#fff', .3) });
     if (t >= 1) s += S('M42 34h12v12c0 4 -12 4 -12 0Z', t === 1 ? '#a87a4e' : dk(st, -.2), { w: 3, s: 2 });
     s += S('M22 20h20v20h-20Z', t === 0 ? '#c3c9d2' : tr, { s: 3, in: F('M27 25h10v10h-10Z', dk(t === 0 ? '#c3c9d2' : tr, .35)) });
@@ -447,7 +523,7 @@ function iconInner(slot, t, cls = 'warrior') {
     return s + spk;
   }
   if (slot === 'ring') {
-    const band = t === 0 ? '#c3c9d2' : t === 1 ? '#d8dee6' : tr;
+    const band = t === 0 ? (Z ? mix('#c3c9d2', Z.m, .5) : '#c3c9d2') : t === 1 ? '#d8dee6' : tr;
     s += hiAura + myth;
     s += `<path d="${E(32, 40, 18, 15)}${E(32, 40, 11, 8.5)}" fill-rule="evenodd" fill="${dk(band, .3)}" stroke="${O}" stroke-width="4"/>`;
     s += L('M16 36C18 30 24 27 30 26', 2.5, '#fff', .6);
@@ -457,7 +533,7 @@ function iconInner(slot, t, cls = 'warrior') {
     return s + spk;
   }
   if (slot === 'amulet') {
-    const ch = t <= 1 ? '#c3c9d2' : tr;
+    const ch = t <= 1 ? (Z ? mix('#c3c9d2', Z.m, .5) : '#c3c9d2') : tr;
     s += hiAura + myth;
     s += L('M12 4Q32 38 52 4', 6, O) + L('M12 4Q32 38 52 4', 3, ch) + L('M12 4Q32 38 52 4', 1.2, '#fff', .5);
     if (t === 0) s += S('M28 28C30 26 34 26 36 28L33 50C33 52 31 52 31 50Z', '#fff1d6', { w: 3, s: 2 }) + L('M30 34l4 1M30 40l4 1', 1.6, dk('#fff1d6', .4));
@@ -471,7 +547,7 @@ function iconInner(slot, t, cls = 'warrior') {
   }
   return s;
 }
-const icon = (slot, t, cls) => frameIcon(iconInner(slot, t, cls));
+const icon = (slot, t, cls, z = 0) => frameIcon(iconInner(slot, t, cls, z), t);
 
 function bgWoods() {
   const W = 800, H = 420;

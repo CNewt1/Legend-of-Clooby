@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legend of Clooby pet evolutions and UI icons</title>
+<style>
+body{margin:0;background:#3a2c55;color:#fff3dc;font:14px sans-serif}
+canvas{display:block}
+#icons{display:flex;flex-wrap:wrap;gap:10px;padding:10px;align-items:center;background:#4a3870}
+#icons img{width:64px;height:64px}
+#icons img.s{width:24px;height:24px}
+</style>
+</head>
+<body>
+<canvas id="pets" width="1600" height="1680"></canvas>
+<canvas id="small" width="1600" height="220"></canvas>
+<div id="icons"></div>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script src="../pets.js"></script>
+<script src="../ui.js"></script>
+<script>
+(async () => {
+  const Z = PetArt, ids = Object.keys(Z.rigs), rigs = {};
+  for (const k of ids) for (const e of [0, 1]) rigs[k + e] = await Rig.load(Z.rigs[k](e), 1.6);
+  const act = (k, e, an, t) => { const a = new Rig.Actor(rigs[k + e], Z.anims[k]()); a.play(an); a.update(t); return a; };
+  const c = document.getElementById('pets').getContext('2d'); c.fillStyle = '#7a8ac0'; c.fillRect(0, 0, 1600, 1680); c.font = '13px sans-serif';
+  ids.forEach((k, r) => {
+    const an = Z.anims[k]();
+    [0, 1].forEach(e => [['idle', .2], ['attack', an.attack.hit], ['happy', .4]].forEach(([n, t], j) => {
+      const x = 110 + (e * 3 + j) * 200, y = 180 + r * 205;
+      Rig.shadow(c, x, y, 30); Rig.draw(c, rigs[k + e], act(k, e, n, t).pose(), x, y, 1);
+      c.fillStyle = '#21182f'; c.fillText((e ? Z.evoName[k] : k) + ' ' + n, x - 50, y + 16);
+    }));
+  });
+  const sc = document.getElementById('small').getContext('2d'); sc.fillStyle = '#8fd0f0'; sc.fillRect(0, 0, 1600, 220);
+  ids.forEach((k, i) => [0, 1].forEach(e => { const x = 40 + i * 195 + e * 80, y = 150; Rig.shadow(sc, x, y, 12, .2); Rig.draw(sc, rigs[k + e], act(k, e, 'idle', .2).pose(), x, y, .45); }));
+  const ic = document.getElementById('icons');
+  const add = (s, cl) => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); if (cl) im.className = cl; ic.appendChild(im); };
+  const all = [UIArt.medal(1), UIArt.medal(2), UIArt.medal(3), UIArt.daily, UIArt.codex, UIArt.stats, UIArt.anvil, UIArt.star, UIArt.lock, UIArt.gift];
+  all.forEach(s => add(s)); all.forEach(s => add(s, 's'));
+  document.title = 'ready';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gear preview</title>
+<style>
+body{margin:0;background:#21182f;color:#fff3dc;font:13px Nunito,system-ui,sans-serif;padding:10px}
+canvas{display:block;background:#8fd0f0;border:3px solid #2b1d2f}
+h2{margin:8px 0 4px;font-size:16px}
+.grid{display:grid;gap:4px;align-items:center}
+.grid img{display:block;background:#3a2c4a;border-radius:8px}
+.lbl{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div id="heroes"><h2>Heroes by gear tier (common to mythic)</h2><canvas id="hc"></canvas></div>
+<div id="icons"><h2>Icons per zone (rare)</h2><div id="zg" class="grid"></div>
+<h2>Tiers at 48px, woods and volcano</h2><div id="tg" class="grid"></div></div>
+<script src="../art.js"></script>
+<script src="../rig.js"></script>
+<script>
+const q = new URLSearchParams(location.search), only = q.get('only'), sc = +(q.get('sc') || .62), anim = q.get('a') || 'idle', at = +(q.get('t') || 0);
+const combos = [['novice', null], ['warrior', null], ['warrior', 'paladin'], ['warrior', 'berserker'], ['archer', null], ['archer', 'sharpshooter'], ['archer', 'warden'], ['mage', null], ['mage', 'pyromancer'], ['mage', 'stormcaller']]
+  .filter(([c, a]) => !q.get('cls') || q.get('cls').split(',').includes(a || c));
+const slots = ['weapon', 'helmet', 'armor', 'gloves', 'boots', 'belt', 'ring', 'amulet'];
+const zones = ['woods', 'shore', 'caves', 'frost', 'volcano', 'mire', 'dunes', 'sky', 'grave', 'rift'];
+const url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const img = (s, px) => { const i = new Image(); i.src = url(s); i.width = i.height = px; return i; };
+const txt = t => Object.assign(document.createElement('div'), { className: 'lbl', textContent: t });
+(async () => {
+  if (only === 'icons') document.getElementById('heroes').remove();
+  if (only === 'heroes') document.getElementById('icons').remove();
+  if (only !== 'icons') {
+    const cw = 220 * sc, ch = 230 * sc, cols = 7, cv = document.getElementById('hc');
+    cv.width = cw * cols * 2; cv.height = ch * combos.length * 2; cv.style.width = cw * cols + 'px'; cv.style.height = ch * combos.length + 'px';
+    const g = cv.getContext('2d'); g.scale(2, 2);
+    for (const [r, [c, a]] of combos.entries()) {
+      for (let t = 0; t < cols; t++) {
+        const gear = t < 6 ? { helmet: t, armor: t, gloves: t, boots: t } : { helmet: 5, armor: 2, gloves: 3, boots: 1 };
+        const rig = await Rig.load(Art.hero(c, 3, a, gear), 1.4), act = new Rig.Actor(rig, Art.anims.hero(c));
+        act.play(anim); act.update(at);
+        const x = t * cw + cw * .5, y = r * ch + ch - 14;
+        Rig.shadow(g, x, y, 30 * sc / .62); Rig.draw(g, rig, act.pose(), x, y, sc);
+      }
+      g.fillStyle = '#2b1d2f'; g.font = '12px sans-serif'; g.fillText(a || c, 4, r * ch + 14);
+    }
+  }
+  if (only !== 'heroes') {
+    const zg = document.getElementById('zg'); zg.style.gridTemplateColumns = `70px repeat(${slots.length}, 64px)`;
+    zg.append(txt(''), ...slots.map(txt));
+    const tr = +(q.get('tier') || 2);
+    zones.forEach((zn, z) => { zg.append(txt(zn)); for (const s of slots) zg.append(img(Art.icon(s, tr, 'warrior', z), 64)); });
+    const tg = document.getElementById('tg'); tg.style.gridTemplateColumns = `70px repeat(12, 48px)`;
+    tg.append(txt(''), ...[0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5].map(t => txt(Art.TIER[t].n.slice(0, 4))));
+    for (const s of slots) { tg.append(txt(s)); for (const z of [0, 4]) for (let t = 0; t < 6; t++) tg.append(img(Art.icon(s, t, 'archer', z), 48)); }
+  }
+  document.body.dataset.ready = 1;
+})().catch(e => { document.body.dataset.err = e.stack; document.body.dataset.ready = 1; });
+</script>
+</body>
+</html>

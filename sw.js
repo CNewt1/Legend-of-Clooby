@@ -1,0 +1,22 @@
+const V = '__V__';
+const CACHE = 'clooby-' + V;
+const FILES = ['./', 'index.html', 'admin.html', 'manifest.webmanifest', 'art.js', 'rig.js', 'v1art.js', 'zone2.js', 'zone3.js', 'zone4.js', 'zone5.js', 'zone6.js', 'zone7.js', 'zone8.js', 'zone9.js', 'zone10.js', 'skilldata.js', 'skills.js', 'advskills.js', 'pets.js', 'ui.js', 'music.js', 'game.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('clooby-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (u.pathname.endsWith('version.json')) return;
+  if (u.origin !== location.origin) {
+    e.respondWith(caches.open(CACHE + '-fonts').then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === 'opaque') c.put(e.request, res.clone()); return res; }))));
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
+    if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); }
+    return res;
+  })));
+});

@@ -99,27 +99,66 @@ const K = {
   runeDrop: 30,
   petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8,
   towerStage: 15, towerMax: 60, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
+  evoCopies: 5, evoBonus: 2, evoAtk: 1.5, forgeCost: 15, dustDupe: 1, dustMax: 5, codexKills: 100, codexBoss: 10, codexBonus: .25, achBonus: .5, offSChestEvery: 600, offSChestCap: 30, offEggEvery: 3600, offEggCap: 12,
   offHours: 12, offRate: 80, offChestRate: 50, offChestCap: 150, offMin: 60,
   cpOff: 5, cpDef: .5
 };
 const SUMT = { hound: 12, squire: 15, fox: 14, golem: 16 };
 const PETS = {
-  glowbug: { n: 'Pip the Glowbug', r: 1, atk: 50, atkG: 6, k: { atkP: 4 }, kG: { atkP: 1 }, f: 'Its lantern belly fires little light orbs.' },
-  mossnail: { n: 'Shellby', r: 1, atk: 45, atkG: 5, k: { hpP: 6 }, kG: { hpP: 1.5 }, fx: 'slow', f: 'Spits sticky moss that slows enemies.' },
-  emberpup: { n: 'Ember Pup', r: 2, atk: 55, atkG: 6, k: { crit: 2 }, kG: { crit: .4 }, fx: 'burn', f: 'Barks fireballs that leave a burn.' },
-  puffowl: { n: 'Puffowl', r: 2, atk: 50, atkG: 6, k: { gold: 10 }, kG: { gold: 3 }, f: 'Brings back extra gold from every fight.' },
-  tidepup: { n: 'Tidepup', r: 3, atk: 55, atkG: 6, k: { regen: .2 }, kG: { regen: .05 }, fx: 'heal', f: 'Its bubbles heal you a little on every hit.' },
-  gemhopper: { n: 'Gemhopper', r: 3, atk: 60, atkG: 7, k: { xp: 10 }, kG: { xp: 3 }, fx: 'stun', f: 'Crystal shards that can stun. Extra XP too.' },
-  stormferret: { n: 'Stormferret', r: 4, atk: 65, atkG: 8, k: { aspd: 5 }, kG: { aspd: 1 }, fx: 'chain', f: 'Zaps up to three enemies at once.' },
-  drake: { n: 'Lantern Drake', r: 5, atk: 80, atkG: 10, k: { atkP: 10, hpP: 10 }, kG: { atkP: 2.5, hpP: 2.5 }, fx: 'breath', f: 'A baby dragon whose fire breath hits every enemy.' }
+  glowbug: { n: 'Pip the Glowbug', r: 1, atk: 50, atkG: 6, k: { atkP: 4 }, kG: { atkP: 1 }, f: 'Its lantern belly fires little light orbs.', en: 'Lumen Beetle' },
+  mossnail: { n: 'Shellby', r: 1, atk: 45, atkG: 5, k: { hpP: 6 }, kG: { hpP: 1.5 }, fx: 'slow', f: 'Spits sticky moss that slows enemies.', en: 'Grovesnail' },
+  emberpup: { n: 'Ember Pup', r: 2, atk: 55, atkG: 6, k: { crit: 2 }, kG: { crit: .4 }, fx: 'burn', f: 'Barks fireballs that leave a burn.', en: 'Blazehound' },
+  puffowl: { n: 'Puffowl', r: 2, atk: 50, atkG: 6, k: { gold: 10 }, kG: { gold: 3 }, f: 'Brings back extra gold from every fight.', en: 'Stormowl' },
+  tidepup: { n: 'Tidepup', r: 3, atk: 55, atkG: 6, k: { regen: .2 }, kG: { regen: .05 }, fx: 'heal', f: 'Its bubbles heal you a little on every hit.', en: 'Tidecaller' },
+  gemhopper: { n: 'Gemhopper', r: 3, atk: 60, atkG: 7, k: { xp: 10 }, kG: { xp: 3 }, fx: 'stun', f: 'Crystal shards that can stun. Extra XP too.', en: 'Prismhare' },
+  stormferret: { n: 'Stormferret', r: 4, atk: 65, atkG: 8, k: { aspd: 5 }, kG: { aspd: 1 }, fx: 'chain', f: 'Zaps up to three enemies at once.', en: 'Thunderferret' },
+  drake: { n: 'Lantern Drake', r: 5, atk: 80, atkG: 10, k: { atkP: 10, hpP: 10 }, kG: { atkP: 2.5, hpP: 2.5 }, fx: 'breath', f: 'A baby dragon whose fire breath hits every enemy.', en: 'Lantern Wyrm' }
 };
 const EGGODDS = [0, 50, 30, 14, 5, 1];
 const PETK = { atkP: 'ATK', hpP: 'HP', crit: 'crit chance', gold: 'gold', xp: 'XP', regen: 'max HP regen /s', aspd: 'attack speed' };
-const petVal = (id, lv) => { const P = PETS[id], o = {}; for (const k in P.k) o[k] = +(P.k[k] + (P.kG[k] || 0) * (lv - 1)).toFixed(2); return o; };
-const petAtk = (id, lv) => Math.round(PETS[id].atk + PETS[id].atkG * (lv - 1));
-const petDesc = (id, lv = 1) => `${PETS[id].f} Attacks for ${petAtk(id, lv)}% ATK. ${Object.entries(petVal(id, lv)).map(([k, v]) => `+${v}% ${PETK[k]}`).join(', ')} while it's with you.`;
+const petVal = (id, lv, evo) => { const P = PETS[id], o = {}; for (const k in P.k) o[k] = +((P.k[k] + (P.kG[k] || 0) * (lv - 1)) * (evo ? K.evoBonus : 1)).toFixed(2); return o; };
+const petAtk = (id, lv, evo) => Math.round((PETS[id].atk + PETS[id].atkG * (lv - 1)) * (evo ? K.evoAtk : 1));
+const petName = (id, evo) => evo ? PETS[id].en : PETS[id].n;
+const petDesc = (id, lv = 1, evo) => `${PETS[id].f} Attacks for ${petAtk(id, lv, evo)}% ATK. ${Object.entries(petVal(id, lv, evo)).map(([k, v]) => `+${v}% ${PETK[k]}`).join(', ')} while it's with you.`;
 const petNeed = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
 const eggCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.eggCost * Math.pow(K.eggGrow, (s.tot && s.tot.eggs) || 0));
+const ZSET = [
+  { n: 'Bramble', k: 'hpP', v: [8, 16, 30] }, { n: 'Tidewalker', k: 'regen', v: [.3, .6, 1.2] }, { n: 'Glowcap', k: 'crit', v: [3, 6, 10] },
+  { n: 'Frostfang', k: 'dr', v: [4, 8, 14] }, { n: 'Cinder', k: 'atkP', v: [8, 16, 30] }, { n: 'Mireborn', k: 'life', v: [2, 4, 7] },
+  { n: 'Sunscour', k: 'critDmg', v: [20, 40, 75] }, { n: 'Skyreach', k: 'aspd', v: [5, 10, 18] }, { n: 'Hollow', k: 'boss', v: [8, 16, 30] }, { n: 'Starless', k: 'cdr', v: [4, 8, 14] }
+];
+const SETK = { hpP: 'HP', regen: 'max HP regen /s', crit: 'crit chance', dr: 'less damage taken', atkP: 'ATK', life: 'lifesteal', critDmg: 'crit damage', aspd: 'attack speed', boss: 'boss damage', cdr: 'cooldowns' };
+const setCount = eq => { const n = {}; for (const sl in eq) { const it = eq[sl]; if (it && it.z != null) n[it.z] = (n[it.z] || 0) + 1; } return n; };
+const setTier = c => c >= 6 ? 3 : c >= 4 ? 2 : c >= 2 ? 1 : 0;
+const BOSSK = new Set(ZONES.map(z => z.boss));
+const codexNeed = k => BOSSK.has(k) ? K.codexBoss : K.codexKills;
+const codexDone = s => Object.entries(s.codex || {}).filter(([k, v]) => v >= codexNeed(k)).length;
+const ACH = [
+  { id: 'kills', n: 'Monster Hunter', d: 'Defeat monsters', t: [500, 5000, 50000], f: s => s.tot.kills },
+  { id: 'stage', n: 'Pathfinder', d: 'Reach a new best stage', t: [10, 50, 100], f: s => s.best },
+  { id: 'chap', n: 'Chapter Breaker', d: 'Beat chapter bosses', t: [1, 5, 10], f: s => s.tot.chapters || 0 },
+  { id: 'chests', n: 'Treasure Seeker', d: 'Open gear chests', t: [100, 1000, 10000], f: s => s.tot.chests },
+  { id: 'myth', n: 'Mythic Touch', d: 'Find mythic gear', t: [1, 3, 10], f: s => s.tot.myth || 0 },
+  { id: 'skills', n: 'Spellbook', d: 'Collect different skills', t: [10, 25, 40], f: s => Object.keys(s.sk).length },
+  { id: 'runes', n: 'Runecarver', d: 'Collect different runes', t: [5, 25, 60], f: s => Object.keys(s.runes || {}).length },
+  { id: 'pets', n: 'Pet Pal', d: 'Hatch different pets', t: [2, 5, 8], f: s => Object.keys(s.pets || {}).length },
+  { id: 'evo', n: 'All Grown Up', d: 'Evolve pets', t: [1, 3, 8], f: s => Object.values(s.pets || {}).filter(p => p.evo).length },
+  { id: 'tower', n: 'Tower Climber', d: 'Clear tower floors', t: [10, 30, 60], f: s => s.tower || 0 },
+  { id: 'lvl', n: 'Seasoned', d: 'Reach hero level', t: [25, 75, 150], f: s => s.lvl },
+  { id: 'gold', n: 'Hoarder', d: 'Earn gold in total', t: [1e6, 1e12, 1e18], f: s => s.tot.gold || 0 },
+  { id: 'train', n: 'Hard Worker', d: 'Buy training levels', t: [50, 300, 1000], f: s => s.train.atk + s.train.hp + s.train.crit },
+  { id: 'daily', n: 'Regular', d: 'Complete daily goals', t: [3, 15, 50], f: s => s.tot.daily || 0 },
+  { id: 'codex', n: 'Lorekeeper', d: 'Fill codex entries (100 of a monster, 10 of a boss)', t: [5, 25, 50], f: s => codexDone(s) }
+];
+const ACHR = [null, { sChests: 3, eggs: 0 }, { sChests: 10, eggs: 2 }, { sChests: 25, eggs: 5 }];
+const achTier = (s, a) => { const v = a.f(s); let t = 0; while (t < 3 && v >= a.t[t]) t++; return t; };
+const achScore = s => Object.values(s.ach || {}).reduce((a, b) => a + b, 0);
+const DAILY = [
+  { id: 'kills', d: n => `Defeat ${n} monsters`, n: 300 }, { id: 'chests', d: n => `Open ${n} gear chests`, n: 40 }, { id: 'bosses', d: n => `Beat ${n} bosses`, n: 4 },
+  { id: 'schests', d: n => `Open ${n} skill chests`, n: 10 }, { id: 'train', d: n => `Buy ${n} training levels`, n: 15 },
+  { id: 'tower', d: n => `Clear ${n} tower floor`, n: 1, need: s => s.best >= K.towerStage }, { id: 'hatch', d: n => `Hatch ${n} eggs`, n: 2, need: s => s.best >= K.petStage }
+];
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const TMODS = [
   { id: 'swift', n: 'Swift', d: 'Attacks 40% faster' },
   { id: 'armored', n: 'Armored', d: 'Blocks 30% of damage' },
@@ -319,14 +358,16 @@ function rollItem(s, stage, slot, forceR) {
     subs.push({ k: key, v: +(rnd(lo, hi) * (1 + r * K.subRarity / 100)).toFixed(1) });
   }
   const zp = ZPRE[Math.floor((Math.min(stage, MAXSTAGE) - 1) / 10)];
-  return { id: s.nid++, slot, r, ilvl, main, subs, name: pick((zp || PRE)[r]) + ' ' + pick(NOUN[slot]) };
+  return { id: s.nid++, slot, r, ilvl, main, subs, z: Math.min(ZONES.length - 1, Math.floor((Math.min(stage, MAXSTAGE) - 1) / 10)), name: pick((zp || PRE)[r]) + ' ' + pick(NOUN[slot]) };
 }
 function stats(s, eq = s.eq) {
   const L = s.lvl, C = CLASS[s.cls || 'novice'], A = s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls ? ADV[s.adv] : null;
   let atk = K.heroAtk * Math.pow(K.heroGrow, L - 1) * C.atk * (A ? A.atk : 1), hp = K.heroHp * Math.pow(K.heroGrow, L - 1) * C.hp * (A ? A.hp : 1);
   const o = { crit: K.heroCrit + s.train.crit * TRAIN.crit.v, critDmg: K.heroCritDmg, aspd: C.aspd + (A ? A.aspd : 0), life: 0, dodge: 0, combo: 0, stun: 0, counter: 0, regen: 0, boss: 0, atkP: 0, hpP: 0, mana: 0, coreDmg: 0, cdr: 0, sumDmg: 0, ultDmg: 0, dotP: 0, costRed: 0, dr: 0, advDmg: 0, gold: 0, xp: 0 };
-  for (const id of s.petEq || []) { if (!id || !PETS[id] || !(s.pets || {})[id]) continue; const v = petVal(id, s.pets[id].lv); for (const k in v) o[k] += v[k]; }
+  for (const id of s.petEq || []) { if (!id || !PETS[id] || !(s.pets || {})[id]) continue; const v = petVal(id, s.pets[id].lv, s.pets[id].evo); for (const k in v) o[k] += v[k]; }
   if (s.tower) { o.atkP += s.tower * K.towerBonus; o.hpP += s.tower * K.towerBonus; }
+  const sc = setCount(eq); for (const z in sc) { const t = setTier(sc[z]), S = ZSET[z]; if (t && S) o[S.k] += S.v[t - 1]; }
+  const ab = achScore(s) * K.achBonus + codexDone(s) * K.codexBonus; o.atkP += ab; o.hpP += achScore(s) * K.achBonus;
   const rs = resonance(s); for (const el in rs) { const t = resTier(rs[el]); if (t) o[SD.ELEM[el].k] += SD.ELEM[el].v[t - 1]; }
   for (const t of talsOf(s)) { const r = (s.tal || {})[t.id]; if (r) for (const k in t.k) o[k] += t.k[k] * r; }
   if (A) for (const k in A.k) o[k] += A.k[k];
@@ -355,6 +396,7 @@ function create(save) {
   const s = Object.assign(fresh(), save || {});
   s.v = 2; s.tot = Object.assign({ kills: 0, chests: 0, play: 0, skills: 0 }, s.tot);
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
+  s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
   const ls = [];
   const emit = (t, d) => { for (const f of ls) f(t, d); };
   let st = stats(s);
@@ -576,7 +618,7 @@ function create(save) {
       if (B.pets[i] > 0) continue;
       const f = foes(); if (!f.length || !f.some(inReach)) { B.pets[i] = .3; continue; }
       B.pets[i] = K.petEvery * (1 + i * .12);
-      const m = f[0], pct = petAtk(id, lv), o = { src: 'pet', noCrit: 0 };
+      const m = f[0], pct = petAtk(id, lv, s.pets[id].evo), o = { src: 'pet', noCrit: 0 };
       const tg = P.fx === 'chain' ? f.slice(0, 3) : P.fx === 'breath' ? f : [m];
       emit('petSwing', { i, id, m, targets: tg });
       later(.35, () => {
@@ -620,10 +662,11 @@ function create(save) {
     const f = B.boss.towerF;
     if (win) {
       const r = towerReward(f, s.best);
-      s.tower = Math.max(s.tower, f); s.gold += r.gold; s.sChests += r.sChests; s.eggs += r.eggs;
+      s.tower = Math.max(s.tower, f); s.gold += r.gold; s.sChests += r.sChests; s.eggs += r.eggs; dly('tower');
+      if (s.towerAuto && s.tower < K.towerMax) B.wantTower = true;
       recalc();
       emit('towerWin', { f, ...r });
-    } else emit('towerFail', { f });
+    } else { if (s.towerAuto) s.towerAuto = false; emit('towerFail', { f }); }
     B.boss = null; B.mons = []; B.wave = 0; B.q = [];
     B.phase = 'walk'; B.t = 2;
     B.hero.hp = st.hp; B.hero.stun = 0; B.hero.dots = [];
@@ -657,7 +700,7 @@ function create(save) {
       s.chests += ch; s.sChests += sch;
       const eggs = s.best >= K.petStage || n >= K.petStage ? (b.chapter ? K.bossEggs : Math.random() * 100 < K.eliteEggChance ? 1 : 0) : 0; s.eggs += eggs;
       const gold = Math.round(g(n) * (b.chapter ? K.bossGold : K.eliteGold) * (1 + st.gold / 100)), xp = Math.round(xpk(n) * (b.chapter ? K.bossXp : K.eliteXp) * (1 + st.xp / 100));
-      s.gold += gold; addXp(xp);
+      s.gold += gold; addXp(xp); dly('bosses'); s.tot.bosses = (s.tot.bosses || 0) + 1; if (b.chapter) s.tot.chapters = (s.tot.chapters || 0) + 1;
       emit('bossWin', { gold, xp, chests: ch, sChests: sch, eggs, chapter: !!b.chapter, stage: n });
       const was = s.best;
       s.best = Math.max(s.best, n);
@@ -697,6 +740,7 @@ function create(save) {
   }
   function kill(m) {
     m.dead = true;
+    if (!m.mini) s.codex[m.k] = (s.codex[m.k] || 0) + 1;
     if (m === B.boss) { emit('kill', { m, gold: 0, xp: 0 }); endBoss(true); return; }
     if (m.b === 'split' && !m.mini) {
       const kids = [-22, 26].map((dx, i) => { const c = mkMon(m.k, s.stage, { hp: K.splitHp / 100, atk: .6, sc: .62 }, m.x + dx, i); c.mini = 1; c.b = null; c.arrived = true; c.atkT = rnd(.6, 1.2); c.hp = c.max = m.max * K.splitHp / 100; return c; });
@@ -706,7 +750,7 @@ function create(save) {
     reslot();
     const n = s.stage, cut = m.mini ? .5 : 1;
     const gold = Math.round(g(n) * cut * (1 + st.gold / 100) * rnd(1 - K.killGoldSpread / 100, 1 + K.killGoldSpread / 100)), xp = Math.round(xpk(n) * cut * (1 + st.xp / 100));
-    s.gold += gold; addXp(xp); s.tot.kills++;
+    s.gold += gold; addXp(xp); s.tot.kills++; dly('kills');
     const chest = Math.random() * 100 < K.chestDrop;
     if (chest) s.chests++;
     emit('kill', { m, gold, xp, chest });
@@ -814,6 +858,8 @@ function create(save) {
   }
   function step(dt) {
     s.tot.play += dt;
+    if (s.gold > B.lastGold) s.tot.gold = (s.tot.gold || 0) + s.gold - B.lastGold; B.lastGold = s.gold;
+    B.dayT = (B.dayT || 0) - dt; if (B.dayT <= 0) { B.dayT = 5; dayCheck(); }
     autoOpen(dt);
     const h = B.hero;
     if (B.phase === 'walk') { B.t -= dt; if (B.t <= 0) { if (B.wantTower) { B.wantTower = false; spawnTower(); } else if (B.wave >= K.waves && (!s.farm || s.retry || B.wantBoss)) { B.wantBoss = false; startBoss(); } else { if (B.wave >= K.waves) B.wave = 0; spawnWave(); } } return; }
@@ -860,6 +906,8 @@ function create(save) {
     if (s.chests <= 0 || s.pending) return null;
     s.chests--; s.tot.chests++;
     const it = rollItem(s, s.stage);
+    if (it.r >= 5) s.tot.myth = (s.tot.myth || 0) + 1;
+    dly('chests');
     s.pending = it;
     emit('chestOpen', { it, up: isUp(it) });
     return it;
@@ -875,13 +923,13 @@ function create(save) {
     B.autoT = K.autoOpenEvery;
     if (s.chests <= 0) return;
     const it = openChest();
-    const up = isUp(it);
+    const up = isUp(it) && !s.lock[it.slot];
     if (up) { if (!s.auto.stop || s.auto.equip) { const cp = st.cp; equip(); emit('autoEquip', { it, gain: st.cp - cp }); } else { s.auto.on = false; emit('autoStop', { it, why: 'up' }); } }
     else if (it.r < s.auto.below || s.auto.weak) sell();
     else { s.auto.on = false; emit('autoStop', { it, why: 'rarity' }); }
   }
   function upChest() { if (s.chestLv >= K.chestMax) return; const c = chestCost(s.chestLv); if (s.gold < c) return; s.gold -= c; s.chestLv++; emit('chestUp', { lv: s.chestLv }); }
-  function doTrain(k) { const lv = s.train[k]; if (lv >= TRAIN[k].max) return; const c = trainCost(k, lv); if (s.gold < c) return; s.gold -= c; s.train[k]++; recalc(); emit('train', { k }); }
+  function doTrain(k) { const lv = s.train[k]; if (lv >= TRAIN[k].max) return; const c = trainCost(k, lv); if (s.gold < c) return; s.gold -= c; s.train[k]++; dly('train'); recalc(); emit('train', { k }); }
   function challenge() { if (B.boss) return; B.wantBoss = true; B.wave = K.waves; if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; } emit('challenge', {}); }
   function addSkill(id) {
     const r = s.sk[id], sk = SD.byId[id];
@@ -902,6 +950,7 @@ function create(save) {
   }
   function openSkillChest() {
     if (s.sChests <= 0) return null;
+    dly('schests');
     const id = rollSkill(s);
     if (!id) return null;
     s.sChests--; s.tot.skills++;
@@ -910,14 +959,16 @@ function create(save) {
     emit('skillChest', res);
     return res;
   }
-  function dropRune() {
-    const pool = Object.values(SD.RUNES).filter(r => { const sk = SD.byId[r.sk]; return canUse(s, sk) && s.sk[r.sk]; });
+  const forgeable = () => Object.values(SD.RUNES).filter(r => { const sk = SD.byId[r.sk]; return canUse(s, sk) && s.sk[r.sk]; });
+  function forgeRune(id) { const r = SD.RUNES[id]; if (!r || s.dust < K.forgeCost || !forgeable().includes(r) || (s.runes[id] && s.runes[id].lv >= SD.RUNEMAX)) return null; s.dust -= K.forgeCost; return dropRune(r); }
+  function dropRune(force) {
+    const pool = forgeable();
     if (!pool.length) return null;
-    const r = pick(pool), o = s.runes[r.id];
+    const r = force || pick(pool), o = s.runes[r.id];
     let res;
     if (!o) { s.runes[r.id] = { lv: 1, c: 0 }; res = { id: r.id, isNew: true, lv: 1 }; if (!s.runeEq[r.sk]) { s.runeEq[r.sk] = r.id; res.auto = true; } }
-    else if (o.lv >= SD.RUNEMAX) { const gold = Math.round(g(s.best + 1) * K.dupeGold); s.gold += gold; res = { id: r.id, max: true, lv: o.lv, gold }; }
-    else { o.c++; let up = false; while (o.lv < SD.RUNEMAX && o.c >= SD.RUNECOPIES[o.lv - 1]) { o.c -= SD.RUNECOPIES[o.lv - 1]; o.lv++; up = true; } res = { id: r.id, up, lv: o.lv }; }
+    else if (o.lv >= SD.RUNEMAX) { s.dust += K.dustMax; res = { id: r.id, max: true, lv: o.lv, dust: K.dustMax }; }
+    else { o.c++; s.dust += K.dustDupe; let up = false; while (o.lv < SD.RUNEMAX && o.c >= SD.RUNECOPIES[o.lv - 1]) { o.c -= SD.RUNECOPIES[o.lv - 1]; o.lv++; up = true; } res = { id: r.id, up, lv: o.lv }; }
     recalc(); emit('rune', res);
     return res;
   }
@@ -981,7 +1032,7 @@ function create(save) {
     const n = s.stage, dps = st.atk * st.as * (1.5 + st.sf * 3);
     const ttk = Math.max(.9, mhp(n) * 1.1 / dps) + .4;
     const kills = Math.floor(sec / ttk * K.offRate / 100);
-    return { sec, kills, gold: Math.round(kills * g(n)), xp: Math.round(kills * xpk(n)), chests: Math.min(K.offChestCap, Math.floor(kills * K.chestDrop / 100 * K.offChestRate / 100)) };
+    return { sec, kills, gold: Math.round(kills * g(n)), xp: Math.round(kills * xpk(n)), chests: Math.min(K.offChestCap, Math.floor(kills * K.chestDrop / 100 * K.offChestRate / 100)), sChests: Math.min(K.offSChestCap, Math.floor(sec / K.offSChestEvery)), eggs: s.best >= K.petStage ? Math.min(K.offEggCap, Math.floor(sec / K.offEggEvery)) : 0 };
   }
   function buyEgg() { const c = eggCost(s); if (s.gold < c) return false; s.gold -= c; s.eggs++; s.tot.eggs = (s.tot.eggs || 0) + 1; emit('eggBuy', {}); return true; }
   function rollPet() {
@@ -992,31 +1043,55 @@ function create(save) {
   }
   function hatch() {
     if (s.eggs <= 0) return null;
-    const id = rollPet(); s.eggs--;
+    const id = rollPet(); s.eggs--; dly('hatch');
     const o = s.pets[id];
     let res;
     if (!o) { s.pets[id] = { lv: 1, c: 0 }; res = { id, isNew: true, lv: 1 }; const e = s.petEq.indexOf(null); if (e === 0 || (e === 1 && s.best >= K.pet2Stage)) s.petEq[e] = id; }
-    else if (o.lv >= K.petMaxLv) { const gold = Math.round(g(s.best + 1) * K.dupeGold * (1 + PETS[id].r)); s.gold += gold; res = { id, max: true, lv: o.lv, gold }; }
+    else if (o.lv >= K.petMaxLv && (o.evo || o.c >= K.evoCopies)) { const gold = Math.round(g(s.best + 1) * K.dupeGold * (1 + PETS[id].r)); s.gold += gold; res = { id, max: true, lv: o.lv, gold }; }
+    else if (o.lv >= K.petMaxLv) { o.c++; res = { id, lv: o.lv, evoC: o.c }; }
     else { o.c++; let up = false; while (o.lv < K.petMaxLv && o.c >= petNeed(o.lv)) { o.c -= petNeed(o.lv); o.lv++; up = true; } res = { id, up, lv: o.lv }; }
     recalc(); emit('hatch', res);
     return res;
   }
+  function evolvePet(id) { const o = s.pets[id]; if (!o || o.evo || o.lv < K.petMaxLv || o.c < K.evoCopies) return false; o.c -= K.evoCopies; o.evo = 1; B.pets = []; recalc(); emit('evolve', { id }); return true; }
+  function claimAch(id) {
+    const a = ACH.find(x => x.id === id); if (!a) return null;
+    const have = s.ach[id] || 0; if (achTier(s, a) <= have) return null;
+    const t = have + 1, r = ACHR[t]; s.ach[id] = t; s.sChests += r.sChests; s.eggs += s.best >= K.petStage ? r.eggs : 0;
+    recalc(); emit('ach', { id, t, ...r }); return r;
+  }
+  function dayCheck() {
+    const k = dayKey(); if (s.daily && s.daily.day === k) return;
+    let seed = [...k].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+    const pool = DAILY.filter(d => !d.need || d.need(s)), goals = [];
+    while (goals.length < 3 && pool.length) { seed = seed * 1103515245 + 12345 >>> 0; const d = pool.splice(seed % pool.length, 1)[0]; goals.push({ id: d.id, need: d.n, have: 0, claimed: false }); }
+    s.daily = { day: k, goals, bonus: false }; emit('daily', {});
+  }
+  function dly(id, n = 1) { if (!s.daily) return; for (const q of s.daily.goals) if (q.id === id && q.have < q.need) { q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) emit('dailyDone', { id }); } }
+  const dailyGold = () => Math.round(g(Math.max(1, s.best)) * 20);
+  function claimDaily(i) {
+    if (i === 'bonus') { if (!s.daily || s.daily.bonus || !s.daily.goals.every(q => q.claimed)) return null; s.daily.bonus = true; const r = s.best >= K.petStage ? { eggs: 2, sChests: 0 } : { eggs: 0, sChests: 5 }; s.eggs += r.eggs; s.sChests += r.sChests; emit('dailyClaim', r); return r; }
+    const q = s.daily && s.daily.goals[i]; if (!q || q.claimed || q.have < q.need) return null;
+    q.claimed = true; s.tot.daily = (s.tot.daily || 0) + 1; const r = { sChests: 3, gold: dailyGold() }; s.sChests += 3; s.gold += r.gold; emit('dailyClaim', r); return r;
+  }
+  function toggleLock(slot) { s.lock[slot] = !s.lock[slot]; emit('lock', { slot }); }
+  function setTowerAuto(v) { s.towerAuto = !!v; if (v && !B.boss && s.tower < K.towerMax) startTower(); emit('towerAuto', {}); }
   function equipPet(id, slot) {
     if (!s.pets[id] || (slot === 1 && s.best < K.pet2Stage)) return;
     const j = s.petEq.indexOf(id); if (j >= 0) s.petEq[j] = s.petEq[slot];
     s.petEq[slot] = id; B.pets = []; recalc(); emit('pets', {});
   }
   function unequipPet(slot) { s.petEq[slot] = null; B.pets = []; recalc(); emit('pets', {}); }
-  function claimOffline(o) { s.gold += o.gold; s.chests += o.chests; s.tot.kills += o.kills; addXp(o.xp); s.saved = Date.now(); emit('offline', o); }
+  function claimOffline(o) { s.gold += o.gold; s.chests += o.chests; s.sChests += o.sChests || 0; s.eggs += o.eggs || 0; s.tot.kills += o.kills; addXp(o.xp); s.saved = Date.now(); emit('offline', o); }
   return {
     s, B, get st() { return st; }, on: f => ls.push(f), step, openChest, equip, sell, upChest, train: doTrain, challenge, isUp, cpWith: it => cpWith(s, it), recalc,
-    equipRune, unequipRune, rune, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,
+    equipRune, unequipRune, rune, forgeRune, evolvePet, claimAch, claimDaily, dayCheck, dailyGold, toggleLock, setTowerAuto, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,
     zone: () => zoneOf(s.stage), isChapter, get WAVES() { return K.waves; }
   };
 }
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

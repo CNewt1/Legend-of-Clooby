@@ -1,0 +1,61 @@
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+(async () => {
+  const b = await chromium.launch();
+  const s = Core.fresh(); s.lvl = 90; s.cls = 'warrior'; s.stage = 45; s.best = 46; s.farm = true; s.classAsk = true; s.adv = 'paladin'; s.advAsk = true;
+  const C = Core.CLASS.warrior;
+  for (const id of [C.basic, C.core, 'hound', 'roar']) s.sk[id] = { lv: 6, c: 0 };
+  s.load = { basic: C.basic, core: C.core, flex: [null, 'hound', 'roar'] };
+  const g = Core.create(s); g.s.chests = 400; g.s.chestLv = 15;
+  for (let i = 0; i < 400; i++) { g.s.stage = 20 + i % 26; const it = g.openChest(); if (g.isUp(it)) g.equip(); else g.sell(); }
+  g.s.stage = 45; g.s.chests = 12;
+  g.s.sChests = 150; for (let i = 0; i < 150; i++) g.openSkillChest();
+  g.s.sChests = 3; g.s.dust = 40;
+  g.s.pets = { glowbug: { lv: 10, c: 6 }, drake: { lv: 4, c: 1 } }; g.s.petEq = ['glowbug', 'drake']; g.s.eggs = 2;
+  g.s.tower = 7; g.s.tot.kills = 6000; g.s.tot.chests = 1200;
+  for (const z of Core.ZONES.slice(0, 5)) for (const k of z.mons) g.s.codex[k] = 140; g.s.codex.gnarlwood = 12;
+  g.dayCheck(); g.s.daily.goals[0].have = g.s.daily.goals[0].need;
+  g.s.saved = Date.now();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
+  await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(g.s));
+  const p = await ctx.newPage();
+  p.on('pageerror', e => console.log('pageerror:', e.message, (e.stack || '').split('\n')[1]));
+  p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
+  await p.goto('file://' + ROOT + '/index.html');
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.waitForTimeout(1500);
+  const shot = async n => p.screenshot({ path: `${OUT}/dp_${n}.png` });
+  await shot('main');
+  const tab = async t => { await p.locator(`.tabs [data-t="${t}"]`).click(); await p.waitForTimeout(500); };
+  await tab('gear'); await shot('gear');
+  await p.locator('#slots .slot').nth(1).click(); await p.waitForTimeout(300); await p.locator('#mlock').click(); await p.waitForTimeout(300); await shot('lock');
+  await p.evaluate(() => closeModal());
+  await tab('quest'); await shot('q_daily');
+  await p.locator('[data-qd="0"]').click(); await p.waitForTimeout(300); await shot('q_daily2');
+  for (const q of ['ach', 'codex', 'stats']) { await p.locator(`[data-q="${q}"]`).click(); await p.waitForTimeout(800); await shot('q_' + q); }
+  await p.locator('[data-q="ach"]').click(); await p.waitForTimeout(300);
+  const n = await p.locator('[data-qa]').count(); if (n) { await p.locator('[data-qa]').first().click(); await p.waitForTimeout(300); }
+  console.log('ach claimable', n);
+  await tab('pet'); await shot('pets');
+  await p.locator('#pgrid [data-p="glowbug"]').click(); await p.waitForTimeout(300); await shot('petdet');
+  await p.getByRole('button', { name: 'Evolve!' }).click(); await p.waitForTimeout(1200); await shot('evolve');
+  await p.evaluate(() => closeModal()); await p.waitForTimeout(800); await shot('pets2');
+  await tab('tow'); await p.locator('#tauto').click(); await p.waitForTimeout(1500); await shot('tower');
+  await tab('skill'); await p.locator('#loadout button').nth(1).click(); await p.waitForTimeout(400);
+  const f = p.locator('[data-forge]:not([disabled])'); console.log('forge buttons', await f.count()); if (await f.count()) { await f.first().click(); await p.waitForTimeout(400); }
+  await shot('forge');
+  await p.evaluate(() => closeModal());
+  await p.locator('#gearb').click(); await p.waitForTimeout(400); await shot('settings');
+  await p.locator('[data-p="text"][data-v="1.3"]').click(); await p.waitForTimeout(300); await shot('settings_xl');
+  await p.locator('[data-p="text"][data-v="1"]').click();
+  await p.locator('[data-p="nums"][data-v="big"]').click();
+  await p.locator('[data-p="fps30"]').click(); await p.waitForTimeout(1000);
+  const dims = await p.evaluate(() => [document.documentElement.scrollHeight, innerHeight, JSON.parse(localStorage.getItem('clooby.prefs')), !!localStorage.getItem('clooby.save.bak')]);
+  console.log('dims', JSON.stringify(dims));
+  await p.waitForTimeout(8000); console.log('tower now', await p.evaluate(() => JSON.parse(localStorage.getItem('clooby.save.v1')).tower));
+  await tab('chest'); await p.waitForTimeout(3000); await shot('end');
+  await b.close();
+})();
