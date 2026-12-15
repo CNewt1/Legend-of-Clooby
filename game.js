@@ -420,6 +420,11 @@ function stats(s, eq = s.eq) {
   o.cp = Math.round(off * K.cpOff + def * K.cpDef);
   return o;
 }
+function curseUp(s) {
+  const b = Math.max(1, s.best); let ch = false;
+  for (const sl in s.eq) { const it = s.eq[sl]; if (it && it.r >= 6 && it.ilvl < b) { it.main.v = Math.max(1, Math.round(it.main.v * itemBase(it.main.k, b) / itemBase(it.main.k, it.ilvl))); it.ilvl = b; ch = true; } }
+  return ch;
+}
 function cpWith(s, it) { const eq = { ...s.eq, [it.slot]: it }; return stats(s, eq).cp; }
 const sellVal = it => ({ gold: Math.round(g(it.ilvl) * K.sellGold * (1 + it.r * K.sellGoldRarity)), xp: Math.round(xpk(it.ilvl) * K.sellXp * (1 + it.r * K.sellXpRarity)) });
 
@@ -429,6 +434,7 @@ function create(save) {
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
   s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, hskin: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
+  curseUp(s);
   const ls = [];
   const emit = (t, d) => { for (const f of ls) f(t, d); };
   let st = stats(s);
@@ -742,6 +748,7 @@ function create(save) {
       if (fresh) emit('curseReady', { ce });
       const was = s.best;
       s.best = Math.max(s.best, n);
+      if (curseUp(s)) recalc();
       if (was < K.petStage && s.best >= K.petStage) emit('petsReady', {});
       if (was < K.towerStage && s.best >= K.towerStage) emit('towerReady', {});
       if (was < K.advStage && s.best >= K.advStage && s.cls !== 'novice' && !s.adv) emit('advReady', {});
@@ -951,8 +958,9 @@ function create(save) {
     emit('chestOpen', { it, up: isUp(it) });
     return it;
   }
-  const isUp = it => cpWith(s, it) > st.cp;
-  function equip() { const it = s.pending; if (!it) return; const old = s.eq[it.slot]; if (old) gain(sellVal(old)); s.eq[it.slot] = it; s.pending = null; recalc(); emit('equip', { it, old }); }
+  const held = sl => !!(s.eq[sl] && s.eq[sl].r >= 6);
+  const isUp = it => (it.r >= 6 || !held(it.slot)) && cpWith(s, it) > st.cp;
+  function equip() { const it = s.pending; if (!it) return; const old = s.eq[it.slot]; if (old) gain(sellVal(old)); s.eq[it.slot] = it; curseUp(s); s.pending = null; recalc(); emit('equip', { it, old }); }
   function sell() { const it = s.pending; if (!it) return; const v = sellVal(it); gain(v); s.pending = null; emit('sell', { it, v }); }
   function gain(v) { s.gold += v.gold; addXp(v.xp); }
   function autoOpen(dt) {

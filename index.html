@@ -1521,7 +1521,7 @@ function cardHtml(it, tag, other) {
   const main = statLine(it.main.k, it.main.v);
   let cmp = '';
   if (other) { const dv = it.main.v - other.main.v; cmp = ` <span class="${dv >= 0 ? 'up' : 'dn'}">${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))}</span>`; }
-  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul></div>`;
+  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul>${it.r >= 6 ? '<p class="note" style="margin:4px 0 0">Grows with your best stage. Auto-equip never replaces it.</p>' : ''}</div>`;
 }
 let modalOpen = false;
 function openReveal(it, fromAuto) {
@@ -1545,7 +1545,7 @@ function openReveal(it, fromAuto) {
     $('mequip').focus();
   }, big ? 900 : 450);
   $('msell').onclick = () => { G.sell(); closeModal(); };
-  $('mequip').onclick = () => { G.equip(); closeModal(); };
+  $('mequip').onclick = () => { if (old && old.r >= 6 && it.r < 6) { closeModal(true); dialog(`<h2>Replace your Cursed ${old.slot}?</h2><p>${it.name} is weaker and your Cursed piece would be sold. Cursed gear keeps growing with your best stage, so it stays your best ${old.slot}.</p>`, [{ t: 'Keep Cursed', alt: 1, f: () => { G.sell(); } }, { t: 'Replace it', f: () => G.equip() }]); return; } G.equip(); closeModal(); };
 }
 function showItem(it) {
   modalOpen = true;

@@ -1,0 +1,25 @@
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+(async () => {
+  const b = await chromium.launch();
+  const s = Core.fresh(); Object.assign(s, { lvl: 50, cls: 'warrior', stage: 40, best: 40, classAsk: true, advAsk: true, curseOn: 1, chests: 300, chestLv: 15, saved: Date.now() });
+  const it = Core.rollItem(s, 5, 'weapon', 6); it.curse = { k: 'atkP', v: 20, dk: 'hpP', dv: -60 }; it.name = 'Cursed Test Blade'; s.eq.weapon = it;
+  s.auto = { on: true, below: 4, stop: false, equip: true, weak: true };
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(v => { try { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } } catch (e) { } }, JSON.stringify(s));
+  const p = await ctx.newPage();
+  let errs = 0; p.on('pageerror', e => { errs++; console.log('pageerror', e.message); });
+  await p.goto('file://' + ROOT + '/index.html');
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.evaluate(() => closeModal());
+  await p.waitForTimeout(12000);
+  const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('clooby.save.v1')));
+  const w = sv.eq.weapon;
+  console.log('chests left', sv.chests, 'weapon', w.name, 'r', w.r, 'ilvl', w.ilvl);
+  const ok = w.r === 6 && w.ilvl === 40 && sv.chests < 300 && !errs;
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('clooby.save.v1')); });
+  console.log(ok ? 'ok: cursed weapon kept and scaled' : 'FAIL');
+  await b.close(); process.exit(ok ? 0 : 1);
+})();
