@@ -198,7 +198,7 @@ function bar(p, t) {
   p.next = t + n8 * e;
   p.bar++;
 }
-const outLevel = v => v;
+const outLevel = v => .4 * v * v;
 function chain(c, v) {
   const mg = c.createGain(), cp = c.createDynamicsCompressor();
   cp.threshold.value = -16; cp.knee.value = 10; cp.ratio.value = 10; cp.attack.value = .005; cp.release.value = .2;
