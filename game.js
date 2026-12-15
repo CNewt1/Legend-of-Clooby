@@ -112,7 +112,7 @@ const ZPRE = {
 const HX = 90, SLOTX = [200, 258, 316], BACKX = 330;
 const K = {
   goldBase: 4, goldGrow: 1.21, xpBase: 5, xpGrow: 1.17, killGoldSpread: 20, chestDrop: 32,
-  monHp: 29, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
+  monHp: 20, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
   wallStage: 12, wallGrow: 1.18, wallAtkExp: .5, wallFrom: 2, wallKeep: .92, monAtkEvery: 1.7, waves: 5, waveHeal: 30,
   armorDr: 40, splitHp: 35, healEvery: 4.5, healPct: 12, shieldEvery: 6, shieldPct: 25, shotTime: .35,
   heroAtk: 10, heroHp: 100, heroGrow: 1.07, heroCrit: 5, heroCritDmg: 150, heroReach: 190, xpNeedBase: 20, xpNeedGrow: 1.32,
@@ -135,7 +135,7 @@ const K = {
   offHours: 12, offRate: 80, offChestRate: 50, offChestCap: 150, offMin: 60,
   cpOff: 5, cpDef: .5,
   burnT: 4, bleedT: 4, poisonT: 6, burnCap: 5, bleedCap: 8, poisonCap: 10, bleedAmp: 3, poisonRamp: 6, shockCap: 5, shockT: 4, shockArc: 8, shockArcDmg: 40, overload: 120,
-  chillCap: 5, chillSlow: 8, chillT: 4, freezeT: 1.5, freezeImm: 3, markAmp: 15, markMana: 4, markT: 6, rootDot: 25, rootImm: 2, shatter: 60, thaw: 30, wildfire: 2, plague: 50,
+  chillCap: 5, chillSlow: 8, chillT: 4, freezeT: 1.5, freezeImm: 3, kwHp: 1.45, markAmp: 15, markMana: 4, markT: 6, rootDot: 25, rootImm: 2, shatter: 60, thaw: 30, wildfire: 2, plague: 50,
   sapMax: 50, sapRate: 200, bearDr: 20, bearDmg: 15, bloomHeal: 1, primal: 100
 };
 const SUMT = { squire: 15, fox: 14, golem: 16, treant: 15, eldertreant: 16 };
@@ -250,7 +250,7 @@ function wallExp(s) {
 const ramp = s => Math.pow(K.wallGrow, wallExp(s));
 const tu = (k, s) => 1 + (K[k] - 1) * Math.min(1, (s - 1) / Math.max(1, K.earlyStages));
 const grow = (g, lg, eg, s) => Math.pow(g, Math.min(s, K.lateStage) - 1) * Math.pow(lg, Math.max(0, Math.min(s, K.endStage) - K.lateStage)) * Math.pow(eg, Math.max(0, s - K.endStage));
-const mhp = s => tu('earlyHp', s) * K.monHp * grow(K.monHpGrow, K.lateHpGrow, K.endHpGrow, s) * ramp(s);
+const mhp = s => tu('earlyHp', s) * K.monHp * grow(K.monHpGrow, K.lateHpGrow, K.endHpGrow, s) * ramp(s) * (1 + (K.kwHp - 1) * clamp((s - 10) / 20, 0, 1));
 const matk = s => tu('earlyAtk', s) * K.monAtk * grow(K.monAtkGrow, K.lateAtkGrow, K.endAtkGrow, s) * Math.pow(ramp(s), K.wallAtkExp);
 const itemBase = (k, s) => (k === 'atk' ? K.itemAtk : K.itemHp) * Math.pow(K.itemGrow, s - 1);
 const xpNeed = L => Math.round(K.xpNeedBase * Math.pow(K.xpNeedGrow, L - 1));
