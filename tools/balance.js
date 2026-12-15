@@ -99,11 +99,14 @@ for (const st of STAGES) {
     const eq = gear(st, acc), one = [];
     for (const r of res) {
       const b = BUILDS.find(x => x[0] === r.n), runes = pickRunes(b, st, eq), s = save(b, st, eq, runes);
+      if (process.env.DUMP) { fs.writeFileSync(`${OUT}/b${st}_${acc}_${b[2]}.json`, JSON.stringify(s)); continue; }
       one.push({ ...score(s), ...waves(s), runes: Object.values(runes).join(' ') });
     }
+    if (process.env.DUMP) continue;
     const mean = one.reduce((a, r) => a + r.eff, 0) / one.length;
     one.forEach((o, i) => { res[i].rel += o.eff / mean / ACCS.length; res[i].per.push(o); });
   }
+  if (process.env.DUMP) continue;
   for (const r of res) {
     rows.push(r);
     const o = r.per[0];
