@@ -73,7 +73,7 @@
 
   const fade = (u, a = .12, b = .8) => u < a ? u / a : u > b ? (1 - u) / (1 - b) : 1;
   const scl = m => m.chapter ? 1.6 : m.sc || 1;
-  const bearNow = () => { try { return G.B.form === 'bear'; } catch (e) { return false; } };
+  const bearNow = () => { try { return peek().G.B.form === 'bear'; } catch (e) { return false; } };
   const heroY = A => A.GY - 60;
   const toss = (A, name, x, y, n, sp, s, dur, g = 420, delay = 0, up = 1) => {
     const c = A.reduce() ? Math.ceil(n / 2) : n, ps = [];
@@ -262,7 +262,7 @@
     },
     sapBurst: (A, d) => {
       const T = (d.targets || []).slice(0, 6), hx = A.HX, hy = heroY(A);
-      let mx = 1; try { mx = Math.min(1, .55 + (d.v || 0) / G.st.hp * 1.5); } catch (e) { }
+      let mx = 1; try { mx = Math.min(1, .55 + (d.v || 0) / peek().G.st.hp * 1.5); } catch (e) { }
       A.addFx(.24, u => A.spr(K('gvSapOrb'), hx, hy, u * 2, (.35 + u * .45) * mx, u < .8 ? 1 : (1 - u) * 5));
       A.glow(hx, hy, '#ffd36acc', 70, .35);
       A.ring(hx, hy, Sap, 50, 8, .2, 5);

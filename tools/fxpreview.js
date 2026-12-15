@@ -25,7 +25,7 @@ const ids = process.env.IDS ? process.env.IDS.split(',') : pick.map(k => k.id);
   await p.waitForTimeout(500);
   await p.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('show')) m.classList.remove('show'); });
   await p.evaluate(() => {
-    const { G } = peek(); window.G = G;
+    const { G } = peek();
     G.on(t => { if (t === 'heroSwing') G.B.hero.atkT = 99; });
     G.B.hero.atkT = 99;
     setInterval(() => { const G = peek().G, B = G.B; B.hero.hp = G.st.hp; for (const m of B.mons) { m.hp = m.max = Math.max(m.max, 1e15); m.atk = 0; } if (B.boss) { B.boss.atk = 0; } if (!window.hold) { for (const k in B.cds) B.cds[k] = 99; B.hero.mana = Math.min(B.hero.mana, 1); } }, 30);

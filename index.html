@@ -803,7 +803,7 @@ function onEvent(t, d) {
       const m = d.m, a = actorOf(m), sc = m === B.boss && B.boss.chapter ? 1 : m.sc || 1, [mx, my] = mpos(m);
       if (a && !d.dot) { a.flash = .5; if (!(m === B.boss) || !B.boss.act) { if (a.name === 'idle' || a.name === 'hit') a.play('hit'); } }
       if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u), 0, 1); }
-      else if (d.crit) { hitStop(.035); shake(.12); impact(mx, my, '#ffe27a', m.chapter ? 1.4 : 1); }
+      else if (d.crit) { hitStop(.035); shake(.12); impact(mx, my, '#ffe27a', m.chapter ? 1.4 : 1); if (SkillFx.CRIT[d.src]) SkillFx.CRIT[d.src](AX(), d); }
       else if (d.big) impact(mx, my, (SD.KW[d.src] || {}).c || '#fff3c8', .8);
       else if (SkillFx.HIT[d.src]) SkillFx.HIT[d.src](AX(), d);
       else if (AscArt.HIT[d.src]) AscArt.HIT[d.src](AX(), d);
