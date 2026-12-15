@@ -112,7 +112,7 @@ const ZPRE = {
 const HX = 90, SLOTX = [200, 258, 316], BACKX = 330;
 const K = {
   goldBase: 4, goldGrow: 1.21, xpBase: 5, xpGrow: 1.17, killGoldSpread: 20, chestDrop: 32,
-  monHp: 20, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
+  monHp: 29, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
   wallStage: 12, wallGrow: 1.18, wallAtkExp: .5, wallFrom: 2, wallKeep: .92, monAtkEvery: 1.7, waves: 5, waveHeal: 30,
   armorDr: 40, splitHp: 35, healEvery: 4.5, healPct: 12, shieldEvery: 6, shieldPct: 25, shotTime: .35,
   heroAtk: 10, heroHp: 100, heroGrow: 1.07, heroCrit: 5, heroCritDmg: 150, heroReach: 190, xpNeedBase: 20, xpNeedGrow: 1.32,
