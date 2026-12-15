@@ -324,8 +324,19 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .wres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wres>div{background:#0003;border:2px solid var(--line);border-radius:10px;padding:4px;text-align:center}.wres img,.wres .sw{width:100%;aspect-ratio:1;object-fit:contain}.wres small{font-size:11px;font-weight:800}
 .wres .gr{border-color:#ffcf4a;background:#ffcf4a33}.wres .rr{border-color:#ff8ad0;background:#ff8ad033}
 .sale.exl{background:#7a5aff}
-.ce.rdy::before{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ff4a5a;border:2px solid var(--line)}.ce.rdy{position:relative}
-#ssub button{position:relative}
+.evb{position:absolute;left:8px;top:calc(48px + env(safe-area-inset-top));width:58px;min-height:0;padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:14px;background:#2e1c48;color:#fff3dc;box-shadow:0 3px 0 var(--line),0 0 12px rgba(255,207,74,.45)}
+.evb[hidden]{display:none}.evb img{width:38px;height:38px;animation:evspin 6s linear infinite}.evb small{font:400 11px/1 'Lilita One',sans-serif;white-space:nowrap}
+@keyframes evspin{to{transform:rotate(360deg)}}
+.evb.rdy::before{content:'';position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#ff4a5a;border:2px solid var(--line);z-index:1}
+.evb:not([hidden])~.evt{left:74px}
+#evs{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;max-width:max(480px,min(100vw,68dvh));margin:0 auto;background:radial-gradient(circle at 50% 0,#4a2f72,#1c1329 70%);padding:calc(8px + env(safe-area-inset-top)) 10px env(safe-area-inset-bottom)}
+#evs[hidden]{display:none}
+.evtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}.evtop b{flex:1;font:400 26px/1 'Lilita One',sans-serif;color:#ffcf4a;text-shadow:0 2px 0 var(--line)}.evtop button{min-height:40px;min-width:44px;padding:2px 10px;font-size:18px}
+#evsub{flex:none;margin-bottom:8px}#evsub button{position:relative}
+#evbody{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;overscroll-behavior:contain}
+#evs .spinb button.on:disabled{opacity:1;filter:none;color:var(--line)}
+#evs .whw{width:min(86vw,360px,44dvh)}#evs .ptrack{max-height:none;overflow:visible}
+@media (prefers-reduced-motion:reduce){.evb img{animation:none}}
 </style>
 </head>
 <body>
@@ -349,6 +360,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="btl">
 <canvas id="cv"></canvas>
 <div class="ov"><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button></div>
+<button class="evb" id="evb" hidden aria-label="Events"><img id="evbi" alt=""><small id="evbt"></small></button>
 <button class="evt" id="evt" hidden></button>
 </div>
 <div class="hudrow"><div class="skrow" id="skrow"></div>
@@ -424,6 +436,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <p class="note">Legend of Clooby: 100 stages across ten zones, with classes, advanced classes, skills and runes, talents, pets and evolutions, the Lantern Tower, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, and offline rewards (up to 12 hours).</p>
 </div>
 </div>
+<div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="toasts"></div>
 <button id="upd" hidden>New version ready. Tap to reload</button>
@@ -1201,7 +1214,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1232,9 +1245,12 @@ function hud() {
   $('spd').textContent = s.speed + 'x';
   $('snd').src = s.mute ? UI.sOff : UI.sOn;
   Music.play(musicKey());
+  $('evb').hidden = !(s.curseOn || s.tix > 0);
+  if (!$('evb').hidden) { const E = Core.evAt(), t = tLeft(E.ends - Date.now()); if ($('evbt').textContent !== t) $('evbt').textContent = t; if ($('evb').dataset.ev !== E.ev.id) { $('evb').dataset.ev = E.ev.id; $('evbi').src = evIcon(E.ev); } }
   $('cew').hidden = !s.curseOn; $('ce').textContent = fmt(s.curse);
   evtPill();
   if (!$('p-shop').hidden) shopPane();
+  if (!$('evs').hidden) evPane();
   badges();
   if (!$('p-quest').hidden) questPane();
   if (!$('p-gear').hidden) gearPane();
@@ -1545,7 +1561,7 @@ function badges() {
   const s = G.s, h = s.hints || (s.hints = {});
   const want = { skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
   PAGEDOT = want;
-  $('cew').classList.toggle('rdy', curPage !== 'shop' && storeReady());
+  $('evb').classList.toggle('rdy', $('evs').hidden && storeReady());
   for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
   $('hubsub').querySelectorAll('[data-t]').forEach(b => { const d = b.querySelector('.dot'); if (d) d.hidden = !(want[b.dataset.t] && curPage !== b.dataset.t); });
   updHubIcons();
@@ -1637,7 +1653,7 @@ async function checkVer() {
   if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
   try { const r = await fetch('version.json', { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (v && v !== BUILD) $('upd').hidden = false; } catch (e) { }
 }
-let sTab = 'deals', shopHtml = '';
+let sTab = 'deals', shopHtml = '', evTab = 'wheel', evHtml = '';
 const showEx = (type, o, pid) => !o.ex || G.s.cos.own[type + ':' + (pid ? '*.' + o.id : o.id)] || (pid && G.s.cos.own['skin:' + pid + '.' + o.id]);
 const outfitPics = {};
 async function outfitPic(o) {
@@ -1645,14 +1661,14 @@ async function outfitPic(o) {
   if (outfitPics[k]) return outfitPics[k];
   const rig = await Rig.load(Art.hero(cls, 2, adv, null, o), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), 84, 176, .9);
-  outfitPics[k] = cc.toDataURL(); shopHtml = ''; return outfitPics[k];
+  outfitPics[k] = cc.toDataURL(); shopHtml = evHtml = ''; return outfitPics[k];
 }
 const skinPics = {};
 async function skinPic(id) {
   const k = G.s.cls + id; if (skinPics[k]) return skinPics[k];
   const rig = await Rig.load(HeroSkin.rig(id, G.s.cls, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, HeroSkin.anims(id, G.s.cls)).pose(), 84, 176, .9);
-  skinPics[k] = cc.toDataURL(); shopHtml = ''; return skinPics[k];
+  skinPics[k] = cc.toDataURL(); shopHtml = evHtml = ''; return skinPics[k];
 }
 const ceTag = c => `<img class="cei" src="${UI.ce}" alt="">${fmt(c)}`;
 const TIX = svgUrl(wrapSvg('<path d="M-13 -8h26v5a3 3 0 0 0 0 6v5h-26v-5a3 3 0 0 0 0 -6Z" fill="#ffcf4a" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6 -8v16" stroke="#2b1d2f" stroke-width="1.6" stroke-dasharray="2.5 2"/><path d="M4 -4.5l1.3 2.7 3 .4 -2.2 2 .6 3 -2.7 -1.5 -2.7 1.5 .6 -3 -2.2 -2 3 -.4Z" fill="#fff6c8" stroke="#2b1d2f" stroke-width="1.2" stroke-linejoin="round"/>', '-15 -11 30 22'));
@@ -1661,7 +1677,7 @@ const price = id => { const it = Core.STORE[id]; return KC.paid ? `$${it.usd.toF
 const canPay = id => KC.paid || G.s.curse >= Core.STORE[id].ce;
 let wheelRot = 0, spinning = false, spinDraw = false;
 const tLeft = ms => ms > 2 * 864e5 ? `${Math.floor(ms / 864e5)}d ${Math.floor(ms % 864e5 / 36e5)}h` : dur(ms / 1000);
-function exPic(id) { if (!petPics[id] && PetArt.rigs[id]) loadPet(id).then(() => { shopHtml = ''; }); return petPics[id] || HEXE; }
+function exPic(id) { if (!petPics[id] && PetArt.rigs[id]) loadPet(id).then(() => { shopHtml = evHtml = ''; }); return petPics[id] || HEXE; }
 function cosPic(type, id) {
   const s = G.s;
   if (type === 'aura') { const [c1, c2] = AURAC[id]; return [null, `radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)`]; }
@@ -1693,14 +1709,15 @@ function wheelSvg(ev) {
     return `<path d="M0 0L${pt(i * a - a / 2, 100)}A100 100 0 0 1 ${pt(i * a + a / 2, 100)}Z" fill="${fill}" stroke="#2b1d2f" stroke-width="2.5"/><g transform="rotate(${i * a})">${o.img ? `<image href="${o.img}" x="-15" y="-93" width="30" height="30"${o.f ? ` style="filter:${o.f}"` : ''}/>` : `<circle cy="-78" r="12" fill="${c2}"/>`}<text y="-50" text-anchor="middle">${z.id === 'grand' ? 'GRAND' : z.id === 'rare' ? 'RARE' : z.id === 'gold' ? 'Gold' : '×' + z.n}</text></g>`;
   }).join('')}<circle r="100" fill="none" stroke="#2b1d2f" stroke-width="5"/>${Array.from({ length: n }, (_, i) => `<circle cx="${pt(i * a + a / 2, 100).split(' ')[0]}" cy="${pt(i * a + a / 2, 100).split(' ')[1]}" r="3.5" fill="#fff3c8" stroke="#2b1d2f" stroke-width="1.5"/>`).join('')}<circle r="22" fill="${c2}" stroke="#2b1d2f" stroke-width="4"/><image href="${TIX}" x="-14" y="-10" width="28" height="20"/></svg>`;
 }
-function storeHtml() {
+function storeHtml(tab) {
   const s = G.s, now = Date.now(), { ev, ends, w } = G.wheelState(now), S = Core.seasonAt(now), P = G.passState(now), lv = Core.passLv(s), max = Core.PASSLV, need = KC.passNeed, ss = S.ss;
   const wt = Core.WHEEL.reduce((a, b) => a + b.w, 0), togo = KC.pity - w.pity, grandPet = Core.PETS[ev.pet], hs = cosPic('hskin', ev.hskin)[0];
-  let h = `<div class="evc" style="--e1:${ev.c[0]};--e2:${ev.c[1]}"><div class="evh"><div><b>${ev.n}</b><small>Event wheel · ends in ${tLeft(ends - now)}</small></div><span class="tixn">${tixTag(s.tix)}</span></div>`;
+  let h = `<div class="evc" style="--e1:${ev.c[0]};--e2:${ev.c[1]}"><div class="evh"><div><b>${ev.n}</b><small>Event wheel · ends in ${tLeft(ends - now)}</small></div></div>`;
   h += `<div class="gp"><img src="${hs}" alt=""><img src="${exPic(ev.pet)}" alt=""><div><small>Grand prize</small><b>${cosName('hskin', ev.hskin)}</b><b>+ ${grandPet.n}</b><small>${w.grand ? 'Won! Further grand prizes give pet copies' : `Guaranteed within ${togo} spin${togo === 1 ? '' : 's'}`}</small></div></div>`;
   h += `<div class="whw"><i class="ptr"></i><div class="whl" id="whl" style="transform:rotate(${wheelRot}deg)">${wheelSvg(ev)}</div></div>`;
   h += `<div class="spinb"><button data-spin="1" ${s.tix >= 1 && !spinning ? '' : 'disabled'}>Spin ${tixTag(1)}</button><button data-spin="10" ${s.tix >= KC.tixMulti && !spinning ? '' : 'disabled'}>Spin ×10 ${tixTag(KC.tixMulti)}</button></div>`;
   h += `<details class="odds"><summary>Odds and how to get tickets</summary><p class="note">Earn tickets from chapter bosses, area bosses, tower floors and the daily bonus. Ten spins cost ${KC.tixMulti} tickets. The rare prize is the ${cosName('outfit', ev.outfit)}; once you own it, it pays ${KC.rareDupeCe} cursed energy instead.</p>${Core.WHEEL.map(z => { const o = rw(slotRw(z, ev), ev); return `<div class="orow">${rwImg(o)}<span>${z.id === 'grand' ? 'Grand prize' : z.id === 'rare' ? 'Rare outfit' : z.id === 'jackpot' ? 'Cursed jackpot' : o.t}</span><b>${(z.w / wt * 100).toFixed(z.w / wt < .1 ? 1 : 0)}%</b></div>`; }).join('')}</details></div>`;
+  const wh = h; h = '';
   const at = lv >= max ? 1 : (P.pts - lv * need) / need, ready = Core.PASS.some((r, i) => i < lv && (!P.got.f.includes(i + 1) || (P.prem && !P.got.p.includes(i + 1))));
   h += `<div class="evc pass" style="--e1:${ss.c[0]};--e2:${ss.c[1]}"><div class="evh"><div><b>${ss.n}</b><small>Season pass · ends in ${tLeft(S.ends - now)}</small></div><span class="tixn">Lv ${lv}/${max}</span></div>`;
   h += `<div class="pb2"><i style="width:${(at * 100).toFixed(1)}%"></i></div><p class="note">${lv >= max ? 'Pass complete!' : `${fmt(P.pts - lv * need)} / ${fmt(need)} points to level ${lv + 1}.`} Points come from every kill, boss, tower floor and daily goal.</p>`;
@@ -1709,12 +1726,24 @@ function storeHtml() {
     const l = i + 1, cell = (t, rr) => { const o = rw(rr, ss), got = P.got[t].includes(l), ok = l <= lv && !got && (t === 'f' || P.prem); return `<button class="pc${o.big ? ' big' : ''}${got ? ' got' : ''}${ok ? ' ok' : ''}${t === 'p' && !P.prem ? ' lk' : ''}" data-pc="${t}" data-lv="${l}" ${ok ? '' : 'disabled'}>${rwImg(o)}<small>${o.t}</small></button>`; };
     return `<div class="prow${l <= lv ? ' on' : ''}"><b>${l}</b>${cell('f', r.f)}${cell('p', r.p)}</div>`;
   }).join('')}</div></div>`;
+  const ph = h; h = '';
   const sup = s.ent.sup, [pp] = cosPic('outfit', 'patron');
   h += `<div class="evc sup" style="--e1:#3a4a8a;--e2:#ffcf4a"><div class="evh"><div><b>Supporter pack</b><small>One-time pack</small></div></div><div class="gp"><img src="${pp}" alt="">${rwImg({ bg: cosPic('aura', 'patron')[1] })}<div><b>Lantern Patron outfit</b><b>Patron's Lantern aura</b><small>Offline earnings cap raised from ${KC.offHours}h to ${KC.supOffHours}h</small></div></div><div class="spinb">${sup ? '<button class="on" disabled>Owned. Thank you!</button>' : `<button data-buy="supporter" ${canPay('supporter') ? '' : 'disabled'}>Get it ${price('supporter')}</button>`}</div></div>`;
   h += '<h3>Wheel tickets</h3>' + ['tix10', 'tix50'].map(id => { const it = Core.STORE[id]; return qRow(TIX, it.n, id === 'tix50' ? 'Best value' : 'Ten spins on the event wheel', null, `<button data-buy="${id}" ${canPay(id) ? '' : 'disabled'}>${price(id)}</button>`); }).join('');
   if (!KC.paid) h += '<p class="note">Everything here is bought with cursed energy for now.</p>';
-  return h;
+  return tab === 'pass' ? ph : tab === 'store' ? h : wh;
 }
+function evPane() {
+  if (spinning && !spinDraw) return;
+  const s = G.s, dot = { wheel: s.tix > 0, pass: passReady() }, t = s.tix + '';
+  if ($('evtx').dataset.v !== t) { $('evtx').dataset.v = t; $('evtx').html = tixTag(s.tix); }
+  $('evsub').html = [['wheel', 'Wheel'], ['pass', 'Season pass'], ['store', 'Store']].map(([k, n]) => `<button data-et="${k}" class="${k === evTab ? '' : 'alt'}">${n}${k !== evTab && dot[k] ? '<i class="dot">!</i>' : ''}</button>`).join('');
+  const h = storeHtml(evTab); if (h !== evHtml) $('evbody').html = evHtml = h;
+}
+function openEvents(t) { if (t) evTab = t; evHtml = ''; $('evs').hidden = false; Snd.click(); evPane(); $('evbody').scrollTop = 0; badges(); }
+function closeEvents() { if (spinning) return; $('evs').hidden = true; Snd.click(); hud(); badges(); }
+const evIcons = {};
+const evIcon = ev => evIcons[ev.id] || (evIcons[ev.id] = svgUrl(wrapSvg(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, b = a + Math.PI / 4, p = (t, r) => `${(Math.sin(t) * r).toFixed(2)} ${(-Math.cos(t) * r).toFixed(2)}`; return `<path d="M0 0L${p(a, 20)}A20 20 0 0 1 ${p(b, 20)}Z" fill="${i % 2 ? ev.c[0] : ev.c[1]}" stroke="#2b1d2f" stroke-width="1.6"/>`; }).join('') + '<circle r="20" fill="none" stroke="#2b1d2f" stroke-width="3"/><circle r="6" fill="#fff3c8" stroke="#2b1d2f" stroke-width="2.4"/><path d="M-6 -27h12l-6 9Z" fill="#fff3c8" stroke="#2b1d2f" stroke-width="2.2" stroke-linejoin="round"/>', '-24 -29 48 52')));
 function spinRes(out, ev) {
   const E = Core.EVENTS.find(x => x.id === ev), grand = out.find(x => x.id === 'grand'), rare = out.find(x => x.id === 'rare' && x.got.cos);
   if (grand) { Snd.fanfare(true); flash(E.c[1], .7); buzz([40, 40, 120]); } else if (rare) { Snd.fanfare(false); buzz([30, 30, 60]); } else Snd.coin();
@@ -1728,13 +1757,14 @@ function doSpin(n) {
   const best = out.reduce((a, b) => a.slot <= b.slot ? a : b), a = 360 / Core.WHEEL.length, cur = wheelRot, tgt = -best.slot * a + (Math.random() - .5) * a * .6;
   wheelRot = cur + 1440 + (((tgt - cur) % 360) + 360) % 360;
   const ev = G.s.wheel.ev;
-  spinning = spinDraw = true; Snd.click(); shopHtml = ''; shopPane(); spinDraw = false;
+  spinning = spinDraw = true; Snd.click(); evHtml = ''; evPane(); spinDraw = false;
   const el = $('whl'), t = P.reduce ? .4 : 2.6;
   el.style.transform = `rotate(${cur}deg)`; el.getBoundingClientRect();
   el.style.transition = `transform ${t}s cubic-bezier(.15,.85,.25,1)`; el.style.transform = `rotate(${wheelRot}deg)`;
-  setTimeout(() => { spinning = false; wheelRot %= 360; shopHtml = ''; shopPane(); hud(); persist(); spinRes(out, ev); }, t * 1000 + 150);
+  setTimeout(() => { spinning = false; wheelRot %= 360; evHtml = ''; evPane(); hud(); persist(); spinRes(out, ev); }, t * 1000 + 150);
 }
-const storeReady = () => { const s = G.s; if (!s.pass) return s.tix > 0; const lv = Core.passLv(s); return s.tix > 0 || Core.PASS.some((r, i) => i < lv && (!s.pass.got.f.includes(i + 1) || (s.pass.prem && !s.pass.got.p.includes(i + 1)))); };
+const passReady = () => { const s = G.s; if (!s.pass) return false; const lv = Core.passLv(s); return Core.PASS.some((r, i) => i < lv && (!s.pass.got.f.includes(i + 1) || (s.pass.prem && !s.pass.got.p.includes(i + 1)))); };
+const storeReady = () => G.s.tix > 0 || passReady();
 const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
 const FULL = { aura: 'auraCost', outfit: 'outfitCost', skin: 'skinCost', hskin: 'hskinCost' };
 const offOf = (type, id) => Core.LIVE.off[type + ':' + (type === 'skin' ? id.split('.')[1] : id)] || 0;
@@ -1744,13 +1774,11 @@ function cosCard(type, id, name, img, wearing) {
   return `<div class="${wearing ? 'wear' : ''}">${off ? `<i class="sale">-${off}%</i>` : ex ? '<i class="sale exl">Exclusive</i>' : ''}${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost) + (off ? `<s>${fmt(KC[FULL[type]])}</s>` : '')}</button></div>`;
 }
 function shopPane() {
-  if (spinning && !spinDraw) return;
   const s = G.s, sh = G.shopCheck();
   $('shoph').html = `<div class="shoph"><img src="${UI.ce}" alt=""><div><b>${fmt(s.curse)}</b><small>Cursed energy. Earn it from bosses, purple Cursed elites, tower floors, daily goals and medals.</small></div></div>`;
-  $('ssub').html = [['store', 'Events'], ['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}${k === 'store' && sTab !== 'store' && storeReady() ? '<i class="dot">!</i>' : ''}</button>`).join('');
+  $('ssub').html = [['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}</button>`).join('');
   let h = '';
-  if (sTab === 'store') h = storeHtml();
-  else if (sTab === 'deals') {
+  if (sTab === 'deals') {
     h = `<p class="note">Four deals a day, one of each. New stock in ${untilReset()}.</p>` + sh.deals.map((q, i) => {
       const d = Core.DEALS.find(x => x.id === q.id), sub = d.d || (d.gold ? 'A big bag of gold for your stage' : 'Delivered right away');
       const c = Core.dealCost(d), off = Core.LIVE.off['deal:' + d.id];
@@ -1774,11 +1802,6 @@ $('sbody').onclick = e => {
   const d = e.target.closest('[data-deal]'), g = e.target.closest('[data-cg]'), c = e.target.closest('[data-cos]');
   if (d) { const r = G.buyDeal(+d.dataset.deal); if (r) { Snd.coin(); if (r.it) openReveal(r.it); else toast(r.sChests ? `+${r.sChests} skill chests` : r.eggs ? `+${r.eggs} eggs` : r.dust ? `+${r.dust} rune dust` : r.chests ? `+${r.chests} gear chests` : `+${fmt(r.gold)} gold`); } }
   if (g) { const it = G.buyCursed(g.dataset.cg); if (it) { Snd.fanfare(true); flash('#9a5aff', .6); buzz([40, 40, 90]); openReveal(it); } }
-  const sp = e.target.closest('[data-spin]'), by = e.target.closest('[data-buy]'), pc = e.target.closest('[data-pc]');
-  if (sp) { doSpin(+sp.dataset.spin); return; }
-  if (by) { const id = by.dataset.buy; if (G.buyStore(id)) { Snd.fanfare(id !== 'tix10'); buzz([30, 30, 60]); toast(id === 'pass' ? 'Premium pass unlocked' : id === 'supporter' ? 'Thank you! Supporter pack unlocked' : `+${Core.STORE[id].tix} wheel tickets`); } }
-  if (pc) { const o = G.claimPass(pc.dataset.pc, +pc.dataset.lv); if (o) { Snd.coin(); claimToast([o]); } }
-  if (e.target.closest('[data-claimall]')) { const o = G.claimAllPass(); if (o.length) { Snd.fanfare(false); claimToast(o); } }
   if (c) { const type = c.dataset.cos, id = c.dataset.id; if (G.s.cos.own[type + ':' + id] || (type === 'skin' && G.s.cos.own['skin:*.' + id.split('.')[1]])) G.wearCos(type, id); else if (G.buyCos(type, id)) { Snd.ding(); buzz(30); toast('Unlocked and equipped'); } Snd.click(); }
   shopHtml = ''; shopPane(); hud();
 };
@@ -1790,6 +1813,17 @@ function claimToast(list) {
   for (const [type, id] of cos) bits.push(cosName(type, id.split('.').pop()));
   toast('+' + bits.join(', '));
 }
+$('evb').onclick = () => openEvents();
+$('evx').onclick = closeEvents;
+$('evsub').onclick = e => { const b = e.target.closest('[data-et]'); if (!b || spinning) return; evTab = b.dataset.et; Snd.click(); evHtml = ''; evPane(); $('evbody').scrollTop = 0; };
+$('evbody').onclick = e => {
+  const sp = e.target.closest('[data-spin]'), by = e.target.closest('[data-buy]'), pc = e.target.closest('[data-pc]');
+  if (sp) { doSpin(+sp.dataset.spin); return; }
+  if (by) { const id = by.dataset.buy; if (G.buyStore(id)) { Snd.fanfare(id !== 'tix10'); buzz([30, 30, 60]); toast(id === 'pass' ? 'Premium pass unlocked' : id === 'supporter' ? 'Thank you! Supporter pack unlocked' : `+${Core.STORE[id].tix} wheel tickets`); } }
+  if (pc) { const o = G.claimPass(pc.dataset.pc, +pc.dataset.lv); if (o) { Snd.coin(); claimToast([o]); } }
+  if (e.target.closest('[data-claimall]')) { const o = G.claimAllPass(); if (o.length) { Snd.fanfare(false); claimToast(o); } }
+  evHtml = ''; evPane(); hud();
+};
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
 function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
@@ -1895,7 +1929,7 @@ $('upd').onclick = async () => { persist(); try { const r = await navigator.serv
 $('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
 $('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
 $('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes your hero, gear and gold in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => restart(null) }]);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen && !G.s.pending) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (modalOpen && !G.s.pending) closeModal(); else if (!$('evs').hidden) closeEvents(); });
 const liveOn = x => { const n = Date.now(), a = Date.parse(x.from || '') || 0, b = x.to ? Date.parse(x.to) : Infinity; return n >= a && n < (isNaN(b) ? Infinity : b); };
 let LIVEJ = {}, liveEv = [], liveSales = [], liveSig = '';
 const BOOSTN = { gold: 'gold', xp: 'XP', curse: 'Cursed energy', luck: 'chest luck' };

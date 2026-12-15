@@ -20,7 +20,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - The Lantern Tower, 60 floors with auto-climb
 - Daily goals, medals, a monster codex and a lifetime stats page
 - Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits, pet skins and full hero skins that work on any class
-- An Events tab in the shop with a two-week event wheel (odds shown, a guaranteed grand prize within 60 spins), a four-week season pass with free and premium tracks, a supporter pack and ticket packs. Grand prizes are an exclusive hero skin and pet that never appear in eggs or the Looks shop
+- An Events button on the battle screen that opens a full-screen view with a two-week event wheel (odds shown, a guaranteed grand prize within 60 spins), a four-week season pass with free and premium tracks, a supporter pack and ticket packs. Grand prizes are an exclusive hero skin and pet that never appear in eggs or the Looks shop
 - Up to 12 hours of offline rewards (24 with the supporter pack)
 
 ## Files
@@ -46,7 +46,7 @@ node tools/zones.js      # tour every zone's bosses in the browser
 node tools/balance.js    # compare every build path at stages 50, 100 and 150
 node tools/keywords.js   # keyword, combo and save migration checks
 node tools/store-logic.js # wheel, pity, season pass and store checks
-node tools/store.js      # Events tab in the browser
+node tools/store.js      # Events screen in the browser
 CLS=mage ADV=pyromancer node tools/fxpreview.js  # capture skill effect frames
 node tools/icons.js      # re-render the app icons
 ```
@@ -79,7 +79,7 @@ Pushing to `main` runs the Pages workflow. It copies the game into `_site`, writ
 
 ## Store and purchases
 
-Everything in the Events tab is earnable right now. Tickets drop from chapter bosses, stage bosses, tower floors and the daily bonus, pass points come from almost everything, and the premium pass, supporter pack and ticket packs cost Cursed energy. Each store item in `STORE` (game.js) has both a `ce` price and a `usd` price.
+Everything in the Events screen is earnable right now. Tickets drop from chapter bosses, stage bosses, tower floors and the daily bonus, pass points come from almost everything, and the premium pass, supporter pack and ticket packs cost Cursed energy. Each store item in `STORE` (game.js) has both a `ce` price and a `usd` price.
 
 Setting `K.paid` to 1 (admin page under Store and events, or `"tune": { "K.paid": 1 }` in live.json) switches the store to real prices: buttons show the `usd` price, tickets stop dropping in play, and a purchase emits a `pay` event instead of spending energy. The page currently answers `pay` with a "coming soon" toast. That is where a checkout (Stripe on the web, RevenueCat in app stores) plugs in, with the server granting the item through `buyStore` once payment is confirmed.
 
