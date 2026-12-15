@@ -16,7 +16,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
-- Eight pets that level up from duplicates and evolve at max level
+- Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus
 - The Lantern Tower, 60 floors with auto-climb
 - Daily goals, medals, a monster codex and a lifetime stats page
 - Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits, pet skins and full hero skins that work on any class
@@ -27,7 +27,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
 - `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `pets.js` and `ui.js` draw everything as SVG.
-- `skillfx.js` is the skill effects registry and `fx_*.js` fill it with each class's skill visuals and icons.
+- `skillfx.js` is the effects registry. `fx_*.js` fill it with each class's skill visuals and icons, and `fx_pets.js` with every pet's attack.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
 - `sw.js` and `manifest.webmanifest` make it installable.
