@@ -245,4 +245,43 @@ Base trees now fork by path at tiers 1 and 2: the left talent feeds one path, th
 
 ## Results
 
-Filled in at the end.
+### Build balance
+
+`tools/balance.js` runs every build on the same two accounts (sim snapshots of an archer and a warrior save at stages 50 to 120), three seeds each, with runes picked greedily per build. `rel` is clear speed against the average of all nine builds. The target was no build more than 25% ahead of another.
+
+| Build | Stage 50 | Stage 100 | Stage 150 |
+|---|---|---|---|
+| Paladin Radiant | 0.99 | 0.99 | 0.95 |
+| Berserker Bleed | 0.98 | 1.04 | 1.01 |
+| Sharpshooter Mark | 1.09 | 0.95 | 1.01 |
+| Warden Venom | 1.04 | 0.97 | 0.95 |
+| Pyromancer Burn | 0.91 | 1.04 | 1.04 |
+| Pyromancer Frost | 0.89 | 1.06 | 1.14 |
+| Stormcaller Shock | 1.10 | 0.97 | 0.98 |
+| Moonfang Feral | 1.05 | 1.02 | 1.01 |
+| Grovecaller Sap | 0.95 | 0.96 | 0.93 |
+| Best over worst | 1.23 | 1.12 | 1.23 |
+
+Before tuning, Mark crit builds were about 3x everyone else, and fire and druid summons were well behind. The big changes: Hunter's Mark, Snipe and Volley damage down 55%, the Skyhunter line down 62%, fire skills up 35 to 55%, Seedburst and Overgrowth nearly doubled, and the Sharpshooter crit bonuses cut.
+
+### Pacing
+
+Keywords added a lot of damage, so monsters get extra HP through `K.kwHp` (1.45). It ramps in from stage 10 to 30 so the first zones play exactly as before. `tools/sim.js`, all four classes on both advanced paths, median of the eight runs:
+
+| | Stage 50 | Stage 100 |
+|---|---|---|
+| main before this update | about 18h | about 39h |
+| this branch, no HP change | about 8h | about 18h |
+| this branch, kwHp 1.45 | about 16h | about 29h |
+| this branch, kwHp 1.65 | about 31h | about 100h |
+
+1.45 is a little quicker than before, and 1.65 jumps straight into a wall, so I kept 1.45. Single-seed sims vary a lot (one mage run took 42h to reach stage 50). Sims on both main and this branch stall at around stage 95 to 115 within 400 hours, so stage 150 is checked with the fixed-account bench above, not with the pacing sim.
+
+### Known issues
+
+- Starfall meteors still use the old meteor art.
+- Moonlit Moths and Bramble Ward only fire at low HP, so they are missing from the preview sheets.
+- Some existing base icons win over the new SkillFx icons, because skills.js checks the base icon first.
+- Arrow Rain and Needlestorm arrows land on random enemies, so the arrow you see can hit a different enemy than the one that took the damage.
+- The pacing sim cannot reach stage 150 on either branch.
+
