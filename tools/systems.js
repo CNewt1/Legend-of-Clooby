@@ -9,7 +9,7 @@ const SD = Core.SD;
   const b = await chromium.launch();
   const cls = process.env.CLS || 'mage', a = process.env.ADV || 'stormcaller';
   const s = Core.fresh(); s.lvl = 100; s.cls = cls; s.stage = 33; s.best = 40; s.farm = true; s.classAsk = true; s.adv = a; s.advAsk = true;
-  const C = Core.CLASS[cls], FL = { warrior: ['hound', 'roar'], archer: ['fox', 'hawk'], mage: ['golem', 'moon'] }[cls];
+  const C = Core.CLASS[cls], FL = { warrior: ['squire', 'roar'], archer: ['fox', 'hawk'], mage: ['golem', 'moon'] }[cls];
   for (const id of [C.basic, C.core, ...FL]) s.sk[id] = { lv: 6, c: 0 };
   s.load = { basic: C.basic, core: C.core, flex: [null, ...FL] };
   const g = Core.create(s); g.s.chests = 300; g.s.chestLv = 15; for (let i = 0; i < 300; i++) { const it = g.openChest(); if (g.isUp(it)) g.equip(); else g.sell(); } g.s.chests = 0;

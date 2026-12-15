@@ -4,7 +4,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const { chromium } = require('playwright');
 const Core = require(ROOT + '/game.js');
 const runs = (process.env.RUNS || '25w,30b,35w,40b,45w,50b').split(',');
-const CL = { warrior: ['rend', 'bash', ['quake', 'hound', 'squire'], 'paladin'], archer: ['nock', 'split', ['pierce', 'fox', 'hawk'], 'warden'], mage: ['wisp', 'cinder', ['meteor', 'golem', 'moon'], 'pyromancer'] };
+const CL = { warrior: ['rend', 'bash', ['quake', 'squire', 'roar'], 'paladin'], archer: ['nock', 'split', ['pierce', 'fox', 'hawk'], 'warden'], mage: ['wisp', 'cinder', ['meteor', 'golem', 'moon'], 'pyromancer'] };
 const clsOrder = ['warrior', 'archer', 'mage'];
 (async () => {
   const b = await chromium.launch();

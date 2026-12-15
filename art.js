@@ -199,6 +199,7 @@ const OUTFIT = {
   ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' }
 };
 function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
+  if (!HC[cls]) cls = 'archer';
   const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(OUTFIT[outfit] || {}) };
   const gt = k => Math.max(0, Math.min(5, (gear && gear[k]) | 0)), bt = gt('boots');
   let back = '', torso, hair = '', hat = '', flop = null, armFs, armBs, extraHead = '';
@@ -463,6 +464,7 @@ function motif(z) {
   return G('translate(11.5 11.5) scale(1.3)', F(E(0, 0, 9.5), O, .4) + d);
 }
 function iconInner(slot, t, cls = 'warrior', z = 0) {
+  if (!weaponArt[cls]) cls = 'mage';
   return zoneInner(slot, t, cls, z) + (ZONE[z] ? motif(z) : '');
 }
 function zoneInner(slot, t, cls, z) {

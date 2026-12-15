@@ -568,7 +568,7 @@ async function loadAssets() {
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
-  for (const c of ['novice', 'warrior', 'archer', 'mage']) {
+  for (const c of Object.keys(Core.CLASS)) {
     const rig = await Rig.load(Art.hero(c, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
     const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
     portraits[c] = cc.toDataURL();

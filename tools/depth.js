@@ -8,8 +8,8 @@ const Core = require(ROOT + '/game.js');
   const b = await chromium.launch();
   const s = Core.fresh(); s.lvl = 90; s.cls = 'warrior'; s.stage = 45; s.best = 46; s.farm = true; s.classAsk = true; s.adv = 'paladin'; s.advAsk = true;
   const C = Core.CLASS.warrior;
-  for (const id of [C.basic, C.core, 'hound', 'roar']) s.sk[id] = { lv: 6, c: 0 };
-  s.load = { basic: C.basic, core: C.core, flex: [null, 'hound', 'roar'] };
+  for (const id of [C.basic, C.core, 'star', 'roar']) s.sk[id] = { lv: 6, c: 0 };
+  s.load = { basic: C.basic, core: C.core, flex: [null, 'star', 'roar'] };
   const g = Core.create(s); g.s.chests = 400; g.s.chestLv = 15;
   for (let i = 0; i < 400; i++) { g.s.stage = 20 + i % 26; const it = g.openChest(); if (g.isUp(it)) g.equip(); else g.sell(); }
   g.s.stage = 45; g.s.chests = 12;

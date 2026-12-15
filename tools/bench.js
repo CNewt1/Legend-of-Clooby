@@ -3,7 +3,7 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const Core = require(ROOT + '/game.js');
 if (process.env.TUNE) Core.tune(JSON.parse(process.env.TUNE));
-const FL = { warrior: ['quake', 'hound', 'roar'], archer: ['pierce', 'fox', 'hawk'], mage: ['meteor', 'golem', 'moon'] };
+const FL = { warrior: ['quake', 'squire', 'roar'], archer: ['pierce', 'fox', 'hawk'], mage: ['meteor', 'golem', 'moon'] };
 const BK = { warrior: ['rend', 'bash'], archer: ['thorn', 'split'], mage: ['wisp', 'cinder'] };
 let seed = 1; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function gear(cls) { seed = 7; const s = Core.fresh(); s.lvl = 110; s.cls = cls; s.stage = 45; s.best = 44; s.farm = true; const g = Core.create(s); g.s.chests = 400; g.s.chestLv = 15; for (let i = 0; i < 400; i++) { const it = g.openChest(); if (g.isUp(it)) g.equip(); else g.sell(); } return JSON.parse(JSON.stringify(g.s)); }

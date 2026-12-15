@@ -135,6 +135,15 @@ const KF = [
     ['sChestUp', 'Skill chest upgrade cost at level 1'], ['sChestUpGrow', 'Skill chest upgrade growth'], ['sChestMax', 'Skill chest max level'],
     ['sumEvery', 'Summon attack interval', 'Seconds'], ['golemEvery', 'Golem attack interval'], ['golemBlock', 'Golem block chance', '%'],
     ['wardTime', 'Ward duration'], ['roarTime', 'War Roar duration'], ['hawkTime', 'Hawk Eye duration'], ['mothsTime', 'Moth heal duration'], ['moonTime', 'Moonwell heal duration'], ['runeDrop', 'Rune drop chance', '% per skill chest opened'], ['dustDupe', 'Rune dust per duplicate'], ['dustMax', 'Rune dust per max-level duplicate'], ['forgeCost', 'Rune forge cost', 'Dust']]],
+  ['kw', 'Keywords and combos', 'Status effects that skills apply, consume and amplify. DoT damage per stack is set on each skill.', [
+    ['burnT', 'Burn length', 'Seconds per stack'], ['bleedT', 'Bleed length', 'Seconds per stack'], ['poisonT', 'Poison length', 'Seconds per stack'],
+    ['burnCap', 'Burn stack cap'], ['bleedCap', 'Bleed stack cap'], ['poisonCap', 'Poison stack cap'], ['bleedAmp', 'Bleed: hit bonus per stack', '%'], ['poisonRamp', 'Poison: tick bonus per stack', '%'],
+    ['shockCap', 'Shock stack cap'], ['shockT', 'Shock fades after', 'Seconds since the last stack'], ['shockArc', 'Shock arc chance per stack', '%'], ['shockArcDmg', 'Shock arc damage', '% ATK'], ['overload', 'Overload damage to every enemy', '% ATK'],
+    ['chillCap', 'Chill stacks to Freeze'], ['chillSlow', 'Slow per Chill stack', '%'], ['chillT', 'Chill fades after', 'Seconds'], ['freezeT', 'Freeze length', 'Seconds, halved on chapter bosses'], ['freezeImm', 'Chill immunity after a Freeze', 'Seconds'],
+    ['markAmp', 'Mark: extra damage taken', '%'], ['markMana', 'Mana per crit on a Marked enemy'], ['markT', 'Mark length', 'Seconds'],
+    ['rootDot', 'Rooted: extra DoT damage taken', '%'], ['rootImm', 'Boss Root immunity after a Root', 'Seconds'],
+    ['shatter', 'Shatter bonus', '% more on a crit against Frozen'], ['thaw', 'Thaw Blast damage per Chill', '% ATK'], ['wildfire', 'Wildfire: Burn stacks that jump on death'], ['plague', 'Plague: share of Poison that spreads', '%'],
+    ['sapMax', 'Sap cap', '% of max HP'], ['sapRate', 'Sap gained per overheal', '%'], ['bearDr', 'Bear form: less damage taken', '%'], ['bearDmg', 'Bear form: more damage', '%'], ['bloomHeal', 'Bloom form: heal per Basic', '% of max HP'], ['primal', 'Primal Strike bonus', '% more on the first Basic after a shift']]],
   ['pets', 'Pets', 'Eggs, hatching and pet attacks. Per-pet numbers are in the Pet table.', [
     ['petStage', 'Pets open after beating stage'], ['pet2Stage', 'Second pet slot opens after stage'], ['petMaxLv', 'Pet max level'], ['eggCost', 'Egg price', 'Times stage gold'], ['eggGrow', 'Egg price growth per purchase'],
     ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'],
@@ -154,7 +163,7 @@ const KF = [
     ['offHours', 'Offline cap', 'Hours'], ['offRate', 'Offline efficiency', '% of online kill rate'], ['offChestRate', 'Offline chest rate', '% of online drop rate'], ['offChestCap', 'Offline chest cap'], ['offSChestEvery', 'Offline skill chest every', 'Seconds'], ['offSChestCap', 'Offline skill chest cap'], ['offEggEvery', 'Offline egg every', 'Seconds, once pets are open'], ['offEggCap', 'Offline egg cap'], ['offMin', 'Minimum time away', 'Seconds']]]
 ];
 
-const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];
+const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['sets', 'Gear sets and runes'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];
 
 function field(p, label, help) {
   const v = get(p), ch = p in over;
@@ -182,6 +191,9 @@ function build() {
     <h3>Gear chest rarity odds (weights)</h3>${table([{ n: 'Chest level 1', p: 'ODDS.start' }, { n: 'Chest max level', p: 'ODDS.end' }], rcols)}
     <h3>Skill chest rarity odds (weights)</h3><p class="note">If the skill chest max level is above ${T.SCHEST.length}, each extra level keeps the step between the last two rows going.</p>${table(T.SCHEST.map((_, i) => ({ n: 'Skill chest level ' + (i + 1), p: 'SCHEST.' + i })), rcols)}
     <h3>Skill copies to level up</h3>${table([{ n: 'Copies', p: 'COPIES' }], T.COPIES.map((_, i) => [i, `Lv ${i + 1}→${i + 2}`]))}`);
+  h += sec('sets', 'Gear sets and runes', 'Set bonuses at 2, 4 and 6 pieces. Some sets add a second, keyword stat. Rune value is the level 1 number in each rune\'s text; it grows 25% per rune level.',
+    `<h3>Gear sets</h3>${table(T.ZSET.map((z, i) => ({ n: `${esc(z.n)}<small>${z.k}${z.k2 ? ' + ' + z.k2 : ''}</small>`, s: z.n + ' ' + z.k + ' ' + (z.k2 || ''), p: 'ZSET.' + i })), [['v.0', '2 pieces'], ['v.1', '4 pieces'], ['v.2', '6 pieces'], ['v2.0', 'Keyword 2'], ['v2.1', 'Keyword 4'], ['v2.2', 'Keyword 6']])}
+    <h3>Rune effects</h3>${table(Object.keys(T.RUNEFX).map(k => ({ n: `${esc(T.RUNEFX[k].n)}<small>${k}</small>`, s: T.RUNEFX[k].n + ' ' + k, p: 'RUNEFX.' + k })), [['v', 'Value']])}`);
   h += sec('mtab', 'Monster table', 'Multipliers on the stage curve. Hit is the wind-up before the blow lands, in seconds.',
     table(Object.keys(T.MON).map(k => ({ n: T.MON[k].n + (T.MON[k].b ? `<small>${T.MON[k].b}</small>` : ''), s: k + ' ' + (T.MON[k].b || ''), p: 'MON.' + k })), [['hp', 'HP ×'], ['atk', 'ATK ×'], ['spd', 'Speed ×'], ['hit', 'Wind-up (s)']]));
   const bf = [['hpM', 'HP × stage monster'], ['enter', 'Entrance (s)'], ['basic.1', 'Basic: wind-up (s)'], ['basic.2', 'Basic: every (s)'], ['basic.3', 'Basic: damage ×'], ['big.1', 'Big: wind-up (s)'], ['big.2', 'Big: every (s)'], ['big.3', 'Big: damage ×'], ['big.4', 'Big: warning (s)'], ['shieldAt', 'Shield at HP fraction'], ['shieldPct', 'Shield size (fraction of HP)'], ['shell.0', 'Shell: every (s)'], ['shell.1', 'Shell: lasts (s)'], ['shell.2', 'Shell: damage blocked (fraction)'], ['dot.0', 'Spores: every (s)'], ['dot.2', 'Spores: wind-up (s)'], ['dot.3', 'Spores: last (s)'], ['dot.4', 'Spores: total damage ×'], ['rain.0', 'Fire rain: every (s)'], ['rain.2', 'Fire rain: wind-up (s)'], ['rain.3', 'Fire rain: rocks'], ['rain.4', 'Fire rain: damage × per rock'], ['freeze', 'Big hit freezes hero (s)'], ['addsAt', 'Adds at HP fraction'], ['enrageAt', 'Enrage at HP fraction']];
@@ -205,7 +217,7 @@ function build() {
   h += sec('tal', 'Talents', 'Bonus per rank for each node. Tier is 0 to 3, where 3 is the capstone.', tb);
   const sk = SD.LIST.map(x => ({ n: `<span class="r${x.r}">${esc(x.n)}</span><small>${x.cls === 'any' ? 'Shared' : x.asc ? T.ASC[x.asc].n : x.adv ? T.ADV[x.adv].n : x.cls[0].toUpperCase() + x.cls.slice(1)} ${x.cat}</small>`, s: `${x.n} ${x.cls} ${x.adv || ''} ${x.cat} ${x.id}`, p: 'SKILLS.' + x.id, x: 'sk:' + x.id }));
   h += sec('skills', 'Skills', 'Rarity is 0 (common) to 5 (mythic). Mana: gained per hit for Basics, cost for Cores. Value 1 and 2 are the numbers in the description, and Growth is what each skill level adds. Utility, Summon and Ultimate skills use the cooldown. Summon lifetimes are under Skill system.',
-    table(sk, [['r', 'Rarity'], ['m', 'Mana'], ['cd', 'Cooldown'], ['v.0', 'Value 1'], ['g.0', 'Growth 1'], ['v.1', 'Value 2'], ['g.1', 'Growth 2']], { extra: 'Level 1 text' }) +
+    table(sk, [['r', 'Rarity'], ['m', 'Mana'], ['cd', 'Cooldown'], ['v.0', 'Value 1'], ['g.0', 'Growth 1'], ['v.1', 'Value 2'], ['g.1', 'Growth 2'], ['v.2', 'Value 3'], ['g.2', 'Growth 3'], ['v.3', 'Value 4'], ['g.3', 'Growth 4']], { extra: 'Level 1 text' }) +
     `<h3>Summon lifetimes</h3>${table([{ n: 'Seconds', p: 'SUMT' }], Object.keys(T.SUMT).map(k => [k, SD.byId[k].n]))}`);
   h += `<section id="s-save"></section>`;
   h += sec('io', 'Import and export', 'Settings are saved in this browser as you type and apply to the game the next time it loads (or right away if it is open in another tab). Copy the code to send the settings to someone, or to keep a preset.',
