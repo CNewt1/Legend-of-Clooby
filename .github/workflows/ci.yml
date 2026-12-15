@@ -14,6 +14,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --check game.js && for f in *.js; do node --check "$f"; done
       - run: node tools/smoke.js
+      - run: node tools/keywords.js
       - run: node tools/browser-smoke.js
       - run: node tools/taps.js
       - run: node tools/cursekeep.js

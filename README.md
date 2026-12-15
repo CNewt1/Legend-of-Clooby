@@ -11,7 +11,8 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 ## What's in it
 
 - 150 stages across fifteen zones, each with its own monsters, chapter boss, painted background and music
-- Warrior, Archer and Mage, each with two advanced classes, their own skills and a talent tree
+- Warrior, Archer, Mage and Druid (Protector of the Forests, who shifts between Bear and Bloom forms), each with two advanced classes, their own skills and a talent tree with two build paths
+- Shared keywords (Burn, Bleed, Poison, Shock, Chill and Freeze, Mark, Root, Shield) that skills apply, consume and combine into combos
 - An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
@@ -25,7 +26,8 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
-- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `skillfx.js` is the skill effects registry and `fx_*.js` fill it with each class's skill visuals and icons.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
 - `sw.js` and `manifest.webmanifest` make it installable.
@@ -40,6 +42,9 @@ You need Node 18 or newer. `npm install` pulls in Playwright for the browser tes
 npm test                 # node smoke test and a headless browser pass
 node tools/sim.js 1440 3 # simulate 3 heroes for 24 hours of play
 node tools/zones.js      # tour every zone's bosses in the browser
+node tools/balance.js    # compare every build path at stages 50, 100 and 150
+node tools/keywords.js   # keyword, combo and save migration checks
+CLS=mage ADV=pyromancer node tools/fxpreview.js  # capture skill effect frames
 node tools/icons.js      # re-render the app icons
 ```
 
