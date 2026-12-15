@@ -661,7 +661,7 @@ const fxCap = () => P.reduce ? 70 : 140;
 const addFx = (d, draw, delay = 0, cos) => { if (R.fx.length > fxCap() * (cos ? 1 : 1.6)) return; R.fx.push({ t: -delay, d, draw, tint: curTint }); };
 const hitStop = t => { if (!P.reduce) R.stop = Math.max(R.stop, Math.min(.18, t)); };
 const shake = v => { R.shake = Math.max(R.shake, v); };
-const punch = (v, x = 200) => { if (!P.reduce) { R.punch = Math.max(R.punch, v); R.punchX = x; } };
+const punch = (v, x = 200) => { if (!P.reduce && P.shake) { R.punch = Math.max(R.punch, v); R.punchX = x; } };
 function cinematic(name, col = '#ffe27a', d = 1.1) { R.dim = { t: 0, d: P.reduce ? .6 : d, name, col }; punch(.08, Core.HX + 120); }
 function burst(x, y, col, n = 8, sp = 140, sz = 4, d = .5) {
   if (R.parts.length > fxCap() * 2) return;
