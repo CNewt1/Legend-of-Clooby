@@ -19,6 +19,7 @@ function run(mins, cls) {
   G.on((t, d) => { if (t === 'towerWin') towT = 0; if (t === 'towerFail') towT = 300;
     if (t === 'bossFail') fails[d.stage] = (fails[d.stage]||0)+1; if (t==='timeout') fails['to'+G.s.stage]=(fails['to'+G.s.stage]||0)+1; if (t==='heroDie' && !G.B.boss) fails['wd'+G.s.stage]=(fails['wd'+G.s.stage]||0)+1;
     if (t === 'bossWin') bt.push(d.stage+':'+Math.round((d.chapter?60:30)-G.B.timer)+'s');
+    if (t === 'ascReady') G.pickAsc(Core.ascOf(G.s.adv));
     if (t === 'advReady') G.pickAdv(Core.advOf(G.s.cls)[+(process.env.ADV||0)]); if (t === 'stage' && d.stage > lastStage) { lastStage = d.stage; log.push([Math.round(G.s.tot.play), d.stage]); }
   });
   const dt = +process.env.DT || 0.1; let shopT = 0;

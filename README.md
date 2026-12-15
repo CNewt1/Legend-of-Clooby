@@ -10,8 +10,9 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 ## What's in it
 
-- 100 stages across ten zones, each with its own monsters, chapter boss, painted background and music
+- 150 stages across fifteen zones, each with its own monsters, chapter boss, painted background and music
 - Warrior, Archer and Mage, each with two advanced classes, their own skills and a talent tree
+- An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Eight pets that level up from duplicates and evolve at max level
@@ -24,7 +25,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
-- `art.js`, `v1art.js`, `zone2.js` to `zone10.js`, `skills.js`, `advskills.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `pets.js` and `ui.js` draw everything as SVG.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
 - `sw.js` and `manifest.webmanifest` make it installable.

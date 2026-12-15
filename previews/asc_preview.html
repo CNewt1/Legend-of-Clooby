@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Ascension art</title>
+<style>body{margin:0;background:#2a2140;color:#fff;font:12px sans-serif;width:1240px}#ic{display:grid;grid-template-columns:repeat(9,120px);gap:8px;padding:14px}#ic div{text-align:center}#ic img{width:80px;height:80px}#ic img.s{width:40px;height:40px}canvas{display:block}</style>
+</head><body><canvas id="cv" width="1240" height="840"></canvas><div id="ic"></div>
+<script src="../art.js"></script><script src="../rig.js"></script><script src="../skilldata.js"></script><script src="../skills.js"></script><script src="../advskills.js"></script><script src="../ascskills.js"></script>
+<script>
+const { O, TIER, dk, lt } = Art, { G, sparkle } = Art.h;
+function badge(r, inner) {
+  const T = TIER[r], id = 'b' + Math.random().toString(36).slice(2, 8);
+  return `<defs><radialGradient id="${id}" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="${lt(T.c, .45)}"/><stop offset=".6" stop-color="${T.c}"/><stop offset="1" stop-color="${dk(T.c, .5)}"/></radialGradient></defs><path d="M32 2L58 16L58 48L32 62L6 48L6 16Z" fill="url(#${id})" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>` + G('translate(32 33) scale(.78) translate(-32 -32)', inner) + (r >= 4 ? sparkle(52, 12, 4) + sparkle(10, 50, 3) : '');
+}
+const url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+for (const x of SkillData.LIST.filter(x => x.asc)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${badge(x.r, AscArt.ICON[x.id]())}</svg>`;
+  document.getElementById('ic').insertAdjacentHTML('beforeend', `<div><img src="${url(svg)}"><img class="s" src="${url(svg)}"><br>${x.id}</div>`);
+}
+const ROWS = [['warrior', 'paladin', 'dawnguard'], ['warrior', 'berserker', 'ravager'], ['archer', 'sharpshooter', 'skyhunter'], ['archer', 'warden', 'wildheart'], ['mage', 'pyromancer', 'emberlord'], ['mage', 'stormcaller', 'skybreaker']];
+(async () => {
+  const c = document.getElementById('cv').getContext('2d');
+  c.fillStyle = '#6a7a9a'; c.fillRect(0, 0, 1240, 840);
+  for (let i = 0; i < ROWS.length; i++) {
+    const [cls, adv, asc] = ROWS[i], col = i % 3, row = Math.floor(i / 3);
+    const ox = col * 410, oy = row * 420;
+    let k = 0;
+    for (const t of [2, 5]) for (const a of [null, asc]) {
+      const rig = Art.hero(cls, t, adv, null, null, a); await Rig.load(rig, 1.5);
+      const x = ox + 55 + k * 100, y = oy + 210 + (k > 1 ? 180 : 0) - (k > 1 ? 0 : 0);
+      const px = ox + 60 + (k % 2) * 180, py = oy + 190 + Math.floor(k / 2) * 200;
+      Rig.shadow(c, px + 40, py, 40); Rig.draw(c, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), px + 40, py, .9);
+      c.fillStyle = '#fff'; c.font = '12px sans-serif'; c.fillText((a || adv) + ' t' + t, px, py + 16);
+      k++;
+    }
+  }
+  const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;padding:10px'; document.body.append(wrap);
+  const bottom = ['pillar', 'scorch', 'crater', 'rampAura', 'sunBeam'];
+  for (const k of Object.keys(AscArt.FX)) {
+    const f = await Rig.bake(AscArt.FX[k], 1.5), sc = .6, bt = bottom.includes(k);
+    const w = Math.ceil(Math.max(110, f.b[2] * sc + 20)), h = Math.ceil(Math.max(110, f.b[3] * sc + 34));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
+    x.fillStyle = '#6a7a9a'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a3048'; x.fillRect(0, h - 20, w, 20);
+    x.save(); x.translate(w / 2, bt ? h - 20 : (h - 20) / 2); x.scale(sc, sc); x.drawImage(f.cv, f.b[0], f.b[1], f.b[2], f.b[3]); x.restore();
+    x.fillStyle = '#fff'; x.fillText(k, 4, h - 6); wrap.append(cv);
+  }
+  document.title = 'done';
+})().catch(e => { document.title = 'err ' + e.message; console.error(e); });
+</script></body></html>

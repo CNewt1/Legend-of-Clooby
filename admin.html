@@ -106,7 +106,7 @@ const KF = [
     ['startChests', 'Gear chests for a new hero'], ['sellGold', 'Sell value: gold', 'Times stage gold'], ['sellGoldRarity', 'Sell gold bonus per rarity step'],
     ['sellXp', 'Sell value: XP', 'Times stage XP'], ['sellXpRarity', 'Sell XP bonus per rarity step'], ['dupeGold', 'Max-level skill copy gold', 'Times stage gold, scaled by rarity']]],
   ['mons', 'Monsters and difficulty', 'Monster strength by stage and the wall. Per-monster multipliers are in the table below.', [
-    ['monHp', 'Monster HP at stage 1'], ['monHpGrow', 'Monster HP growth per stage'], ['monAtk', 'Monster ATK at stage 1'], ['monAtkGrow', 'Monster ATK growth per stage'], ['lateStage', 'Late game starts after stage', 'Growth below replaces the two above from here'], ['lateHpGrow', 'Late monster HP growth per stage'], ['lateAtkGrow', 'Late monster ATK growth per stage'], ['lateWallKeep', 'Late zones: wall kept from the last zone', 'Lower lets each late zone start easier'],
+    ['monHp', 'Monster HP at stage 1'], ['monHpGrow', 'Monster HP growth per stage'], ['monAtk', 'Monster ATK at stage 1'], ['monAtkGrow', 'Monster ATK growth per stage'], ['lateStage', 'Late game starts after stage', 'Growth below replaces the two above from here'], ['lateHpGrow', 'Late monster HP growth per stage'], ['lateAtkGrow', 'Late monster ATK growth per stage'], ['endStage', 'End game starts after stage'], ['endHpGrow', 'End game monster HP growth'], ['endAtkGrow', 'End game monster ATK growth'], ['lateWallKeep', 'Late zones: wall kept from the last zone', 'Lower lets each late zone start easier'],
     ['earlyHp', 'Extra HP multiplier', 'Eases in over the stages below'], ['earlyAtk', 'Extra ATK multiplier'], ['earlyStages', 'Stages to ease the extra in'],
     ['wallStage', 'Wall starts after stage', 'Zones 1 and 2'], ['wallGrow', 'Wall growth per stage', 'Stacks on top of normal growth'], ['wallFrom', 'Zone 3+: wall starts after stage in zone', 'Counted from the zone\'s first stage'], ['wallKeep', 'Zone 3+: wall carried over', 'Fraction of the previous chapter\'s wall each new zone starts with'], ['wallAtkExp', 'Wall effect on ATK', '0 none, 0.5 half, 1 full'],
     ['monAtkEvery', 'Seconds between monster attacks', 'Divided by each monster\'s speed'], ['waves', 'Waves before the boss'], ['waveHeal', 'Hero heal after a wave', '% of max HP'],
@@ -115,7 +115,7 @@ const KF = [
   ['hero', 'Hero and levels', 'Base stats, levelling and unlocks.', [
     ['heroAtk', 'Base ATK at level 1'], ['heroHp', 'Base HP at level 1'], ['heroGrow', 'Stat growth per level'], ['heroCrit', 'Base crit chance', '%'], ['heroCritDmg', 'Base crit damage', '%'],
     ['heroReach', 'Attack reach', 'Pixels in front of the hero'], ['xpNeedBase', 'XP to reach level 2'], ['xpNeedGrow', 'XP needed growth per level'],
-    ['classLv', 'Class pick level'], ['advStage', 'Advanced class after beating stage'], ['talPerLv', 'Talent points per level'], ['flex1Lv', 'Flex slot 1 opens at level'], ['flex3Stage', 'Flex slot 3 opens after stage'],
+    ['classLv', 'Class pick level'], ['advStage', 'Advanced class after beating stage'], ['ascStage', 'Ascension after beating stage'], ['talPerLv', 'Talent points per level'], ['flex1Lv', 'Flex slot 1 opens at level'], ['flex3Stage', 'Flex slot 3 opens after stage'],
     ['cpOff', 'Combat power: offense weight'], ['cpDef', 'Combat power: defense weight']]],
   ['gear', 'Gear and chests', 'Item power, the gear chest and its rarity odds.', [
     ['itemAtk', 'ATK items at item level 1', 'Weapon, gloves, ring, amulet before slot multiplier'], ['itemHp', 'HP items at item level 1'], ['itemGrow', 'Item power growth per level'],
@@ -195,14 +195,15 @@ function build() {
     table(Object.keys(T.TRAIN).map(k => ({ n: T.TRAIN[k].n, s: k, p: 'TRAIN.' + k, x: 'tr:' + k })), [['v', 'Bonus per level'], ['base', 'Base cost'], ['gr', 'Cost growth'], ['max', 'Max level']], { extra: 'Shows as' }));
   h += sec('cls', 'Classes', 'Stat multipliers each class applies. Attack speed is a flat % bonus.',
     table(Object.keys(T.CLASS).map(k => ({ n: T.CLASS[k].n, s: k, p: 'CLASS.' + k, x: 'cl:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %']], { extra: 'Shows as' }) +
-    `<h3>Advanced classes</h3><p class="note">Picked after beating the stage set under Hero and levels. Multipliers stack on the base class. Bonuses are flat % added to the matching stat.</p>${table(Object.keys(T.ADV).map(k => ({ n: `${T.ADV[k].n}<small>from ${T.CLASS[T.ADV[k].of].n}</small>`, s: k + ' ' + T.ADV[k].of, p: 'ADV.' + k, x: 'ad:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %'], ...[...new Set(Object.values(T.ADV).flatMap(a => Object.keys(a.k)))].map(k => ['k.' + k, k])], { extra: 'Shows as' })}`);
+    `<h3>Advanced classes</h3><p class="note">Picked after beating the stage set under Hero and levels. Multipliers stack on the base class. Bonuses are flat % added to the matching stat.</p>${table(Object.keys(T.ADV).map(k => ({ n: `${T.ADV[k].n}<small>from ${T.CLASS[T.ADV[k].of].n}</small>`, s: k + ' ' + T.ADV[k].of, p: 'ADV.' + k, x: 'ad:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %'], ...[...new Set(Object.values(T.ADV).flatMap(a => Object.keys(a.k)))].map(k => ['k.' + k, k])], { extra: 'Shows as' })}` +
+    `<h3>Ascensions</h3><p class="note">Picked after beating the ascension stage set under Hero and levels. Multipliers stack on the class and advanced class.</p>${table(Object.keys(T.ASC).map(k => ({ n: `${T.ASC[k].n}<small>from ${T.ADV[T.ASC[k].of].n}</small>`, s: k + ' ' + T.ASC[k].of, p: 'ASC.' + k, x: 'as:' + k })), [['atk', 'ATK ×'], ['hp', 'HP ×'], ['aspd', 'Attack speed %'], ...[...new Set(Object.values(T.ASC).flatMap(a => Object.keys(a.k)))].map(k => ['k.' + k, k])], { extra: 'Shows as' })}`);
   let tb = `<h3>Points spent to open each tier</h3>${table([{ n: 'Points', p: 'TIERNEED' }], Core.TIERNEED.map((_, i) => [i, i === 3 ? 'Capstone' : 'Tier ' + (i + 1)]))}`;
   for (const c of Object.keys(T.TAL)) {
     const ks = [...new Set(T.TAL[c].flatMap(t => Object.keys(t.k)))];
-    tb += `<h3>${(T.CLASS[c] || T.ADV[c]).n}${T.ADV[c] ? ' branch' : ''}</h3>${table(T.TAL[c].map((t, i) => ({ n: t.n, s: t.n + ' ' + c, p: `TAL.${c}.${i}`, x: `ta:${c}:${i}` })), [['t', 'Tier (0-3)'], ['max', 'Max rank'], ...ks.map(k => ['k.' + k, k])], { extra: 'Per rank' })}`;
+    tb += `<h3>${(T.CLASS[c] || T.ADV[c] || T.ASC[c]).n}${T.ADV[c] || T.ASC[c] ? ' branch' : ''}</h3>${table(T.TAL[c].map((t, i) => ({ n: t.n, s: t.n + ' ' + c, p: `TAL.${c}.${i}`, x: `ta:${c}:${i}` })), [['t', 'Tier (0-3)'], ['max', 'Max rank'], ...ks.map(k => ['k.' + k, k])], { extra: 'Per rank' })}`;
   }
   h += sec('tal', 'Talents', 'Bonus per rank for each node. Tier is 0 to 3, where 3 is the capstone.', tb);
-  const sk = SD.LIST.map(x => ({ n: `<span class="r${x.r}">${esc(x.n)}</span><small>${x.cls === 'any' ? 'Shared' : x.adv ? T.ADV[x.adv].n : x.cls[0].toUpperCase() + x.cls.slice(1)} ${x.cat}</small>`, s: `${x.n} ${x.cls} ${x.adv || ''} ${x.cat} ${x.id}`, p: 'SKILLS.' + x.id, x: 'sk:' + x.id }));
+  const sk = SD.LIST.map(x => ({ n: `<span class="r${x.r}">${esc(x.n)}</span><small>${x.cls === 'any' ? 'Shared' : x.asc ? T.ASC[x.asc].n : x.adv ? T.ADV[x.adv].n : x.cls[0].toUpperCase() + x.cls.slice(1)} ${x.cat}</small>`, s: `${x.n} ${x.cls} ${x.adv || ''} ${x.cat} ${x.id}`, p: 'SKILLS.' + x.id, x: 'sk:' + x.id }));
   h += sec('skills', 'Skills', 'Rarity is 0 (common) to 5 (mythic). Mana: gained per hit for Basics, cost for Cores. Value 1 and 2 are the numbers in the description, and Growth is what each skill level adds. Utility, Summon and Ultimate skills use the cooldown. Summon lifetimes are under Skill system.',
     table(sk, [['r', 'Rarity'], ['m', 'Mana'], ['cd', 'Cooldown'], ['v.0', 'Value 1'], ['g.0', 'Growth 1'], ['v.1', 'Value 2'], ['g.1', 'Growth 2']], { extra: 'Level 1 text' }) +
     `<h3>Summon lifetimes</h3>${table([{ n: 'Seconds', p: 'SUMT' }], Object.keys(T.SUMT).map(k => [k, SD.byId[k].n]))}`);
@@ -217,7 +218,7 @@ function build() {
 
 function sectionOf(p) {
   if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
-  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
   return m[p.split('.')[0]];
 }
 
@@ -235,6 +236,7 @@ function refresh() {
       else if (t === 'tr') td.textContent = Core.trainDesc(a);
       else if (t === 'cl') td.textContent = a === 'novice' ? 'Starting class' : Core.classDesc(a);
       else if (t === 'ad') td.textContent = Core.advDesc(a);
+      else if (t === 'as') td.textContent = Core.ascDesc(a);
       else if (t === 'ta') td.textContent = Core.talDesc(T.TAL[a][+b]);
     } catch (e) { td.textContent = ''; }
   });
@@ -307,6 +309,7 @@ function saveEd(draft) {
   ${f('train.atk', 'Strength level', S.train.atk)}${f('train.hp', 'Toughness level', S.train.hp)}${f('train.crit', 'Precision level', S.train.crit)}
   <label class="f"><span>Class</span><div><select id="scls">${Object.keys(Core.CLASS).map(c => `<option value="${c}" ${c === S.cls ? 'selected' : ''}>${Core.CLASS[c].n}</option>`).join('')}</select></div></label>
   <label class="f"><span>Advanced class</span><div><select id="sadv"><option value="">None</option>${Object.keys(Core.ADV).filter(a => Core.ADV[a].of === S.cls).map(a => `<option value="${a}" ${a === S.adv ? 'selected' : ''}>${Core.ADV[a].n}</option>`).join('')}</select></div></label>
+  <label class="f"><span>Ascension</span><div><select id="sasc"><option value="">None</option>${Object.keys(Core.ASC).filter(a => Core.ASC[a].of === S.adv).map(a => `<option value="${a}" ${a === S.asc ? 'selected' : ''}>${Core.ASC[a].n}</option>`).join('')}</select></div></label>
   <label class="f"><span>Farming (boss beat you)</span><div><input type="checkbox" id="sfarm" ${S.farm ? 'checked' : ''}></div></label></div>
   <div class="row"><button type="button" class="alt" id="stal">Refund all talent points</button><span class="note">${Core.talSpent(S)} of ${Core.talPts(S)} talent points spent</span></div>
   <h3>Skills</h3><p class="note">Level 0 means not owned. Only skills your class can use show up in the loadout.</p>
@@ -326,8 +329,9 @@ function saveEd(draft) {
   };
   el.onchange = e => {
     const t = e.target;
-    if (t.id === 'scls') { S.cls = t.value; S.tal = {}; const C = Core.CLASS[S.cls]; if (C.basic) { for (const id of [C.basic, C.core]) if (!S.sk[id]) S.sk[id] = { lv: 1, c: 0 }; S.load.basic = C.basic; S.load.core = C.core; } else { S.load.basic = 'swing'; S.load.core = 'ember'; } S.classAsk = true; S.adv = null; S.advAsk = false; S.load.flex = S.load.flex.map(id => id && Core.canUse(S, SD.byId[id]) ? id : null); saveEd2(); }
-    if (t.id === 'sadv') { S.adv = t.value || null; S.advAsk = !!S.adv; S.advSk = false; sync(); }
+    if (t.id === 'scls') { S.cls = t.value; S.tal = {}; const C = Core.CLASS[S.cls]; if (C.basic) { for (const id of [C.basic, C.core]) if (!S.sk[id]) S.sk[id] = { lv: 1, c: 0 }; S.load.basic = C.basic; S.load.core = C.core; } else { S.load.basic = 'swing'; S.load.core = 'ember'; } S.classAsk = true; S.adv = null; S.advAsk = false; S.asc = null; S.ascAsk = false; S.load.flex = S.load.flex.map(id => id && Core.canUse(S, SD.byId[id]) ? id : null); saveEd2(); }
+    if (t.id === 'sadv') { S.adv = t.value || null; S.advAsk = !!S.adv; S.advSk = false; S.asc = null; S.ascSk = false; sync(); }
+    if (t.id === 'sasc') { S.asc = t.value || null; S.ascAsk = !!S.asc; S.ascSk = false; sync(); }
     if (t.id === 'sfarm') { S.farm = t.checked; sync(); }
     if (t.dataset.ld) { const k = t.dataset.ld, v = t.value || null; if (k === 'basic' || k === 'core') { if (v) S.load[k] = v; } else { S.load.flex = S.load.flex.map(x => x === v ? null : x); S.load.flex[+k] = v; } saveEd2(); }
     if (t.dataset.sk) saveEd2();

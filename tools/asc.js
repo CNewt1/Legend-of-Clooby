@@ -1,0 +1,40 @@
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+const SD = Core.SD;
+const runs = [['warrior', 'paladin', 81], ['warrior', 'berserker', 101], ['archer', 'sharpshooter', 111], ['archer', 'warden', 121], ['mage', 'pyromancer', 131], ['mage', 'stormcaller', 141]];
+(async () => {
+  const b = await chromium.launch();
+  let bad = 0;
+  for (const [cls, adv, stage] of runs) {
+    const s = Core.fresh(); s.lvl = 120; s.cls = cls; s.adv = adv; s.stage = stage; s.best = stage; s.classAsk = true; s.advAsk = true; s.saved = Date.now();
+    for (const k of SD.LIST) if (Core.canUse({ ...s, asc: Core.ascOf(adv) }, k)) s.sk[k.id] = { lv: 8, c: 0 };
+    const C = Core.CLASS[cls]; s.load = { basic: C.basic, core: C.core, flex: [null, null, null] };
+    s.lv = s.lv || {}; s.gold = 1e30;
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(s));
+    const p = await ctx.newPage();
+    let errs = 0;
+    p.on('pageerror', e => { errs++; console.log(adv, 'pageerror:', e.message); });
+    await p.goto('file://' + ROOT + '/index.html');
+    await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
+    await p.waitForTimeout(800);
+    const shown = await p.evaluate(() => document.getElementById('modal').classList.contains('show') && /Ascension/.test(document.getElementById('mbox').textContent));
+    if (shown) await p.locator('#mbox [data-z]').click(); else console.log(adv, 'no ascension dialog');
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: OUT + `/asc_${adv}_a.png` });
+    await p.waitForTimeout(6000);
+    await p.screenshot({ path: OUT + `/asc_${adv}_b.png` });
+    await p.waitForTimeout(25000);
+    const st = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('clooby.save.v1')); return { asc: s.asc, load: s.load, stage: s.stage }; });
+    const ok = shown && st.asc === Core.ascOf(adv) && !errs;
+    if (!ok) bad++;
+    console.log(adv, '->', st.asc, 'dialog', shown, 'stage', st.stage, JSON.stringify(st.load), 'errors', errs);
+    await ctx.close();
+  }
+  await b.close();
+  console.log(bad ? 'FAIL' : 'OK');
+  process.exit(bad ? 1 : 0);
+})();

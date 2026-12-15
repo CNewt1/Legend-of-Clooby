@@ -412,9 +412,15 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <script src="zone8.js"></script>
 <script src="zone9.js"></script>
 <script src="zone10.js"></script>
+<script src="zone11.js"></script>
+<script src="zone12.js"></script>
+<script src="zone13.js"></script>
+<script src="zone14.js"></script>
+<script src="zone15.js"></script>
 <script src="skilldata.js"></script>
 <script src="skills.js"></script>
 <script src="advskills.js"></script>
+<script src="ascskills.js"></script>
 <script src="pets.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
@@ -537,14 +543,14 @@ const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot
 const PETX = [56, 20];
 const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1 };
 const monScale = k => .62, heroScale = .55;
-const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10];
-const BGS = { woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), tower: () => PetArt.bgTower() };
+const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10, ArtZ11, ArtZ12, ArtZ13, ArtZ14, ArtZ15];
+const BGS = { woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
 const bgLoading = {};
 function loadBg(key) {
   return bgLoading[key] || (bgLoading[key] = (async () => { const bg = BGS[key](); bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) }; })());
 }
 const animOf = k => ARTS.find(A => A.anims[k]).anims[k]();
-const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt' };
+const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt', boltbug: 'z_rivet', inkling: 'z_inkBlob', prismoth: 'z_prismBolt', puffloon: 'z_popShot', bellwing: 'z_chime' };
 async function loadAssets() {
   await loadBg(G.zone().bg);
   const zi = Core.ZONES.findIndex(z => z.bg === G.zone().bg), nb = Core.ZONES[zi + 1];
@@ -557,6 +563,7 @@ async function loadAssets() {
   for (const k in Skills.SUM) rigs['sum_' + k] = await Rig.load(Skills.SUM[k](), 1.3);
   for (const k in Skills.FX) fxImg['s_' + k] = await Rig.bake(Skills.FX[k], 1.5);
   for (const k in AdvArt.FX) fxImg['a_' + k] = await Rig.bake(AdvArt.FX[k], 1.5);
+  for (const k in AscArt.FX) fxImg['x_' + k] = await Rig.bake(AscArt.FX[k], 1.5);
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
@@ -566,6 +573,7 @@ async function loadAssets() {
     portraits[c] = cc.toDataURL();
   }
   for (const a in Core.ADV) portraits[a] = await portrait(Core.ADV[a].of, a);
+  for (const a in Core.ASC) portraits[a] = await portrait(Core.ADV[Core.ASC[a].of].of, Core.ASC[a].of, a);
   const fx = {
     slash: '<path d="M-10 -46C26 -36 40 -4 26 36C30 0 18 -26 -10 -46Z" fill="#fff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-4 -38C20 -28 30 -4 22 24" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>',
     coin: Art2.ui.coin, gem: Art2.ui.gem, warn: Art2.ui.warn, bark: Art2.ui.bark, shell: Art2.ui.shellShield,
@@ -607,16 +615,16 @@ function drawAura(k, x, y) {
   ctx.restore();
 }
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
-async function portrait(c, adv) {
-  const rig = await Rig.load(Art.hero(c, 2, adv), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+async function portrait(c, adv, asc) {
+  const rig = await Rig.load(Art.hero(c, 2, adv, null, null, asc), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
   return cc.toDataURL();
 }
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, gt = gearTiers(), key = cls + t + (adv || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const sk = G.s.cos.hskin, rig = await Rig.load(sk ? HeroSkin.rig(sk, cls, t) : Art.hero(cls, t, adv, gt, G.s.cos.outfit), 1.6);
+  const sk = G.s.cos.hskin, rig = await Rig.load(sk ? HeroSkin.rig(sk, cls, t) : Art.hero(cls, t, adv, gt, G.s.cos.outfit, asc), 1.6);
   if (key !== R.heroKey) return;
   const a = new Rig.Actor(rig, sk ? HeroSkin.anims(sk, cls) : Art.anims.hero(cls));
   if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
@@ -676,11 +684,12 @@ function fxCore(d) {
     case 'stag': addFx(1.1, u => spr('a_stag', HX + 10 + u * 420, GY + 2, 0, .5, u < .1 ? u * 10 : u > .85 ? (1 - u) / .15 : 1)); break;
     case 'pyre': later(.3, () => { for (const t of d.targets) { const [tx, ty] = mpos(t); addFx(.55, u => spr('a_pyreBurst', tx, ty, u, (.25 + u * .4) * (t.chapter ? 1.6 : 1), 1 - u * u)); } R.shake = .4; }); break;
     case 'tempest': addFx(1.9, (u, t) => spr('a_stormCloud', 290 + Math.sin(t * 2) * 8, 54, 0, .6, Math.min(1, t * 4, (1 - u) * 6))); break;
+    default: if (AscArt.CORE[d.id]) AscArt.CORE[d.id](AX(), d);
   }
 }
 function fxCast(d) {
   const HX = Core.HX, h = R.hero;
-  if (h) h.play(d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast');
+  if (h) h.play(AscArt.CASTANIM[d.id] || (d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast'));
   Snd.cast();
   const f0 = d.targets[0];
   switch (d.id) {
@@ -693,6 +702,7 @@ function fxCast(d) {
     case 'pierce': { const x0 = HX + 30; addFx(.4, u => { const x = x0 + u * 420; ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x - x0, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, 1 - u * .3); ctx.restore(); spr('s_bigArrow', x, GY - 44, 0, .6); }); later(.4, () => addFx(.4, u => { ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 420, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, .7 * (1 - u)); ctx.restore(); })); break; }
     case 'meteor': R.shake = .2; break;
     case 'rage': R.shake = .3; addFx(.5, u => spr('a_rageAura', HX, GY, 0, .4 + u * .4, 1 - u)); break;
+    default: if (AscArt.CAST[d.id]) AscArt.CAST[d.id](AX(), d);
   }
 }
 function bolts(xs, s = .5) { for (const x of xs) addFx(.35, u => spr('a_lightning', x, GY, 0, s, 1 - u * u)); }
@@ -706,8 +716,11 @@ function advFx(d) {
     case 'grove': for (const m of d.targets) { const x = m.x; addFx(1.6, (u, t) => spr('a_roots', x, GY + 4, 0, Math.min(1, t * 6) * (m.chapter ? .9 : .55), u > .8 ? (1 - u) * 5 : 1)); } R.shake = .4; break;
     case 'phoenix': addFx(1, u => spr('a_phoenix', HX - 60 + u * 520, GY - 110 + Math.sin(u * Math.PI) * 50, Math.cos(u * Math.PI) * .3, .55, u < .1 ? u * 10 : u > .9 ? (1 - u) * 10 : 1)); break;
     case 'eye': { addFx(1.1, (u, t) => spr('a_eyeStorm', 285, 58, t * .8, .65, Math.min(1, t * 5, (1 - u) * 5))); bolts(d.targets.map(m => mpos(m)[0]), .75); R.shake = .8; flash('#e8f4ff', .45); break; }
+    default: if (AscArt.ADV[d.id]) AscArt.ADV[d.id](AX(), d);
   }
 }
+let AXo;
+const AX = () => AXo || (AXo = { addFx, later, spr, proj, mpos, HAND, GY, HX: Core.HX, W, H, FS, boomAt, bolts, bolt, flash, foes, R, stunFx });
 function flash(col, d) { if (P.reduce) return; addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .45; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }); }
 const foes = () => { const B = G.B; const a = B.mons.filter(m => !m.dead && m.hp > 0); if (B.boss && B.boss.hp > 0) a.push(B.boss); return a; };
 function num(x, y, txt, col = '#fff', big = 0, v) {
@@ -743,7 +756,7 @@ function onEvent(t, d) {
     case 'heroSwing': if (h) {
       const cls = G.s.cls;
       h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
-      const pn = !d.core && RANGED[d.id];
+      const pn = !d.core && (RANGED[d.id] || AscArt.RANGED[d.id]);
       if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
     } break;
     case 'heroHit': {
@@ -751,6 +764,7 @@ function onEvent(t, d) {
       const m = d.m, a = actorOf(m), sc = m === B.boss && B.boss.chapter ? 1 : m.sc || 1, [mx, my] = mpos(m);
       if (a && !d.dot) { a.flash = .5; if (!(m === B.boss) || !B.boss.act) { if (a.name === 'idle' || a.name === 'hit') a.play('hit'); } }
       if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u)); }
+      else if (AscArt.HIT[d.src]) AscArt.HIT[d.src](AX(), d);
       else if (d.src === 'smite') addFx(.25, u => spr('a_sunSlash', mx - 22, my - 4, 0, .5 + u * .2, 1 - u));
       else if (!d.src || ['swing', 'hack', 'twin', 'rend', 'squire', 'hound', 'fox', 'maul', 'whirl'].includes(d.src)) { const fl = d.src === 'twin' && Math.random() < .5; addFx(.22, u => spr('slash', mx - 22, my - 4, fl ? .5 : 0, .5 + u * .2, 1 - u, fl ? -(.5 + u * .2) : undefined)); if (d.src === 'hack') addFx(.25, u => spr('s_smash', mx - 14, my, u, .25 + u * .2, 1 - u)); }
       else if (d.src === 'spark' || d.src === 'wisp' || d.src === 'chain' || d.src === 'jolt' || d.src === 'tempest' || d.src === 'eye') addFx(.25, u => spr('s_spark', mx, my, u * 3, .35 + u * .4, 1 - u));
@@ -822,6 +836,8 @@ function onEvent(t, d) {
     case 'rainHit': boomAt(Core.HX + 6, GY - 26, .8); R.shake = .4; break;
     case 'heroFreeze': if (h) { addFx(.4, u => spr('s_poof', Core.HX, GY - 40, 0, .4 + u * .5, 1 - u)); num(Core.HX, GY - 128, 'Frozen!', '#9fe0ff', 1); } break;
     case 'advReady': if (!G.s.advAsk) { G.s.advAsk = true; queue(advPick); } talSig = ''; break;
+    case 'ascReady': if (!G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } talSig = ''; break;
+    case 'asc': { R.heroKey = ''; heroRig(); const A = Core.ASC[d.asc]; addFx(1, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u, 1 - u)); flash('#fff3c8', .6); banner('You ascended to ' + A.n + '!', '3 new skills equipped and a new talent branch', '#ffc94a', 3.4); Snd.fanfare(1); gearSig = skSig = talSig = ''; break; }
     case 'adv': { R.heroKey = ''; heroRig(); const A = Core.ADV[d.adv]; addFx(.8, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .8, 1 - u)); banner('You are now a ' + A.n + '!', '3 new skills equipped and a new talent branch', '#ffc94a', 3); Snd.level(); gearSig = skSig = talSig = ''; break; }
     case 'telegraph': R.warn = d.d; R.warnD = d.d; break;
     case 'bigImpact': R.warn = 0; addFx(.6, u => spr('ring', Core.HX, GY, 0, .3 + u * 1.6, 1 - u)); break;
@@ -1128,7 +1144,7 @@ function skillPane() {
   $('schlv').textContent = `Skill chest Lv ${s.sChestLv}`;
   if (s.sChestLv >= Core.SCHEST_MAX) { $('schup').textContent = 'Max level'; $('schup').disabled = true; }
   else { const c = Core.sChestUpCost(s.sChestLv); $('schup').html = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(c)}`; $('schup').disabled = s.gold < c; }
-  const sig = JSON.stringify([s.load, s.sk, s.cls, s.adv, op, skFilter, s.runeEq, Object.keys(s.runes).length]);
+  const sig = JSON.stringify([s.load, s.sk, s.cls, s.adv, s.asc, op, skFilter, s.runeEq, Object.keys(s.runes).length]);
   if (sig === skSig) return; skSig = sig;
   const ids = slotList(), lab = ['Basic', 'Core', 'Flex 1', 'Flex 2', 'Flex 3'];
   $('loadout').html = ids.map((id, i) => { const lock = i >= 2 && !op[i - 2]; return `<button data-i="${i}"><img src="${id ? skUrl(id) : lock ? HEXL : HEXE}" alt="">${lab[i]}<small>${id ? skName(id) : lock ? Core.FLEXWHY[i - 2] : 'Empty'}</small></button>`; }).join('');
@@ -1164,7 +1180,7 @@ function skillDetail(id) {
   const s = G.s, k = SD.byId[id], o = s.sk[id] || { lv: 1, c: 0 }, use = Core.canUse(s, k), need = Core.copies(o.lv);
   const ids = slotList(), where = ids.indexOf(id), op = Core.flexOpen(s), flex = !['Basic', 'Core'].includes(k.cat);
   let btns = '';
-  if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : 'Only a ' + (k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
+  if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : 'Only a ' + (k.asc ? Core.ASC[k.asc].n : k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
   else if (!flex) btns = `<div class="mbtn" style="grid-template-columns:1fr"><button id="seq" ${where >= 0 ? 'disabled' : ''}>${where >= 0 ? 'Equipped' : 'Equip as ' + k.cat}</button></div>`;
   else btns = `<div class="mbtn" style="grid-template-columns:repeat(3,1fr)">${[0, 1, 2].map(i => `<button data-slot="${i}" class="${ids[i + 2] === id ? 'on' : ''}" ${op[i] && ids[i + 2] !== id ? '' : 'disabled'}>Slot ${i + 1}<small>${!op[i] ? 'Locked' : ids[i + 2] === id ? 'Here' : ids[i + 2] ? 'Swap ' + skName(ids[i + 2]) : 'Empty'}</small></button>`).join('')}</div>${where >= 2 ? '<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="sun" class="alt">Remove from loadout</button></div>' : ''}`;
   $('mbox').innerHTML = `<div class="skd"><img class="big" src="${skUrl(id)}" alt=""><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:${T[k.r].c}">${T[k.r].n}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span></div>
@@ -1219,24 +1235,27 @@ holdBtn($('sbuy'), '#sbuy', () => { if (!G.buySkillChest()) return false; Snd.co
 holdBtn($('schup'), '#schup', () => { if (!paid(G.upSkillChest)) return false; Snd.click(); skillPane(); return true; }, () => toast(`Skill chest level ${G.s.sChestLv}: rarer skills more often`));
 let talSig = '';
 function talPane() {
-  const s = G.s, sig = JSON.stringify([s.tal, s.lvl, s.cls, s.adv, s.best >= KC.advStage]);
+  const s = G.s, sig = JSON.stringify([s.tal, s.lvl, s.cls, s.adv, s.asc, s.best >= KC.advStage, s.best >= KC.ascStage]);
   if (sig === talSig) return; talSig = sig;
   if (s.cls === 'novice') {
     $('tal').html = `<h3>Talents</h3><p class="note">Each class has its own talent tree. It opens when you pick a class at level ${KC.classLv}, and you earn talent points every level from then on.</p>${s.lvl >= KC.classLv ? '<button id="tpick">Choose your class</button>' : `<p class="note">You're level ${s.lvl}. ${KC.classLv - s.lvl} more to go.</p>`}`;
     const b = $('tpick'); if (b) b.onclick = classPick; return;
   }
-  const advOpen = !s.adv && s.best >= KC.advStage;
+  const advOpen = !s.adv && s.best >= KC.advStage, ascOpen = s.adv && !s.asc && s.best >= KC.ascStage;
   const C = Core.CLASS[s.cls], pts = Core.talPts(s), sp = Core.talSpent(s), free = pts - sp, tl = Core.TAL[s.cls];
-  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${Core.className(s)} talents</h3><button id="tres" class="alt" ${sp ? '' : 'disabled'}>Reset</button></div>${advOpen ? '<button id="apick" style="width:100%;margin:6px 0">Choose your advanced class</button>' : s.adv ? '' : `<p class="note">Beat stage ${KC.advStage} to pick an advanced class.</p>`}<p class="note"><b style="color:var(--gold)">${free} point${free === 1 ? '' : 's'} to spend.</b> ${KC.talPerLv === 1 ? 'One point' : KC.talPerLv + ' points'} per level from level ${KC.classLv}. Resetting is free and gives every point back.</p>`;
+  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${Core.className(s)} talents</h3><button id="tres" class="alt" ${sp ? '' : 'disabled'}>Reset</button></div>${advOpen ? '<button id="apick" style="width:100%;margin:6px 0">Choose your advanced class</button>' : ascOpen ? `<button id="zpick" style="width:100%;margin:6px 0">Ascend to ${Core.ASC[Core.ascOf(s.adv)].n}</button>` : s.asc ? '' : s.adv ? `<p class="note">Beat stage ${KC.ascStage} to ascend.</p>` : `<p class="note">Beat stage ${KC.advStage} to pick an advanced class.</p>`}<p class="note"><b style="color:var(--gold)">${free} point${free === 1 ? '' : 's'} to spend.</b> ${KC.talPerLv === 1 ? 'One point' : KC.talPerLv + ' points'} per level from level ${KC.classLv}. Resetting is free and gives every point back.</p>`;
   for (let t = 0; t < 4; t++) {
     const locked = sp < Core.TIERNEED[t];
     h += `<div class="tier">${t === 3 ? 'Capstone' : 'Tier ' + (t + 1)}${t ? ` · ${locked ? 'needs' : 'opened at'} ${Core.TIERNEED[t]} points spent` : ''}</div><div class="tal">` + tl.filter(n => n.t === t).map(n => { const r = s.tal[n.id] || 0, can = !locked && free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)}${n.max > 1 ? ' per rank' : ''}</span></button>`; }).join('') + '</div>';
   }
   const at = s.adv && Core.TAL[s.adv];
   if (at) h += `<div class="tier">${Core.ADV[s.adv].n} branch · open from the start</div><div class="tal">` + at.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
+  const zt = Core.ascOn(s) && Core.TAL[s.asc];
+  if (zt) h += `<div class="tier">${Core.ASC[s.asc].n} branch · open from the start</div><div class="tal">` + zt.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
   $('tal').html = h;
   $('tres').onclick = () => { G.resetTal(); talSig = ''; talPane(); };
   if (advOpen) $('apick').onclick = advPick;
+  if (ascOpen) $('zpick').onclick = ascPick;
 }
 $('tal').addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b || b.disabled) return; G.addTal(b.dataset.tal); Snd.click(); talSig = ''; talPane(); });
 function classPick() {
@@ -1256,6 +1275,15 @@ function advPick() {
   $('modal').classList.add('show');
   $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Talents tab'); };
   $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a) }]); });
+}
+function ascPick() {
+  const s = G.s; if (!s.adv || s.asc || s.best < KC.ascStage) return;
+  modalOpen = true;
+  const a = Core.ascOf(s.adv), A = Core.ASC[a];
+  $('mbox').innerHTML = `<div class="dlg"><h2>Ascension</h2><p class="note" style="margin-top:0">Your ${Core.ADV[s.adv].n} is ready to ascend. You get a new look, more stats, a new talent branch and three new skills: a Basic, a Core and an Ultimate, all equipped right away. You keep everything you have now.</p></div><div class="cls"><div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A.n}</h4><p>${Core.ascDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.asc === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-z="${a}" style="margin-top:6px;width:100%">Ascend to ${A.n}</button></div></div></div><div class="mbtn"><button id="mclose" class="alt">Later</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => { closeModal(); toast('You can ascend any time from the Talents tab'); };
+  $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickAsc(a); };
 }
 const dur = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; };
 function offlineCheck() {
@@ -1352,8 +1380,8 @@ function renderSub() {
 const hubIcon = {};
 function setIcon(k, url) { if (url && hubIcon[k] !== url) { hubIcon[k] = url; $('hi-' + k).src = url; } }
 const headCrop = {};
-function heroHead(cls, adv) {
-  const k = cls + (adv || ''), src = portraits[adv || cls] || portraits[cls]; if (!src) return null;
+function heroHead(cls, adv, asc) {
+  const k = cls + (adv || '') + (asc || ''), src = portraits[asc || adv || cls] || portraits[cls]; if (!src) return null;
   if (headCrop[k]) return headCrop[k];
   const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(img, 22, 4, 124, 124, 0, 0, 96, 96); headCrop[k] = c.toDataURL(); setIcon('hero', headCrop[k]); }; img.src = src;
   return null;
@@ -1361,7 +1389,7 @@ function heroHead(cls, adv) {
 function updHubIcons() {
   const s = G.s;
   setIcon('chest', chestImg(s.chestLv, 0));
-  setIcon('hero', heroHead(s.cls, s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : null));
+  setIcon('hero', heroHead(s.cls, s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : null, Core.ascOn(s) ? s.asc : null));
   setIcon('skill', skUrl(s.load.core));
   setIcon('pet', eggUrl(3));
   setIcon('adv', svgUrl(PetArt.ui.tower));
@@ -1465,9 +1493,9 @@ async function checkVer() {
 let sTab = 'deals', shopHtml = '';
 const outfitPics = {};
 async function outfitPic(o) {
-  const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null, k = cls + (adv || '') + o;
+  const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null, asc = Core.ascOn(s) ? s.asc : null, k = cls + (adv || '') + (asc || '') + o;
   if (outfitPics[k]) return outfitPics[k];
-  const rig = await Rig.load(Art.hero(cls, 2, adv, null, o), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const rig = await Rig.load(Art.hero(cls, 2, adv, null, o, asc), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), 84, 176, .9);
   outfitPics[k] = cc.toDataURL(); shopHtml = ''; return outfitPics[k];
 }
@@ -1792,7 +1820,8 @@ function welcome() {
     [`Stage ${K.towerStage}`, 'The Lantern Tower: climb floors for permanent ATK and HP', s.best >= K.towerStage],
     ['Stage 20', 'A third flex skill slot', s.best >= 20],
     [`Stage ${K.pet2Stage}`, 'A second pet slot', s.best >= K.pet2Stage],
-    [`Stage ${K.advStage}`, 'Advanced class with new skills and a new talent branch', !!s.adv]
+    [`Stage ${K.advStage}`, 'Advanced class with new skills and a new talent branch', !!s.adv],
+    [`Stage ${K.ascStage}`, 'Ascension: a new look, stats, talents and three more skills', !!s.asc]
   ];
   dialog(`<h2>Welcome to Legend of Clooby</h2>
 <ul class="wt"><li>Your hero fights on their own. Waves come first, then a boss, and every 10th stage is a chapter boss.</li><li>Tap the chest to open gear. Each piece shows how it compares, so equip it or sell it for gold.</li><li>Stuck on a boss? Spend gold on Train, upgrade your chest, or let the hero farm.</li><li>Skill chests give skills and runes. Quests give daily rewards and medals.</li><li>You keep earning for up to ${K.offHours} hours while you're away.</li></ul>
@@ -1828,7 +1857,7 @@ function titleWait() {
   await titleWait();
   if (fromBak) toast('Your save was damaged, so the last backup was loaded');
   if (!save) queue(welcome);
-  else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } }
+  else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } if (G.s.adv && !G.s.asc && G.s.best >= KC.ascStage && !G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } }
   requestAnimationFrame(frame);
   fetchLive(); setInterval(fetchLive, 600000);
   cloudStart();
