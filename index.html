@@ -1906,8 +1906,8 @@ function applyLive() {
   const j = LIVEJ || {}, ev = (j.events || []).filter(liveOn), sales = (j.sales || []).filter(x => liveOn(x) && x.off > 0), boost = {}, off = {};
   for (const e of ev) for (const k in e.boost || {}) if (+e.boost[k] > 0) boost[k] = (boost[k] || 1) * e.boost[k];
   for (const x of sales) off[x.type + ':' + x.id] = Math.min(90, +x.off);
-  const sig = JSON.stringify([boost, off]);
-  Core.setLive({ ...boost, off }); liveEv = ev; liveSales = sales;
+  const wheel = j.wheel && j.wheel.id ? j.wheel : null, sig = JSON.stringify([boost, off, wheel]);
+  Core.setLive({ ...boost, off, wheel }); liveEv = ev; liveSales = sales;
   if (sig !== liveSig) { liveSig = sig; shopHtml = ''; }
 }
 function evtPill() {

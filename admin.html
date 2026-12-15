@@ -157,13 +157,19 @@ const KF = [
     ['cursedChance', 'Cursed elite chance', '% per wave'], ['cursedHp', 'Cursed elite HP multiplier'], ['cursedAtk', 'Cursed elite ATK multiplier'], ['ceElite', 'Energy per Cursed elite'],
     ['ceTower', 'Energy per tower floor'], ['ceTowerBoss', 'Energy per tower boss floor'], ['ceDaily', 'Energy per daily goal'], ['ceDailyBonus', 'Energy for finishing all dailies'], ['ceAch', 'Energy per medal tier', 'Times the tier'],
     ['cgCost', 'Cursed gear price'], ['cgGrow', 'Cursed gear price growth per purchase'], ['cgCurse', 'Curse bonus multiplier'], ['auraCost', 'Aura price'], ['outfitCost', 'Outfit price'], ['skinCost', 'Pet skin price'], ['hskinCost', 'Hero skin price']]],
+  ['store', 'Store and events', 'Wheel tickets, the season pass and the supporter pack. Prizes and prices are in the Store tables.', [
+    ['paid', 'Paid store', '1 shows real prices and sends purchases to checkout, 0 sells everything for cursed energy and lets tickets drop in play'], ['epoch', 'Event calendar start', 'Unix time in ms (UTC)'], ['evDays', 'Days per wheel event'], ['ssDays', 'Days per season'],
+    ['pity', 'Grand prize pity', 'Spins without the grand prize before it is guaranteed'], ['tixMulti', 'Tickets for 10 spins'], ['grandCopies', 'Pet copies from a repeat grand prize'], ['rareDupeCe', 'Energy for a rare prize you own'], ['exDupeCe', 'Energy for an exclusive you own'],
+    ['tixChapter', 'Tickets per chapter boss'], ['tixBoss', 'Ticket chance per stage boss', '%'], ['tixDaily', 'Tickets for finishing all dailies'], ['tixTower', 'Tickets per tower floor'],
+    ['passNeed', 'Pass points per level'], ['spKill', 'Pass points per kill'], ['spBoss', 'Pass points per stage boss'], ['spChapter', 'Pass points per chapter boss'], ['spDaily', 'Pass points for finishing all dailies'], ['spTower', 'Pass points per tower floor'],
+    ['supOffHours', 'Supporter offline cap', 'Hours']]],
   ['goals', 'Medals and codex', 'Permanent bonuses from medals and codex entries.', [
     ['achBonus', 'ATK and HP per medal', '%'], ['codexKills', 'Kills to complete a monster entry'], ['codexBoss', 'Kills to complete a boss entry'], ['codexBonus', 'ATK per codex entry', '%']]],
   ['off', 'Offline rewards', 'What you get when you come back.', [
     ['offHours', 'Offline cap', 'Hours'], ['offRate', 'Offline efficiency', '% of online kill rate'], ['offChestRate', 'Offline chest rate', '% of online drop rate'], ['offChestCap', 'Offline chest cap'], ['offSChestEvery', 'Offline skill chest every', 'Seconds'], ['offSChestCap', 'Offline skill chest cap'], ['offEggEvery', 'Offline egg every', 'Seconds, once pets are open'], ['offEggCap', 'Offline egg cap'], ['offMin', 'Minimum time away', 'Seconds']]]
 ];
 
-const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['sets', 'Gear sets and runes'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];
+const SECS = [...KF.map(x => [x[0], x[1]]), ['tables', 'Gear tables'], ['sets', 'Gear sets and runes'], ['mtab', 'Monster table'], ['btab', 'Boss mechanics'], ['ptab', 'Pet table'], ['stab', 'Store tables'], ['train', 'Training'], ['cls', 'Classes'], ['tal', 'Talents'], ['skills', 'Skills'], ['save', 'Save editor'], ['io', 'Import and export']];
 
 function field(p, label, help) {
   const v = get(p), ch = p in over;
@@ -204,6 +210,9 @@ function build() {
     table(Object.keys(T.PETS).map(k => ({ n: T.PETS[k].n, s: k, p: 'PETS.' + k, x: 'pe:' + k })), [['r', 'Rarity'], ['atk', 'Attack %'], ['atkG', 'Attack growth'], ...[...new Set(Object.values(T.PETS).flatMap(P => Object.keys(P.k)))].flatMap(k => [['k.' + k, k], ['kG.' + k, k + ' growth']])], { extra: 'Level 1 text' }) +
     `<h3>Pet family pair bonus</h3>${table(Object.keys(T.PETSET).map(k => ({ n: `${esc(T.PETSET[k].n)}<small>${T.PETSET[k].k} + ${T.PETSET[k].k2}</small>`, s: k, p: 'PETSET.' + k })), [['v', 'Bonus 1'], ['v2', 'Bonus 2']])}` +
     `<h3>Egg rarity odds (weights)</h3>${table([{ n: 'Egg', p: 'EGGODDS' }], [1, 2, 3, 4, 5].map(i => [i, RN[i - 1]]))}`);
+  h += sec('stab', 'Store tables', 'Wheel weights are relative: a slice\'s odds are its weight over the total. Amount is the count given; gold is times stage gold. Prices: Energy is the cost while the store is free, Price is the real price once Paid store is on.',
+    table(T.WHEEL.map((z, i) => ({ n: { grand: 'Grand prize', rare: 'Rare outfit', jackpot: 'Cursed jackpot', tix: 'Tickets', ce: 'Cursed energy', eggs: 'Eggs', dust: 'Rune dust', sChests: 'Skill chests', chests: 'Gear chests', gold: 'Gold' }[z.id] || z.id, s: z.id, p: 'WHEEL.' + i })), [['w', 'Weight'], ['n', 'Amount']]) +
+    `<h3>Store items</h3>${table(Object.keys(T.STORE).map(k => ({ n: esc(T.STORE[k].n), s: k, p: 'STORE.' + k })), [['ce', 'Energy'], ['usd', 'Price (USD)'], ['tix', 'Tickets']])}`);
   h += sec('train', 'Training', 'Gold upgrades on the Train tab. Cost is base × growth ^ level.',
     table(Object.keys(T.TRAIN).map(k => ({ n: T.TRAIN[k].n, s: k, p: 'TRAIN.' + k, x: 'tr:' + k })), [['v', 'Bonus per level'], ['base', 'Base cost'], ['gr', 'Cost growth'], ['max', 'Max level']], { extra: 'Shows as' }));
   h += sec('cls', 'Classes', 'Stat multipliers each class applies. Attack speed is a flat % bonus.',
@@ -231,7 +240,7 @@ function build() {
 
 function sectionOf(p) {
   if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
-  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', WHEEL: 'stab', STORE: 'stab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
   return m[p.split('.')[0]];
 }
 

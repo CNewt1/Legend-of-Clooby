@@ -20,7 +20,8 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - The Lantern Tower, 60 floors with auto-climb
 - Daily goals, medals, a monster codex and a lifetime stats page
 - Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits, pet skins and full hero skins that work on any class
-- Up to 12 hours of offline rewards
+- An Events tab in the shop with a two-week event wheel (odds shown, a guaranteed grand prize within 60 spins), a four-week season pass with free and premium tracks, a supporter pack and ticket packs. Grand prizes are an exclusive hero skin and pet that never appear in eggs or the Looks shop
+- Up to 12 hours of offline rewards (24 with the supporter pack)
 
 ## Files
 
@@ -44,6 +45,8 @@ node tools/sim.js 1440 3 # simulate 3 heroes for 24 hours of play
 node tools/zones.js      # tour every zone's bosses in the browser
 node tools/balance.js    # compare every build path at stages 50, 100 and 150
 node tools/keywords.js   # keyword, combo and save migration checks
+node tools/store-logic.js # wheel, pity, season pass and store checks
+node tools/store.js      # Events tab in the browser
 CLS=mage ADV=pyromancer node tools/fxpreview.js  # capture skill effect frames
 node tools/icons.js      # re-render the app icons
 ```
@@ -63,7 +66,8 @@ Pushing to `main` runs the Pages workflow. It copies the game into `_site`, writ
   "news": [{ "id": "patch-12", "title": "Patch notes", "body": "Line one\nLine two", "from": "2026-12-20T00:00:00Z", "to": "2027-01-03T00:00:00Z" }],
   "events": [{ "id": "frostfall", "name": "Frostfall Weekend", "text": "Shown in the event popup.", "from": "...", "to": "...", "boost": { "gold": 2, "xp": 2, "curse": 2, "luck": 1.5 } }],
   "sales": [{ "type": "hskin", "id": "bone", "off": 40, "from": "...", "to": "..." }],
-  "tune": { "K.hskinCost": 400, "K.chestDrop": 3 }
+  "tune": { "K.hskinCost": 400, "K.chestDrop": 3 },
+  "wheel": { "id": "sunken", "from": "2027-01-10T00:00:00Z", "to": "2027-01-24T00:00:00Z" }
 }
 ```
 
@@ -71,6 +75,15 @@ Pushing to `main` runs the Pages workflow. It copies the game into `_site`, writ
 - `events` multiply rewards while active: `gold`, `xp`, `curse` (Cursed energy) and `luck` (Rare and better chest odds). Overlapping events stack.
 - `sales` take `off` percent off a shop item. Types: `hskin`, `aura`, `outfit`, `skin` (pet skin style, e.g. `golden`) and `deal` (daily deal id, e.g. `legend`). Ids are in `game.js`.
 - `tune` overrides any admin-page value for everyone. Use the key names the admin page saves.
+- `wheel` pins the event wheel to one event (`carnival` or `sunken`, from `EVENTS` in `game.js`) for its window. Without it the wheel rotates through the events every `K.evDays` days from `K.epoch`.
+
+## Store and purchases
+
+Everything in the Events tab is earnable right now. Tickets drop from chapter bosses, stage bosses, tower floors and the daily bonus, pass points come from almost everything, and the premium pass, supporter pack and ticket packs cost Cursed energy. Each store item in `STORE` (game.js) has both a `ce` price and a `usd` price.
+
+Setting `K.paid` to 1 (admin page under Store and events, or `"tune": { "K.paid": 1 }` in live.json) switches the store to real prices: buttons show the `usd` price, tickets stop dropping in play, and a purchase emits a `pay` event instead of spending energy. The page currently answers `pay` with a "coming soon" toast. That is where a checkout (Stripe on the web, RevenueCat in app stores) plugs in, with the server granting the item through `buyStore` once payment is confirmed.
+
+Before turning on paid spins, check local rules on paid random rewards. Belgium bans them, the Netherlands restricts them, and the app stores require the odds to be shown (the wheel already lists them).
 
 ## Cloud saves and leaderboards
 
