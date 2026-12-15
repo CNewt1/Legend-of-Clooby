@@ -56,9 +56,9 @@ const Cloud = (() => {
     const rows = await (await authed(`/rest/v1/scores?select=name,stage,tower,cp&user_id=eq.${ses.id}`)).json();
     return rows[0] || null;
   }
-  const board = async (col, n = 50) => (await call(`/rest/v1/scores?select=user_id,name,cls,stage,tower,cp&order=${col}.desc,updated_at.asc&limit=${n}`)).json();
-  async function rank(col, v) {
-    const r = await call(`/rest/v1/scores?select=user_id&${col}=gt.${v}`, { headers: { Prefer: 'count=exact', Range: '0-0' } });
+  const board = async (col, n = 50, f = '') => (await call(`/rest/v1/scores?select=user_id,name,cls,stage,tower,cp${f ? ',' + col : ''}${f}&order=${col}.desc,updated_at.asc&limit=${n}`)).json();
+  async function rank(col, v, f = '') {
+    const r = await call(`/rest/v1/scores?select=user_id&${col}=gt.${v}${f.replace(`&${col}=gt.0`, '')}`, { headers: { Prefer: 'count=exact', Range: '0-0' } });
     const m = /\/(\d+)/.exec(r.headers.get('content-range') || '');
     return m ? +m[1] + 1 : null;
   }

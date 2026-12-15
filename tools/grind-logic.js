@@ -1,0 +1,102 @@
+const path = require('path');
+const Core = require(path.resolve(__dirname, '..', 'game.js'));
+const K = Core.K, DAY = 864e5;
+let bad = 0;
+const ok = (c, m) => { if (!c) { bad++; console.error('FAIL', m); } else console.log('ok  ', m); };
+const game = o => { const s = Core.fresh(); s.lvl = 40; s.stage = 30; s.best = 30; Object.assign(s, o); const G = Core.create(s), ev = []; G.on((t, d) => ev.push([t, d])); return { G, s: G.s, ev }; };
+const run = (G, ev, types, sec = 120) => { for (let i = 0; i < sec * 20; i++) { G.step(.05); if (ev.some(e => types.includes(e[0]))) return ev.find(e => types.includes(e[0])); } return null; };
+
+{
+  const { G, s, ev } = game({});
+  s.best = 29; ok(!G.startDun('rune', 1), 'rune vault opens at stage 30'); s.best = 30;
+  ok(!G.startDun('forge', 2), 'cannot skip to an uncleared level');
+  ok(G.sweepDun('forge') === null, 'nothing to sweep before a clear');
+  s.best = 15; ok(!G.startDun('forge', 1), 'ember forge is locked below stage 20');
+  s.best = 30;
+  G.st.atk; s.train.atk = 4000; s.train.hp = 4000; G.recalc();
+  ok(G.startDun('forge', 1), 'start ember forge level 1');
+  const e = run(G, ev, ['dunWin', 'dunFail']);
+  ok(e && e[0] === 'dunWin' && s.embers === K.dunEmb, `level 1 win pays ${K.dunEmb} embers (got ${s.embers})`);
+  ok(G.dunLeft('forge') === K.dunTries - 1 && G.dunState().best.forge === 1, 'a win uses an attempt and records the level');
+  const o = G.sweepDun('forge'); ok(o && o.embers === K.dunEmb && G.dunLeft('forge') === 0, 'sweep pays the best level and uses an attempt');
+  ok(G.sweepDun('forge') === null && !G.startDun('forge', 1), 'no attempts left after two');
+  s.dun.day = 'old'; ok(G.dunLeft('forge') === K.dunTries && G.dunState().best.forge === 1, 'attempts reset each day, best level stays');
+}
+{
+  const { G, s, ev } = game({});
+  s.train.atk = 0; s.train.hp = 0; G.recalc();
+  G.dunState().best.pet = 19; s.dun.used = {};
+  ev.length = 0; ok(G.startDun('pet', 20), 'start a level far above the hero');
+  const e = run(G, ev, ['dunWin', 'dunFail']);
+  ok(e && e[0] === 'dunFail' && G.dunLeft('pet') === K.dunTries, 'a loss does not use an attempt');
+}
+{
+  const { G, s, ev } = game({ best: 149 });
+  ok(!Core.riftOpen(s) && !G.startRift(), 'rift is locked before the stage 150 boss');
+  const g2 = game({ best: 150 }); ok(Core.riftOpen(g2.s), 'an old save that beat stage 150 has the rift open');
+  s.best = 150; s.won = 1; s.train.atk = 6000; s.train.hp = 6000; G.recalc();
+  G.setRiftAuto(true);
+  for (let i = 0; i < 200 && !(G.B.boss && G.B.boss.trial); i++) G.step(.05);
+  ok(G.B.boss && G.B.boss.trial && G.B.boss.trial.f === 1, 'auto-climb starts floor 1');
+  G.B.boss.hp = 1; G.B.boss.atk = 0;
+  const e = run(G, ev, ['riftWin', 'riftFail']);
+  G.setRiftAuto(false);
+  ok(e && e[0] === 'riftWin' && s.rift.best === 1, 'rift floor 1 cleared');
+  ok(G.riftNext() === 2, 'next rift floor is 2');
+  Object.assign(s.rift, { best: 9, top: 9, got: 5 });
+  ok(Core.riftBoss(10) && !Core.riftBoss(9), 'every 5th floor is a boss');
+  ok(Core.riftHpM(11) > Core.riftHpM(10), 'rift foes grow every floor');
+  const w = Core.riftWeek(), m = Core.riftMods(w), m2 = Core.riftMods(w + 1);
+  ok(m.foe.id !== m2.foe.id && m.boon.id !== m2.boon.id, 'weekly modifiers change every week');
+  ok(Core.riftEnds() - Date.now() <= 7 * DAY && Core.riftEnds() > Date.now(), 'the rift week ends within 7 days');
+  Object.assign(s.rift, { wk: w - 1, best: 30, top: 30 });
+  const R = G.riftState(); ok(R.wk === w && R.best === 0 && R.from === Math.floor(30 * K.riftKeep / 100), 'a new week resets the weekly best and starts from half the best ever');
+}
+{
+  const { G, s } = game({ gold: 1e12, embers: 1e5, curse: 1e5, curseOn: 1 });
+  const it = Core.rollItem(s, 30, 'weapon', 4); s.eq.weapon = it; G.recalc();
+  const a0 = G.st.atk;
+  ok(G.enhance('weapon') && s.enh.weapon === 1 && G.st.atk > a0, 'enhance raises ATK');
+  for (let i = 0; i < 30; i++) G.enhance('weapon');
+  ok(s.enh.weapon === K.enhMax && !G.enhance('weapon'), `enhance stops at +${K.enhMax}`);
+  const it2 = Core.rollItem(s, 30, 'weapon', 4); s.eq.weapon = it2; G.recalc();
+  ok(Core.enhMul(s, 'weapon') === 1 + K.enhMax * K.enhStep / 100, 'enhancement stays with the slot');
+  const keep = { ...it2.subs[1] }, emb = s.embers, ce = s.curse;
+  for (let i = 0; i < 6; i++) G.reroll('weapon', 1);
+  ok(it2.subs[1].k === keep.k && it2.subs[1].v === keep.v, 'a locked stat survives rerolls');
+  ok(emb - s.embers === 6 * K.rerollEmb * it2.r && ce - s.curse === 6 * K.lockCe, 'reroll with a lock costs embers and cursed energy');
+  const ce2 = s.curse; G.reroll('weapon', null); ok(s.curse === ce2, 'reroll without a lock costs no cursed energy');
+  const c = G.craft(2, 'ring'); ok(c && c.z === 2 && c.slot === 'ring' && c.r >= 3 && s.pending === c, 'craft makes an Epic or better piece of the chosen set');
+  ok(G.craft(1, 'ring') === null, 'one crafted item at a time');
+  s.pending = null; ok(G.craft(Core.craftZones(s), 'ring') === null, 'cannot craft a set from a zone not reached');
+  s.snacks = K.snackCost; const pid = Object.keys(Core.PETS)[0]; s.pets[pid] = { lv: 1, c: 0 };
+  ok(G.feedPet(pid) && s.snacks === 0, 'feeding uses snacks');
+}
+{
+  const now = Date.now(), { G, s } = game({ best: 1, stage: 1 });
+  G.dayCheck();
+  ok(s.jour && Core.jday(s, now) === 1 && Core.jourOpen(s, now), 'journey starts on day 1');
+  ok(Core.jpts(s, now) === 0 && G.claimJour(0) === null, 'no journey reward before points');
+  s.tot.kills += 100; s.best = 5;
+  ok(Core.jpts(s, now) === 2 * K.jourPts, 'finished day 1 tasks give points');
+  const day2 = Core.JTASKS.find(t => t.d === 2 && t.v === 'stage'); s.best = 10;
+  ok(!Core.jdone(s, day2, now), 'day 2 tasks wait for day 2');
+  s.jour.day0 -= 1; ok(Core.jdone(s, day2, now), 'day 2 opens the next day');
+  s.jour.day0 -= 6; for (const k of ['kills', 'chests', 'skills', 'spins', 'daily', 'dun', 'enh', 'reroll', 'craft', 'claims', 'hatch']) s.tot[k] = 1e6; Object.assign(s, { best: 200, chestLv: 20, tower: 50, cls: 'warrior' });
+  ok(Core.jpts(s, now) === Core.JTASKS.length * K.jourPts, 'all tasks done gives every point');
+  for (let i = 0; i < Core.JMILES.length - 1; i++) G.claimJour(i);
+  const o = G.claimJour(Core.JMILES.length - 1);
+  ok(o && s.cos.own['aura:dawn'] && o.it && o.it.r === 5, 'final milestone gives First Light and a Mythic weapon');
+  ok(!Core.jourOpen(s, now), 'journey closes once every reward is claimed');
+  const g2 = game({}); g2.G.dayCheck(); g2.s.jour.day0 -= K.jourDays; ok(!Core.jourOpen(g2.s), `journey closes after ${K.jourDays} days`);
+}
+{
+  const { G, s } = game({});
+  G.dayCheck();
+  ok(s.cal.n === 1 && G.claimCal() && G.claimCal() === null, 'one calendar reward per login day');
+  s.cal.last -= 1; G.calState(); ok(s.cal.n === 2 && G.claimCal(), 'a new day unlocks the next reward');
+  s.cal.last -= 5; G.calState(); ok(s.cal.n === 3, 'missed days do not skip ahead or reset');
+  ok(Core.CAL.length === 28 && Core.CAL[27].tix >= 10, 'day 28 is the biggest reward');
+}
+if (bad) { console.error(bad + ' failed'); process.exit(1); }
+console.log('all passed');

@@ -12,12 +12,17 @@ create table if not exists public.scores (
   stage int not null default 0 check (stage between 0 and 1000),
   tower int not null default 0 check (tower between 0 and 1000),
   cp double precision not null default 0 check (cp >= 0 and cp < 1e30),
+  rift int not null default 0 check (rift between 0 and 100000),
+  rift_wk int not null default 0,
   updated_at timestamptz not null default now()
 );
 
 create index if not exists scores_stage on public.scores (stage desc, updated_at);
 create index if not exists scores_tower on public.scores (tower desc, updated_at);
 create index if not exists scores_cp on public.scores (cp desc, updated_at);
+alter table public.scores add column if not exists rift int not null default 0 check (rift between 0 and 100000);
+alter table public.scores add column if not exists rift_wk int not null default 0;
+create index if not exists scores_rift on public.scores (rift_wk, rift desc, updated_at);
 
 alter table public.saves enable row level security;
 alter table public.scores enable row level security;

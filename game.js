@@ -656,7 +656,7 @@ function create(save) {
   s.v = 2; s.tot = Object.assign({ kills: 0, chests: 0, play: 0, skills: 0 }, s.tot);
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
   s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, hskin: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
-  s.embers = s.embers || 0; s.snacks = s.snacks || 0; s.enh = s.enh || {}; s.won = s.won || 0;
+  s.embers = s.embers || 0; s.snacks = s.snacks || 0; s.enh = s.enh || {}; s.won = s.won || (s.best >= MAXSTAGE ? 1 : 0);
   s.tix = s.tix || 0; s.ent = Object.assign({ sup: 0 }, s.ent); s.wheel = s.wheel || null; s.pass = s.pass || null;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
   if (old) migrate(s); else s.kw = 1;
@@ -1748,7 +1748,7 @@ function create(save) {
   }
   function reroll(sl, lock) {
     const it = s.eq[sl]; if (!it || !it.subs.length) return null;
-    if (!(lock >= 0 && lock < it.subs.length) || it.subs.length < 2) lock = null;
+    if (!(Number.isInteger(lock) && lock >= 0 && lock < it.subs.length) || it.subs.length < 2) lock = null;
     const c = rerollCost(it, lock != null); if (s.embers < c.embers || s.curse < c.ce) return null;
     s.embers -= c.embers; s.curse -= c.ce; s.tot.reroll = (s.tot.reroll || 0) + 1;
     it.subs = rollSubs(it.subs.length, lock != null ? it.subs[lock] : null, lock || 0);

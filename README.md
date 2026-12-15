@@ -1,6 +1,6 @@
 # Legend of Clooby
 
-An idle RPG that runs in the browser. Your hero fights waves of monsters on their own while you open chests, swap gear, pick skills and runes, raise pets and climb the Lantern Tower. Built for phones in portrait, plays fine on desktop too.
+An idle RPG that runs in the browser. Your hero fights waves of monsters on their own while you open chests, swap gear, pick skills and runes, raise pets, run daily dungeons and climb the Lantern Tower and the endless Rift. Built for phones in portrait, plays fine on desktop too.
 
 No server, no ads, no build step. Progress saves in the browser's localStorage.
 
@@ -17,7 +17,11 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus
-- The Lantern Tower, 60 floors with auto-climb
+- Trials: the Lantern Tower (60 floors with auto-climb), three daily dungeons and the Rift
+- Daily dungeons: the Hatchery (eggs and pet snacks), the Ember Forge (embers) and the Rune Vault (rune dust), with 2 attempts a day each, 20 levels, and sweeping for levels already cleared. A lost fight doesn't use an attempt
+- The Rift, endless floors that open after the stage 150 boss. Every week brings a new foe curse and hero boon, milestones every 5 floors pay embers, Cursed energy and tickets, and the best floor of the week goes on a leaderboard that resets on Monday
+- The Forge: enhance each gear slot up to +15 (it stays with the slot), reroll a piece's bonus stats with one locked, and craft a piece from any zone set you've reached
+- A 7-day starter journey with daily tasks whose last reward is the First Light aura and a Mythic weapon, and a 28-day login calendar that never resets for missed days
 - Daily goals, medals, a monster codex and a lifetime stats page
 - Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits, pet skins and full hero skins that work on any class
 - An Events button on the battle screen that opens a full-screen view with a two-week event wheel (odds shown, a guaranteed grand prize within 60 spins), a four-week season pass with free and premium tracks, a supporter pack and ticket packs. Grand prizes are an exclusive hero skin and pet that never appear in eggs or the Looks shop
@@ -47,6 +51,9 @@ node tools/balance.js    # compare every build path at stages 50, 100 and 150
 node tools/keywords.js   # keyword, combo and save migration checks
 node tools/store-logic.js # wheel, pity, season pass and store checks
 node tools/store.js      # Events screen in the browser
+node tools/grind-logic.js # dungeon, Rift, forge, journey and calendar checks
+node tools/trials.js     # Trials, Forge, journey and calendar in the browser
+node tools/grind.js      # dungeon levels and Rift floors each build reaches (needs DUMP=1 node tools/balance.js first)
 CLS=mage ADV=pyromancer node tools/fxpreview.js  # capture skill effect frames
 node tools/icons.js      # re-render the app icons
 ```
@@ -90,7 +97,7 @@ Before turning on paid spins, check local rules on paid random rewards. Belgium 
 These run on Supabase and only work on the web version (claude.ai artifacts can't reach outside servers).
 
 1. Create a free project at supabase.com.
-2. In SQL Editor, run `supabase/schema.sql`.
+2. In SQL Editor, run `supabase/schema.sql`. It's safe to run again after an update; it adds any missing columns, such as the Rift board's.
 3. In Authentication, URL Configuration, set Site URL to `https://cnewt1.github.io/Legend-of-Clooby/` and add it under Redirect URLs.
 4. In Authentication, Email Templates, Magic Link, add `{{ .Token }}` to the email so players can type the code when the link opens in another browser.
 5. In Project Settings, API, copy the Project URL and the anon public key into `CLOUD` at the top of `cloud.js`.

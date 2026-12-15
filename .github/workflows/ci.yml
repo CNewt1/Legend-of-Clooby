@@ -16,6 +16,7 @@ jobs:
       - run: node tools/smoke.js
       - run: node tools/keywords.js
       - run: node tools/store-logic.js
+      - run: node tools/grind-logic.js
       - run: node tools/browser-smoke.js
       - run: node tools/taps.js
       - run: node tools/cursekeep.js

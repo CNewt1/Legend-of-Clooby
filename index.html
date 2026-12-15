@@ -337,6 +337,22 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 #evs .spinb button.on:disabled{opacity:1;filter:none;color:var(--line)}
 #evs .whw{width:min(86vw,360px,44dvh)}#evs .ptrack{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:reduce){.evb img{animation:none}}
+.trs button,#evsub button{position:relative}.trs .dot,#evsub .dot{position:absolute;top:-6px;right:-4px;font:400 11px/1 'Lilita One',sans-serif;font-style:normal;background:#ff4a5a;color:#fff;border:2px solid var(--line);border-radius:99px;padding:1px 5px}
+.tnext.dun,.tnext.rift{margin-bottom:10px}.tnext.rift{background:linear-gradient(160deg,#3a1d5e,var(--panel2) 75%)}
+.lvp{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;margin:8px 0 0}.lvp button{min-height:40px;padding:0;font-size:22px;width:auto!important;margin:0!important}.lvp b{text-align:center;font:400 18px/1.1 'Lilita One',sans-serif;color:#fff3dc}.lvp small{display:block;font:800 11px Nunito;color:var(--mute)}
+.rmods{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.rmods>div{border:3px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--panel2)}.rmods .foe{background:linear-gradient(160deg,#5e1d2e,var(--panel2))}.rmods .boon{background:linear-gradient(160deg,#1d4e3a,var(--panel2))}
+.rmods small,.rst span{display:block;font:800 11px Nunito;color:var(--mute);text-transform:uppercase}.rmods b{display:block;font:400 16px/1.1 'Lilita One',sans-serif;color:#fff3dc}.rmods span{font-size:12px;font-weight:800}
+.rst{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.rst>div{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 8px}.rst b{font:400 18px/1.1 'Lilita One',sans-serif;color:var(--gold)}
+h3 small{font:800 12px Nunito;color:var(--mute)}
+.fcost{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:92px;font-size:13px}.fcost span{white-space:nowrap}
+.fslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.fslots .slot.sel .fr{outline:3px solid var(--gold);outline-offset:1px}.fslots .slot span{text-transform:capitalize}
+.rsubs{list-style:none;padding:0;margin:6px 0 8px}.rsubs li{display:grid;grid-template-columns:1fr auto 78px;gap:8px;align-items:center;padding:3px 0;border-bottom:2px solid #0003}.rsubs li.lk b{color:var(--gold)}.rsubs button{min-height:32px;padding:0 6px;font-size:13px;width:auto!important;margin:0!important}
+.zpick{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.zpick button{flex:1 1 30%;min-height:34px;font-size:12px;padding:2px 4px}
+.jm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.jm .pc{flex-direction:column;justify-content:center;padding:3px 1px;gap:1px;min-height:58px}.jm .pc img,.jm .pc .sw{width:28px;height:28px}.jm .pc.big{border-color:var(--e2)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.cd{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:2px 1px 3px;text-align:center;display:flex;flex-direction:column;align-items:center}.cd small{font:400 10px/1 'Lilita One',sans-serif;color:var(--mute)}.cd img,.cd .sw{width:26px;height:26px;object-fit:contain}.cd b{font-size:10px;line-height:1}
+.cd.big{background:linear-gradient(160deg,#2f5a8a,var(--panel2));border-color:#9fe0ff}.cd.got{opacity:.45}.cd.got::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:400 22px 'Lilita One',sans-serif;color:#7dff7a;text-shadow:0 2px 0 var(--line)}.cd.ok{border-color:var(--gold);box-shadow:0 0 0 2px #ffcf4a88;animation:calp 1.2s ease-in-out infinite}@keyframes calp{50%{box-shadow:0 0 0 5px #ffcf4a44}}
+#psnk .cei{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+
 </style>
 </head>
 <body>
@@ -410,9 +426,11 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <p class="note" id="pset"></p>
 <h3>Collection</h3>
 <div class="pgrid" id="pgrid"></div>
+<p class="note" id="psnk"></p>
 <p class="note">Eggs drop from chapter bosses, sometimes from stage bosses, and from tower boss floors. Hatching a pet you already have adds a copy toward its next level.</p>
 </div>
 <div class="pane" id="p-tow" hidden><div id="tow"></div></div>
+<div class="pane" id="p-forge" hidden><div id="forge"></div></div>
 <div class="pane" id="p-shop" hidden><div id="shoph"></div><div class="sub" id="ssub"></div><div id="sbody"></div></div>
 <div class="pane" id="p-quest" hidden><div class="sub" id="qsub"></div><div id="qbody"></div></div>
 <div class="pane" id="p-rank" hidden><div class="sub" id="rsub"></div><div id="rbody"></div></div>
@@ -433,7 +451,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <p class="note">Tweak every balance number, skill, class and talent, or edit your save. Changes stay in this browser.</p>
 <div class="row"><a class="btn alt" id="admin" href="admin.html">Open admin settings</a></div>
 <h3>About this build</h3>
-<p class="note">Legend of Clooby: 100 stages across ten zones, with classes, advanced classes, skills and runes, talents, pets and evolutions, the Lantern Tower, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, and offline rewards (up to 12 hours).</p>
+<p class="note">Legend of Clooby: 150 stages across fifteen zones, with classes, advanced classes and ascensions, skills and runes, talents, pets and evolutions, the Lantern Tower, daily dungeons, the endless Rift, the Forge, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, events, and offline rewards (up to 12 hours).</p>
 </div>
 </div>
 <div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
@@ -652,7 +670,7 @@ const petPic = id => { const o = G.s.pets[id]; return (o && o.evo && petPics[id 
 const SKINF = { shadow: 'brightness(.62) saturate(1.5) hue-rotate(235deg) contrast(1.15)', golden: 'sepia(.85) saturate(2.6) hue-rotate(-12deg) brightness(1.12)', starlit: 'brightness(.88) saturate(1.8) hue-rotate(190deg) contrast(1.12)' };
 const petSkin = id => G.s.cos.pet[id] || null;
 const petStyle = id => petSkin(id) ? ` style="filter:${SKINF[petSkin(id)]}"` : '';
-const AURAC = { void: ['#9a5aff', '#5effa8'], ember: ['#ff7a2e', '#ffd24a'], frost: ['#8ad8ff', '#ffffff'], gilded: ['#ffcf4a', '#fff6c8'], verdant: ['#5fd068', '#ff9ad6'], petal: ['#ff8ad0', '#ffe0f0'], patron: ['#ffcf4a', '#ffffff'] };
+const AURAC = { void: ['#9a5aff', '#5effa8'], ember: ['#ff7a2e', '#ffd24a'], frost: ['#8ad8ff', '#ffffff'], gilded: ['#ffcf4a', '#fff6c8'], verdant: ['#5fd068', '#ff9ad6'], petal: ['#ff8ad0', '#ffe0f0'], patron: ['#ffcf4a', '#ffffff'], dawn: ['#ff9a5a', '#fff2c8'] };
 function drawAura(k, x, y) {
   const [c1, c2] = AURAC[k], p = .5 + Math.sin(tAll * 3) * .5;
   ctx.save();
@@ -664,6 +682,10 @@ function drawAura(k, x, y) {
     ctx.globalAlpha = Math.sin(ph * Math.PI) * .9;
     if (k === 'petal') { const px = x + Math.cos(a) * r * 1.5, py = y - 104 + ph * 112; ctx.save(); ctx.translate(px, py); ctx.rotate(a + ph * 5); ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 2.2, 0, 0, 7); ctx.fill(); ctx.restore(); }
     else { ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y - 8 - ph * 92, k === 'frost' ? 2.6 : 3.2, 0, 7); ctx.fill(); }
+  }
+  if (k === 'dawn') {
+    ctx.globalAlpha = .25 + p * .2; ctx.strokeStyle = c2; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * .105) + Math.sin(tAll + i) * .03, r0 = 52, r1 = 66 + (i % 2) * 10 + p * 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0, y - 44 + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1, y - 44 + Math.sin(a) * r1); ctx.stroke(); }
   }
   if (k === 'patron') {
     const hy = y - 116 + Math.sin(tAll * 2) * 3, hx = x + 30;
@@ -919,8 +941,9 @@ function onEvent(t, d) {
     case 'bossStart': {
       const b = d, a = new Rig.Actor(rigs[b.k], animOf(b.k));
       R.boss = a; a.m = b;
-      if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.towerF ? `Tower floor ${b.towerF}` : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.towerF ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
+      if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.towerF ? `Tower floor ${b.towerF}` : b.trial ? trialName(b.trial) : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.towerF || b.trial ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
       else if (b.towerF) banner(b.name, `Tower floor ${b.towerF}: ${Core.TMODS.find(t => t.id === b.mod).d}`, '#c9a8ff', 2);
+      else if (b.trial) banner(b.name, `${trialName(b.trial)}: ${Core.RFOE.find(x => x.id === b.trial.mod).n}`, '#c99aff', 2);
       else banner(b.name, 'Stage ' + G.s.stage + ' boss', '#ffb02e', 1.8);
       Snd.boss(); break;
     }
@@ -970,7 +993,14 @@ function onEvent(t, d) {
     case 'hatch': petSig = ''; break;
     case 'pay': toast('Purchases are coming soon'); break;
     case 'petsReady': toast('Pets unlocked! You got an egg. Open the Pets tab to hatch it'); petSig = ''; break;
-    case 'towerReady': toast('The Lantern Tower is open. Check the Tower tab'); towSig = ''; break;
+    case 'towerReady': toast('The Lantern Tower is open. Check the Trials tab'); towSig = ''; break;
+    case 'dunWin': { const D = Core.DUNS.find(x => x.id === d.id); if (d.sweep) claimToast([d.o]); else { Snd.win(); R.shake = .4; banner(`${D.n} level ${d.L} cleared!`, '+' + rwPlain(d.o), '#ffb02e', 2.6); } towSig = ''; break; }
+    case 'dunFail': { const D = Core.DUNS.find(x => x.id === d.id); trialDown(); banner('Not this time', `${D.n} level ${d.L} held. Your attempt was not used`, '#ff7a8a', 2.6); towSig = ''; break; }
+    case 'riftWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Rift milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#c99aff', 3); } else banner(`Rift floor ${d.f} cleared!`, G.s.riftAuto ? 'On to the next floor' : 'Climb on from Trials', '#c99aff', 2); towSig = ''; break;
+    case 'riftFail': trialDown(); banner('The Rift pushes back', `Floor ${d.f} was too much. Best this week: floor ${G.s.rift.best}`, '#ff7a8a', 2.6); towSig = ''; break;
+    case 'riftAuto': towSig = ''; break;
+    case 'riftReady': setTimeout(() => { card('zone', 'The Rift', 'Unlocked', '#c99aff', 3); toast('Endless Rift floors are open. Find them under Trials'); Snd.fanfare(true); }, 3200); towSig = ''; break;
+    case 'forge': forgeSig = ''; break;
     case 'timeout': banner('Out of time', '', '#ff7a8a', 1.4); break;
     case 'stage': if (d.end) banner('End of this build', 'You beat all ' + Core.MAXSTAGE + ' stages', '#ffc94a', 3); else if (d.newZone) setTimeout(() => card('zone', G.zone().name, `Zone ${Core.ZONES.indexOf(G.zone()) + 1} of ${Core.ZONES.length}`, '#9fe0ff', 3), 2300); break;
     case 'levelUp': Snd.level(); toast(`Level up! You're now level ${d.lvl}${G.s.cls !== 'novice' ? '. +1 talent point' : ''}`); if (d.lvl >= KC.classLv && G.s.cls === 'novice' && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (d.lvl === KC.flex1Lv) toast('Flex slot 1 is open. Check the Skills tab'); addFx(1, u => spr('lvl', Core.HX, GY - 120 - u * 30, u * 3, .6 + u * .5, 1 - u)); break;
@@ -1028,7 +1058,8 @@ function render(dt) {
   if (R.punch > 0) { const z = 1 + R.punch, cy = GY - 40; ctx.translate(R.punchX, cy); ctx.scale(z, z); ctx.translate(-R.punchX, -cy); }
   const walking = B.phase === 'walk';
   if (walking) R.scroll += dt * 95;
-  let bgk = B.boss && B.boss.towerF ? 'tower' : G.zone().bg;
+  const rift = B.boss && B.boss.trial && B.boss.trial.mode === 'rift';
+  let bgk = B.boss && B.boss.towerF ? 'tower' : B.boss && B.boss.trial ? B.boss.trial.bg : G.zone().bg;
   if (!bgs[bgk]) { loadBg(bgk); bgk = R.bgKey && bgs[R.bgKey] ? R.bgKey : Object.keys(bgs)[0]; }
   if (bgk !== R.bgKey) { R.prevBg = R.bgKey ? bgs[R.bgKey] : null; R.bgKey = bgk; R.bgFade = R.prevBg ? 1 : 0; }
   R.bgFade = Math.max(0, R.bgFade - dt * .8);
@@ -1040,6 +1071,7 @@ function render(dt) {
   };
   drawLayers(bg, 0, 4);
   if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 0, 4, R.bgFade);
+  if (rift) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#8a5ad8'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .1 + Math.sin(tAll * 1.3) * .04; ctx.fillStyle = '#c99aff'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore(); }
   if (R.dim) { const dm = R.dim; dm.t += dt; if (dm.t > dm.d) R.dim = null; else { const a = Math.min(1, dm.t / .12, (dm.d - dm.t) / .3); ctx.save(); ctx.globalAlpha = a * .5; ctx.fillStyle = '#120a1e'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore(); } }
   if (R.warn > 0) { R.warn -= dt; const p = 1 - R.warn / R.warnD; spr('warn', Core.HX, GY, 0, .55 + Math.sin(tAll * 18) * .04, .5 + p * .5); }
   const h = R.hero;
@@ -1130,10 +1162,10 @@ function render(dt) {
     const tl = Math.max(0, B.timer);
     txt(Math.ceil(tl) + 's', 352, 53, 15, tl < 10 ? '#ff7a8a' : '#fff', 'left', 4);
   }
-  const z = G.zone(), tf = b && b.towerF, tl1 = tf ? `Floor ${tf}` : `Stage ${s.stage}`;
+  const z = G.zone(), tf = b && b.towerF, tr = b && b.trial, tl1 = tf ? `Floor ${tf}` : tr ? (tr.mode === 'rift' ? `Floor ${tr.f}` : `Level ${tr.L}`) : `Stage ${s.stage}`;
   txt(tl1, 10, 22, 19, '#fff', 'left');
   ctx.font = "19px 'Lilita One'"; const sw = ctx.measureText(tl1).width;
-  txt(tf ? 'Lantern Tower' : z.name, 16 + sw, 21, 12, tf ? '#e6d8ff' : '#e6f4ff', 'left', 4);
+  txt(tf ? 'Lantern Tower' : tr ? (tr.mode === 'rift' ? 'The Rift' : Core.DUNS.find(x => x.id === tr.id).n) : z.name, 16 + sw, 21, 12, tf || tr ? '#e6d8ff' : '#e6f4ff', 'left', 4);
   if (!b) {
     const ws = Math.min(18, 94 / G.WAVES), dw = Math.max(3, ws - 4);
     for (let i = 0; i < G.WAVES; i++) { const done = i < B.wave - (B.phase === 'fight' ? 1 : 0), cur = i === B.wave - 1 && B.phase === 'fight'; ctx.fillStyle = '#2b1d2f'; rr(10 + i * ws, 28, dw, 8, Math.min(4, dw / 2)); ctx.fill(); ctx.fillStyle = done ? '#7dff7a' : cur ? '#ffc94a' : '#6a5a8a'; rr(10 + i * ws + Math.min(2, dw / 4), 30, Math.max(1, dw - 2 * Math.min(2, dw / 4)), 4, 2); ctx.fill(); }
@@ -1214,7 +1246,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1245,7 +1277,7 @@ function hud() {
   $('spd').textContent = s.speed + 'x';
   $('snd').src = s.mute ? UI.sOff : UI.sOn;
   Music.play(musicKey());
-  $('evb').hidden = !(s.curseOn || s.tix > 0);
+  $('evb').hidden = false;
   if (!$('evb').hidden) { const E = Core.evAt(), t = tLeft(E.ends - Date.now()); if ($('evbt').textContent !== t) $('evbt').textContent = t; if ($('evb').dataset.ev !== E.ev.id) { $('evb').dataset.ev = E.ev.id; $('evbi').src = evIcon(E.ev); } }
   $('cew').hidden = !s.curseOn; $('ce').textContent = fmt(s.curse);
   evtPill();
@@ -1257,6 +1289,7 @@ function hud() {
   if (!$('p-train').hidden) trainPane();
   if (!$('p-pet').hidden) petPane();
   if (!$('p-tow').hidden) towPane();
+  if (!$('p-forge').hidden) forgePane();
   $('tpet').hidden = s.best < KC.petStage && !Object.keys(s.pets).length && !s.eggs;
   if (!$('p-skill').hidden) skillPane();
   if (!$('p-tal').hidden) talPane();
@@ -1456,13 +1489,14 @@ const RN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Mythic'];
 let petSig = '', towSig = '';
 function petPane() {
   const s = G.s, c = Core.eggCost(s);
-  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c, Object.keys(petPics).length, s.cos.pet]);
+  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c, Object.keys(petPics).length, s.cos.pet, s.snacks]);
   if (sig === petSig) return; petSig = sig;
   const tot = Core.EGGODDS.reduce((a, b) => a + b, 0);
   $('eggimg').src = eggUrl(s.eggs ? 3 : 1);
   $('eggn').textContent = s.eggs === 1 ? '1 egg' : s.eggs + ' eggs';
   $('eggodds').html = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
   $('hatch').disabled = $('hatchall').disabled = !s.eggs;
+  $('psnk').html = s.snacks || s.best >= Core.DUNS[0].stage ? `<img class="cei" src="${SNK}" alt=""><b>${fmt(s.snacks)} pet snacks.</b> Win them in the Hatchery dungeon. Open a pet and feed it ${KC.snackCost} snacks for a copy.` : '';
   $('eggbuy').html = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
   $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
   { const f = Core.petSet(s), el = $('pset'); el.html = f ? `${Core.petSetDesc(f)}` : 'Bring two pets from the same family for a pair bonus'; el.classList.toggle('on', !!f); }
@@ -1473,7 +1507,12 @@ function petDetail(id) {
   const btns = at >= 0 ? [{ t: 'Send home', alt: 1, f: () => G.unequipPet(at) }] : [{ t: two ? 'Slot 1' : 'Bring along', f: () => G.equipPet(id, 0) }, ...(two ? [{ t: 'Slot 2', f: () => G.equipPet(id, 1) }] : [])];
   const maxed = o.lv >= KC.petMaxLv, canEvo = maxed && !o.evo && o.c >= KC.evoCopies;
   const evoTxt = maxed && !o.evo ? `<p class="nx">Evolution: ${o.c}/${KC.evoCopies} copies. Evolving turns it into ${P.en}: passives x${KC.evoBonus}, attack x${KC.evoAtk}.</p>` : '';
-  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p><p class="note">Family: ${Core.PETSET[Core.PETFAM[id]].n}. ${Core.petSetDesc(Core.PETFAM[id])} when both pets are from this family.</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
+  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p><p class="note">Family: ${Core.PETSET[Core.PETFAM[id]].n}. ${Core.petSetDesc(Core.PETFAM[id])} when both pets are from this family.</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...(s.snacks >= KC.snackCost && !(o.evo && maxed) ? [{ t: `Feed (${fmt(s.snacks)} snacks)`, f: () => feedOne(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
+}
+function feedOne(id) {
+  const r = G.feedPet(id); if (!r) return;
+  Snd.coin(); petSig = ''; toast(r.max ? `Fully grown, so it became ${fmt(r.gold)} gold` : r.up ? `${Core.PETS[id].n} reached Lv ${r.lv}!` : r.evoC ? `+1 copy toward evolution (${r.evoC}/${KC.evoCopies})` : `+1 copy for ${Core.PETS[id].n}`);
+  setTimeout(() => petDetail(id), 60);
 }
 async function evolve(id) {
   if (!G.evolvePet(id)) return;
@@ -1495,21 +1534,128 @@ $('hatchall').onclick = () => { const out = []; while (G.s.eggs > 0 && out.lengt
 $('pgrid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) petDetail(b.dataset.p); };
 $('pslots').onclick = e => { const b = e.target.closest('[data-ps]'); if (!b) return; const id = G.s.petEq[+b.dataset.ps]; if (id) petDetail(id); };
 holdBtn($('eggbuy'), '#eggbuy', () => { if (!G.buyEgg()) return false; Snd.coin(); petPane(); return true; }, n => { if (n > 1) toast(`Bought ${n} eggs`); });
+const EMB = svgUrl(wrapSvg('<path d="M1 -15C8 -7 12 -2 12 5A12 12 0 0 1 -12 5C-12 -2 -7 -4 -6 -10C-3 -6 -2 -4 -1 -2C1 -6 2 -10 1 -15Z" fill="#ff7a2e" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 -1C3 2 6 4 6 8A6 6 0 0 1 -6 8C-6 5 -3 3 0 -1Z" fill="#ffd24a"/>', '-15 -18 30 33'));
+const SNK = svgUrl(wrapSvg('<path d="M-9 -3A4.5 4.5 0 1 1 -6 -9.5L6 -2A4.5 4.5 0 1 1 13 0A4.5 4.5 0 1 1 9 6L-3 -1.5A4.5 4.5 0 1 1 -9 -3Z" fill="#f4d9a4" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round" transform="rotate(20)"/><circle cx="-1" cy="1" r="1.4" fill="#c99a5a"/><circle cx="4" cy="3" r="1.4" fill="#c99a5a"/>', '-16 -14 32 28'));
+const RIFT = svgUrl(wrapSvg('<ellipse rx="17" ry="21" fill="#2a1048" stroke="#2b1d2f" stroke-width="3"/><ellipse rx="13" ry="17" fill="none" stroke="#9a5aff" stroke-width="2.4"/><path d="M0 -11C8 -11 10 -1 4 3C-1 6 -7 2 -4 -3C-2 -6 3 -5 2 -1" fill="none" stroke="#e2c8ff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="-16" r="2" fill="#e2c8ff"/><circle cx="-14" cy="12" r="1.6" fill="#c99aff"/>', '-20 -24 40 48'));
+const DUNI = {
+  pet: svgUrl(wrapSvg('<path d="M-17 2Q0 20 17 2Z" fill="#a8743e" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-14 5l6 3M-6 8l6 -2M3 7l7 2M10 4l5 1" stroke="#6a4424" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="-4" cy="-5" rx="7" ry="9" fill="#ffe08a" stroke="#2b1d2f" stroke-width="2.2"/><ellipse cx="6" cy="-3" rx="6.5" ry="8" fill="#9fe0ff" stroke="#2b1d2f" stroke-width="2.2"/><path d="M-7 -9l2 2M3 -7l2 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>', '-19 -16 38 32')),
+  forge: svgUrl(wrapSvg('<path d="M-1 -16C4 -11 6 -8 6 -4A6 6 0 0 1 -6 -4C-6 -8 -3 -9 -3 -13C-2 -11 -1 -10 -1 -9Z" fill="#ff7a2e" stroke="#2b1d2f" stroke-width="2" stroke-linejoin="round"/><path d="M-16 0h24l6 -4h3v5l-5 4h-6v4h5v6h-24v-6h5v-4h-8Z" fill="#7a8494" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-13 3h18" stroke="#b8c2d2" stroke-width="2" stroke-linecap="round"/>', '-19 -19 38 38')),
+  rune: svgUrl(wrapSvg('<path d="M-12 16V-6A12 12 0 0 1 12 -6V16Z" fill="#5a6a8a" stroke="#2b1d2f" stroke-width="2.6" stroke-linejoin="round"/><path d="M-7 16V-4A7 7 0 0 1 7 -4V16" fill="#2a3350" stroke="#2b1d2f" stroke-width="2"/><path d="M-3 -2l6 5l-6 5M3 -2v12" fill="none" stroke="#7fe8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-12" r="2" fill="#7fe8ff"/>', '-15 -20 30 38'))
+};
+const RIC = { gold: () => UI.coin, embers: () => EMB, snacks: () => SNK, dust: () => uiUrl('anvil'), eggs: () => eggUrl(3), tix: () => TIX, ce: () => UI.ce, sChests: () => skChestImg(G.s.sChestLv, 0), chests: () => chestImg(G.s.chestLv, 0) };
+const RNM = { gold: 'gold', embers: 'embers', snacks: 'pet snacks', dust: 'rune dust', eggs: 'eggs', tix: 'tickets', ce: 'cursed', sChests: 'skill chests', chests: 'gear chests' };
+const rnm = (k, n) => n === 1 ? RNM[k].replace(/s$/, '') : RNM[k];
+const rwTxt = r => Object.keys(RNM).filter(k => r[k]).map(k => `<img class="cei" src="${RIC[k]()}" alt="">${k === 'gold' ? 'Gold bag' : fmt(r[k]) + ' ' + rnm(k, r[k])}`).join(', ');
+const rwPlain = (...l) => { const t = {}; for (const o of l) for (const k in RNM) if (o[k]) t[k] = (t[k] || 0) + o[k]; const b = Object.keys(t).map(k => k === 'gold' ? `${fmt(t.gold)} gold` : `${fmt(t[k])} ${rnm(k, t[k])}`); for (const o of l) if (o.cos) b.push(cosName(o.cos[0], o.cos[1])); return b.join(', '); };
+const trialName = t => t.mode === 'rift' ? `Rift floor ${t.f}` : `${Core.DUNS.find(x => x.id === t.id).n} level ${t.L}`;
+function trialDown() { const m = R.boss && R.boss.m; if (m) R.dying.push({ a: R.boss, x: m.x, sc: m.chapter ? .62 : .62 * (m.sc || 1), fade: 1 }); R.boss = null; const h = R.hero; if (h) { h.play('idle'); R.heroFade = 0; } R.warn = 0; }
+const trBusy = () => !!(G.B.boss || G.B.wantTrial || G.B.wantTower);
+const busyTxt = () => { const b = G.B.boss; return !b ? 'On the way' : b.towerF ? `Climbing floor ${b.towerF}` : b.trial ? `In ${trialName(b.trial)}` : 'Finish the current boss first'; };
+const dunReady = () => Core.DUNS.some(d => G.s.best >= d.stage && G.dunLeft(d.id) > 0 && (G.s.dun.best[d.id] || !G.s.tot.dun));
+let trTab = 'tower';
+const dunSel = {};
 function towPane() {
-  const s = G.s, f = s.tower + 1, busy = !!G.B.boss;
-  const sig = JSON.stringify([s.tower, busy, s.best, !!s.towerAuto]);
+  const s = G.s, D = G.dunState(), b = G.B.boss, R2 = Core.riftOpen(s) ? G.riftState() : null;
+  const sig = JSON.stringify([trTab, s.tower, trBusy(), b && (b.towerF || (b.trial && (b.trial.f || b.trial.L))), s.best, !!s.towerAuto, !!s.riftAuto, D, R2, dunSel, s.embers, trTab === 'rift' ? Math.floor(Date.now() / 6e4) : 0]);
   if (sig === towSig) return; towSig = sig;
-  if (s.tower >= KC.towerMax) { $('tow').html = `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`; return; }
+  const dots = { dun: trTab !== 'dun' && dunReady() };
+  const sub = `<div class="sub trs">${[['tower', 'Tower'], ['dun', 'Dungeons'], ['rift', 'Rift']].map(([k, n]) => `<button data-tr="${k}" class="${k === trTab ? '' : 'alt'}">${n}${dots[k] ? '<i class="dot">!</i>' : ''}</button>`).join('')}</div>`;
+  $('tow').html = sub + (trTab === 'dun' ? dunHtml() : trTab === 'rift' ? riftHtml() : towerHtml());
+}
+function towerHtml() {
+  const s = G.s, f = s.tower + 1, busy = trBusy();
+  if (s.tower >= KC.towerMax) return `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`;
   const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f);
   const floors = Array.from({ length: 7 }, (_, i) => f + 3 - i).filter(x => x >= 1 && x <= KC.towerMax);
-  $('tow').html = `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
-<div class="row"><button id="climb" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? (G.B.boss.towerF ? `Climbing floor ${G.B.boss.towerF}` : 'Finish the current boss first') : `Climb floor ${f}`}</button><button id="tauto" class="${s.towerAuto ? 'on' : 'alt'}">Auto-climb${s.towerAuto ? ': on' : ''}</button></div><p class="note" style="margin:6px 0 0">Auto-climb takes the next floor after every win and stops at the first loss.</p></div>
+  return `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
+<div class="row"><button id="climb" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? busyTxt() : `Climb floor ${f}`}</button><button id="tauto" class="${s.towerAuto ? 'on' : 'alt'}">Auto-climb${s.towerAuto ? ': on' : ''}</button></div><p class="note" style="margin:6px 0 0">Auto-climb takes the next floor after every win and stops at the first loss.</p></div>
 <p class="note">Tower bonus now: +${s.tower * KC.towerBonus}% ATK and HP. Each floor cleared adds ${KC.towerBonus}% for good. Every 5th floor is a boss, and losing costs nothing.</p>
 <div class="floors">${floors.map(x => `<div class="fl${x === f ? ' cur' : x < f ? ' done' : ''}${Core.towerBoss(x) ? ' boss' : ''}"><span>Floor ${x}</span><b>${x < f ? 'Cleared' : x === f ? 'Next' : Core.towerBoss(x) ? 'Boss' : ''}</b></div>`).join('')}</div>`;
-  $('climb').onclick = () => { if (G.startTower()) { Snd.click(); towSig = ''; } };
-  $('tauto').onclick = () => { G.setTowerAuto(!G.s.towerAuto); Snd.click(); towSig = ''; towPane(); };
 }
-const musicKey = () => { const b = G.B.boss; return b && b.towerF ? 'tower' : b && b.chapter ? 'chapter' : G.zone().bg; };
+function dunHtml() {
+  const s = G.s, D = G.dunState(), busy = trBusy();
+  return `<p class="note">Every dungeon gives ${KC.dunTries} attempts a day, reset at midnight. A lost fight doesn't use one. Once you clear a level you can sweep it for its reward without fighting.</p>` + Core.DUNS.map(d => {
+    if (s.best < d.stage) return qRow(DUNI[d.id], d.n, `Opens at stage ${d.stage}. ${d.d}`, null, '', 1);
+    const best = D.best[d.id] || 0, top = Math.min(KC.dunLvls, best + 1), L = Math.min(top, dunSel[d.id] || top), left = G.dunLeft(d.id);
+    return `<div class="tnext dun"><div class="towh"><img src="${DUNI[d.id]}" alt=""><div><h3>${d.n}</h3><p class="note">${d.d}</p></div></div>
+<div class="lvp"><button class="alt" data-dl="${d.id}" data-v="-1" ${L <= 1 ? 'disabled' : ''} aria-label="Lower level">−</button><b>Level ${L}<small>${L <= best ? 'Cleared' : 'Not cleared yet'} · best ${best} of ${KC.dunLvls}</small></b><button class="alt" data-dl="${d.id}" data-v="1" ${L >= top ? 'disabled' : ''} aria-label="Higher level">+</button></div>
+<p class="note">Like a stage ${Core.dunN(d, L)} boss, ${KC.dunTime}s to win. Reward: ${rwTxt(Core.dunReward(d, L))}.</p>
+<div class="row"><button data-df="${d.id}" data-l="${L}" style="flex:1" ${busy || left <= 0 ? 'disabled' : ''}>${left <= 0 ? 'Come back tomorrow' : busy ? busyTxt() : `Fight level ${L}`}</button><button class="alt" data-ds="${d.id}" ${!best || left <= 0 ? 'disabled' : ''}>Sweep${best ? ' ' + best : ''}</button></div>
+<p class="note">${left} of ${KC.dunTries} attempts left today</p></div>`;
+  }).join('');
+}
+function riftHtml() {
+  const s = G.s, now = Date.now();
+  if (!Core.riftOpen(s)) return `<div class="tnext"><div class="towh"><img src="${RIFT}" alt=""><div><h3>The Rift</h3><p class="note">Beat the stage ${Core.MAXSTAGE} boss to open the Rift: endless floors, with a new foe curse and hero boon every week.</p></div></div></div>`;
+  const R2 = G.riftState(), f = G.riftNext(), foe = Core.riftFoe(f), M = Core.riftMods(Core.riftWeek(now)), boss = Core.riftBoss(f), busy = trBusy(), nm = R2.got + 5;
+  return `<div class="tnext rift"><div class="towh"><img src="${RIFT}" alt=""><div><h3>Rift floor ${f}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${foe.name}</b></p></div></div>
+<p class="note">${boss ? 'A zone boss' : 'An elite'} that grows stronger every floor. ${boss ? KC.riftBossTime : KC.riftTime}s to win. Losing costs nothing.</p>
+<div class="row"><button id="rgo" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? busyTxt() : `Enter floor ${f}`}</button><button id="rauto" class="${s.riftAuto ? 'on' : 'alt'}">Auto-climb${s.riftAuto ? ': on' : ''}</button></div></div>
+<h3>This week <small>ends in ${tLeft(Core.riftEnds(now) - now)}</small></h3>
+<div class="rmods"><div class="foe"><small>Foe curse</small><b>${M.foe.n}</b><span>${M.foe.d}</span></div><div class="boon"><small>Hero boon</small><b>${M.boon.n}</b><span>${M.boon.d}</span></div></div>
+<div class="rst"><div><span>Best this week</span><b>Floor ${R2.best}</b></div><div><span>Best ever</span><b>Floor ${R2.top}</b></div></div>
+<div class="q"><img src="${RIFT}" alt=""><div><h4>Next milestone: floor ${nm}</h4><div class="pb2"><i style="width:${Math.min(100, (R2.top - R2.got) / 5 * 100).toFixed(1)}%"></i></div><p>${rwTxt(Core.riftMile(nm))}</p></div></div>
+<p class="note">${R2.from ? `This week you start from floor ${R2.from + 1}, half of your best ever. ` : ''}Milestones pay once, every 5 floors of your best ever. Your best this week goes on the Rift board in Ranks.</p>`;
+}
+$('tow').onclick = e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.tr) trTab = d.tr;
+  else if (t.id === 'climb') { if (!G.startTower()) return; }
+  else if (t.id === 'tauto') G.setTowerAuto(!G.s.towerAuto);
+  else if (t.id === 'rgo') { if (!G.startRift()) return; }
+  else if (t.id === 'rauto') G.setRiftAuto(!G.s.riftAuto);
+  else if (d.dl) { const top = Math.min(KC.dunLvls, (G.dunState().best[d.dl] || 0) + 1); dunSel[d.dl] = Math.max(1, Math.min(top, (dunSel[d.dl] || top) + +d.v)); }
+  else if (d.df) { if (!G.startDun(d.df, +d.l)) return; }
+  else if (d.ds) { if (!G.sweepDun(d.ds)) return; Snd.coin(); }
+  else return;
+  Snd.click(); towSig = ''; hud();
+};
+let fTab = 'enh', forgeSig = '', rrSl = null, rrLock = -1, crZ = null, crSl = 'weapon';
+const crZone = () => { const n = Core.craftZones(G.s); return crZ != null && crZ < n ? crZ : n - 1; };
+const slotN = sl => sl[0].toUpperCase() + sl.slice(1);
+function forgePane() {
+  const s = G.s;
+  const sig = JSON.stringify([fTab, s.embers, s.enh, rrSl, rrLock, crZ, crSl, Object.values(s.eq).map(i => i && i.id + ':' + i.subs.map(x => x.k + x.v).join()), !!s.pending, Math.floor(Math.log2(s.gold + 1) * 4), s.curse >= KC.lockCe, s.best]);
+  if (sig === forgeSig) return; forgeSig = sig;
+  let h = `<div class="shoph"><img src="${EMB}" alt=""><div><b>${fmt(s.embers)}</b><small>Embers. Win them in the Ember Forge dungeon, from Rift milestones and the login calendar.</small></div></div>`;
+  h += `<div class="sub">${[['enh', 'Enhance'], ['rr', 'Reroll'], ['cr', 'Craft']].map(([k, n]) => `<button data-ft="${k}" class="${k === fTab ? '' : 'alt'}">${n}</button>`).join('')}</div>`;
+  if (fTab === 'enh') {
+    h += `<p class="note">Each level raises the main stat of whatever you wear in that slot by ${KC.enhStep}%, up to +${KC.enhMax}. It stays with the slot when you swap gear, and it never fails. Hold a button to keep going.</p>` + Core.SLOTS.map(sl => {
+      const L = s.enh[sl] || 0, it = s.eq[sl], max = L >= KC.enhMax, c = Core.enhCost(s, L);
+      return qRow(itemIcon(it || { slot: sl, r: 0 }), `${slotN(sl)} <span style="color:var(--gold)">+${L}</span>`, max ? `Maxed: main stat +${L * KC.enhStep}%` : `Main stat +${L * KC.enhStep}% now, +${(L + 1) * KC.enhStep}% next`, L / KC.enhMax, max ? '<span class="nx">Max</span>' : `<button class="fcost" data-k="${sl}" ${s.gold >= c.gold && s.embers >= c.embers ? '' : 'disabled'}><span><img class="cei" src="${UI.coin}" alt="">${fmt(c.gold)}</span><span><img class="cei" src="${EMB}" alt="">${c.embers}</span></button>`);
+    }).join('');
+  } else if (fTab === 'rr') {
+    const sl = rrSl && s.eq[rrSl] && s.eq[rrSl].subs.length ? rrSl : Core.SLOTS.find(x => s.eq[x] && s.eq[x].subs.length);
+    h += `<p class="note">Reroll the bonus stats on a piece you wear.${s.curseOn ? ` Lock one stat to keep it, for ${KC.lockCe} cursed energy.` : ' Once Cursed energy opens you can lock one stat to keep it.'}</p><div class="fslots">${Core.SLOTS.map(x => { const it = s.eq[x]; return `<button class="slot${x === sl ? ' sel' : ''}" data-rs="${x}" ${it && it.subs.length ? '' : 'disabled'} aria-label="${x}"><div class="fr" style="${it ? frameBg(it.r) : ''}"><img${it ? '' : ' class="ghost"'} src="${itemIcon(it || { slot: x, r: 0 })}" alt=""></div></button>`; }).join('')}</div>`;
+    if (sl) {
+      const it = s.eq[sl], lock = rrLock >= 0 && rrLock < it.subs.length && it.subs.length > 1 ? rrLock : -1, c = Core.rerollCost(it, lock >= 0), ok = s.embers >= c.embers && s.curse >= c.ce;
+      h += `<div class="tnext"><h3 style="color:${T[it.r].c}">${it.name}</h3><ul class="rsubs">${it.subs.map((x, i) => { const l = statLine(x.k, x.v); return `<li class="${i === lock ? 'lk' : ''}"><span>${l[0]}</span><b>${l[1]}</b><button class="${i === lock ? 'on' : 'alt'}" data-rl="${i}" ${it.subs.length > 1 && s.curseOn ? '' : 'disabled'}>${i === lock ? 'Locked' : 'Lock'}</button></li>`; }).join('')}</ul><button data-rr="${sl}" ${ok ? '' : 'disabled'}>Reroll <img class="cei" src="${EMB}" alt="">${c.embers}${c.ce ? ' + ' + ceTag(c.ce) : ''}</button></div>`;
+    } else h += '<p class="note">Wear a piece with bonus stats to reroll it.</p>';
+  } else {
+    const n = Core.craftZones(s), z = crZone(), c = Core.craftCost(s), S = Core.ZSET[z];
+    h += `<p class="note">Craft a piece of any zone set you have reached. It rolls at your best stage and is always Epic or better.</p><h3>Set</h3><div class="zpick">${Array.from({ length: n }, (_, i) => `<button data-cz="${i}" class="${i === z ? '' : 'alt'}">${Core.ZONES[i].name}</button>`).join('')}</div>`;
+    if (S) h += `<p class="note"><b>${S.n} set:</b> ${S.v.map((v, i) => `${[2, 4, 6][i]} pieces ${setText(S.k, v)}`).join(', ')}.</p>`;
+    h += `<h3>Slot</h3><div class="fslots">${Core.SLOTS.map(x => `<button class="slot${x === crSl ? ' sel' : ''}" data-cs="${x}" aria-label="${x}"><div class="fr" style="${frameBg(3)}"><img src="${itemIcon({ slot: x, r: 3, z })}" alt=""></div><span>${x}</span></button>`).join('')}</div>
+<div class="row"><button data-craft="1" style="flex:1" ${s.embers >= c.embers && s.gold >= c.gold && !s.pending ? '' : 'disabled'}>Craft ${S ? S.n : ''} ${crSl} <img class="cei" src="${UI.coin}" alt="">${fmt(c.gold)} <img class="cei" src="${EMB}" alt="">${c.embers}</button></div>${s.pending ? '<p class="note">Decide on the item waiting in your chest first.</p>' : ''}`;
+  }
+  $('forge').html = h;
+}
+holdBtn($('forge'), '.fcost', sl => { if (!G.enhance(sl)) return false; Snd.coin(); forgeSig = ''; forgePane(); return true; }, (n, sl) => { buzz(20); toast(`${slotN(sl)} enhanced to +${G.s.enh[sl]}`); hud(); });
+$('forge').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.classList.contains('fcost')) return;
+  const d = b.dataset;
+  if (d.ft) fTab = d.ft;
+  else if (d.rs) { rrSl = d.rs; rrLock = -1; }
+  else if (d.rl) rrLock = rrLock === +d.rl ? -1 : +d.rl;
+  else if (d.rr) { if (!G.reroll(d.rr, rrLock >= 0 ? rrLock : null)) return; Snd.coin(); buzz(20); gearSig = ''; }
+  else if (d.cz) crZ = +d.cz;
+  else if (d.cs) crSl = d.cs;
+  else if (d.craft) { const it = G.craft(crZone(), crSl); if (!it) return; Snd.fanfare(it.r >= 5); openReveal(it); }
+  else return;
+  Snd.click(); forgeSig = ''; hud();
+};
+const musicKey = () => { const b = G.B.boss; return b && (b.towerF || (b.trial && b.trial.mode === 'rift')) ? 'tower' : b && b.chapter ? 'chapter' : G.zone().bg; };
 const achReady = () => Core.ACH.filter(a => Core.achTier(G.s, a) > (G.s.ach[a.id] || 0));
 const dailyReady = () => { const d = G.s.daily; return !!d && (d.goals.some(q => !q.claimed && q.have >= q.need) || (!d.bonus && d.goals.every(q => q.claimed))); };
 const questReady = () => dailyReady() || achReady().length > 0;
@@ -1521,18 +1667,19 @@ const HINTS = [
   { k: 'tal', tab: 'tal', c: s => s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s) },
   { k: 'pet', tab: 'pet', c: s => s.eggs > 0 },
   { k: 'tow', tab: 'tow', c: s => s.best >= KC.towerStage },
+  { k: 'forge', tab: 'forge', c: s => s.embers >= KC.enhEmb, t: 'You have embers. Enhance your gear in the Forge' },
   { k: 'shop', tab: 'shop', el: 'cew', c: s => s.curseOn && s.curse >= 20 },
   { k: 'quest', tab: 'quest', c: () => questReady(), t: 'A reward is waiting in Quests' }
 ];
 const hintSaid = {};
 let achSeen = new Set(), achT = 0;
 function dot(id, on) { $(id).hidden = !on; }
-const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop', 'rank'] };
-const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', quest: 'Quests', tow: 'Tower', shop: 'Shop', rank: 'Ranks' };
+const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal', 'forge'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop', 'rank'] };
+const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', forge: 'Forge', quest: 'Quests', tow: 'Trials', shop: 'Shop', rank: 'Ranks' };
 const HUBLAST = {};
 let curPage = 'chest', PAGEDOT = {}, subSig = '';
 const hubOf = t => Object.keys(HUBS).find(h => HUBS[h].includes(t)) || null;
-const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
+const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'forge' ? G.s.best >= Core.DUNS.find(d => d.id === 'forge').stage || G.s.embers > 0 : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
 function renderSub() {
   const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
   $('hubsub').hidden = list.length < 2;
@@ -1559,7 +1706,7 @@ function updHubIcons() {
 }
 function badges() {
   const s = G.s, h = s.hints || (s.hints = {});
-  const want = { skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
+  const want = { tow: dunReady(), skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
   PAGEDOT = want;
   $('evb').classList.toggle('rdy', $('evs').hidden && storeReady());
   for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
@@ -1698,6 +1845,8 @@ function rw(r, ss, real) {
   if (r.dust) return { img: uiUrl('anvil'), t: '×' + r.dust };
   if (r.tix) return { img: TIX, t: '×' + r.tix };
   if (r.ce) return { img: UI.ce, t: '×' + r.ce };
+  if (r.embers) return { img: EMB, t: '×' + r.embers };
+  if (r.snacks) return { img: SNK, t: '×' + r.snacks };
   return { img: HEXE, t: '' };
 }
 const rwImg = (o, cls = '') => o.img ? `<img class="${cls}" src="${o.img}" alt=""${o.f ? ` style="filter:${o.f}"` : ''}>` : `<div class="sw ${cls}" style="background:${o.bg}"></div>`;
@@ -1733,12 +1882,41 @@ function storeHtml(tab) {
   if (!KC.paid) h += '<p class="note">Everything here is bought with cursed energy for now.</p>';
   return tab === 'pass' ? ph : tab === 'store' ? h : wh;
 }
+const JIC = { kills: () => uiUrl('star'), chests: () => chestImg(G.s.chestLv, 0), skills: () => skChestImg(G.s.sChestLv, 0), spins: () => TIX, daily: () => uiUrl('star'), claims: () => TIX, dun: () => DUNI.forge, enh: () => EMB, reroll: () => EMB, craft: () => DUNI.forge, hatch: () => eggUrl(3), stage: () => uiUrl('star'), chestLv: () => chestImg(G.s.chestLv, 0), tower: () => svgUrl(PetArt.ui.tower), cls: () => uiUrl('star') };
+const jourReady = () => { const s = G.s; if (!Core.jourOpen(s)) return false; const p = Core.jpts(s); return Core.JMILES.some((m, i) => !s.jour.mi.includes(i) && p >= m.p); };
+const calReady = () => !!G.s.cal && G.s.cal.got < G.s.cal.n;
+const mileRw = m => m.r.cos ? { bg: cosPic('aura', 'dawn')[1], t: 'Aura + Mythic', big: 1 } : rw(m.r, null, 1);
+function jourHtml() {
+  const s = G.s, now = Date.now(), day = Core.jday(s, now), pts = Core.jpts(s, now), J = s.jour, last = Core.JMILES[Core.JMILES.length - 1].p, left = KC.jourDays - day + 1;
+  let h = `<div class="evc jour" style="--e1:#ff9a5a;--e2:#ffe08a"><div class="evh"><div><b>Starter journey</b><small>Day ${Math.min(day, 7)} of 7 · open for ${left} more day${left === 1 ? '' : 's'}</small></div><span class="tixn">${pts} pts</span></div>`;
+  h += `<div class="gp"><div class="sw" style="background:${cosPic('aura', 'dawn')[1]}"></div><div><small>Final reward at ${last} points</small><b>First Light aura</b><b>+ a Mythic weapon</b><small>Every task done is worth ${KC.jourPts} points. A new day of tasks opens each day.</small></div></div>`;
+  h += `<div class="pb2"><i style="width:${Math.min(100, pts / last * 100).toFixed(1)}%"></i></div>`;
+  h += `<div class="jm">${Core.JMILES.map((m, i) => { const o = mileRw(m), got = J.mi.includes(i), ok = !got && pts >= m.p; return `<button class="pc${o.big ? ' big' : ''}${got ? ' got' : ''}${ok ? ' ok' : ''}" data-jm="${i}" ${ok ? '' : 'disabled'} title="${rwPlain(m.r) || o.t}">${rwImg(o)}<small>${m.p}</small></button>`; }).join('')}</div>`;
+  const nx = Core.JMILES.find((m, i) => !J.mi.includes(i));
+  if (nx) h += `<p class="note">${pts >= nx.p ? 'A reward is ready. Tap it to claim.' : `Next at ${nx.p} points: ${nx.r.cos ? 'First Light aura and a Mythic weapon' : rwPlain(nx.r)}.`}</p>`;
+  h += '</div>';
+  const days = [...Array(7).keys()].map(i => i + 1).sort((a, b) => (a > day) - (b > day) || (Core.JTASKS.filter(t => t.d === a).every(t => Core.jdone(s, t, now)) - Core.JTASKS.filter(t => t.d === b).every(t => Core.jdone(s, t, now))) || a - b);
+  for (const d of days) {
+    const open = d <= day;
+    h += `<h3>Day ${d}${open ? '' : ` <small>opens in ${d - day} day${d - day > 1 ? 's' : ''}</small>`}</h3>` + Core.JTASKS.filter(t => t.d === d).map(t => { const p = Math.min(t.n, Core.jprog(s, t)), done = Core.jdone(s, t, now); return qRow(JIC[t.v](), t.t, open ? `${fmt(p)} / ${fmt(t.n)}` : 'Not open yet', open ? p / t.n : null, done ? '<span class="nx" style="color:#7dff7a">Done</span>' : `<span class="nx">+${KC.jourPts}</span>`, !open); }).join('');
+  }
+  return h;
+}
+function calHtml() {
+  const C = G.calState(), cyc = Math.floor(C.got / Core.CAL.length), at = C.got % Core.CAL.length, can = C.got < C.n, big = i => (i + 1) % 7 === 0;
+  let h = `<div class="evc cal" style="--e1:#3a6a9a;--e2:#9fe0ff"><div class="evh"><div><b>Login calendar</b><small>Every day you play unlocks the next reward. Missing a day never resets it.</small></div><span class="tixn">Day ${C.got + (can ? 1 : 0)}</span></div>`;
+  h += `<div class="calg">${Core.CAL.map((r, i) => { const o = rw(r, null); return `<div class="cd${i < at ? ' got' : ''}${i === at && can ? ' ok' : ''}${big(i) ? ' big' : ''}"><small>${cyc * Core.CAL.length + i + 1}</small>${rwImg(o)}<b>${o.t}${Object.keys(r).length > 1 ? '+' : ''}</b></div>`; }).join('')}</div>`;
+  h += `<p class="note">${can ? 'Today' : 'Tomorrow'}: ${Core.CAL[at].gold ? 'a bag of gold' : rwPlain(Core.CAL[at])}. Days 7, 14, 21 and 28 are big ones, and the calendar starts over after day 28.</p>`;
+  h += `<div class="spinb"><button data-cal="1" ${can ? '' : 'disabled'}>${can ? "Claim today's reward" : `Next reward in ${untilReset()}`}</button></div></div>`;
+  return h;
+}
 function evPane() {
   if (spinning && !spinDraw) return;
-  const s = G.s, dot = { wheel: s.tix > 0, pass: passReady() }, t = s.tix + '';
+  const s = G.s, dot = { wheel: s.tix > 0, pass: passReady(), jour: jourReady(), cal: calReady() }, t = s.tix + '';
+  if (evTab === 'jour' && !Core.jourOpen(s)) evTab = 'wheel';
   if ($('evtx').dataset.v !== t) { $('evtx').dataset.v = t; $('evtx').html = tixTag(s.tix); }
-  $('evsub').html = [['wheel', 'Wheel'], ['pass', 'Season pass'], ['store', 'Store']].map(([k, n]) => `<button data-et="${k}" class="${k === evTab ? '' : 'alt'}">${n}${k !== evTab && dot[k] ? '<i class="dot">!</i>' : ''}</button>`).join('');
-  const h = storeHtml(evTab); if (h !== evHtml) $('evbody').html = evHtml = h;
+  $('evsub').html = [['wheel', 'Wheel'], ['pass', 'Pass'], ...(Core.jourOpen(s) ? [['jour', 'Journey']] : []), ['cal', 'Calendar'], ['store', 'Store']].map(([k, n]) => `<button data-et="${k}" class="${k === evTab ? '' : 'alt'}">${n}${k !== evTab && dot[k] ? '<i class="dot">!</i>' : ''}</button>`).join('');
+  const h = evTab === 'jour' ? jourHtml() : evTab === 'cal' ? calHtml() : storeHtml(evTab); if (h !== evHtml) $('evbody').html = evHtml = h;
 }
 function openEvents(t) { if (t) evTab = t; evHtml = ''; $('evs').hidden = false; Snd.click(); evPane(); $('evbody').scrollTop = 0; badges(); }
 function closeEvents() { if (spinning) return; $('evs').hidden = true; Snd.click(); hud(); badges(); }
@@ -1764,7 +1942,7 @@ function doSpin(n) {
   setTimeout(() => { spinning = false; wheelRot %= 360; evHtml = ''; evPane(); hud(); persist(); spinRes(out, ev); }, t * 1000 + 150);
 }
 const passReady = () => { const s = G.s; if (!s.pass) return false; const lv = Core.passLv(s); return Core.PASS.some((r, i) => i < lv && (!s.pass.got.f.includes(i + 1) || (s.pass.prem && !s.pass.got.p.includes(i + 1)))); };
-const storeReady = () => G.s.tix > 0 || passReady();
+const storeReady = () => G.s.tix > 0 || passReady() || jourReady() || calReady();
 const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
 const FULL = { aura: 'auraCost', outfit: 'outfitCost', skin: 'skinCost', hskin: 'hskinCost' };
 const offOf = (type, id) => Core.LIVE.off[type + ':' + (type === 'skin' ? id.split('.')[1] : id)] || 0;
@@ -1808,7 +1986,7 @@ $('sbody').onclick = e => {
 function claimToast(list) {
   const t = {}, cos = [];
   for (const o of list) for (const k in o) if (k === 'cos') cos.push(o.cos); else if (k === 'pet') t.pet = o.pet; else if (typeof o[k] === 'number') t[k] = (t[k] || 0) + o[k];
-  const L = { gold: fmt, sChests: n => `${n} skill chests`, eggs: n => `${n} eggs`, chests: n => `${n} gear chests`, dust: n => `${n} rune dust`, tix: n => `${n} tickets`, ce: n => `${n} cursed` };
+  const L = { gold: fmt, sChests: n => `${n} skill chests`, eggs: n => `${n} eggs`, chests: n => `${n} gear chests`, dust: n => `${n} rune dust`, tix: n => `${n} tickets`, ce: n => `${n} cursed`, embers: n => `${n} embers`, snacks: n => `${n} pet snacks` };
   const bits = Object.keys(L).filter(k => t[k]).map(k => k === 'gold' ? `${fmt(t.gold)} gold` : L[k](t[k]));
   for (const [type, id] of cos) bits.push(cosName(type, id.split('.').pop()));
   toast('+' + bits.join(', '));
@@ -1821,11 +1999,14 @@ $('evbody').onclick = e => {
   if (sp) { doSpin(+sp.dataset.spin); return; }
   if (by) { const id = by.dataset.buy; if (G.buyStore(id)) { Snd.fanfare(id !== 'tix10'); buzz([30, 30, 60]); toast(id === 'pass' ? 'Premium pass unlocked' : id === 'supporter' ? 'Thank you! Supporter pack unlocked' : `+${Core.STORE[id].tix} wheel tickets`); } }
   if (pc) { const o = G.claimPass(pc.dataset.pc, +pc.dataset.lv); if (o) { Snd.coin(); claimToast([o]); } }
+  const jm = e.target.closest('[data-jm]');
+  if (jm) { const o = G.claimJour(+jm.dataset.jm); if (o) { if (o.cos || o.it) { Snd.fanfare(true); flash('#ffb35a', .5); buzz([40, 40, 90]); } else Snd.coin(); claimToast([o]); if (o.it) openReveal(o.it); } else if (G.s.pending) toast('Decide on the item waiting in your chest first'); }
+  if (e.target.closest('[data-cal]')) { const o = G.claimCal(); if (o) { Snd.coin(); buzz(20); claimToast([o]); } }
   if (e.target.closest('[data-claimall]')) { const o = G.claimAllPass(); if (o.length) { Snd.fanfare(false); claimToast(o); } }
   evHtml = ''; evPane(); hud();
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st;
@@ -2007,13 +2188,13 @@ $('cloud').addEventListener('click', e => {
   if (b.id === 'cnsave') cloudDo(async () => { const n = $('cname').value.trim(); if (n.length < 2) { cmsg('Names need at least 2 letters'); return; } cloudName = n; await cloudPush(); cmsg('Name saved'); rankCache = {}; });
 });
 $('cloud').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = e.target.id === 'cemail' ? $('csend') : e.target.id === 'ccode' ? $('cver') : e.target.id === 'cname' ? $('cnsave') : null; if (b) b.click(); });
-function scoreRow() { const s = G.s; return { name: cloudName, cls: Core.className(s), stage: s.best, tower: s.tower, cp: Math.floor(G.st.cp) }; }
+function scoreRow() { const s = G.s; const w = Core.riftWeek(); return { name: cloudName, cls: Core.className(s), stage: s.best, tower: s.tower, cp: Math.floor(G.st.cp), rift: Core.riftOpen(s) ? G.riftState().best : 0, rift_wk: w }; }
 async function cloudPush(bg) {
   if (!Cloud.user || !cloudOk) return;
   persist();
   const big = JSON.stringify(G.s).length > 60000;
   await Cloud.push(G.s, bg && !big);
-  if (cloudName) await Cloud.score(scoreRow(), bg);
+  if (cloudName) { const row = scoreRow(); try { await Cloud.score(row, bg); } catch (e) { if (!/rift/.test(e.message)) throw e; delete row.rift; delete row.rift_wk; await Cloud.score(row, bg); } }
   lastPush = Date.now();
 }
 async function cloudJoin() {
@@ -2037,8 +2218,9 @@ async function cloudStart() {
 setInterval(() => { if (!document.hidden && Date.now() - lastPush > 55000) cloudPush().catch(() => { }); }, 60000);
 
 let rTab = 'stage', rankCache = {};
-const RT = [['stage', 'Stage'], ['tower', 'Tower'], ['cp', 'Power']];
-const rVal = (k, v) => k === 'stage' ? `Stage ${v}` : k === 'tower' ? `Floor ${v}` : fmt(v);
+const RT = [['stage', 'Stage'], ['tower', 'Tower'], ['rift', 'Rift'], ['cp', 'Power']];
+const rVal = (k, v) => k === 'stage' ? `Stage ${v}` : k === 'tower' || k === 'rift' ? `Floor ${v}` : fmt(v);
+const rFilt = k => k === 'rift' ? `&rift_wk=eq.${Core.riftWeek()}&rift=gt.0` : '';
 async function rankPane() {
   $('rsub').innerHTML = RT.map(([k, t]) => `<button data-r="${k}" class="${k === rTab ? '' : 'alt'}">${t}</button>`).join('');
   const body = $('rbody');
@@ -2048,14 +2230,14 @@ async function rankPane() {
   body.innerHTML = '<p class="note">Loading the board...</p>';
   try {
     if (Cloud.user && cloudOk && cloudName) await cloudPush();
-    const rows = await Cloud.board(k), me = Cloud.user && cloudName ? await Cloud.rank(k, scoreRow()[k]) : null;
+    const rows = await Cloud.board(k, 50, rFilt(k)), me = Cloud.user && cloudName ? await Cloud.rank(k, scoreRow()[k], rFilt(k)) : null;
     rankCache[k] = { t: Date.now(), rows, me, k };
     if (rTab === k && !$('p-rank').hidden) rankDraw(rankCache[k]);
   } catch (e) { body.innerHTML = `<p class="note">Couldn't load the board. ${esc(e.message === 'Failed to fetch' ? 'Check your connection.' : e.message)}</p>`; }
 }
 function rankDraw(c) {
   const uid = Cloud.user && Cloud.user.id;
-  let h = c.rows.length ? c.rows.map((r, i) => `<div class="rk${r.user_id === uid ? ' me' : ''}"><b>#${i + 1}</b><span>${esc(r.name)}<small>${esc(r.cls || '')}</small></span><em>${rVal(c.k, r[c.k])}</em></div>`).join('') : '<p class="note">Nobody here yet. Be the first.</p>';
+  let h = (c.k === 'rift' ? `<p class="note">Best Rift floor this week. The board starts fresh every Monday, ${tLeft(Core.riftEnds() - Date.now())} from now.</p>` : '') + (c.rows.length ? c.rows.map((r, i) => `<div class="rk${r.user_id === uid ? ' me' : ''}"><b>#${i + 1}</b><span>${esc(r.name)}<small>${esc(r.cls || '')}</small></span><em>${rVal(c.k, r[c.k])}</em></div>`).join('') : '<p class="note">Nobody here yet. Be the first.</p>');
   const foot = !Cloud.user ? '<p class="note">Sign in from Settings to put your hero on the boards.</p><div class="row"><button data-go="set">Sign in</button></div>'
     : !cloudName ? '<p class="note">Pick a leaderboard name in Settings to join.</p><div class="row"><button data-go="set">Pick a name</button></div>'
     : `<p class="note">You are <b style="color:var(--gold)">#${c.me || '?'}</b> with ${rVal(c.k, scoreRow()[c.k])}.</p>`;
