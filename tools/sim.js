@@ -20,7 +20,7 @@ function run(mins, cls) {
     if (t === 'bossFail') fails[d.stage] = (fails[d.stage]||0)+1; if (t==='timeout') fails['to'+G.s.stage]=(fails['to'+G.s.stage]||0)+1; if (t==='heroDie' && !G.B.boss) fails['wd'+G.s.stage]=(fails['wd'+G.s.stage]||0)+1;
     if (t === 'bossWin') bt.push(d.stage+':'+Math.round((d.chapter?60:30)-G.B.timer)+'s');
     if (t === 'ascReady') G.pickAsc(Core.ascOf(G.s.adv));
-    if (t === 'advReady') G.pickAdv(Core.advOf(G.s.cls)[+(process.env.ADV||0)]); if (t === 'stage' && d.stage > lastStage) { lastStage = d.stage; log.push([Math.round(G.s.tot.play), d.stage]); }
+    if (t === 'advReady') G.pickAdv(Core.advOf(G.s.cls)[+(process.env.ADV||0)]); if (t === 'stage' && d.stage > lastStage) { lastStage = d.stage; log.push([Math.round(G.s.tot.play), d.stage]); if (process.env.SNAP && process.env.SNAP.split(',').includes(String(d.stage))) fs.writeFileSync(`${OUT}/snap_${cls}_${d.stage}.json`, JSON.stringify(G.s)); }
   });
   const dt = +process.env.DT || 0.1; let shopT = 0;
   for (let t = 0; t < mins * 60; t += dt) {
@@ -48,9 +48,9 @@ function run(mins, cls) {
   return { log, fails, bt, lv10, end: ['tower' + s.tower + ' ce' + (s.tot.curse || 0) + ' cg' + (s.cgBought || 0), 'pets' + JSON.stringify(s.petEq), 'runes' + Object.keys(s.runes).length, s.stage, G.st.cp, s.lvl, s.chestLv, 'sk'+s.sChestLv, 'bought'+spent.sk, JSON.stringify(s.load), Object.entries(s.sk).map(([k,v])=>k+v.lv).join(',')] };
 }
 const mins = +process.argv[2] || 60;
-const classes = ['warrior','archer','mage'];
+const classes = ['warrior','archer','mage','druid'];
 for (let r = 0; r < (+process.argv[3]||3); r++) {
-  const cls = process.env.CLS || classes[r % 3];
+  const cls = process.env.CLS || classes[r % classes.length];
   const o = run(mins, cls);
   console.log("RUN", r, cls, "end", o.end.slice(0,7).join(" "));
   console.log(" stages:", o.log.map(x => `${x[1]}@${x[0] < 7200 ? (x[0]/60).toFixed(0) + "m" : (x[0]/3600).toFixed(1) + "h"}`).join(" "));

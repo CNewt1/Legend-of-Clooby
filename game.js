@@ -283,22 +283,22 @@ const CLASS = {
 const ADV = {
   paladin: { n: 'Paladin', of: 'warrior', atk: 1.03, hp: 1.12, aspd: 0, k: { dr: 4, regen: .25 }, f: 'A shining shield-bearer who shrugs off blows.' },
   berserker: { n: 'Berserker', of: 'warrior', atk: 1.1, hp: 1.02, aspd: 5, k: { life: 3 }, f: 'A wild axe-swinger who heals by hitting hard.' },
-  sharpshooter: { n: 'Sharpshooter', of: 'archer', atk: 1.07, hp: 1, aspd: 5, k: { crit: 4, critDmg: 20 }, f: 'A deadeye who lands crit after crit.' },
+  sharpshooter: { n: 'Sharpshooter', of: 'archer', atk: 1.07, hp: 1, aspd: 5, k: { crit: 4, critDmg: 5 }, f: 'A deadeye who lands crit after crit.' },
   warden: { n: 'Warden', of: 'archer', atk: 1.03, hp: 1.08, aspd: 3, k: { sumDmg: 20, dotP: 15 }, f: 'A forest keeper with fierce animal friends and nasty poisons.' },
-  pyromancer: { n: 'Pyromancer', of: 'mage', atk: 1.12, hp: 1, aspd: 0, k: { coreDmg: 15, dotP: 15 }, f: 'A fire mage whose Core spells scorch everything.' },
+  pyromancer: { n: 'Pyromancer', of: 'mage', atk: 1.12, hp: 1, aspd: 0, k: { coreDmg: 25, dotP: 15, burnP: 20 }, f: 'A fire mage whose Core spells scorch everything.' },
   stormcaller: { n: 'Stormcaller', of: 'mage', atk: 1.07, hp: 1.03, aspd: 0, k: { cdr: 5, ultDmg: 20, mana: 8 }, f: 'A storm mage who casts big spells more often.' },
   moonfang: { n: 'Moonfang', of: 'druid', atk: 1.09, hp: 1.05, aspd: 5, k: { bleedP: 15, formP: 5 }, f: 'A moon-touched beast who lives in Bear form, Bleeding everything in reach.' },
-  grovecaller: { n: 'Grovecaller', of: 'druid', atk: 1.04, hp: 1.1, aspd: 0, k: { sumDmg: 20, poisonP: 15, sapP: 15 }, f: 'A voice of the old woods. Treants, Roots, and healing that turns into Sap.' }
+  grovecaller: { n: 'Grovecaller', of: 'druid', atk: 1.04, hp: 1.1, aspd: 0, k: { sumDmg: 30, poisonP: 20, sapP: 30 }, f: 'A voice of the old woods. Treants, Roots, and healing that turns into Sap.' }
 };
 const ASC = {
   dawnguard: { n: 'Dawnguard', of: 'paladin', atk: 1.06, hp: 1.15, aspd: 0, k: { dr: 5, regen: .4 }, f: 'A sun-blessed guardian whose light burns foes and mends wounds.' },
   ravager: { n: 'Ravager', of: 'berserker', atk: 1.12, hp: 1.05, aspd: 6, k: { life: 3, critDmg: 15 }, f: 'An unstoppable axe-storm that grows stronger with every swing.' },
-  skyhunter: { n: 'Skyhunter', of: 'sharpshooter', atk: 1.1, hp: 1.02, aspd: 8, k: { crit: 5, critDmg: 25 }, f: 'A sky-eyed hunter with a falcon companion and arrows that never miss.' },
+  skyhunter: { n: 'Skyhunter', of: 'sharpshooter', atk: 1.1, hp: 1.02, aspd: 8, k: { crit: 5, critDmg: 5 }, f: 'A sky-eyed hunter with a falcon companion and arrows that never miss.' },
   wildheart: { n: 'Wildheart', of: 'warden', atk: 1.06, hp: 1.1, aspd: 4, k: { sumDmg: 25, dotP: 20 }, f: 'One with the wild, leading a spirit pack through clouds of venom.' },
-  emberlord: { n: 'Emberlord', of: 'pyromancer', atk: 1.14, hp: 1.02, aspd: 0, k: { coreDmg: 20, dotP: 25 }, f: 'A master of living flame whose fires leap from foe to foe.' },
+  emberlord: { n: 'Emberlord', of: 'pyromancer', atk: 1.14, hp: 1.02, aspd: 0, k: { coreDmg: 30, dotP: 25, burnP: 25 }, f: 'A master of living flame whose fires leap from foe to foe.' },
   skybreaker: { n: 'Skybreaker', of: 'stormcaller', atk: 1.1, hp: 1.05, aspd: 0, k: { cdr: 6, ultDmg: 25, mana: 10 }, f: 'A storm-crowned sorcerer who breaks the sky open with every spell.' },
   eclipsefang: { n: 'Eclipsefang', of: 'moonfang', atk: 1.12, hp: 1.06, aspd: 6, k: { bleedP: 20, critDmg: 15 }, f: 'A great wolf-bear of the dark moon whose Bleeds swallow the light.' },
-  eldergrove: { n: 'Eldergrove', of: 'grovecaller', atk: 1.07, hp: 1.12, aspd: 0, k: { sumDmg: 25, poisonP: 20, sapP: 25 }, f: 'The forest walking. Its roots hold the world and its Sap breaks it.' }
+  eldergrove: { n: 'Eldergrove', of: 'grovecaller', atk: 1.07, hp: 1.12, aspd: 0, k: { sumDmg: 35, poisonP: 25, sapP: 40 }, f: 'The forest walking. Its roots hold the world and its Sap breaks it.' }
 };
 const ADVK = { dr: 'less damage taken', regen: 'HP regen /s', life: 'lifesteal', crit: 'crit chance', critDmg: 'crit damage', sumDmg: 'summon damage', dotP: 'damage over time', coreDmg: 'Core damage', cdr: 'faster cooldowns', ultDmg: 'Ultimate damage', mana: 'mana from Basics', bleedP: 'Bleed damage', poisonP: 'Poison damage', formP: 'form strength', sapP: 'Sap gained' };
 function advDesc(a) {
