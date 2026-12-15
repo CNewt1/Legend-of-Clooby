@@ -225,6 +225,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .tal button:disabled{background:#2f2445;color:#8a7aa8}
 .tier{font:800 12px Nunito;color:var(--mute);margin:12px 0 6px;text-transform:uppercase}
 .cls{display:grid;gap:8px;max-height:62vh;overflow:auto}
+.kwb{margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(43,29,47,.08);font-size:.9em}.kwb p{margin:4px 0}
 .cl{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;background:#2b1d40;border:3px solid var(--line);border-radius:14px;padding:8px;text-align:left}
 .cl img.p{width:84px;height:92px}
 .cl h4{margin:0;font:400 20px 'Lilita One';color:var(--gold)}
@@ -422,6 +423,13 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <script src="skills.js"></script>
 <script src="advskills.js"></script>
 <script src="ascskills.js"></script>
+<script src="skillfx.js"></script>
+<script src="fx_common.js"></script>
+<script src="fx_warrior.js"></script>
+<script src="fx_archer.js"></script>
+<script src="fx_mage.js"></script>
+<script src="fx_druid.js"></script>
+<script src="druidart.js"></script>
 <script src="pets.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
@@ -542,7 +550,7 @@ const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
 const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(PetArt.egg(r)));
 const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath' };
 const PETX = [56, 20];
-const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1 };
+const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
 const monScale = k => .62, heroScale = .55;
 const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10, ArtZ11, ArtZ12, ArtZ13, ArtZ14, ArtZ15];
 const BGS = { woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
@@ -565,6 +573,7 @@ async function loadAssets() {
   for (const k in Skills.FX) fxImg['s_' + k] = await Rig.bake(Skills.FX[k], 1.5);
   for (const k in AdvArt.FX) fxImg['a_' + k] = await Rig.bake(AdvArt.FX[k], 1.5);
   for (const k in AscArt.FX) fxImg['x_' + k] = await Rig.bake(AscArt.FX[k], 1.5);
+  for (const k in SkillFx.FX) fxImg['k_' + k] = await Rig.bake(SkillFx.FX[k], 1.5);
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
@@ -616,20 +625,20 @@ function drawAura(k, x, y) {
   ctx.restore();
 }
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
-const lookOf = (cls, t, adv, gt, o, asc, sk) => sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
+const lookOf = (cls, t, adv, gt, o, asc, sk, form) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
 async function portrait(c, adv, asc) {
   const [svg, an] = lookOf(c, 2, adv, null, null, asc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, an).pose(), 84, 176, .9);
   return cc.toDataURL();
 }
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '') + (cls === 'druid' ? G.B.form : '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin), rig = await Rig.load(svg, 1.6);
+  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin, cls === 'druid' ? G.B.form : null), rig = await Rig.load(svg, 1.6);
   if (key !== R.heroKey) return;
   const a = new Rig.Actor(rig, an);
-  if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
+  if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
 function spr(name, x, y, r = 0, s = 1, a = 1, sx) {
@@ -646,7 +655,28 @@ function tinted(name, col) {
   const x = c.getContext('2d'); x.drawImage(f.cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .5; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
   return tintCache[k] = { cv: c, b: f.b };
 }
-const addFx = (d, draw, delay = 0) => R.fx.push({ t: -delay, d, draw, tint: curTint });
+const fxCap = () => P.reduce ? 70 : 140;
+const addFx = (d, draw, delay = 0, cos) => { if (R.fx.length > fxCap() * (cos ? 1 : 1.6)) return; R.fx.push({ t: -delay, d, draw, tint: curTint }); };
+const hitStop = t => { if (!P.reduce) R.stop = Math.max(R.stop, Math.min(.18, t)); };
+const shake = v => { R.shake = Math.max(R.shake, v); };
+const punch = (v, x = 200) => { if (!P.reduce) { R.punch = Math.max(R.punch, v); R.punchX = x; } };
+function cinematic(name, col = '#ffe27a', d = 1.1) { R.dim = { t: 0, d: P.reduce ? .6 : d, name, col }; punch(.08, Core.HX + 120); }
+function burst(x, y, col, n = 8, sp = 140, sz = 4, d = .5) {
+  if (R.parts.length > fxCap() * 2) return;
+  const k = P.reduce ? Math.ceil(n / 2) : n;
+  for (let i = 0; i < k; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random() * .8); R.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .3, t: 0, d: d * (.6 + Math.random() * .6), r: sz * (.6 + Math.random() * .7), col }); }
+}
+function ring(x, y, col, r0 = 8, r1 = 60, d = .4, w = 5) { addFx(d, u => { ctx.save(); ctx.globalAlpha = 1 - u; ctx.lineWidth = w * (1 - u) + 1.5; ctx.strokeStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(x, y, r0 + (r1 - r0) * u, 0, 7); ctx.stroke(); ctx.lineWidth = w * (1 - u); ctx.strokeStyle = col; ctx.stroke(); ctx.restore(); }, 0, 1); }
+function decal(x, col, d = 1.2, rx = 40) { addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .55; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, GY + 1, rx * (.6 + Math.min(1, u * 6) * .4), rx * .22, 0, 0, 7); ctx.fill(); ctx.restore(); }, 0, 1); }
+function glow(x, y, col, r = 40, d = .35) { if (P.reduce) return; addFx(d, u => { ctx.save(); const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore(); }, 0, 1); }
+function impact(x, y, col, big = 1) { glow(x, y, col + 'cc', 34 * big, .25); ring(x, y, col, 6, 34 * big, .3, 4); burst(x, y, col, Math.round(6 * big), 120 * big, 3.5); }
+function callout(id, m) {
+  const Rc = SD.REACT[id]; if (!Rc) return;
+  const now = tAll, old = R.calls.find(c => c.id === id && now - c.at < .35); if (old) { old.n++; old.t = Math.min(old.t, .1); return; }
+  const [x, y] = m ? mpos(m) : [Core.HX + 150, GY - 140];
+  if (R.calls.length > 4) R.calls.shift();
+  R.calls.push({ id, n: 1, x: Math.min(W - 60, Math.max(60, x)), y: y - (m && m.chapter ? 110 : 60), t: 0, at: now, col: Rc.c, txt: Rc.n });
+}
 const later = (t, f) => R.tm.push({ t, f, tint: curTint });
 const EVSK = { arrowDrop: d => d.big ? 'volley' : 'rain', meteor: () => 'meteor', starFall: () => 'star', shards: () => 'split', quakeHit: () => 'quake', advFx: d => d.id };
 function tintFor(t, d) {
@@ -669,10 +699,11 @@ function bolt(pts, d) {
 function stunFx(m, dur) { const sc = m.chapter ? 1.6 : m.sc || 1; addFx(dur, (u, tt) => { for (let i = 0; i < 3; i++) { const an = tt * 5 + i * 2.1; spr('stun', m.x + Math.cos(an) * 16 * sc, GY - (m.chapter ? 175 : 92 * sc) + Math.sin(an) * 4, an, .8); } }); }
 const RANGED = { shot: 's_arrow', nock: 's_arrow', thorn: 's_thornArrow', spark: 's_bolt', frost: 's_frost', wisp: 's_wisp', snipe: 'a_deadeyeArrow', vine: 'a_vineArrow', scorch: 'a_firebolt', jolt: 'a_joltOrb' };
 const FSP = ['s_arrow', 's_thornArrow', 'a_deadeyeArrow', 'a_vineArrow'];
-const SRCCOL = { bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', hound: '#ffe2b0', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0' };
+const SRCCOL = { bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0', treant: '#ffe2b0', eldertreant: '#ffe2b0', shock: '#fff27a', overload: '#fff27a', thaw: '#ffd0a0', sap: '#ffd36a', sunhalo: '#ffe9a0' };
 function fxCore(d) {
   const m = d.m, [mx, my] = mpos(m), HX = Core.HX;
   Snd.core();
+  if (SkillFx.CORE[d.id]) { SkillFx.CORE[d.id](AX(), d); return; }
   switch (d.id) {
     case 'ember': proj('s_ember', ...HAND, mx, my, .3, 40, FS, 0, () => boomAt(mx, my, .7)); break;
     case 'cleave': addFx(.38, u => spr('s_arc', HX + 40 + u * 300, GY - 45, 0, .8, 1 - u * u)); break;
@@ -691,9 +722,11 @@ function fxCore(d) {
 }
 function fxCast(d) {
   const HX = Core.HX, h = R.hero;
-  if (h) h.play(AscArt.CASTANIM[d.id] || (d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast'));
+  const sk = SD.byId[d.id]; if (sk && sk.cat === 'Ultimate') cinematic(sk.n, SD.TYPEC.Ultimate);
+  if (h) h.play(SkillFx.CASTANIM[d.id] || AscArt.CASTANIM[d.id] || (d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast'));
   Snd.cast();
   const f0 = d.targets[0];
+  if (SkillFx.CAST[d.id]) { SkillFx.CAST[d.id](AX(), d); return; }
   switch (d.id) {
     case 'moths': for (let i = 0; i < 7; i++) { const a0 = i / 7 * Math.PI * 2; addFx(2.2, (u, t) => { const a = a0 + t * 3, r = 42 - u * 18; spr('s_moth', HX + Math.cos(a) * r, GY - 45 - u * 55 + Math.sin(a) * 18, Math.sin(t * 20) * .3, .55, u > .8 ? (1 - u) * 5 : 1, Math.cos(t * 30) * .55); }, i * .05); } break;
     case 'moon': addFx(3.4, (u, t) => { const a = Math.min(1, t * 3) * (u > .85 ? (1 - u) / .15 : 1); spr('s_pool', HX, GY - 3, 0, .6, a, Math.min(1, t * 3) * .6); spr('s_moonSky', HX + 6, GY - 150 + Math.min(1, t * 2) * 24, Math.sin(t) * .1, .6, a); for (let i = 0; i < 5; i++) { const ph = (t * .8 + i / 5) % 1; spr('s_bubble', HX - 30 + i * 14, GY - 6 - ph * 90, 0, .7, a * (1 - ph)); } }); Snd.heal(); break;
@@ -710,6 +743,7 @@ function fxCast(d) {
 function bolts(xs, s = .5) { for (const x of xs) addFx(.35, u => spr('a_lightning', x, GY, 0, s, 1 - u * u)); }
 function advFx(d) {
   const HX = Core.HX;
+  if (SkillFx.ADV[d.id]) { SkillFx.ADV[d.id](AX(), d); return; }
   switch (d.id) {
     case 'jolt': case 'tempest': { const [mx, my] = mpos(d.m); bolts([mx], d.id === 'jolt' ? .4 : .5); addFx(.25, u => spr('s_spark', mx, my, u * 3, .35 + u * .4, 1 - u)); if (d.id === 'tempest') R.shake = Math.max(R.shake, .15); break; }
     case 'aegisWard': addFx(.4, u => spr('a_holyWard', HX, GY - 50, 0, .3 + u * .25, u)); break;
@@ -722,7 +756,7 @@ function advFx(d) {
   }
 }
 let AXo;
-const AX = () => AXo || (AXo = { addFx, later, spr, proj, mpos, HAND, GY, HX: Core.HX, W, H, FS, boomAt, bolts, bolt, flash, foes, R, stunFx });
+const AX = () => AXo || (AXo = { addFx, later, spr, proj, mpos, HAND, GY, HX: Core.HX, W, H, FS, boomAt, bolts, bolt, flash, foes, R, stunFx, hitStop, shake, punch, cinematic, burst, ring, decal, glow, impact, ctx: () => ctx, reduce: () => !!P.reduce, tAll: () => tAll });
 function flash(col, d) { if (P.reduce) return; addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .45; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }); }
 const foes = () => { const B = G.B; const a = B.mons.filter(m => !m.dead && m.hp > 0); if (B.boss && B.boss.hp > 0) a.push(B.boss); return a; };
 function num(x, y, txt, col = '#fff', big = 0, v) {
@@ -758,14 +792,18 @@ function onEvent(t, d) {
     case 'heroSwing': if (h) {
       const cls = G.s.cls;
       h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
-      const pn = !d.core && (RANGED[d.id] || AscArt.RANGED[d.id]);
+      if (SkillFx.WIND[d.id]) SkillFx.WIND[d.id](AX(), d);
+      const pn = !d.core && (SkillFx.RANGED[d.id] || RANGED[d.id] || AscArt.RANGED[d.id]) || (G.s.cls === 'druid' && !d.core && G.B.form !== 'bear' && 'k_seed');
       if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
     } break;
     case 'heroHit': {
       if (d.el && !d.dot && Math.random() < .6) { const [ex, ey] = mpos(d.m), k = ELFX[d.el]; addFx(.45, u => spr(k, ex + (Math.random() - .5) * 10, ey - 10 - u * 16, u * 2, .4 + u * .2, 1 - u)); }
       const m = d.m, a = actorOf(m), sc = m === B.boss && B.boss.chapter ? 1 : m.sc || 1, [mx, my] = mpos(m);
       if (a && !d.dot) { a.flash = .5; if (!(m === B.boss) || !B.boss.act) { if (a.name === 'idle' || a.name === 'hit') a.play('hit'); } }
-      if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u)); }
+      if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u), 0, 1); }
+      else if (d.crit) { hitStop(.035); shake(.12); impact(mx, my, '#ffe27a', m.chapter ? 1.4 : 1); }
+      else if (d.big) impact(mx, my, (SD.KW[d.src] || {}).c || '#fff3c8', .8);
+      else if (SkillFx.HIT[d.src]) SkillFx.HIT[d.src](AX(), d);
       else if (AscArt.HIT[d.src]) AscArt.HIT[d.src](AX(), d);
       else if (d.src === 'smite') addFx(.25, u => spr('a_sunSlash', mx - 22, my - 4, 0, .5 + u * .2, 1 - u));
       else if (!d.src || ['swing', 'hack', 'twin', 'rend', 'squire', 'hound', 'fox', 'maul', 'whirl'].includes(d.src)) { const fl = d.src === 'twin' && Math.random() < .5; addFx(.22, u => spr('slash', mx - 22, my - 4, fl ? .5 : 0, .5 + u * .2, 1 - u, fl ? -(.5 + u * .2) : undefined)); if (d.src === 'hack') addFx(.25, u => spr('s_smash', mx - 14, my, u, .25 + u * .2, 1 - u)); }
@@ -775,6 +813,12 @@ function onEvent(t, d) {
       if (!d.dot) Snd.hit(d.crit); break;
     }
     case 'stun': stunFx(d.m, d.t); break;
+    case 'react': { callout(d.id, d.m); const [rx, ry] = d.m ? mpos(d.m) : [Core.HX + 150, GY - 60], c = SD.REACT[d.id].c; if (d.id === 'overload' || d.id === 'sap' || d.id === 'shatter') { hitStop(.06); shake(.3); flash(c, .25); } impact(rx, ry, c, d.id === 'wildfire' || d.id === 'plague' ? .6 : 1.3); Snd.hit(1); break; }
+    case 'freeze': { const [fx, fy] = mpos(d.m); impact(fx, fy, '#bff0ff', 1); num(fx, fy - 40, 'Frozen', '#bff0ff', -1); break; }
+    case 'root': { const x = d.m.x; decal(x, '#8a5a2a', Math.min(2.5, d.t), 30 * (d.m.chapter ? 1.8 : d.m.sc || 1)); break; }
+    case 'spread': { const [a0, a1] = mpos(d.from), [b0, b1] = mpos(d.m), c = SD.KW[d.k].c; addFx(.35, u => { ctx.save(); ctx.fillStyle = c; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(a0 + (b0 - a0) * u, a1 + (b1 - a1) * u - Math.sin(u * Math.PI) * 30, 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }); break; }
+    case 'markMana': { const [x, y] = mpos(d.m); addFx(.5, u => spr('s_spark', x + (Core.HX - x) * u, y + (GY - 95 - y) * u, u * 4, .3, 1 - u * .5), 0, 1); break; }
+    case 'form': if (!d.quiet) { addFx(.6, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .9, 1 - u)); burst(Core.HX, GY - 40, d.form === 'bear' ? '#c98a4a' : '#8ae04a', 12, 160, 4); ring(Core.HX, GY - 40, d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 10, 70, .4, 6); punch(.05, Core.HX); num(Core.HX, GY - 132, d.form === 'bear' ? 'Bear!' : 'Bloom!', d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 1); } R.heroKey = ''; heroRig(); break;
     case 'core': fxCore(d); break;
     case 'cast': fxCast(d); break;
     case 'arrowDrop': { const [mx, my] = mpos(d.m), k = d.big ? 'a_deadeyeArrow' : 's_arrow', ox = (Math.random() - .5) * 30; addFx(.18, u => spr(k, mx - 60 + ox + u * 60, -20 + (my + 20) * u, Math.atan2(my + 20, 60), FS)); break; }
@@ -798,6 +842,7 @@ function onEvent(t, d) {
     case 'talent': case 'loadout': skSig = talSig = ''; break;
     case 'kill': {
       const a = actorOf(d.m); if (a) a.play('death', null);
+      { const [kx, ky] = mpos(d.m), boss = d.m === B.boss; hitStop(boss ? .16 : d.m.elite ? .07 : .025); if (boss) { punch(.12, kx); flash('#fff', .3); } burst(kx, ky, '#fff3c8', boss ? 22 : 9, boss ? 240 : 150, boss ? 6 : 4, .6); ring(kx, ky, '#ffffff', 10, boss ? 120 : 46, .35, 5); }
       if (d.m === B.boss && R.boss) { R.dying.push({ a: R.boss, x: d.m.x, sc: d.m.chapter ? .62 : .62 * d.m.sc }); R.boss = null; }
       if (d.gold) { loot(d.m.x, GY - 30, d.gold, d.xp, d.chest); Snd.coin(); }
       if (d.ce) { num(d.m.x, GY - 120, `+${d.ce} cursed`, '#c9a8ff', 1); addFx(.7, u => spr('s_poof', d.m.x, GY - 40, 0, .4 + u * .6, (1 - u) * .8)); Snd.ding(); }
@@ -921,6 +966,8 @@ function render(dt) {
   R.shake = Math.max(0, R.shake - dt);
   ctx.save();
   if (R.shake && P.shake && !P.reduce) ctx.translate((Math.random() - .5) * 10 * R.shake, (Math.random() - .5) * 6 * R.shake);
+  R.punch = Math.max(0, R.punch - dt * .5);
+  if (R.punch > 0) { const z = 1 + R.punch, cy = GY - 40; ctx.translate(R.punchX, cy); ctx.scale(z, z); ctx.translate(-R.punchX, -cy); }
   const walking = B.phase === 'walk';
   if (walking) R.scroll += dt * 95;
   let bgk = B.boss && B.boss.towerF ? 'tower' : G.zone().bg;
@@ -935,6 +982,7 @@ function render(dt) {
   };
   drawLayers(bg, 0, 4);
   if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 0, 4, R.bgFade);
+  if (R.dim) { const dm = R.dim; dm.t += dt; if (dm.t > dm.d) R.dim = null; else { const a = Math.min(1, dm.t / .12, (dm.d - dm.t) / .3); ctx.save(); ctx.globalAlpha = a * .5; ctx.fillStyle = '#120a1e'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore(); } }
   if (R.warn > 0) { R.warn -= dt; const p = 1 - R.warn / R.warnD; spr('warn', Core.HX, GY, 0, .55 + Math.sin(tAll * 18) * .04, .5 + p * .5); }
   const h = R.hero;
   if (h) {
@@ -943,6 +991,7 @@ function render(dt) {
     if (h.name !== 'attack') h.speed = 1;
     const froze = B.hero.stun > 0 && B.hero.hp > 0;
     if (!froze) h.update(dt * (h.speed || 1));
+    if (B.hero.sap > 0) spr('s_poof', Core.HX, GY - 60, 0, .1 + B.hero.sap / G.st.hp * .3, .25 + Math.sin(tAll * 4) * .05);
     if (R.heroFade < 1) R.heroFade = Math.min(1, R.heroFade + dt * 3);
     drawPets(dt, walking);
     Rig.shadow(ctx, Core.HX, GY, 24);
@@ -976,6 +1025,7 @@ function render(dt) {
     if (m.cursed && !m.dead) { ctx.save(); const gx = m.x, gy = GY - 30 * (m.sc || 1), gr = ctx.createRadialGradient(gx, gy, 4, gx, gy, 52); gr.addColorStop(0, '#9a5aff99'); gr.addColorStop(1, '#9a5aff00'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, 52, 0, 7); ctx.fill(); ctx.fillStyle = '#5effa8'; for (let i = 0; i < 5; i++) { const ph = (tAll * .7 + i / 5) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.arc(gx + Math.sin(i * 3.1 + tAll * 2) * 22, GY - 4 - ph * 70, 2.4, 0, 7); ctx.fill(); } ctx.restore(); }
     Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : m.cursed ? .22 + Math.sin(tAll * 6) * .08 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : m.cursed ? '#8a4aff' : null });
     if (a.flash <= 0) a.flashColor = null;
+    if (!m.dead) kwOver(m, m.x, m.sc || 1);
     if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); }
   }
   const b = B.boss;
@@ -989,13 +1039,16 @@ function render(dt) {
     const tele = b.act === 'tele';
     Rig.draw(ctx, a.rig, a.pose(), b.x, GY, sc, { flash: a.flash > 0 ? a.flash : tele ? .3 + Math.sin(tAll * 20) * .15 : b.enraged ? .2 + Math.sin(tAll * 8) * .07 : 0, flashColor: a.flash > 0 ? null : tele || b.enraged ? '#ff3b2f' : null });
     ctx.restore();
+    kwOver(b, b.x, b.chapter ? 1.8 : b.sc || 1);
     if (b.shield > 0 && b.chapter) spr(b.def.shieldFx || 'bark', b.x, GY - 95, Math.sin(tAll * 2) * .03, b.def.shieldFx ? .62 : .55, .5 + .5 * b.shield / b.shieldMax);
     if (b.dr > 0 && b.chapter) spr('shell', b.x + 30, GY - 70, 0, .6 + Math.sin(tAll * 6) * .02, .9);
   }
   for (let i = R.dying.length - 1; i >= 0; i--) { const d = R.dying[i]; d.a.update(dt); d.t = (d.t || 0) + dt; const al = d.fade ? 1 - d.t / .6 : 1; if ((d.fade && al <= 0) || (!d.fade && d.a.done() && d.t > d.a.an.d + .2)) { R.dying.splice(i, 1); continue; } Rig.draw(ctx, d.a.rig, d.a.pose(), d.x, GY, d.sc, { alpha: al }); }
   for (let i = R.fx.length - 1; i >= 0; i--) { const f = R.fx[i]; f.t += dt; if (f.t > f.d) { R.fx.splice(i, 1); continue; } if (f.t >= 0) { drawTint = f.tint; try { f.draw(f.t / f.d, f.t); } finally { drawTint = null; } } }
+  for (let i = R.parts.length - 1; i >= 0; i--) { const q = R.parts[i]; q.t += dt; if (q.t > q.d) { R.parts.splice(i, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 380 * dt; q.vx *= .97; const r = q.r * (1 - q.t / q.d * .7); ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(q.x, q.y, r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); }
   drawLayers(bg, 4, 5);
   if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 4, 5, R.bgFade);
+  for (let i = R.calls.length - 1; i >= 0; i--) { const c = R.calls[i]; c.t += dt; if (c.t > 1.1) { R.calls.splice(i, 1); continue; } const sc = c.t < .12 ? .4 + c.t / .12 * .9 : 1.3 - Math.min(.3, (c.t - .12) * .6); ctx.save(); ctx.globalAlpha = c.t > .8 ? (1.1 - c.t) / .3 : 1; ctx.translate(c.x, c.y - c.t * 18); ctx.rotate(-.06); ctx.scale(sc, sc); txt(c.txt + (c.n > 1 ? ' x' + c.n : '') + '!', 0, 0, 20, c.col, 'center', 6); ctx.restore(); }
   for (let i = R.drops.length - 1; i >= 0; i--) {
     const d = R.drops[i]; d.t += dt; if (d.t < 0) continue;
     if (d.t < .55) { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 700 * dt; if (d.y > GY - 6) { d.y = GY - 6; d.vy *= -.4; d.vx *= .6; } }
@@ -1005,13 +1058,16 @@ function render(dt) {
   for (let i = R.nums.length - 1; i >= 0; i--) {
     const n = R.nums[i]; n.t += dt; if (n.t > .9) { R.nums.splice(i, 1); continue; }
     const sc = (n.t < .1 ? .5 + n.t / .1 * .7 : 1.2 - (n.t - .1) * .25) * (n.big > 0 ? 1.35 : n.big < 0 ? .75 : 1);
-    ctx.save(); ctx.globalAlpha = n.t > .65 ? 1 - (n.t - .65) / .25 : 1; ctx.translate(n.x, n.y - n.t * 40); ctx.scale(sc, sc); txt(n.txt, 0, 0, 17, n.col); ctx.restore();
+    ctx.save(); ctx.globalAlpha = n.t > .65 ? 1 - (n.t - .65) / .25 : 1; ctx.translate(n.x, n.y - n.t * 40); ctx.scale(sc, sc);
+    if (n.big > 0 && n.txt.endsWith('!')) { ctx.save(); ctx.rotate(n.t * 2); ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const r = j % 2 ? 9 : 19, a = j / 16 * Math.PI * 2; ctx.lineTo(Math.cos(a) * (r + 2), Math.sin(a) * (r + 2) - 6); } ctx.fill(); ctx.fillStyle = '#ff8a3a'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const r = j % 2 ? 8 : 17, a = j / 16 * Math.PI * 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r - 6); } ctx.fill(); ctx.restore(); }
+    txt(n.txt, 0, 0, n.big > 0 && n.txt.endsWith('!') ? 19 : 17, n.col); ctx.restore();
   }
   ctx.restore();
-  if (h) { drawBar(Core.HX - 24, GY - 104, 48, 6, G.B.hero.hp / G.st.hp, '#7dff7a', '#2b1d40', B.hero.ward > 0 ? B.hero.ward / G.st.hp : 0, '#b8f08a'); drawBar(Core.HX - 24, GY - 95, 48, 4, B.hero.mana / KC.mana, '#4aa3ff'); }
-  for (const [, a] of R.mons) { const m = a.m; if (m.dead || m.x > W) continue; const sc = m.sc || 1; drawBar(m.x - 18 * sc, GY - 82 * sc - (a.rig.fly ? 4 : 0), 36 * sc, 5, m.hp / m.max, '#ff6a5a'); }
+  if (h) { drawBar(Core.HX - 24, GY - 104, 48, 6, G.B.hero.hp / G.st.hp, '#7dff7a', '#2b1d40', B.hero.ward > 0 ? B.hero.ward / G.st.hp : 0, '#b8f08a'); drawBar(Core.HX - 24, GY - 95, 48, 4, B.hero.mana / KC.mana, '#4aa3ff'); if (B.hero.sap > 0) drawBar(Core.HX - 24, GY - 88, 48, 3, B.hero.sap / (G.st.hp * KC.sapMax / 100), '#ffd36a'); if (s.cls === 'druid') txt(B.form === 'bear' ? 'Bear' : 'Bloom', Core.HX, GY - 110, 10, B.form === 'bear' ? '#ffb05a' : '#b8ff8a', 'center', 3); }
+  for (const [, a] of R.mons) { const m = a.m; if (m.dead || m.x > W) continue; const sc = m.sc || 1, by = GY - 82 * sc - (a.rig.fly ? 4 : 0); drawBar(m.x - 18 * sc, by, 36 * sc, 5, m.hp / m.max, '#ff6a5a'); pips(m, m.x, by - 9); }
   if (b) {
     drawBar(70, 42, 260, 11, b.hp / b.max, '#ff5a4a', '#2b1d40', b.shield > 0 ? b.shield / b.max : 0);
+    pips(b, 200, 64, 1);
     txt(b.name, 200, 36, 15, '#fff');
     const tl = Math.max(0, B.timer);
     txt(Math.ceil(tl) + 's', 352, 53, 15, tl < 10 ? '#ff7a8a' : '#fff', 'left', 4);
@@ -1050,6 +1106,38 @@ function render(dt) {
       ctx.restore();
     }
   }
+}
+const PIPS = ['burn', 'bleed', 'poison', 'shock', 'chill', 'mark', 'root'];
+function glyph(k, x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+  if (k === 'burn') { ctx.moveTo(0, -r); ctx.quadraticCurveTo(r, 0, 0, r * .8); ctx.quadraticCurveTo(-r, 0, 0, -r); ctx.fill(); }
+  else if (k === 'bleed' || k === 'poison') { ctx.moveTo(0, -r); ctx.quadraticCurveTo(r * .9, r * .2, 0, r * .8); ctx.quadraticCurveTo(-r * .9, r * .2, 0, -r); ctx.fill(); if (k === 'poison') { ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(-1, 1, 1.2, 0, 7); ctx.fill(); } }
+  else if (k === 'shock') { ctx.moveTo(1, -r); ctx.lineTo(-r * .6, 1); ctx.lineTo(r * .4, 0); ctx.lineTo(-1, r); ctx.stroke(); }
+  else if (k === 'chill') { for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r, -Math.sin(a) * r); } ctx.stroke(); }
+  else if (k === 'mark') { ctx.arc(0, 0, r * .75, 0, 7); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke(); }
+  else if (k === 'root') { ctx.moveTo(-r, r * .6); ctx.quadraticCurveTo(0, -r * 1.4, r, r * .6); ctx.moveTo(0, -r * .3); ctx.lineTo(0, r); ctx.stroke(); }
+  ctx.restore();
+}
+function pips(m, x, y, big) {
+  const list = [];
+  for (const k of PIPS) { const n = k === 'mark' ? (m.mark > 0 ? 1 : 0) : k === 'root' ? (m.root > 0 ? 1 : 0) : k === 'chill' ? (m.frz > 0 ? 5 : m.chill || 0) : G.stacks(m, k); if (n) list.push([k, n]); }
+  if (!list.length) return;
+  const r = big ? 7 : 5.5, gap = r * 2 + (big ? 14 : 9), x0 = x - (list.length - 1) * gap / 2;
+  list.forEach(([k, n], i) => {
+    const cx = x0 + i * gap, c = SD.KW[k].c, full = n >= (KC[k + 'Cap'] || 99);
+    ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(cx, y, r + 2, 0, 7); ctx.fill();
+    ctx.fillStyle = k === 'chill' && m.frz > 0 ? '#e8fbff' : c; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.fill();
+    if (full) { ctx.save(); ctx.globalAlpha = .5 + Math.sin(tAll * 10) * .3; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y, r + 3.5, 0, 7); ctx.stroke(); ctx.restore(); }
+    glyph(k, cx, y, r * .62);
+    if (n > 1 && k !== 'mark' && k !== 'root') txt('' + n, cx + r + 2, y + 4, big ? 11 : 9, '#fff', 'left', 3);
+  });
+}
+function kwOver(m, x, sc) {
+  const top = GY - (m.chapter ? 175 : 70 * sc);
+  if (m.frz > 0) { ctx.save(); ctx.globalAlpha = Math.min(.6, m.frz * 2); ctx.fillStyle = '#bff0ff'; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 3; ctx.beginPath(); const w = 30 * sc, hh = (GY - top) * .9; ctx.moveTo(x - w, GY); ctx.lineTo(x - w * 1.1, GY - hh * .6); ctx.lineTo(x - w * .4, GY - hh); ctx.lineTo(x + w * .6, GY - hh * .9); ctx.lineTo(x + w * 1.1, GY - hh * .4); ctx.lineTo(x + w, GY); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if (m.root > 0) { ctx.save(); ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const w = 22 * sc; for (const pass of [0, 1]) { ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * w, GY + 2); ctx.quadraticCurveTo(x + i * w * 1.6, GY - 18 * sc, x + i * w * .4, GY - 30 * sc - Math.sin(tAll * 3 + i) * 2); } ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#9a6a3a'; } ctx.restore(); }
+  if (m.mark > 0) spr('a_markReticle', x, top + 12 * sc, tAll * 1.5, .32 * Math.min(1.6, sc), .75);
+  if (m.shock >= 3 && Math.random() < .12 * m.shock) { const y = GY - 30 * sc; bolt([[x - 16 * sc, y - 10], [x + 16 * sc, y + 8]], .08); }
 }
 function bounceChest() { const el = $('chimg'); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 250 }); }
 
@@ -1165,6 +1253,7 @@ $('loadout').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, id = slotList()[i];
   if (id) skillDetail(id); else if (i >= 2 && !Core.flexOpen(G.s)[i - 2]) toast(Core.FLEXWHY[i - 2]); else { skFilter = 'all'; skSig = ''; skillPane(); toast('Tap a Summon, Ultimate or Utility skill below to put it here'); }
 };
+const kwBox = k => (k.kw || []).length ? `<div class="kwb">${k.kw.map(x => `<p><b style="color:${SD.KW[x].c}">${SD.KW[x].n}</b> ${SD.KW[x].d}</p>`).join('')}</div>` : '';
 const runeName = id => { const r = SD.RUNES[id]; return `${r.n} ${SD.byId[r.sk].n}`; };
 function runeBox(id) {
   const s = G.s, set = SD.RUNESET[id]; if (!set) return '';
@@ -1185,8 +1274,8 @@ function skillDetail(id) {
   if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : 'Only a ' + (k.asc ? Core.ASC[k.asc].n : k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
   else if (!flex) btns = `<div class="mbtn" style="grid-template-columns:1fr"><button id="seq" ${where >= 0 ? 'disabled' : ''}>${where >= 0 ? 'Equipped' : 'Equip as ' + k.cat}</button></div>`;
   else btns = `<div class="mbtn" style="grid-template-columns:repeat(3,1fr)">${[0, 1, 2].map(i => `<button data-slot="${i}" class="${ids[i + 2] === id ? 'on' : ''}" ${op[i] && ids[i + 2] !== id ? '' : 'disabled'}>Slot ${i + 1}<small>${!op[i] ? 'Locked' : ids[i + 2] === id ? 'Here' : ids[i + 2] ? 'Swap ' + skName(ids[i + 2]) : 'Empty'}</small></button>`).join('')}</div>${where >= 2 ? '<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="sun" class="alt">Remove from loadout</button></div>' : ''}`;
-  $('mbox').innerHTML = `<div class="skd"><img class="big" src="${skUrl(id)}" alt=""><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:${T[k.r].c}">${T[k.r].n}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span></div>
-  <p><b>Level ${o.lv}</b>${o.lv < SD.MAXLV ? ` <span class="nx">(${o.c} / ${need} copies to level ${o.lv + 1})</span>` : ' <span class="nx">(max)</span>'}</p><p>${SD.desc(k, o.lv)}</p>${o.lv < SD.MAXLV ? `<p class="nx">Next level: ${SD.desc(k, o.lv + 1)}</p>` : ''}</div>${btns}${use && s.sk[id] ? runeBox(id) : ''}<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Close</button></div>`;
+  $('mbox').innerHTML = `<div class="skd"><img class="big" src="${skUrl(id)}" alt=""><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:${T[k.r].c}">${T[k.r].n}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span>${k.role ? `<span class="tag" style="background:#e8e0f4">${SD.ROLES[k.role]}</span>` : ''}</div>
+  <p><b>Level ${o.lv}</b>${o.lv < SD.MAXLV ? ` <span class="nx">(${o.c} / ${need} copies to level ${o.lv + 1})</span>` : ' <span class="nx">(max)</span>'}</p><p>${SD.desc(k, o.lv)}</p>${o.lv < SD.MAXLV ? `<p class="nx">Next level: ${SD.desc(k, o.lv + 1)}</p>` : ''}${kwBox(k)}</div>${btns}${use && s.sk[id] ? runeBox(id) : ''}<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Close</button></div>`;
   $('modal').classList.add('show');
   $('mclose').onclick = closeModal;
   const se = $('seq'); if (se) se.onclick = () => { G.equipSkill(id); Snd.click(); closeModal(); toast(`${k.n} equipped`); };
@@ -1264,7 +1353,7 @@ function classPick() {
   if (G.s.cls !== 'novice' || G.s.lvl < KC.classLv) return;
   modalOpen = true;
   const C = Core.CLASS;
-  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your class</h2><p class="note" style="margin-top:0">This choice is permanent for this hero. Your class brings its own Basic and Core skill, opens flex slot 2 and unlocks a talent tree.</p></div><div class="cls">${['warrior', 'archer', 'mage'].map(c => `<div class="cl"><img class="p" src="${portraits[c]}" alt=""><div><h4>${C[c].n}</h4><p>${Core.classDesc(c)}</p><div class="si"><img src="${skUrl(C[c].basic)}" alt="">${skName(C[c].basic)} <img src="${skUrl(C[c].core)}" alt="">${skName(C[c].core)}</div><button data-c="${c}" style="margin-top:6px;width:100%">Become a ${C[c].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
+  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your class</h2><p class="note" style="margin-top:0">This choice is permanent for this hero. Your class brings its own Basic and Core skill, opens flex slot 2 and unlocks a talent tree.</p></div><div class="cls">${['warrior', 'archer', 'mage', 'druid'].map(c => `<div class="cl"><img class="p" src="${portraits[c]}" alt=""><div><h4>${C[c].n}</h4><p>${Core.classDesc(c)}</p><div class="si"><img src="${skUrl(C[c].basic)}" alt="">${skName(C[c].basic)} <img src="${skUrl(C[c].core)}" alt="">${skName(C[c].core)}</div><button data-c="${c}" style="margin-top:6px;width:100%">Become a ${C[c].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
   $('modal').classList.add('show');
   $('mclose').onclick = () => { closeModal(); toast('You can pick your class any time from the Talents tab'); };
   $('mbox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeModal(true); const c = b.dataset.c; dialog(`<h2>Become a ${C[c].n}?</h2><p>You can't change class later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(classPick) }, { t: `Yes, ${C[c].n}`, f: () => { G.pickClass(c); } }]); });
@@ -1288,6 +1377,14 @@ function ascPick() {
   $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickAsc(a); };
 }
 const dur = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+function kwNote() {
+  const n = G.s.kwNote; if (!n) return; delete G.s.kwNote;
+  const bits = [];
+  if (n.sk.length) bits.push(`${n.sk.map(id => ({ hound: 'Lantern Hound', tonic: 'Quickstep Tonic' })[id] || id).join(' and ')} ${n.sk.length > 1 ? 'were' : 'was'} retired. You got ${n.sChests} skill chest${n.sChests > 1 ? 's' : ''} back, one for every copy.`);
+  if (n.dust) bits.push(`Runes that changed were turned into ${n.dust} rune dust.`);
+  if (n.tal) bits.push('Your talents were reset for free so you can pick a build path.');
+  dialog(`<h2>Skills got a rework</h2><p>Skills now apply keywords like Burn, Bleed, Poison, Shock, Chill, Mark and Root, and they combine into combos. Tap any skill to read its keywords.</p>${bits.map(b => `<p>${b}</p>`).join('')}`, [{ t: 'Got it', f: () => { } }]);
+}
 function offlineCheck() {
   const o = G.offline(); if (!o) return;
   G.s.saved = Date.now();
@@ -1803,7 +1900,8 @@ let last = performance.now();
 function frame(now) {
   if (P.fps30 && now - last < 30) { requestAnimationFrame(frame); return; }
   const raw = Math.min(.05, (now - last) / 1000); last = now;
-  const dt = raw * G.s.speed;
+  const hs = R.stop > 0 ? .12 : 1; R.stop = Math.max(0, R.stop - raw);
+  const dt = raw * G.s.speed * hs;
   tAll += dt;
   const n = Math.ceil(dt / .034);
   for (let i = 0; i < n; i++) G.step(dt / n);
@@ -1817,7 +1915,7 @@ function welcome() {
   const s = G.s, K = KC, cls = s.cls !== 'novice';
   const U = [
     ['Level 3', 'A flex skill slot for a third skill', s.lvl >= 3],
-    [`Level ${K.classLv}`, 'Pick a class: Warrior, Archer or Mage. Talents open too', cls],
+    [`Level ${K.classLv}`, 'Pick a class: Warrior, Archer, Mage or Druid. Talents open too', cls],
     [`Stage ${K.petStage}`, 'Beat the first chapter boss for pets, Cursed energy and the Cursed shop', s.best >= K.petStage],
     [`Stage ${K.towerStage}`, 'The Lantern Tower: climb floors for permanent ATK and HP', s.best >= K.towerStage],
     ['Stage 20', 'A third flex skill slot', s.best >= 20],
@@ -1859,7 +1957,7 @@ function titleWait() {
   await titleWait();
   if (fromBak) toast('Your save was damaged, so the last backup was loaded');
   if (!save) queue(welcome);
-  else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } if (G.s.adv && !G.s.asc && G.s.best >= KC.ascStage && !G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } }
+  else { offlineCheck(); if (G.s.kwNote) queue(kwNote); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } if (G.s.adv && !G.s.asc && G.s.best >= KC.ascStage && !G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } }
   requestAnimationFrame(frame);
   fetchLive(); setInterval(fetchLive, 600000);
   cloudStart();
