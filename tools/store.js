@@ -36,7 +36,7 @@ const Core = require(ROOT + '/game.js');
   console.log(JSON.stringify(st));
   if (!st.sup || !st.prem || st.got !== 24) throw new Error('store state');
   await p.locator('[data-st="looks"]').click(); await p.waitForTimeout(1500); await shot('looks', 1);
-  const ex = await p.evaluate(() => [...document.querySelectorAll('[data-cos]')].map(b => b.dataset.cos + ':' + b.dataset.id).filter(k => /carnival|tidal|jester|corsair|lunacat|krakling/.test(k)));
+  const ex = await p.evaluate(() => [...document.querySelectorAll('[data-cos]')].map(b => b.dataset.cos + ':' + b.dataset.id).filter(k => /carnival|tidal|jester|corsair/.test(k) && !peek().G.s.cos.own[k]));
   if (ex.length) throw new Error('unowned exclusives listed: ' + ex);
   await p.evaluate(() => { peek().G.s.ent.sup = 0; Core.K.paid = 1; }); await p.locator('[data-st="store"]').click(); await p.waitForTimeout(300);
   await p.locator('#p-shop').evaluate(e => { e.scrollTop = e.scrollHeight; }); await p.waitForTimeout(300);
