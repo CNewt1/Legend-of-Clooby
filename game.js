@@ -179,6 +179,9 @@ const HSKINS = [{ id: 'bone', n: 'Bone Knight' }, { id: 'clock', n: 'Clockwork A
 const cgCost = s => Math.round(K.cgCost * Math.pow(K.cgGrow, s.cgBought || 0));
 const ceBossGain = (n, chapter) => Math.round((chapter ? K.ceChapter : K.ceBoss) + Math.floor((n - 1) / 10) * K.cePerZone * (chapter ? 2 : 1));
 const ceEliteGain = n => Math.round(K.ceElite + Math.floor((n - 1) / 10) * K.cePerZone / 2);
+const COST = { aura: () => K.auraCost, outfit: () => K.outfitCost, skin: () => K.skinCost, hskin: () => K.hskinCost };
+const cosCost = (type, id) => sale(type + ':' + (type === 'skin' ? id.split('.')[1] : id), COST[type]());
+const dealCost = d => sale('deal:' + d.id, d.c);
 const TMODS = [
   { id: 'swift', n: 'Swift', d: 'Attacks 40% faster' },
   { id: 'armored', n: 'Armored', d: 'Blocks 30% of damage' },
@@ -218,9 +221,16 @@ const matk = s => tu('earlyAtk', s) * K.monAtk * grow(K.monAtkGrow, K.lateAtkGro
 const itemBase = (k, s) => (k === 'atk' ? K.itemAtk : K.itemHp) * Math.pow(K.itemGrow, s - 1);
 const xpNeed = L => Math.round(K.xpNeedBase * Math.pow(K.xpNeedGrow, L - 1));
 const chestCost = lv => Math.round(K.chestCost * Math.pow(K.chestCostGrow, lv - 1));
+const LIVE = { gold: 1, xp: 1, curse: 1, luck: 1, off: {} };
+function setLive(o = {}) { for (const k of ['gold', 'xp', 'curse', 'luck']) LIVE[k] = o[k] > 0 && isFinite(o[k]) ? o[k] : 1; LIVE.off = o.off || {}; }
+const ceB = v => Math.round(v * LIVE.curse);
+const sale = (key, c) => { const o = LIVE.off[key]; return o > 0 ? Math.max(1, Math.round(c * (1 - Math.min(90, o) / 100))) : c; };
 function chestOdds(lv) {
   const u = K.chestMax > 1 ? Math.min(1, (lv - 1) / (K.chestMax - 1)) : 1;
-  return ODDS.start.map((v, i) => v + (ODDS.end[i] - v) * u);
+  const o = ODDS.start.map((v, i) => v + (ODDS.end[i] - v) * u);
+  if (LIVE.luck === 1) return o;
+  const tot = o.reduce((a, b) => a + b, 0), w = o.map((v, i) => i >= 2 ? v * LIVE.luck : v), wt = w.reduce((a, b) => a + b, 0);
+  return w.map(v => v * tot / wt);
 }
 const TRAIN = {
   atk: { n: 'Strength', v: 6, base: 25, gr: 1.16, max: 999 },
@@ -685,8 +695,8 @@ function create(save) {
     const f = B.boss.towerF;
     if (win) {
       const r = towerReward(f, s.best);
-      s.tower = Math.max(s.tower, f); s.gold += r.gold; s.sChests += r.sChests; s.eggs += r.eggs; dly('tower');
-      r.ce = towerBoss(f) ? K.ceTowerBoss : K.ceTower; s.curse += r.ce; s.tot.curse = (s.tot.curse || 0) + r.ce;
+      r.gold = Math.round(r.gold * LIVE.gold); s.tower = Math.max(s.tower, f); s.gold += r.gold; s.sChests += r.sChests; s.eggs += r.eggs; dly('tower');
+      r.ce = ceB(towerBoss(f) ? K.ceTowerBoss : K.ceTower); s.curse += r.ce; s.tot.curse = (s.tot.curse || 0) + r.ce;
       if (s.towerAuto && s.tower < K.towerMax) B.wantTower = true;
       recalc();
       emit('towerWin', { f, ...r });
@@ -723,11 +733,11 @@ function create(save) {
       const ch = b.chapter ? K.bossChests : K.eliteChests, sch = b.chapter ? K.bossSChests : K.eliteSChests;
       s.chests += ch; s.sChests += sch;
       const eggs = s.best >= K.petStage || n >= K.petStage ? (b.chapter ? K.bossEggs : Math.random() * 100 < K.eliteEggChance ? 1 : 0) : 0; s.eggs += eggs;
-      const gold = Math.round(g(n) * (b.chapter ? K.bossGold : K.eliteGold) * (1 + st.gold / 100)), xp = Math.round(xpk(n) * (b.chapter ? K.bossXp : K.eliteXp) * (1 + st.xp / 100));
+      const gold = Math.round(g(n) * (b.chapter ? K.bossGold : K.eliteGold) * (1 + st.gold / 100) * LIVE.gold), xp = Math.round(xpk(n) * (b.chapter ? K.bossXp : K.eliteXp) * (1 + st.xp / 100));
       s.gold += gold; addXp(xp); dly('bosses'); s.tot.bosses = (s.tot.bosses || 0) + 1; if (b.chapter) s.tot.chapters = (s.tot.chapters || 0) + 1;
       let ce = 0; const fresh = !s.curseOn && n >= K.curseStage && !!b.chapter;
       if (fresh) s.curseOn = 1;
-      if (s.curseOn) { ce = ceBossGain(n, b.chapter); s.curse += ce; s.tot.curse = (s.tot.curse || 0) + ce; }
+      if (s.curseOn) { ce = ceB(ceBossGain(n, b.chapter)); s.curse += ce; s.tot.curse = (s.tot.curse || 0) + ce; }
       emit('bossWin', { gold, xp, chests: ch, sChests: sch, eggs, chapter: !!b.chapter, stage: n, ce });
       if (fresh) emit('curseReady', { ce });
       const was = s.best;
@@ -746,7 +756,7 @@ function create(save) {
     B.hero.hp = st.hp; B.hero.stun = 0; B.hero.dots = [];
   }
   function addXp(x) {
-    s.xp += x;
+    x = Math.round(x * LIVE.xp); s.xp += x;
     let up = 0;
     while (s.xp >= xpNeed(s.lvl)) { s.xp -= xpNeed(s.lvl); s.lvl++; up++; }
     if (up) { recalc(); B.hero.hp = st.hp; emit('levelUp', { lvl: s.lvl }); }
@@ -777,11 +787,11 @@ function create(save) {
     }
     reslot();
     const n = s.stage, cut = m.mini ? .5 : 1;
-    const gold = Math.round(g(n) * cut * (1 + st.gold / 100) * rnd(1 - K.killGoldSpread / 100, 1 + K.killGoldSpread / 100)), xp = Math.round(xpk(n) * cut * (1 + st.xp / 100));
+    const gold = Math.round(g(n) * cut * (1 + st.gold / 100) * LIVE.gold * rnd(1 - K.killGoldSpread / 100, 1 + K.killGoldSpread / 100)), xp = Math.round(xpk(n) * cut * (1 + st.xp / 100));
     s.gold += gold; addXp(xp); s.tot.kills++; dly('kills');
     const chest = Math.random() * 100 < K.chestDrop;
     if (chest) s.chests++;
-    let ce = 0; if (m.cursed) { ce = ceEliteGain(n); s.curse += ce; s.tot.curse = (s.tot.curse || 0) + ce; }
+    let ce = 0; if (m.cursed) { ce = ceB(ceEliteGain(n)); s.curse += ce; s.tot.curse = (s.tot.curse || 0) + ce; }
     emit('kill', { m, gold, xp, chest, ce });
   }
   function resolveSwing() {
@@ -1061,7 +1071,7 @@ function create(save) {
     const n = s.stage, dps = st.atk * st.as * (1.5 + st.sf * 3);
     const ttk = Math.max(.9, mhp(n) * 1.1 / dps) + .4;
     const kills = Math.floor(sec / ttk * K.offRate / 100);
-    return { sec, kills, gold: Math.round(kills * g(n)), xp: Math.round(kills * xpk(n)), chests: Math.min(K.offChestCap, Math.floor(kills * K.chestDrop / 100 * K.offChestRate / 100)), sChests: Math.min(K.offSChestCap, Math.floor(sec / K.offSChestEvery)), eggs: s.best >= K.petStage ? Math.min(K.offEggCap, Math.floor(sec / K.offEggEvery)) : 0 };
+    return { sec, kills, gold: Math.round(kills * g(n) * LIVE.gold), xp: Math.round(kills * xpk(n)), chests: Math.min(K.offChestCap, Math.floor(kills * K.chestDrop / 100 * K.offChestRate / 100)), sChests: Math.min(K.offSChestCap, Math.floor(sec / K.offSChestEvery)), eggs: s.best >= K.petStage ? Math.min(K.offEggCap, Math.floor(sec / K.offEggEvery)) : 0 };
   }
   function buyEgg() { const c = eggCost(s); if (s.gold < c) return false; s.gold -= c; s.eggs++; s.tot.eggs = (s.tot.eggs || 0) + 1; emit('eggBuy', {}); return true; }
   function rollPet() {
@@ -1087,7 +1097,7 @@ function create(save) {
     const a = ACH.find(x => x.id === id); if (!a) return null;
     const have = s.ach[id] || 0; if (achTier(s, a) <= have) return null;
     const t = have + 1, r = ACHR[t]; s.ach[id] = t; s.sChests += r.sChests; s.eggs += s.best >= K.petStage ? r.eggs : 0;
-    const ce = K.ceAch * t; s.curse += ce;
+    const ce = ceB(K.ceAch * t); s.curse += ce;
     recalc(); emit('ach', { id, t, ...r, ce }); return { ...r, ce };
   }
   function dayCheck() {
@@ -1100,9 +1110,9 @@ function create(save) {
   function dly(id, n = 1) { if (!s.daily) return; for (const q of s.daily.goals) if (q.id === id && q.have < q.need) { q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) emit('dailyDone', { id }); } }
   const dailyGold = () => Math.round(g(Math.max(1, s.best)) * 20);
   function claimDaily(i) {
-    if (i === 'bonus') { if (!s.daily || s.daily.bonus || !s.daily.goals.every(q => q.claimed)) return null; s.daily.bonus = true; const r = s.best >= K.petStage ? { eggs: 2, sChests: 0, ce: K.ceDailyBonus } : { eggs: 0, sChests: 5, ce: K.ceDailyBonus }; s.eggs += r.eggs; s.sChests += r.sChests; s.curse += r.ce; emit('dailyClaim', r); return r; }
+    if (i === 'bonus') { if (!s.daily || s.daily.bonus || !s.daily.goals.every(q => q.claimed)) return null; s.daily.bonus = true; const r = s.best >= K.petStage ? { eggs: 2, sChests: 0, ce: ceB(K.ceDailyBonus) } : { eggs: 0, sChests: 5, ce: ceB(K.ceDailyBonus) }; s.eggs += r.eggs; s.sChests += r.sChests; s.curse += r.ce; emit('dailyClaim', r); return r; }
     const q = s.daily && s.daily.goals[i]; if (!q || q.claimed || q.have < q.need) return null;
-    q.claimed = true; s.tot.daily = (s.tot.daily || 0) + 1; const r = { sChests: 3, gold: dailyGold(), ce: K.ceDaily }; s.sChests += 3; s.gold += r.gold; s.curse += r.ce; emit('dailyClaim', r); return r;
+    q.claimed = true; s.tot.daily = (s.tot.daily || 0) + 1; const r = { sChests: 3, gold: dailyGold(), ce: ceB(K.ceDaily) }; s.sChests += 3; s.gold += r.gold; s.curse += r.ce; emit('dailyClaim', r); return r;
   }
   function shopCheck() {
     const k = dayKey(); if (s.shop && s.shop.day === k) return s.shop;
@@ -1113,8 +1123,8 @@ function create(save) {
   }
   function buyDeal(i) {
     const sh = shopCheck(), q = sh.deals[i]; if (!q || q.bought || s.pending) return null;
-    const d = DEALS.find(x => x.id === q.id); if (s.curse < d.c) return null;
-    s.curse -= d.c; q.bought = true;
+    const d = DEALS.find(x => x.id === q.id); const c = dealCost(d); if (s.curse < c) return null;
+    s.curse -= c; q.bought = true;
     let res = { id: d.id };
     if (d.give) for (const k in d.give) { s[k] += d.give[k]; res[k] = d.give[k]; }
     if (d.gold) { res.gold = Math.round(g(Math.max(1, s.best)) * d.gold); s.gold += res.gold; }
@@ -1129,10 +1139,9 @@ function create(save) {
     it.name = 'Cursed ' + it.name.split(' ').slice(1).join(' ');
     s.pending = it; emit('shop', { it }); return it;
   }
-  const COST = { aura: () => K.auraCost, outfit: () => K.outfitCost, skin: () => K.skinCost, hskin: () => K.hskinCost };
   function buyCos(type, id) {
-    const key = type + ':' + id; if (s.cos.own[key] || s.curse < COST[type]()) return false;
-    s.curse -= COST[type](); s.cos.own[key] = 1; wearCos(type, id); return true;
+    const key = type + ':' + id, c = cosCost(type, id); if (s.cos.own[key] || s.curse < c) return false;
+    s.curse -= c; s.cos.own[key] = 1; wearCos(type, id); return true;
   }
   function wearCos(type, id) {
     if (id && !s.cos.own[type + ':' + id]) return false;
@@ -1158,6 +1167,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

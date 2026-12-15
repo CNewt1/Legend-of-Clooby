@@ -10,8 +10,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (u.pathname.endsWith('version.json')) return;
+  if (u.pathname.endsWith('version.json') || u.pathname.endsWith('live.json')) return;
   if (u.origin !== location.origin) {
+    if (!/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return;
     e.respondWith(caches.open(CACHE + '-fonts').then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { if (res.ok || res.type === 'opaque') c.put(e.request, res.clone()); return res; }))));
     return;
   }

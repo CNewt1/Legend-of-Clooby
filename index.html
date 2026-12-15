@@ -48,7 +48,7 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);b
 .shoph img{width:34px;height:34px}.shoph b{font:400 24px/1 'Lilita One',sans-serif;color:#d6b8ff}.shoph small{display:block;color:var(--mute);font-size:12px;font-weight:800}
 .q button .cei,.cg .cei{width:16px;height:16px;vertical-align:-3px}
 .cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
-.cg>div{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cg>div{position:relative;background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
 .cg>div.wear{border-color:#b88aff;box-shadow:0 0 0 2px rgba(184,138,255,.35)}
 .cg img{width:100%;aspect-ratio:1;object-fit:contain}.cg small{color:var(--mute);font-weight:800}
 .cg button{min-height:32px;padding:2px 6px;font-size:12px;width:100%;margin-top:auto}
@@ -136,7 +136,8 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .note{font-size:13px;color:var(--mute)}
 #modal{position:fixed;inset:0;background:rgba(15,8,25,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
 #modal.show{display:flex}
-.mbox{width:min(460px,100%);background:var(--panel);border:4px solid var(--line);border-radius:20px;box-shadow:0 6px 0 #0d0716;padding:12px;position:relative;overflow:hidden}
+.mbox{width:min(460px,100%);background:var(--panel);border:4px solid var(--line);border-radius:20px;box-shadow:0 6px 0 #0d0716;padding:12px;position:relative;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.mbox>.mbtn:last-child{position:sticky;bottom:-12px;margin-bottom:-12px;padding:8px 0 12px;background:var(--panel);z-index:2}
 .reveal{position:relative;height:214px;display:grid;place-items:center}
 .reveal .rays{position:absolute;width:420px;height:420px;left:50%;top:50%;margin:-210px 0 0 -210px;background:repeating-conic-gradient(var(--rc) 0 10deg,transparent 10deg 20deg);border-radius:50%;opacity:0;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
 .reveal.go .rays{animation:rays 4s linear infinite,fin .4s forwards}
@@ -275,6 +276,15 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .tnext { background: var(--panel2); border-radius: 14px; padding: 10px; }
 .tnext h3 { margin: 0 0 2px; color: var(--gold); }
 .tnext button { width: 100%; margin-top: 6px; }
+.sale{position:absolute;top:4px;left:4px;z-index:1;background:#ff4a6a;color:#fff;border:2px solid var(--line);border-radius:8px;padding:0 5px;font-size:11px;font-weight:900}
+.q .sale{position:static;margin-left:4px}
+.cg s,.q s{opacity:.6;font-size:11px;margin-left:3px}
+.evt{position:absolute;left:8px;top:calc(48px + env(safe-area-inset-top));min-height:30px;padding:2px 10px;font-size:12px;border-radius:999px;background:#ffcf4a;color:var(--line);box-shadow:0 0 0 3px rgba(255,207,74,.3)}
+.rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}
+.rk b{color:var(--gold)}.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.rk small{display:block;color:var(--mute);font-size:12px}.rk em{font-style:normal;font-weight:900}
+.rk.me{border-color:var(--gold)}
+.rk:nth-child(-n+3) b{font-size:18px}
+#cloud input{flex:1;min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:3px solid var(--line);padding:0 10px;min-width:0}
 </style>
 </head>
 <body>
@@ -283,6 +293,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="btl">
 <canvas id="cv"></canvas>
 <div class="ov"><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button></div>
+<button class="evt" id="evt" hidden></button>
 </div>
 <div class="hudrow"><div class="skrow" id="skrow"></div>
 <div class="bar">
@@ -335,9 +346,11 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="pane" id="p-tow" hidden><div id="tow"></div></div>
 <div class="pane" id="p-shop" hidden><div id="shoph"></div><div class="sub" id="ssub"></div><div id="sbody"></div></div>
 <div class="pane" id="p-quest" hidden><div class="sub" id="qsub"></div><div id="qbody"></div></div>
+<div class="pane" id="p-rank" hidden><div class="sub" id="rsub"></div><div id="rbody"></div></div>
 <div class="pane" id="p-set" hidden>
 <h3>Settings</h3>
 <div id="prefs"></div>
+<div id="cloudsec"><h3>Cloud save</h3><div id="cloud"></div><p class="note" id="cmsg"></p></div>
 <h3>Save</h3>
 <p class="note">Progress saves in this browser every few seconds. Copy the save code somewhere safe to move or back up your hero.</p>
 <div class="row"><button id="exp">Copy save code</button><button id="imp" class="alt">Load a save code</button></div>
@@ -376,13 +389,16 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <script src="music.js"></script>
 <script src="v1art.js"></script>
 <script src="game.js"></script>
+<script src="cloud.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const fmt = Core.fmt, T = Art.TIER;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const KEY = 'clooby.save.v1', TKEY = 'clooby.tune.v1', AKEY = 'clooby.admin.rev';
 for (const k of ['save.v1', 'tune.v1']) if (localStorage.getItem('lanternkin.' + k) && !localStorage.getItem('clooby.' + k)) localStorage.setItem('clooby.' + k, localStorage.getItem('lanternkin.' + k));
-const loadTune = () => { try { Core.tune(JSON.parse(localStorage.getItem(TKEY) || '{}')); } catch (e) { Core.tune({}); } };
+let liveTune = {};
+const loadTune = () => { let own = {}; try { own = JSON.parse(localStorage.getItem(TKEY) || '{}'); } catch (e) { } Core.tune({ ...liveTune, ...own }); };
 loadTune();
 const KC = Core.K;
 const BKEY = 'clooby.save.bak', PKEY = 'clooby.prefs';
@@ -1035,6 +1051,7 @@ function hud() {
   $('snd').src = s.mute ? UI.sOff : UI.sOn;
   Music.play(musicKey());
   $('cew').hidden = !s.curseOn; $('ce').textContent = fmt(s.curse);
+  evtPill();
   if (!$('p-shop').hidden) shopPane();
   badges();
   if (!$('p-quest').hidden) questPane();
@@ -1289,12 +1306,12 @@ const HINTS = [
 const hintSaid = {};
 let achSeen = new Set(), achT = 0;
 function dot(id, on) { $(id).hidden = !on; }
-const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop'] };
-const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', quest: 'Quests', tow: 'Tower', shop: 'Shop' };
+const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop', 'rank'] };
+const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', quest: 'Quests', tow: 'Tower', shop: 'Shop', rank: 'Ranks' };
 const HUBLAST = {};
 let curPage = 'chest', PAGEDOT = {}, subSig = '';
 const hubOf = t => Object.keys(HUBS).find(h => HUBS[h].includes(t)) || null;
-const pageOpen = t => t === 'tow' ? G.s.best >= KC.towerStage : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
+const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
 function renderSub() {
   const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
   $('hubsub').hidden = list.length < 2;
@@ -1432,9 +1449,11 @@ async function skinPic(id) {
 }
 const ceTag = c => `<img class="cei" src="${UI.ce}" alt="">${fmt(c)}`;
 const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
-function cosCard(type, id, name, img, cost, wearing) {
-  const own = G.s.cos.own[type + ':' + id];
-  return `<div class="${wearing ? 'wear' : ''}">${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost)}</button></div>`;
+const FULL = { aura: 'auraCost', outfit: 'outfitCost', skin: 'skinCost', hskin: 'hskinCost' };
+const offOf = (type, id) => Core.LIVE.off[type + ':' + (type === 'skin' ? id.split('.')[1] : id)] || 0;
+function cosCard(type, id, name, img, wearing) {
+  const own = G.s.cos.own[type + ':' + id], cost = Core.cosCost(type, id), off = !own && offOf(type, id);
+  return `<div class="${wearing ? 'wear' : ''}">${off ? `<i class="sale">-${off}%</i>` : ''}${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost) + (off ? `<s>${fmt(KC[FULL[type]])}</s>` : '')}</button></div>`;
 }
 function shopPane() {
   const s = G.s, sh = G.shopCheck();
@@ -1444,17 +1463,18 @@ function shopPane() {
   if (sTab === 'deals') {
     h = `<p class="note">Four deals a day, one of each. New stock in ${untilReset()}.</p>` + sh.deals.map((q, i) => {
       const d = Core.DEALS.find(x => x.id === q.id), sub = d.d || (d.gold ? 'A big bag of gold for your stage' : 'Delivered right away');
-      return qRow(dealImg(d), d.n, sub, null, q.bought ? '<span class="nx">Sold out</span>' : `<button data-deal="${i}" ${s.curse >= d.c && !s.pending ? '' : 'disabled'}>${ceTag(d.c)}</button>`);
+      const c = Core.dealCost(d), off = Core.LIVE.off['deal:' + d.id];
+      return qRow(dealImg(d), d.n + (off && !q.bought ? `<span class="sale">-${off}%</span>` : ''), sub, null, q.bought ? '<span class="nx">Sold out</span>' : `<button data-deal="${i}" ${s.curse >= c && !s.pending ? '' : 'disabled'}>${ceTag(c)}${off ? `<s>${fmt(d.c)}</s>` : ''}</button>`);
     }).join('');
   } else if (sTab === 'gear') {
     const c = Core.cgCost(s);
     h = `<p class="note">Cursed gear is a rarity above Mythic that only this shop sells. Each piece rolls at your best stage with six bonus stats and a curse: one big bonus with a drawback. Every purchase raises the price a little.</p><div class="cg">${Core.SLOTS.map(sl => { const it = s.eq[sl], cur = it && it.r >= 6; return `<div class="${cur ? 'wear' : ''}"><div class="fr" style="${frameBg(6)};width:100%"><img src="${itemIcon({ slot: sl, r: 6, z: Math.min(9, Math.floor((Math.max(1, s.best) - 1) / 10)) })}" alt=""></div>${sl}<small>${cur ? 'Cursed on' : it ? T[it.r].n + ' on' : 'Empty'}</small><button data-cg="${sl}" ${s.curse >= c && !s.pending ? '' : 'disabled'}>${ceTag(c)}</button></div>`; }).join('')}</div>`;
   } else {
-    h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, KC.auraCost, s.cos.aura === a.id); }).join('')}</div>`;
-    h = `<h3>Hero skins</h3><p class="note">Complete redesigns with their own weapons. They work on every class and cover your outfit and gear looks while worn.</p><div class="cg">${Core.HSKINS.map(o => { const k = s.cls + o.id; if (!skinPics[k]) skinPic(o.id); return cosCard('hskin', o.id, o.n, `<img src="${skinPics[k] || HEXE}" alt="">`, KC.hskinCost, s.cos.hskin === o.id); }).join('')}</div>` + h;
-    h += `<h3>Outfits</h3><p class="note">Recolours for your current class${s.cos.hskin ? '. Take off your hero skin to see them' : ''}.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, KC.outfitCost, s.cos.outfit === o.id); }).join('')}</div>`;
+    h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, s.cos.aura === a.id); }).join('')}</div>`;
+    h = `<h3>Hero skins</h3><p class="note">Complete redesigns with their own weapons. They work on every class and cover your outfit and gear looks while worn.</p><div class="cg">${Core.HSKINS.map(o => { const k = s.cls + o.id; if (!skinPics[k]) skinPic(o.id); return cosCard('hskin', o.id, o.n, `<img src="${skinPics[k] || HEXE}" alt="">`, s.cos.hskin === o.id); }).join('')}</div>` + h;
+    h += `<h3>Outfits</h3><p class="note">Recolours for your current class${s.cos.hskin ? '. Take off your hero skin to see them' : ''}.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, s.cos.outfit === o.id); }).join('')}</div>`;
     const pets = Object.keys(s.pets);
-    h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, KC.skinCost, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
+    h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
   }
   if (h !== shopHtml) $('sbody').html = shopHtml = h;
 }
@@ -1468,7 +1488,7 @@ $('sbody').onclick = e => {
   shopHtml = ''; shopPane(); hud();
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); } hud(); }
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st;
@@ -1571,6 +1591,139 @@ $('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('c
 $('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
 $('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes your hero, gear and gold in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => restart(null) }]);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen && !G.s.pending) closeModal(); });
+const liveOn = x => { const n = Date.now(), a = Date.parse(x.from || '') || 0, b = x.to ? Date.parse(x.to) : Infinity; return n >= a && n < (isNaN(b) ? Infinity : b); };
+let LIVEJ = {}, liveEv = [], liveSales = [], liveSig = '';
+const BOOSTN = { gold: 'gold', xp: 'XP', curse: 'Cursed energy', luck: 'chest luck' };
+const boostText = b => Object.entries(b || {}).filter(([k, v]) => BOOSTN[k] && v > 0 && v !== 1).map(([k, v]) => `${+(+v).toFixed(2)}x ${BOOSTN[k]}`).join(', ');
+const left = x => x.to ? dur(Math.max(60, (Date.parse(x.to) - Date.now()) / 1000)) : '';
+const saleName = x => { const L = { hskin: Core.HSKINS, aura: Core.AURAS, outfit: Core.OUTFITS, skin: Core.SKINS, deal: Core.DEALS }[x.type], o = L && L.find(v => v.id === x.id); return o ? o.n + (x.type === 'skin' ? ' pet skins' : '') : x.id; };
+function applyLive() {
+  const j = LIVEJ || {}, ev = (j.events || []).filter(liveOn), sales = (j.sales || []).filter(x => liveOn(x) && x.off > 0), boost = {}, off = {};
+  for (const e of ev) for (const k in e.boost || {}) if (+e.boost[k] > 0) boost[k] = (boost[k] || 1) * e.boost[k];
+  for (const x of sales) off[x.type + ':' + x.id] = Math.min(90, +x.off);
+  const sig = JSON.stringify([boost, off]);
+  Core.setLive({ ...boost, off }); liveEv = ev; liveSales = sales;
+  if (sig !== liveSig) { liveSig = sig; shopHtml = ''; }
+}
+function evtPill() {
+  const n = liveEv.length + (liveSales.length ? 1 : 0), el = $('evt');
+  el.hidden = !n; if (!n) return;
+  const e = liveEv[0], t = e ? `${e.name || 'Event'} · ${left(e)}` : `Shop sale · ${left(liveSales[0])}`;
+  const txt = n > 1 ? `${t} +${n - 1}` : t; if (el.textContent !== txt) el.textContent = txt;
+}
+$('evt').onclick = () => {
+  Snd.click();
+  const evs = liveEv.map(e => `<div class="q"><img src="${uiUrl('star')}" alt=""><div><h4>${esc(e.name || 'Event')}</h4><p>${esc(e.text || '')}${e.text ? '<br>' : ''}<b>${esc(boostText(e.boost))}</b></p><p class="nx">Ends in ${left(e)}</p></div></div>`).join('');
+  const sales = liveSales.map(x => `<div class="q"><img src="${UI.ce}" alt=""><div><h4>${esc(saleName(x))} <span class="sale">-${Math.min(90, +x.off)}%</span></h4><p class="nx">In the Cursed shop. Ends in ${left(x)}</p></div></div>`).join('');
+  dialog(`<h2>Happening now</h2>${evs}${sales}`, [...(liveSales.length && G.s.curseOn ? [{ t: 'Open shop', alt: 1, f: () => showTab('shop') }] : []), { t: 'Close' }]);
+};
+const NKEY = 'clooby.news';
+function newsCheck() {
+  const seen = readJson(NKEY) || [];
+  for (const n of (LIVEJ.news || []).filter(liveOn)) {
+    if (!n.id || seen.includes(n.id)) continue;
+    seen.push(n.id);
+    queue(() => dialog(`<h2>${esc(n.title || 'News')}</h2><p>${esc(n.body || '').replace(/\n/g, '<br>')}</p>`, [{ t: 'Got it' }]));
+  }
+  try { localStorage.setItem(NKEY, JSON.stringify(seen.slice(-50))); } catch (e) { }
+}
+async function fetchLive() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    const r = await fetch('live.json', { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(), nt = j.tune && typeof j.tune === 'object' ? j.tune : {};
+    LIVEJ = j;
+    if (JSON.stringify(nt) !== JSON.stringify(liveTune)) { liveTune = nt; loadTune(); G.recalc(); gearSig = trainSig = skSig = talSig = petSig = towSig = ''; }
+    applyLive(); newsCheck(); hud();
+  } catch (e) { }
+}
+setInterval(applyLive, 30000);
+
+let cst = { step: 'email', email: '' }, cloudOk = false, cloudName = '', lastPush = 0, cloudBusy = false;
+const heroLine = o => `level ${o.lvl}, stage ${o.best || o.stage}${o.cls && o.cls !== 'novice' ? ', ' + Core.CLASS[o.cls].n : ''}`;
+function cmsg(t) { $('cmsg').textContent = t || ''; }
+function cloudPane() {
+  const box = $('cloud');
+  $('cloudsec').hidden = !CLOUD.url;
+  if (!CLOUD.url) return;
+  if (Cloud.sandboxed) { box.innerHTML = `<p class="note">Cloud saves and leaderboards work in the web version of the game: <a href="${CLOUD.web}" target="_blank" rel="noopener" style="color:var(--gold)">${CLOUD.web.replace('https://', '')}</a>. To bring this hero there, copy the save code below and load it on the web.</p>`; return; }
+  const u = Cloud.user;
+  if (u) box.innerHTML = `<p class="note">Signed in as <b>${esc(u.email || 'you')}</b>. Your hero saves to the cloud every minute and when you leave.${lastPush ? ` Last cloud save ${new Date(lastPush).toLocaleTimeString()}.` : ''}</p>
+<div class="row"><input id="cname" maxlength="16" placeholder="Leaderboard name" aria-label="Leaderboard name" value="${esc(cloudName)}"><button id="cnsave">Save name</button></div>
+<div class="row"><button id="csync">Sync now</button><button id="cout" class="alt">Sign out</button></div>`;
+  else if (cst.step === 'code') box.innerHTML = `<p class="note">We emailed <b>${esc(cst.email)}</b>. Tap the link in it on this device, or type the code from the email here.</p>
+<div class="row"><input id="ccode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code" aria-label="Sign-in code"><button id="cver">Sign in</button></div>
+<div class="row"><button id="cback" class="alt">Use a different email</button><button id="csend" class="alt">Send again</button></div>`;
+  else box.innerHTML = `<p class="note">Sign in with your email to keep this hero safe and play on any device. You get a sign-in link by email, no password, and your hero shows up on the leaderboards.</p>
+<div class="row"><input id="cemail" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email" value="${esc(cst.email)}"><button id="csend">Email me a link</button></div>`;
+}
+async function cloudDo(f) { if (cloudBusy) return; cloudBusy = true; try { await f(); } catch (e) { cmsg(e.message === 'Failed to fetch' ? "Can't reach the cloud right now. Check your connection." : e.message); } finally { cloudBusy = false; } }
+$('cloud').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; Snd.click();
+  if (b.id === 'csend') cloudDo(async () => { const em = ($('cemail') ? $('cemail').value : cst.email).trim(); if (!/^\S+@\S+\.\S+$/.test(em)) { cmsg('That email looks off'); return; } cmsg('Sending...'); await Cloud.sendLink(em); cst = { step: 'code', email: em }; cmsg('Sent. It can take a minute to arrive.'); cloudPane(); });
+  if (b.id === 'cback') { cst.step = 'email'; cmsg(''); cloudPane(); }
+  if (b.id === 'cver') cloudDo(async () => { const c = $('ccode').value.replace(/\s/g, ''); if (!c) return; cmsg('Checking...'); await Cloud.verify(cst.email, c); cmsg(''); toast('Signed in'); cloudPane(); await cloudJoin(); });
+  if (b.id === 'cout') cloudDo(async () => { await cloudPush(true).catch(() => { }); await Cloud.signOut(); cloudOk = false; cloudName = ''; cst = { step: 'email', email: '' }; cmsg('Signed out. Your hero is still saved in this browser.'); cloudPane(); rankCache = {}; });
+  if (b.id === 'csync') cloudDo(async () => { cmsg('Syncing...'); await cloudJoin(); cmsg(cloudOk ? 'Synced' : ''); cloudPane(); });
+  if (b.id === 'cnsave') cloudDo(async () => { const n = $('cname').value.trim(); if (n.length < 2) { cmsg('Names need at least 2 letters'); return; } cloudName = n; await cloudPush(); cmsg('Name saved'); rankCache = {}; });
+});
+$('cloud').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = e.target.id === 'cemail' ? $('csend') : e.target.id === 'ccode' ? $('cver') : e.target.id === 'cname' ? $('cnsave') : null; if (b) b.click(); });
+function scoreRow() { const s = G.s; return { name: cloudName, cls: Core.className(s), stage: s.best, tower: s.tower, cp: Math.floor(G.st.cp) }; }
+async function cloudPush(bg) {
+  if (!Cloud.user || !cloudOk) return;
+  persist();
+  const big = JSON.stringify(G.s).length > 60000;
+  await Cloud.push(G.s, bg && !big);
+  if (cloudName) await Cloud.score(scoreRow(), bg);
+  lastPush = Date.now();
+}
+async function cloudJoin() {
+  if (!Cloud.user) return;
+  cloudOk = false;
+  const [row, me] = await Promise.all([Cloud.pull(), Cloud.myScore()]);
+  if (me) cloudName = me.name;
+  const c = row && row.data, l = G.s;
+  const near = c && Math.abs((c.saved || 0) - (l.saved || 0)) < 15000;
+  const ahead = c && l.lvl >= c.lvl && l.best >= c.best && (l.tot.play || 0) >= ((c.tot || {}).play || 0) && (l.saved || 0) >= (c.saved || 0);
+  if (!c || near || ahead) { cloudOk = true; await cloudPush(); return; }
+  await new Promise(done => queue(() => dialog(`<h2>Which hero do you keep?</h2><p>The cloud has a hero at ${heroLine(c)}, saved ${new Date(c.saved || 0).toLocaleString()}.</p><p>This device has ${heroLine(l)}.</p><p class="nx">The one you don't keep is replaced. This device's hero stays in its backup slot either way.</p>`,
+    [{ t: 'Keep this device', alt: 1, f: () => { cloudOk = true; cloudPush().catch(() => { }).finally(done); } },
+     { t: 'Load the cloud', f: () => { try { localStorage.setItem(BKEY, JSON.stringify(G.s)); } catch (e) { } restart(c); cloudOk = true; toast('Cloud hero loaded'); cloudPush().catch(() => { }).finally(done); } }])));
+}
+async function cloudStart() {
+  if (!Cloud.ready()) return;
+  try { const u = await Cloud.fromLink(); if (u) toast('Signed in as ' + u.email); } catch (e) { toast('Sign-in link failed: ' + e.message); }
+  if (Cloud.user) await cloudJoin().catch(e => cmsg(e.message));
+}
+setInterval(() => { if (!document.hidden && Date.now() - lastPush > 55000) cloudPush().catch(() => { }); }, 60000);
+
+let rTab = 'stage', rankCache = {};
+const RT = [['stage', 'Stage'], ['tower', 'Tower'], ['cp', 'Power']];
+const rVal = (k, v) => k === 'stage' ? `Stage ${v}` : k === 'tower' ? `Floor ${v}` : fmt(v);
+async function rankPane() {
+  $('rsub').innerHTML = RT.map(([k, t]) => `<button data-r="${k}" class="${k === rTab ? '' : 'alt'}">${t}</button>`).join('');
+  const body = $('rbody');
+  if (!Cloud.ready()) { body.innerHTML = Cloud.sandboxed ? `<p class="note">Leaderboards live in the web version of the game: <a href="${CLOUD.web}" target="_blank" rel="noopener" style="color:var(--gold)">${CLOUD.web.replace('https://', '')}</a>.</p>` : '<p class="note">Leaderboards are not set up yet.</p>'; return; }
+  const k = rTab, c = rankCache[k];
+  if (c && Date.now() - c.t < 30000) { rankDraw(c); return; }
+  body.innerHTML = '<p class="note">Loading the board...</p>';
+  try {
+    if (Cloud.user && cloudOk && cloudName) await cloudPush();
+    const rows = await Cloud.board(k), me = Cloud.user && cloudName ? await Cloud.rank(k, scoreRow()[k]) : null;
+    rankCache[k] = { t: Date.now(), rows, me, k };
+    if (rTab === k && !$('p-rank').hidden) rankDraw(rankCache[k]);
+  } catch (e) { body.innerHTML = `<p class="note">Couldn't load the board. ${esc(e.message === 'Failed to fetch' ? 'Check your connection.' : e.message)}</p>`; }
+}
+function rankDraw(c) {
+  const uid = Cloud.user && Cloud.user.id;
+  let h = c.rows.length ? c.rows.map((r, i) => `<div class="rk${r.user_id === uid ? ' me' : ''}"><b>#${i + 1}</b><span>${esc(r.name)}<small>${esc(r.cls || '')}</small></span><em>${rVal(c.k, r[c.k])}</em></div>`).join('') : '<p class="note">Nobody here yet. Be the first.</p>';
+  const foot = !Cloud.user ? '<p class="note">Sign in from Settings to put your hero on the boards.</p><div class="row"><button data-go="set">Sign in</button></div>'
+    : !cloudName ? '<p class="note">Pick a leaderboard name in Settings to join.</p><div class="row"><button data-go="set">Pick a name</button></div>'
+    : `<p class="note">You are <b style="color:var(--gold)">#${c.me || '?'}</b> with ${rVal(c.k, scoreRow()[c.k])}.</p>`;
+  $('rbody').innerHTML = foot + h;
+}
+$('rsub').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; Snd.click(); rTab = b.dataset.r; rankPane(); };
+$('rbody').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { Snd.click(); showTab(b.dataset.go); } };
 function restart(o) { G = Core.create(o); achSeen = new Set(achReady().map(a => a.id + (G.s.ach[a.id] || 0))); G.on(onEvent); R.mons.clear(); R.sums.clear(); R.tm = []; R.fx = []; R.boss = null; R.pets = []; R.heroKey = ''; R.hero = null; heroRig(); lastCp = 0; gearSig = trainSig = skSig = talSig = rowSig = petSig = towSig = ''; for (const k in iconCache) delete iconCache[k]; persist(); hud(); }
 let frozen = false;
 let bakT = Date.now();
@@ -1581,7 +1734,7 @@ addEventListener('storage', e => {
 });
 setInterval(persist, 5000);
 addEventListener('pagehide', persist);
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else { offlineCheck(); checkVer(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); cloudPush(true).catch(() => { }); } else { offlineCheck(); checkVer(); fetchLive(); if (Cloud.user && cloudOk && Date.now() - lastPush > 300000) cloudJoin().catch(() => { }); } });
 addEventListener('resize', sizeCanvas);
 
 let last = performance.now();
@@ -1613,6 +1766,8 @@ function frame(now) {
   if (!save) toast('Your hero fights on their own. Tap the chest to open loot.');
   else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } }
   requestAnimationFrame(frame);
+  fetchLive(); setInterval(fetchLive, 600000);
+  cloudStart();
 })().catch(e => { $('load').textContent = 'Error: ' + e.message; console.error(e); });
 }
 </script>

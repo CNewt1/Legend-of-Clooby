@@ -47,3 +47,33 @@ Sim output and screenshots go to `tools/out/`, which git ignores.
 ## Deploying
 
 Pushing to `main` runs the Pages workflow. It copies the game into `_site`, writes `version.json` with the commit hash, and stamps the service worker with the same hash so returning players get the new files and see a reload prompt. Turn it on once under Settings → Pages → Source: GitHub Actions.
+
+## Live events
+
+`live.json` is read by the game on start, every 10 minutes and whenever the tab comes back. Edit it on GitHub and the Pages deploy picks it up in a minute or two, no code change needed. Times are ISO dates in UTC. Anything outside its `from`/`to` window is ignored.
+
+```json
+{
+  "news": [{ "id": "patch-12", "title": "Patch notes", "body": "Line one\nLine two", "from": "2026-12-20T00:00:00Z", "to": "2027-01-03T00:00:00Z" }],
+  "events": [{ "id": "frostfall", "name": "Frostfall Weekend", "text": "Shown in the event popup.", "from": "...", "to": "...", "boost": { "gold": 2, "xp": 2, "curse": 2, "luck": 1.5 } }],
+  "sales": [{ "type": "hskin", "id": "bone", "off": 40, "from": "...", "to": "..." }],
+  "tune": { "K.hskinCost": 400, "K.chestDrop": 3 }
+}
+```
+
+- `news` pops up once per player per `id`.
+- `events` multiply rewards while active: `gold`, `xp`, `curse` (Cursed energy) and `luck` (Rare and better chest odds). Overlapping events stack.
+- `sales` take `off` percent off a shop item. Types: `hskin`, `aura`, `outfit`, `skin` (pet skin style, e.g. `golden`) and `deal` (daily deal id, e.g. `legend`). Ids are in `game.js`.
+- `tune` overrides any admin-page value for everyone. Use the key names the admin page saves.
+
+## Cloud saves and leaderboards
+
+These run on Supabase and only work on the web version (claude.ai artifacts can't reach outside servers).
+
+1. Create a free project at supabase.com.
+2. In SQL Editor, run `supabase/schema.sql`.
+3. In Authentication, URL Configuration, set Site URL to `https://cnewt1.github.io/Legend-of-Clooby/` and add it under Redirect URLs.
+4. In Authentication, Email Templates, Magic Link, add `{{ .Token }}` to the email so players can type the code when the link opens in another browser.
+5. In Project Settings, API, copy the Project URL and the anon public key into `CLOUD` at the top of `cloud.js`.
+
+Supabase's built-in email sender only allows a few emails an hour. Add your own SMTP (Authentication, SMTP Settings) before opening to many players. Scores are sent by the game itself, so a determined player can fake them; the database only rejects impossible values.
