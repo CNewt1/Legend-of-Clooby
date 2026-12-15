@@ -679,6 +679,7 @@ function callout(id, m) {
   if (R.calls.length > 4) R.calls.shift();
   R.calls.push({ id, n: 1, x: Math.min(W - 60, Math.max(60, x)), y: y - (m && m.chapter ? 110 : 60), t: 0, at: now, col: Rc.c, txt: Rc.n });
 }
+const own = id => SkillFx.CAST[id] || SkillFx.CORE[id];
 const later = (t, f) => R.tm.push({ t, f, tint: curTint });
 const EVSK = { arrowDrop: d => d.big ? 'volley' : 'rain', meteor: () => 'meteor', starFall: () => 'star', shards: () => 'split', quakeHit: () => 'quake', advFx: d => d.id };
 function tintFor(t, d) {
@@ -823,15 +824,15 @@ function onEvent(t, d) {
     case 'form': if (!d.quiet) { addFx(.6, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .9, 1 - u)); burst(Core.HX, GY - 40, d.form === 'bear' ? '#c98a4a' : '#8ae04a', 12, 160, 4); ring(Core.HX, GY - 40, d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 10, 70, .4, 6); punch(.05, Core.HX); num(Core.HX, GY - 132, d.form === 'bear' ? 'Bear!' : 'Bloom!', d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 1); } R.heroKey = ''; heroRig(); break;
     case 'core': fxCore(d); break;
     case 'cast': fxCast(d); break;
-    case 'arrowDrop': { const [mx, my] = mpos(d.m), k = d.big ? 'a_deadeyeArrow' : 's_arrow', ox = (Math.random() - .5) * 30; addFx(.18, u => spr(k, mx - 60 + ox + u * 60, -20 + (my + 20) * u, Math.atan2(my + 20, 60), FS)); break; }
+    case 'arrowDrop': { if (own(d.big ? 'volley' : 'rain')) break; const [mx, my] = mpos(d.m), k = d.big ? 'a_deadeyeArrow' : 's_arrow', ox = (Math.random() - .5) * 30; addFx(.18, u => spr(k, mx - 60 + ox + u * 60, -20 + (my + 20) * u, Math.atan2(my + 20, 60), FS)); break; }
     case 'advFx': advFx(d); break;
     case 'runeArc': { const a = mpos(d.from), b = mpos(d.to); bolt([a, b], .25); break; }
     case 'runeEcho': { const [ex, ey] = mpos(d.m); addFx(.3, u => spr('slash', ex - 20, ey - 4, .3, .45 + u * .2, (1 - u) * .7)); break; }
     case 'rune': if (d.isNew) toast(`New rune: ${runeName(d.id)}${d.auto ? ' (equipped)' : ''}`); skSig = ''; break;
     case 'runes': skSig = ''; gearSig = ''; break;
-    case 'shards': { const [fx0, fy0] = mpos(d.from); boomAt(fx0, fy0, .45); d.to.forEach((t, i) => { const [tx, ty] = mpos(t); proj('s_shard', fx0, fy0, tx, ty + (i - 1) * 6, .2, 16, .55); }); break; }
-    case 'starFall': { const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
-    case 'quakeHit': { R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
+    case 'shards': { if (own('split')) break; const [fx0, fy0] = mpos(d.from); boomAt(fx0, fy0, .45); d.to.forEach((t, i) => { const [tx, ty] = mpos(t); proj('s_shard', fx0, fy0, tx, ty + (i - 1) * 6, .2, 16, .55); }); break; }
+    case 'starFall': { if (own('star')) break; const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
+    case 'quakeHit': { if (own('quake')) { Snd.big(); break; } R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
     case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, () => { boomAt(x, my + 10, .55); R.shake = .15; }); break; }
     case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = [0, 1, 2].find(i => !used.includes(i)) ?? 0; R.sums.set(d.uid, { a, k, slot, x: [Core.HX + 52, Core.HX + 26, Core.HX + 78][slot] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
     case 'sumSwing': { const x = R.sums.get(d.uid); if (x) x.a.play('attack'); break; }
