@@ -987,6 +987,22 @@ function render(dt) {
 }
 function bounceChest() { const el = $('chimg'); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 250 }); }
 
+function morph(a, b) {
+  const an = [...a.childNodes], bn = [...b.childNodes];
+  bn.forEach((n, i) => {
+    const o = an[i];
+    if (!o) a.append(n);
+    else if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) a.replaceChild(n, o);
+    else if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; }
+    else {
+      for (const at of [...o.attributes]) if (!n.hasAttribute(at.name)) o.removeAttribute(at.name);
+      for (const at of n.attributes) if (o.getAttribute(at.name) !== at.value) o.setAttribute(at.name, at.value);
+      morph(o, n);
+    }
+  });
+  for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
+}
+for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1010,7 +1026,7 @@ function hud() {
   $('below').value = s.auto.below;
   $('chlv').textContent = `Chest Lv ${s.chestLv}`;
   if (s.chestLv >= Core.CHEST_MAX) { $('chup').textContent = 'Max level'; $('chup').disabled = true; }
-  else { const c = Core.chestCost(s.chestLv); $('chup').innerHTML = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('chup').disabled = s.gold < c; }
+  else { const c = Core.chestCost(s.chestLv); $('chup').html = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('chup').disabled = s.gold < c; }
   const br = $('bossrow');
   br.hidden = !s.farm;
   if (s.farm) { $('bosstxt').textContent = s.best >= Core.MAXSTAGE ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`; $('retry').className = s.retry ? 'on' : 'alt'; $('chal').disabled = !!G.B.boss || s.best >= Core.MAXSTAGE; }
@@ -1059,22 +1075,22 @@ function skillPane() {
   const ci = skChestImg(s.sChestLv, 0); if ($('schimg').src !== ci) $('schimg').src = ci;
   $('sopen').disabled = $('sall').disabled = s.sChests <= 0;
   const bc = Core.sChestCost(s);
-  $('sbuy').innerHTML = `Buy one <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(bc)}`; $('sbuy').disabled = s.gold < bc;
+  $('sbuy').html = `Buy one <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(bc)}`; $('sbuy').disabled = s.gold < bc;
   $('schlv').textContent = `Skill chest Lv ${s.sChestLv}`;
   if (s.sChestLv >= Core.SCHEST_MAX) { $('schup').textContent = 'Max level'; $('schup').disabled = true; }
-  else { const c = Core.sChestUpCost(s.sChestLv); $('schup').innerHTML = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(c)}`; $('schup').disabled = s.gold < c; }
+  else { const c = Core.sChestUpCost(s.sChestLv); $('schup').html = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="" style="vertical-align:-3px">${fmt(c)}`; $('schup').disabled = s.gold < c; }
   const sig = JSON.stringify([s.load, s.sk, s.cls, s.adv, op, skFilter, s.runeEq, Object.keys(s.runes).length]);
   if (sig === skSig) return; skSig = sig;
   const ids = slotList(), lab = ['Basic', 'Core', 'Flex 1', 'Flex 2', 'Flex 3'];
-  $('loadout').innerHTML = ids.map((id, i) => { const lock = i >= 2 && !op[i - 2]; return `<button data-i="${i}"><img src="${id ? skUrl(id) : lock ? HEXL : HEXE}" alt="">${lab[i]}<small>${id ? skName(id) : lock ? Core.FLEXWHY[i - 2] : 'Empty'}</small></button>`; }).join('');
+  $('loadout').html = ids.map((id, i) => { const lock = i >= 2 && !op[i - 2]; return `<button data-i="${i}"><img src="${id ? skUrl(id) : lock ? HEXL : HEXE}" alt="">${lab[i]}<small>${id ? skName(id) : lock ? Core.FLEXWHY[i - 2] : 'Empty'}</small></button>`; }).join('');
   const b = SD.byId[s.load.basic], c = SD.byId[s.load.core];
-  $('rnote').innerHTML = resLine();
+  $('rnote').html = resLine();
   $('mnote').textContent = `${b.n} builds ${b.m} mana per hit${['twin', 'nock'].includes(b.id) ? ', twice a swing' : ''}. ${c.n} fires automatically at ${Math.round(G.coreCost())} mana.`;
   const pool = SD.LIST.filter(k => Core.canUse(s, k)), own = SD.LIST.filter(k => s.sk[k.id]);
   $('sh').textContent = `Your skills (${pool.filter(k => s.sk[k.id]).length} of ${pool.length} found)`;
-  $('skf').innerHTML = ['all', ...SD.CATS].map(f => `<button data-f="${f}" class="${f === skFilter ? '' : 'alt'}" style="min-height:36px;padding:2px 10px">${f === 'all' ? 'All' : f}</button>`).join('');
+  $('skf').html = ['all', ...SD.CATS].map(f => `<button data-f="${f}" class="${f === skFilter ? '' : 'alt'}" style="min-height:36px;padding:2px 10px">${f === 'all' ? 'All' : f}</button>`).join('');
   const list = own.filter(k => skFilter === 'all' || k.cat === skFilter).sort((p, q) => SD.CATS.indexOf(p.cat) - SD.CATS.indexOf(q.cat) || Core.canUse(s, q) - Core.canUse(s, p) || q.r - p.r);
-  $('sgrid').innerHTML = list.length ? list.map(k => { const o = s.sk[k.id], need = Core.copies(o.lv); return `<button class="sc${ids.includes(k.id) ? ' eq' : ''}${Core.canUse(s, k) ? '' : ' no'}" data-id="${k.id}"><img src="${skUrl(k.id)}" alt="">${k.n}<small style="color:${T[k.r].c}">${k.cat} · Lv ${o.lv}</small><div class="pb"><i style="width:${o.lv >= SD.MAXLV ? 100 : o.c / need * 100}%"></i></div></button>`; }).join('') : '<p class="note">None of these yet. Open skill chests to find more.</p>';
+  $('sgrid').html = list.length ? list.map(k => { const o = s.sk[k.id], need = Core.copies(o.lv); return `<button class="sc${ids.includes(k.id) ? ' eq' : ''}${Core.canUse(s, k) ? '' : ' no'}" data-id="${k.id}"><img src="${skUrl(k.id)}" alt="">${k.n}<small style="color:${T[k.r].c}">${k.cat} · Lv ${o.lv}</small><div class="pb"><i style="width:${o.lv >= SD.MAXLV ? 100 : o.c / need * 100}%"></i></div></button>`; }).join('') : '<p class="note">None of these yet. Open skill chests to find more.</p>';
 }
 $('skf').onclick = e => { const b = e.target.closest('button'); if (!b) return; skFilter = b.dataset.f; skSig = ''; skillPane(); };
 $('sgrid').onclick = e => { const b = e.target.closest('.sc'); if (b) skillDetail(b.dataset.id); };
@@ -1157,7 +1173,7 @@ function talPane() {
   const s = G.s, sig = JSON.stringify([s.tal, s.lvl, s.cls, s.adv, s.best >= KC.advStage]);
   if (sig === talSig) return; talSig = sig;
   if (s.cls === 'novice') {
-    $('tal').innerHTML = `<h3>Talents</h3><p class="note">Each class has its own talent tree. It opens when you pick a class at level ${KC.classLv}, and you earn talent points every level from then on.</p>${s.lvl >= KC.classLv ? '<button id="tpick">Choose your class</button>' : `<p class="note">You're level ${s.lvl}. ${KC.classLv - s.lvl} more to go.</p>`}`;
+    $('tal').html = `<h3>Talents</h3><p class="note">Each class has its own talent tree. It opens when you pick a class at level ${KC.classLv}, and you earn talent points every level from then on.</p>${s.lvl >= KC.classLv ? '<button id="tpick">Choose your class</button>' : `<p class="note">You're level ${s.lvl}. ${KC.classLv - s.lvl} more to go.</p>`}`;
     const b = $('tpick'); if (b) b.onclick = classPick; return;
   }
   const advOpen = !s.adv && s.best >= KC.advStage;
@@ -1169,7 +1185,7 @@ function talPane() {
   }
   const at = s.adv && Core.TAL[s.adv];
   if (at) h += `<div class="tier">${Core.ADV[s.adv].n} branch · open from the start</div><div class="tal">` + at.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
-  $('tal').innerHTML = h;
+  $('tal').html = h;
   $('tres').onclick = () => { G.resetTal(); talSig = ''; talPane(); };
   if (advOpen) $('apick').onclick = advPick;
 }
@@ -1207,11 +1223,11 @@ function petPane() {
   const tot = Core.EGGODDS.reduce((a, b) => a + b, 0);
   $('eggimg').src = eggUrl(s.eggs ? 3 : 1);
   $('eggn').textContent = s.eggs === 1 ? '1 egg' : s.eggs + ' eggs';
-  $('eggodds').innerHTML = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
+  $('eggodds').html = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
   $('hatch').disabled = $('hatchall').disabled = !s.eggs;
-  $('eggbuy').innerHTML = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
-  $('pslots').innerHTML = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
-  $('pgrid').innerHTML = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
+  $('eggbuy').html = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
+  $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
+  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
 }
 function petDetail(id) {
   const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
@@ -1244,10 +1260,10 @@ function towPane() {
   const s = G.s, f = s.tower + 1, busy = !!G.B.boss;
   const sig = JSON.stringify([s.tower, busy, s.best, !!s.towerAuto]);
   if (sig === towSig) return; towSig = sig;
-  if (s.tower >= KC.towerMax) { $('tow').innerHTML = `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`; return; }
+  if (s.tower >= KC.towerMax) { $('tow').html = `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`; return; }
   const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f);
   const floors = Array.from({ length: 7 }, (_, i) => f + 3 - i).filter(x => x >= 1 && x <= KC.towerMax);
-  $('tow').innerHTML = `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
+  $('tow').html = `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
 <div class="row"><button id="climb" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? (G.B.boss.towerF ? `Climbing floor ${G.B.boss.towerF}` : 'Finish the current boss first') : `Climb floor ${f}`}</button><button id="tauto" class="${s.towerAuto ? 'on' : 'alt'}">Auto-climb${s.towerAuto ? ': on' : ''}</button></div><p class="note" style="margin:6px 0 0">Auto-climb takes the next floor after every win and stops at the first loss.</p></div>
 <p class="note">Tower bonus now: +${s.tower * KC.towerBonus}% ATK and HP. Each floor cleared adds ${KC.towerBonus}% for good. Every 5th floor is a boss, and losing costs nothing.</p>
 <div class="floors">${floors.map(x => `<div class="fl${x === f ? ' cur' : x < f ? ' done' : ''}${Core.towerBoss(x) ? ' boss' : ''}"><span>Floor ${x}</span><b>${x < f ? 'Cleared' : x === f ? 'Next' : Core.towerBoss(x) ? 'Boss' : ''}</b></div>`).join('')}</div>`;
@@ -1282,7 +1298,7 @@ function renderSub() {
   const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
   $('hubsub').hidden = list.length < 2;
   if (sig === subSig) return; subSig = sig;
-  $('hubsub').innerHTML = list.map(p => `<button data-t="${p}" class="${p === curPage ? '' : 'alt'}">${SUBN[p]}<span class="dot" hidden>!</span></button>`).join('');
+  $('hubsub').html = list.map(p => `<button data-t="${p}" class="${p === curPage ? '' : 'alt'}">${SUBN[p]}<span class="dot" hidden>!</span></button>`).join('');
 }
 const hubIcon = {};
 function setIcon(k, url) { if (url && hubIcon[k] !== url) { hubIcon[k] = url; $('hi-' + k).src = url; } }
@@ -1339,7 +1355,7 @@ function monPic(k) {
 function untilReset() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); return dur((m - n) / 1000); }
 function questPane() {
   const s = G.s;
-  $('qsub').innerHTML = QT.map(([k, t]) => `<button data-q="${k}" class="${k === qTab ? '' : 'alt'}">${t}${k === 'daily' && dailyReady() || k === 'ach' && achReady().length ? ' !' : ''}</button>`).join('');
+  $('qsub').html = QT.map(([k, t]) => `<button data-q="${k}" class="${k === qTab ? '' : 'alt'}">${t}${k === 'daily' && dailyReady() || k === 'ach' && achReady().length ? ' !' : ''}</button>`).join('');
   let h = '';
   if (qTab === 'daily') {
     const d = s.daily;
@@ -1367,7 +1383,7 @@ function questPane() {
     const t = s.tot, L = [['Time played', dur(t.play)], ['Best stage', s.best], ['Hero level', s.lvl], ['Monsters defeated', fmtN(t.kills)], ['Bosses beaten', fmtN(t.bosses || 0)], ['Chapter bosses', fmtN(t.chapters || 0)], ['Gear chests opened', fmtN(t.chests)], ['Mythic gear found', t.myth || 0], ['Skill chests opened', fmtN(t.skills || 0)], ['Gold earned', fmt(t.gold || 0)], ['Tower floors', s.tower], ['Pets found', `${Object.keys(s.pets).length} / ${Object.keys(Core.PETS).length}`], ['Runes found', `${Object.keys(s.runes).length}`], ['Daily goals done', t.daily || 0], ['Cursed energy earned', fmtN(t.curse || 0)], ['Medals', `${Core.achScore(s)} / ${Core.ACH.length * 3}`], ['Codex entries', Core.codexDone(s)]];
     h = `<div class="stats">${L.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
   }
-  if (h !== qHtml) { $('qbody').innerHTML = qHtml = h; }
+  if (h !== qHtml) { $('qbody').html = qHtml = h; }
 }
 $('qsub').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; qTab = b.dataset.q; qHtml = ''; Snd.click(); questPane(); $('p-quest').scrollTop = 0; };
 $('qbody').onclick = e => {
@@ -1414,8 +1430,8 @@ function cosCard(type, id, name, img, cost, wearing) {
 }
 function shopPane() {
   const s = G.s, sh = G.shopCheck();
-  $('shoph').innerHTML = `<div class="shoph"><img src="${UI.ce}" alt=""><div><b>${fmt(s.curse)}</b><small>Cursed energy. Earn it from bosses, purple Cursed elites, tower floors, daily goals and medals.</small></div></div>`;
-  $('ssub').innerHTML = [['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}</button>`).join('');
+  $('shoph').html = `<div class="shoph"><img src="${UI.ce}" alt=""><div><b>${fmt(s.curse)}</b><small>Cursed energy. Earn it from bosses, purple Cursed elites, tower floors, daily goals and medals.</small></div></div>`;
+  $('ssub').html = [['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}</button>`).join('');
   let h = '';
   if (sTab === 'deals') {
     h = `<p class="note">Four deals a day, one of each. New stock in ${untilReset()}.</p>` + sh.deals.map((q, i) => {
@@ -1431,7 +1447,7 @@ function shopPane() {
     const pets = Object.keys(s.pets);
     h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, KC.skinCost, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
   }
-  if (h !== shopHtml) $('sbody').innerHTML = shopHtml = h;
+  if (h !== shopHtml) $('sbody').html = shopHtml = h;
 }
 $('cew').onclick = () => { Snd.click(); showTab($('p-shop').hidden ? 'shop' : 'chest'); };
 $('ssub').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) return; sTab = b.dataset.st; shopHtml = ''; Snd.click(); shopPane(); $('p-shop').scrollTop = 0; };
@@ -1449,18 +1465,18 @@ function gearPane() {
   const s = G.s, st = G.st;
   const sig = JSON.stringify(Object.values(s.eq).map(i => i && i.id)) + st.cp + JSON.stringify(s.lock);
   if (sig === gearSig) return; gearSig = sig;
-  $('slots').innerHTML = Core.SLOTS.map(sl => { const it = s.eq[sl]; return `<button class="slot" data-s="${sl}" aria-label="${it ? it.name : 'Empty ' + sl}"><div class="fr" style="${it ? frameBg(it.r) : ''}">${it ? `<img src="${itemIcon(it)}" alt=""><em>Lv ${it.ilvl}</em>` : `<img class="ghost" src="${itemIcon({ slot: sl, r: 0 })}" alt="">`}${s.lock[sl] ? `<img class="lk" src="${uiUrl('lock')}" alt="Locked">` : ''}</div><span>${sl}</span></button>`; }).join('');
+  $('slots').html = Core.SLOTS.map(sl => { const it = s.eq[sl]; return `<button class="slot" data-s="${sl}" aria-label="${it ? it.name : 'Empty ' + sl}"><div class="fr" style="${it ? frameBg(it.r) : ''}">${it ? `<img src="${itemIcon(it)}" alt=""><em>Lv ${it.ilvl}</em>` : `<img class="ghost" src="${itemIcon({ slot: sl, r: 0 })}" alt="">`}${s.lock[sl] ? `<img class="lk" src="${uiUrl('lock')}" alt="Locked">` : ''}</div><span>${sl}</span></button>`; }).join('');
   const L = [['Class', Core.className(s)], ['Skill power', '+' + Math.round(st.sf * 100) + '%'], ['ATK', fmt(st.atk)], ['HP', fmt(st.hp)], ['Attack speed', st.as.toFixed(2) + '/s'], ['Crit chance', st.crit.toFixed(1) + '%'], ['Crit damage', st.critDmg.toFixed(0) + '%'], ['Combo hit', st.combo.toFixed(1) + '%'], ['Lifesteal', st.life.toFixed(1) + '%'], ['Dodge', st.dodge.toFixed(1) + '%'], ['Stun', st.stun.toFixed(1) + '%'], ['Counterattack', st.counter.toFixed(1) + '%'], ['HP regen', st.regen.toFixed(1) + '%/s'], ['Boss damage', '+' + st.boss.toFixed(0) + '%'], ['Damage taken', '-' + st.dr.toFixed(0) + '%'], ['Mana gain', '+' + st.mana.toFixed(0) + '%'], ['Core damage', '+' + st.coreDmg.toFixed(0) + '%'], ['Cooldowns', '-' + st.cdr.toFixed(0) + '%']];
   const sc = Core.setCount(s.eq), zs = Object.keys(sc).filter(z => Core.ZSET[z]).sort((a, b) => sc[b] - sc[a]);
-  $('sets').innerHTML = zs.length ? zs.map(z => { const S = Core.ZSET[z], n = sc[z], t = Core.setTier(n); return `<div class="setl"><b>${S.n} set</b> ${n}/${Core.SLOTS.length} pieces${S.v.map((v, i) => `<i class="${t > i ? 'on' : ''}">${[2, 4, 6][i]} pieces: ${setText(S.k, v)}</i>`).join('')}</div>`; }).join('') : '';
-  $('stats').innerHTML = L.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('sets').html = zs.length ? zs.map(z => { const S = Core.ZSET[z], n = sc[z], t = Core.setTier(n); return `<div class="setl"><b>${S.n} set</b> ${n}/${Core.SLOTS.length} pieces${S.v.map((v, i) => `<i class="${t > i ? 'on' : ''}">${[2, 4, 6][i]} pieces: ${setText(S.k, v)}</i>`).join('')}</div>`; }).join('') : '';
+  $('stats').html = L.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
 }
 let trainSig = '';
 function trainPane() {
   const s = G.s;
   const sig = JSON.stringify(s.train) + Math.floor(Math.log2(s.gold + 1) * 4);
   if (sig === trainSig) return; trainSig = sig;
-  $('trains').innerHTML = Object.entries(Core.TRAIN).map(([k, t]) => { const lv = s.train[k], max = lv >= t.max, c = Core.trainCost(k, lv); return `<div class="tr"><div><h4>${t.n} <span style="color:var(--mute);font-size:14px">Lv ${lv}</span></h4><p>${Core.trainDesc(k)} per level</p></div><button data-k="${k}" ${max || s.gold < c ? 'disabled' : ''}>${max ? 'Max' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</button></div>`; }).join('');
+  $('trains').html = Object.entries(Core.TRAIN).map(([k, t]) => { const lv = s.train[k], max = lv >= t.max, c = Core.trainCost(k, lv); return `<div class="tr"><div><h4>${t.n} <span style="color:var(--mute);font-size:14px">Lv ${lv}</span></h4><p>${Core.trainDesc(k)} per level</p></div><button data-k="${k}" ${max || s.gold < c ? 'disabled' : ''}>${max ? 'Max' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</button></div>`; }).join('');
 }
 holdBtn($('trains'), 'button', k => { if (!paid(() => G.train(k))) return false; Snd.click(); trainSig = ''; hud(); return true; }, (n, k) => { if (n > 1) toast(`${Core.TRAIN[k].n} +${n} levels, now Lv ${G.s.train[k]}`); });
 $('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return; const it = G.s.eq[b.dataset.s]; if (it) showItem(it); };
