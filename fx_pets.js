@@ -33,7 +33,7 @@
   const hit = (A, x, y, s, o) => {
     pop(A, x, y, (o.R || 18) * 1.2 * s, o.core, .18, o.k || 8);
     A.glow(x, y, o.ring + 'cc', 42 * s, .25);
-    ring2(A, x, y, o.ring, 8 * s, (o.rr || 36) * s, .3, 5);
+    ring2(A, x, y, o.ring, 10 * s, (o.rr || 34) * s, .24, 3);
     A.burst(x, y, o.p1, o.n || 5, 120, 3, .4); if (o.p2) A.burst(x, y, o.p2, 3, 90, 2.4, .35);
     if (o.sp) sparks(A, x, y, o.ns || 5, o.sp, 34 * s);
     if (o.puff) puff(A, x, y - 4, 3, o.puff, .55);
@@ -44,9 +44,11 @@
   const shot = (A, k, x0, y0, x1, y1, o = {}) => {
     const d = o.d || .2, dl = o.dl ?? T - d, arc = o.arc || 0, at = tip(x0, y0, x1, y1, arc), own = has(k), tr = o.tr || ['#fff'], r = o.r || 4.5, gap = o.gap || .05;
     A.addFx(d, (u, t) => {
-      const c = A.ctx(), n = A.reduce() ? 3 : 6;
-      c.save();
-      for (let i = n; i >= 1; i--) { const v = u - i * gap; if (v < 0) continue; const [qx, qy] = at(v); c.globalAlpha = .9 - i / (n + 2); blob(c, qx, qy + (o.drip ? i * i * .5 : 0), r * (1 - i / (n + 2)), tr[i % tr.length]); }
+      const c = A.ctx(), n = A.reduce() ? 4 : 7, Q = [];
+      for (let i = 0; i <= n; i++) { const v = u - i * gap * .6; if (v < 0) break; const [qx, qy] = at(v); Q.push([qx, qy + (o.drip ? i * i * .25 : 0)]); }
+      c.save(); c.lineCap = 'round';
+      for (const [k, col, dw] of [[1, O, 3], [1, tr[tr.length - 1], 0], [.45, tr[0], 0]]) for (let i = 1; i < Q.length; i++) { const f = 1 - i / (n + 1); c.globalAlpha = Math.min(1, f * 1.4); c.lineWidth = r * 2 * k * f + dw; c.strokeStyle = col; c.beginPath(); c.moveTo(...Q[i - 1]); c.lineTo(...Q[i]); c.stroke(); }
+      if (o.dots && !A.reduce()) for (let i = 2; i < Q.length; i += 2) blob(c, Q[i][0] + Math.sin(t * 30 + i) * 3, Q[i][1] + i * 1.2, 1.6, tr[i % tr.length]);
       c.restore();
       const [hx, hy] = at(u), ang = o.spin ? t * o.spin : Math.atan2((y1 - y0) - Math.cos(u * PI) * PI * arc, x1 - x0);
       if (own) A.spr('p_' + k, hx, hy, ang, o.s || .5); else if (o.draw) o.draw(A.ctx(), hx, hy, ang, u, t);
@@ -102,7 +104,7 @@
     mossnail: (A, d, px, py) => {
       const [x, y, s] = spot(A, d.m);
       wind(A, px, py, '#9ae06a', '#bff4ff');
-      shot(A, 'slimeShot', px + 4, py, x, y, { arc: 26, s: .55, tr: ['#9ae06a', '#bff4ff'], r: 4, drip: 1 });
+      shot(A, 'slimeShot', px + 4, py, x, y, { arc: 26, s: .55, tr: ['#e0ffb0', '#6ac85a'], r: 4, drip: 1, dots: 1 });
       A.later(T, () => { hit(A, x, y, s, { core: '#c8ff9a', ring: '#9fe8ff', p1: '#6ac85a', n: 4, R: 16, decal: '#9fe8ff' }); shards(A, x, y, 5, ['#e8fbff', '#9fe8ff'], 100, 3.5); A.addFx(.7, u => A.spr('s_chill', d.m.x, A.GY - 6, 0, .38 * s, 1 - u), 0, 1); });
     },
     emberpup: (A, d, px, py) => {
@@ -114,7 +116,7 @@
     puffowl: (A, d, px, py) => {
       const [x, y, s] = spot(A, d.m);
       puff(A, px, py, 3, '#f4ecff', .3, 0, 10, .7); wind(A, px, py, '#d8b8ff', '#ffe27a');
-      for (let i = 0; i < n2(A, 3); i++) shot(A, 'featherShot', px + 4, py - 4 + (i - 1) * 6, x - 4 + i * 4, y + (i - 1) * 10, { d: .18, dl: T - .18 + (i - 1) * .025, arc: (i - 1) * 14, s: .45, tr: ['#f4ecff'], r: 2.5 });
+      for (let i = 0; i < n2(A, 3); i++) shot(A, 'featherShot', px + 4, py - 4 + (i - 1) * 6, x - 4 + i * 4, y + (i - 1) * 10, { d: .18, dl: T - .18 + (i - 1) * .025, arc: (i - 1) * 14, s: .45, tr: ['#fff', '#d8b8ff'], r: 2.2 });
       A.later(T, () => {
         hit(A, x, y, s, { core: '#f4ecff', ring: '#d8b8ff', p1: '#d8b8ff', n: 3, R: 15, decal: '#d8b8ff' });
         const F = Array.from({ length: n2(A, 4) }, () => [rnd(-40, 40), rnd(-50, -20), rnd(0, TAU)]); A.addFx(.7, (u, t) => { for (const [vx, vy, r] of F) A.spr('p_featherShot', x + vx * u, y + vy * u + 50 * u * u, r + Math.sin(t * 9 + r) * .6, .3, 1 - u * u); }, 0, 1);
@@ -129,14 +131,14 @@
         hit(A, x, y, s, { core: '#e8fbff', ring: '#6ab8e8', p1: '#aee8ff', p2: '#fff', n: 5, R: 15, decal: '#6ab8e8' });
         ring2(A, x, y, '#aee8ff', 10 * s, 26 * s, .3, 3, 1, .05);
         const at = tip(x, y - 6, hx + 6, hy, 40);
-        A.addFx(.34, u => { const c = A.ctx(), n = A.reduce() ? 2 : 4; for (let i = n; i >= 0; i--) { const v = Math.max(0, u - i * .06), [qx, qy] = at(v); c.save(); c.globalAlpha = i ? .7 - i * .14 : 1; blob(c, qx, qy, i ? 3 - i * .5 : 4.5, i % 2 ? '#aee8ff' : '#9dff9a'); c.restore(); } }, .06);
-        A.later(.4, () => { A.glow(hx, hy, '#9dff9acc', 34, .35); ring2(A, hx, hy + 4, '#9dff9a', 8, 30, .35, 3, .5); for (let i = 0; i < n2(A, 3); i++) plus(A, hx - 12 + i * 12, hy - 6 - (i % 2) * 10, i % 2 ? '#aee8ff' : '#9dff9a', .6, i * .08); });
+        A.addFx(.26, u => { const c = A.ctx(), n = A.reduce() ? 2 : 4; for (let i = n; i >= 0; i--) { const v = Math.max(0, u - i * .06), [qx, qy] = at(v); c.save(); c.globalAlpha = i ? .7 - i * .14 : 1; blob(c, qx, qy, i ? 3 - i * .5 : 4.5, i % 2 ? '#aee8ff' : '#9dff9a'); c.restore(); } }, .06);
+        A.later(.3, () => { A.glow(hx, hy, '#9dff9acc', 34, .35); ring2(A, hx, hy + 4, '#9dff9a', 8, 30, .35, 3, .5); for (let i = 0; i < n2(A, 3); i++) plus(A, hx - 12 + i * 12, hy - 6 - (i % 2) * 10, i % 2 ? '#aee8ff' : '#9dff9a', .6, i * .08); });
       });
     },
     gemhopper: (A, d, px, py) => {
       const m = d.m, [x, y, s] = spot(A, m);
       wind(A, px, py, '#ff7ac8', '#6ff2ff');
-      shot(A, 'gemShot', px + 4, py, x, y, { arc: 22, s: .5, spin: 14, tr: ['#ff7ac8', '#6ff2ff', '#fff'], r: 3, gap: .045 });
+      shot(A, 'gemShot', px + 4, py, x, y, { arc: 22, s: .5, spin: 14, tr: ['#fff', '#6ff2ff', '#ff7ac8'], r: 3, dots: 1, gap: .045 });
       A.later(T, () => {
         hit(A, x, y, s, { core: '#ffd8f0', ring: '#ff7ac8', p1: '#ff7ac8', n: 3, R: 16, k: 6, decal: MARK });
         shards(A, x, y, 6, ['#ff7ac8', '#6ff2ff', '#ffd8f0'], 110, 3.5, .45);
@@ -166,7 +168,7 @@
           c.beginPath(); for (let i = 0; i <= 10; i++) { const q = tail + (head - tail) * i / 10; c.lineTo(q, -W(q) * k); } c.arc(head, 0, W(head) * k, -PI / 2, PI / 2); for (let i = 10; i >= 0; i--) { const q = tail + (head - tail) * i / 10; c.lineTo(q, W(q) * k); } c.closePath();
           if (k === 1) { c.lineWidth = 3; c.strokeStyle = O; c.stroke(); } c.fillStyle = col; c.fill();
         }
-        for (const [f, o, r, col] of F) { const q = ((f + t * 3) % 1) * head; if (q < tail) continue; blob(c, q, o * W(q) * .9, r * (.3 + q / len * .4), col); }
+        for (const [f, o, r, col] of F) { const q = ((f + t * 3) % 1) * head; if (q < tail) continue; c.beginPath(); c.arc(q, o * W(q) * .8, r * (.3 + q / len * .35), 0, TAU); c.fillStyle = col; c.fill(); }
         c.restore();
       }, .12);
       A.later(T, () => {
@@ -196,7 +198,7 @@
       const [x, y, s] = spot(A, d.m);
       A.addFx(.16, u => { const c = A.ctx(), r = 3 + u * 7; c.save(); c.globalAlpha = .9; c.beginPath(); c.arc(px + 4, py + 2, r + 1.4, 0, TAU); c.fillStyle = O; c.fill(); c.beginPath(); c.arc(px + 4, py + 2, r, 0, TAU); c.fillStyle = '#b8f08a'; c.fill(); c.beginPath(); c.arc(px + 2, py, r * .3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.restore(); });
       A.later(.15, () => { pop(A, px + 4, py + 2, 10, '#b8f08a', .12, 6); A.glow(px + 4, py, '#7ad84acc', 22, .2); });
-      shot(A, 'bogShot', px + 6, py, x, y, { arc: 40, s: .55, tr: ['#7ad84a', '#a85ad8'], r: 4, drip: 1, d: .2, dl: .15, draw: art('bogShot') });
+      shot(A, 'bogShot', px + 6, py, x, y, { arc: 40, s: .55, tr: ['#b8f08a', '#a85ad8', '#7ad84a'], r: 4, drip: 1, dots: 1, d: .2, dl: .15, draw: art('bogShot') });
       A.later(T, () => {
         hit(A, x, y, s, { core: '#b8f08a', ring: '#7ad84a', p1: '#7ad84a', p2: '#a85ad8', n: 5, R: 18, k: 7, decal: '#5a8a2a' });
         A.addFx(.5, u => A.spr('s_goo', x, y + 4 * s, 0, (.22 + u * .1) * s, 1 - u * u));
@@ -222,14 +224,14 @@
     shellguard: (A, d, px, py) => {
       const [x, y, s] = spot(A, d.m), hx = A.HX, hy = A.GY - 40;
       A.glow(px, py, '#ffd24acc', 22, .18); glint(A, px + 2, py - 8, '#ffd24a', .14, .8);
-      shot(A, 'shellShot', px + 4, py, x - 6, y, { d: .17, arc: 12, s: .55, tr: ['#ffd24a', '#fff3a0'], r: 3.5, draw: art('shellShot') });
+      shot(A, 'shellShot', px + 4, py, x - 6, y, { d: .17, arc: 12, s: .55, tr: ['#fff3a0', '#ffd24a'], r: 3.5, draw: art('shellShot') });
       A.later(T, () => {
         hit(A, x - 4, y, s, { core: '#fff3a0', ring: '#ffd24a', p1: '#ffd24a', p2: '#7ab84a', n: 4, R: 20, k: 6, decal: '#c8a040' });
         A.addFx(.2, u => A.spr('s_smash', x - 8, y, u, (.18 + u * .14) * s, 1 - u * u));
         const n = 6;
-        A.addFx(.7, (u, t) => {
+        A.addFx(.6, (u, t) => {
           const c = A.ctx(), e = Math.min(1, u * 4), al = u > .6 ? (1 - u) / .4 : 1, rx = 30 + (1 - e) * 10, ry = 44 + (1 - e) * 10;
-          c.save(); c.globalAlpha = al * .18; c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(hx, hy, rx, ry, 0, 0, TAU); c.fill(); c.globalAlpha = al; c.lineJoin = 'round';
+          c.save(); c.globalAlpha = al * .1; c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(hx, hy, rx, ry, 0, 0, TAU); c.fill(); c.globalAlpha = al; c.lineJoin = 'round';
           for (let i = 0; i < n; i++) { const g = Math.min(1, Math.max(0, u * 6 - i * .35)); if (!g) continue; const a0 = i / n * TAU - PI / 2 + .06, a1 = a0 + TAU / n * g - .12; c.beginPath(); c.ellipse(hx, hy, rx, ry, 0, a0, a1); c.lineCap = 'round'; c.lineWidth = 8; c.strokeStyle = O; c.stroke(); c.lineWidth = 4.5; c.strokeStyle = '#ffd24a'; c.stroke(); c.lineWidth = 1.5; c.strokeStyle = '#fff3a0'; c.stroke(); }
           const sw = (t * 2.4) % 1 * TAU - PI / 2; c.beginPath(); c.ellipse(hx, hy, rx, ry, 0, sw, sw + .5); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); c.restore();
         }, .04);
