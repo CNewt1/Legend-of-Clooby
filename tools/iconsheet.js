@@ -6,7 +6,7 @@ const SD = require(ROOT + '/skilldata.js');
 const cls = process.env.CLS || 'warrior';
 const ids = process.env.IDS ? process.env.IDS.split(',') : SD.LIST.filter(k => k.cls === cls).map(k => k.id);
 const tag = process.env.TAG || cls;
-const scripts = ['art.js', 'rig.js', 'skilldata.js', 'skills.js', 'advskills.js', 'ascskills.js', 'skillfx.js', 'fx_common.js', 'fx_warrior.js', 'fx_archer.js', 'fx_mage.js', 'fx_druid.js'];
+const scripts = ['art.js', 'rig.js', 'skilldata.js', 'skills.js', 'advskills.js', 'ascskills.js', 'skillfx.js', 'fx_common.js', 'fx_warrior.js', 'fx_archer.js', 'fx_mage.js', 'fx_druid.js', 'fx_grove.js'];
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });

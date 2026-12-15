@@ -28,7 +28,7 @@ const ids = process.env.IDS ? process.env.IDS.split(',') : pick.map(k => k.id);
     const { G } = peek(); window.G = G;
     G.on(t => { if (t === 'heroSwing') G.B.hero.atkT = 99; });
     G.B.hero.atkT = 99;
-    setInterval(() => { const G = peek().G, B = G.B; B.hero.hp = G.st.hp; for (const m of B.mons) { m.hp = m.max = Math.max(m.max, 1e30); m.atk = 0; } if (B.boss) { B.boss.atk = 0; } if (!window.hold) { for (const k in B.cds) B.cds[k] = 99; B.hero.mana = Math.min(B.hero.mana, 1); } }, 30);
+    setInterval(() => { const G = peek().G, B = G.B; B.hero.hp = G.st.hp; for (const m of B.mons) { m.hp = m.max = Math.max(m.max, 1e15); m.atk = 0; } if (B.boss) { B.boss.atk = 0; } if (!window.hold) { for (const k in B.cds) B.cds[k] = 99; B.hero.mana = Math.min(B.hero.mana, 1); } }, 30);
   });
   const ready = () => p.waitForFunction(() => { const G = peek().G, B = G.B, f = B.mons.filter(m => !m.dead && m.hp > 0); return f.length >= 2 && f.every(m => Math.abs(m.x - m.tx) < 2) && G.B.phase === 'fight'; }, null, { timeout: 30000 }).catch(() => { });
   const out = [];
