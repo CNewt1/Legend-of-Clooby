@@ -1487,10 +1487,10 @@ $('prefs').oninput = e => { const i = e.target; if (i.dataset.p) { P[i.dataset.p
 $('prefs').onchange = e => { if (e.target.dataset.p === 'sfx') Snd.ding(); };
 $('prefs').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; const v = b.dataset.v; P[b.dataset.p] = isNaN(+v) ? v : +v; savePrefs(); prefsPane(); Snd.click(); if (b.dataset.p === 'haptic') buzz(30); };
 function bakNote() { const o = readJson(BKEY); $('baknote').textContent = o ? `A backup is kept every minute. Last one: ${new Date(o.saved || 0).toLocaleTimeString()}, level ${o.lvl}, stage ${o.stage}.` : 'A backup is kept every minute once you have played a little.'; $('bak').disabled = !o; }
-let ver = null;
+const BUILD = '__V__';
 async function checkVer() {
-  if (!/^https?:$/.test(location.protocol)) return;
-  try { const r = await fetch('version.json', { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (ver && v && v !== ver) $('upd').hidden = false; ver = ver || v; } catch (e) { }
+  if (!/^https?:$/.test(location.protocol) || BUILD.startsWith('__')) return;
+  try { const r = await fetch('version.json', { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (v && v !== BUILD) $('upd').hidden = false; } catch (e) { }
 }
 let sTab = 'deals', shopHtml = '';
 const outfitPics = {};
@@ -1648,7 +1648,7 @@ $('gearb').onclick = () => showTab($('p-set').hidden ? 'set' : 'chest');
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Snd.unlock(), { passive: true });
 $('bak').onclick = () => { const o = readJson(BKEY); if (!o) { toast('No backup yet'); return; } dialog(`<h2>Restore the backup?</h2><p>This loads the copy saved at ${new Date(o.saved || 0).toLocaleTimeString()} (level ${o.lvl}, stage ${o.stage}). Your current progress here will be replaced.</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Restore', f: () => restart(o) }]); };
 $('howto').onclick = () => { Snd.click(); welcome(); };
-$('upd').onclick = () => { persist(); location.reload(); };
+$('upd').onclick = async () => { persist(); try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('clooby-')).map(k => caches.delete(k))); } catch (e) { } location.reload(); };
 $('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
 $('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
 $('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes your hero, gear and gold in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => restart(null) }]);
@@ -1796,7 +1796,7 @@ addEventListener('storage', e => {
 });
 setInterval(persist, 5000);
 addEventListener('pagehide', persist);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); cloudPush(true).catch(() => { }); } else { offlineCheck(); checkVer(); fetchLive(); if (Cloud.user && cloudOk && Date.now() - lastPush > 300000) cloudJoin().catch(() => { }); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); cloudPush(true).catch(() => { }); } else { checkVer(); offlineCheck(); checkVer(); fetchLive(); if (Cloud.user && cloudOk && Date.now() - lastPush > 300000) cloudJoin().catch(() => { }); } });
 addEventListener('resize', sizeCanvas);
 
 let last = performance.now();

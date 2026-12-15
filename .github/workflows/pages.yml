@@ -24,6 +24,7 @@ jobs:
           cp *.html *.js manifest.webmanifest _site/
           cp -r icons _site/
           sed -i "s/__V__/${GITHUB_SHA::12}/" _site/sw.js
+          sed -i "s/__V__/${GITHUB_SHA::12}/" _site/index.html
           echo "{\"v\":\"${GITHUB_SHA::12}\"}" > _site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
