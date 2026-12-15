@@ -146,7 +146,7 @@ const KF = [
     ['sapMax', 'Sap cap', '% of max HP'], ['sapRate', 'Sap gained per overheal', '%'], ['bearDr', 'Bear form: less damage taken', '%'], ['bearDmg', 'Bear form: more damage', '%'], ['bloomHeal', 'Bloom form: heal per Basic', '% of max HP'], ['primal', 'Primal Strike bonus', '% more on the first Basic after a shift']]],
   ['pets', 'Pets', 'Eggs, hatching and pet attacks. Per-pet numbers are in the Pet table.', [
     ['petStage', 'Pets open after beating stage'], ['pet2Stage', 'Second pet slot opens after stage'], ['petMaxLv', 'Pet max level'], ['eggCost', 'Egg price', 'Times stage gold'], ['eggGrow', 'Egg price growth per purchase'],
-    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'],
+    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'], ['petRoot', 'Root time from a Rootling hit', 'Seconds'], ['petShield', 'Shield from a Shellguard hit', '% max HP'],
     ['evoCopies', 'Copies to evolve', 'At max level'], ['evoBonus', 'Evolved passive multiplier'], ['evoAtk', 'Evolved attack multiplier']]],
   ['tower', 'Lantern Tower', 'One foe per floor. A floor plays like a stage further along than your floor number.', [
     ['towerStage', 'Tower opens after beating stage'], ['towerMax', 'Floors'], ['towerBase', 'Floor strength offset'], ['towerStep', 'Stages per floor', 'A floor plays like stage offset + floor × this'], ['towerHp', 'Tower foe HP multiplier'],
@@ -202,6 +202,7 @@ function build() {
     `<div class="tw"><table><thead><tr><th></th>${bk.map(b => `<th>${esc(Core.ZONES.find(z => z.boss === b).bossName)}</th>`).join('')}</tr></thead><tbody>${bf.map(([f, l]) => `<tr data-s="${esc(l.toLowerCase())}"><td class="n">${esc(l)}</td>${bk.map(b => `<td>${cell('BOSS.' + b + '.' + f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
   h += sec('ptab', 'Pet table', 'Rarity is 1 (common) to 5 (mythic). Attack is % ATK per pet hit, and Growth is what each level adds. Passive bonuses use the same keys as talents.',
     table(Object.keys(T.PETS).map(k => ({ n: T.PETS[k].n, s: k, p: 'PETS.' + k, x: 'pe:' + k })), [['r', 'Rarity'], ['atk', 'Attack %'], ['atkG', 'Attack growth'], ...[...new Set(Object.values(T.PETS).flatMap(P => Object.keys(P.k)))].flatMap(k => [['k.' + k, k], ['kG.' + k, k + ' growth']])], { extra: 'Level 1 text' }) +
+    `<h3>Pet family pair bonus</h3>${table(Object.keys(T.PETSET).map(k => ({ n: `${esc(T.PETSET[k].n)}<small>${T.PETSET[k].k} + ${T.PETSET[k].k2}</small>`, s: k, p: 'PETSET.' + k })), [['v', 'Bonus 1'], ['v2', 'Bonus 2']])}` +
     `<h3>Egg rarity odds (weights)</h3>${table([{ n: 'Egg', p: 'EGGODDS' }], [1, 2, 3, 4, 5].map(i => [i, RN[i - 1]]))}`);
   h += sec('train', 'Training', 'Gold upgrades on the Train tab. Cost is base × growth ^ level.',
     table(Object.keys(T.TRAIN).map(k => ({ n: T.TRAIN[k].n, s: k, p: 'TRAIN.' + k, x: 'tr:' + k })), [['v', 'Bonus per level'], ['base', 'Base cost'], ['gr', 'Cost growth'], ['max', 'Max level']], { extra: 'Shows as' }));
@@ -230,7 +231,7 @@ function build() {
 
 function sectionOf(p) {
   if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
-  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
   return m[p.split('.')[0]];
 }
 

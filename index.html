@@ -265,6 +265,8 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .pslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .pslot { display: flex; flex-direction: column; align-items: center; min-height: 120px; background: #2b1d40; color: var(--ink); }
 .pslot img { width: 80px; height: 80px; }
+.pfam { font-size: 11px; opacity: .8; }
+#pset.on { color: #7dff7a; }
 .pslot small, .pcard small { font-size: 12px; }
 .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pcard { position: relative; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 8px; background: #2b1d40; border: 3px solid; color: var(--ink); min-height: 0; overflow: hidden; }
@@ -370,6 +372,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="eggp"><img id="eggimg" alt=""><div><h3 id="eggn"></h3><p class="note" id="eggodds"></p><div class="row"><button id="hatch">Hatch</button><button id="hatchall" class="alt">Hatch all</button></div><div class="row"><button id="eggbuy"></button></div></div></div>
 <h3>With you</h3>
 <div class="pslots" id="pslots"></div>
+<p class="note" id="pset"></p>
 <h3>Collection</h3>
 <div class="pgrid" id="pgrid"></div>
 <p class="note">Eggs drop from chapter bosses, sometimes from stage bosses, and from tower boss floors. Hatching a pet you already have adds a copy toward its next level.</p>
@@ -430,6 +433,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <script src="fx_mage.js"></script>
 <script src="fx_druid.js"></script>
 <script src="fx_grove.js"></script>
+<script src="fx_pets.js"></script>
 <script src="druidart.js"></script>
 <script src="pets.js"></script>
 <script src="ui.js"></script>
@@ -549,7 +553,7 @@ const cv = $('cv'); let ctx, DPR = 1;
 function sizeCanvas() { DPR = Math.min(window.devicePixelRatio || 1, 2.5); const w = cv.clientWidth || 400; cv.width = Math.round(w * DPR); cv.height = Math.round(w * .75 * DPR); ctx = cv.getContext('2d'); }
 const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
 const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(PetArt.egg(r)));
-const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath' };
+const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath', thornback: 'thornShot', bogtoad: 'bogShot', rootling: 'rootShot', shellguard: 'shellShot', rimefox: 'frostShot', nimbus: 'rainShot' };
 const PETX = [56, 20];
 const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
 const monScale = k => .62, heroScale = .55;
@@ -909,6 +913,7 @@ function onEvent(t, d) {
       const a = R.pets[d.i]; if (!a) break;
       a.play('attack', 'idle');
       const px = PETX[d.i] + 12, py = GY - (a.rig.fly ? 46 : 26), k = 'p_' + PSHOT[d.id];
+      if (SkillFx.PET && SkillFx.PET[d.id]) { SkillFx.PET[d.id](AX(), d, px, py); break; }
       if (d.id === 'drake') later(.25, () => addFx(.5, u => spr(k, px, py, 0, .35 + u * .1, u < .2 ? u * 5 : 1 - (u - .2) / .8)));
       else if (d.id === 'stormferret') later(.2, () => { const pts = [[px, py], ...d.targets.map(mpos)]; for (let j = 1; j < pts.length; j++) later((j - 1) * .08, () => bolt([pts[j - 1], pts[j]], .25)); });
       else { const [tx, ty] = mpos(d.m); later(.2, () => proj(k, px, py, tx, ty, .18, d.id === 'mossnail' || d.id === 'gemhopper' ? 18 : 0, .5, d.id === 'gemhopper' ? 12 : 0)); }
@@ -1406,14 +1411,15 @@ function petPane() {
   $('hatch').disabled = $('hatchall').disabled = !s.eggs;
   $('eggbuy').html = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
   $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
-  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
+  { const f = Core.petSet(s), el = $('pset'); el.html = f ? `${Core.petSetDesc(f)}` : 'Bring two pets from the same family for a pair bonus'; el.classList.toggle('on', !!f); }
+  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small><span class="pfam">${Core.PETSET[Core.PETFAM[id]].n}</span>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
 }
 function petDetail(id) {
   const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
   const btns = at >= 0 ? [{ t: 'Send home', alt: 1, f: () => G.unequipPet(at) }] : [{ t: two ? 'Slot 1' : 'Bring along', f: () => G.equipPet(id, 0) }, ...(two ? [{ t: 'Slot 2', f: () => G.equipPet(id, 1) }] : [])];
   const maxed = o.lv >= KC.petMaxLv, canEvo = maxed && !o.evo && o.c >= KC.evoCopies;
   const evoTxt = maxed && !o.evo ? `<p class="nx">Evolution: ${o.c}/${KC.evoCopies} copies. Evolving turns it into ${P.en}: passives x${KC.evoBonus}, attack x${KC.evoAtk}.</p>` : '';
-  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
+  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p><p class="note">Family: ${Core.PETSET[Core.PETFAM[id]].n}. ${Core.petSetDesc(Core.PETFAM[id])} when both pets are from this family.</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
 }
 async function evolve(id) {
   if (!G.evolvePet(id)) return;

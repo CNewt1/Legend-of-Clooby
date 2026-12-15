@@ -127,7 +127,7 @@ const K = {
   sumEvery: 1.1, golemEvery: 1.6, golemBlock: 50, wardTime: 8, roarTime: 8, hawkTime: 7, mothsTime: 3, moonTime: 5,
   classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30, ascStage: 80,
   runeDrop: 30,
-  petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8,
+  petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, petRoot: 1.2, petShield: 3,
   towerStage: 15, towerMax: 60, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
   curseStage: 10, ceBoss: 2, ceChapter: 20, cePerZone: 2, cursedChance: 1.2, cursedHp: 4, cursedAtk: 1.6, ceElite: 4, ceTower: 3, ceTowerBoss: 12, ceDaily: 6, ceDailyBonus: 20, ceAch: 15,
   cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150, hskinCost: 500,
@@ -147,10 +147,23 @@ const PETS = {
   tidepup: { n: 'Tidepup', r: 3, atk: 55, atkG: 6, k: { regen: .2 }, kG: { regen: .05 }, fx: 'heal', f: 'Its bubbles heal you a little on every hit.', en: 'Tidecaller' },
   gemhopper: { n: 'Gemhopper', r: 3, atk: 60, atkG: 7, k: { xp: 10 }, kG: { xp: 3 }, fx: 'mark', f: 'Crystal shards that Mark their target. Extra XP too.', en: 'Prismhare' },
   stormferret: { n: 'Stormferret', r: 4, atk: 65, atkG: 8, k: { aspd: 5 }, kG: { aspd: 1 }, fx: 'chain', f: 'Zaps up to three enemies at once and Shocks them.', en: 'Thunderferret' },
-  drake: { n: 'Lantern Drake', r: 5, atk: 80, atkG: 10, k: { atkP: 10, hpP: 10 }, kG: { atkP: 2.5, hpP: 2.5 }, fx: 'breath', f: 'A baby dragon whose fire breath hits every enemy.', en: 'Lantern Wyrm' }
+  drake: { n: 'Lantern Drake', r: 5, atk: 80, atkG: 10, k: { atkP: 10, hpP: 10 }, kG: { atkP: 2.5, hpP: 2.5 }, fx: 'breath', f: 'A baby dragon whose fire breath hits every enemy.', en: 'Lantern Wyrm' },
+  thornback: { n: 'Thornback', r: 3, atk: 60, atkG: 7, k: { critDmg: 8 }, kG: { critDmg: 2 }, fx: 'bleed', f: 'Rolls into a spiky ball that leaves a Bleed.', en: 'Bladeback' },
+  bogtoad: { n: 'Bogtoad', r: 3, atk: 58, atkG: 7, k: { dotP: 6 }, kG: { dotP: 1.5 }, fx: 'poison', f: 'Spits a bog glob that leaves 2 Poison.', en: 'Mire Baron' },
+  rootling: { n: 'Rootling', r: 4, atk: 62, atkG: 8, k: { hpP: 12 }, kG: { hpP: 2.5 }, fx: 'root', f: 'Sprouts vines under its target and Roots it.', en: 'Elderling' },
+  shellguard: { n: 'Shellguard', r: 4, atk: 60, atkG: 7, k: { dr: 4 }, kG: { dr: .6 }, fx: 'shield', f: 'Headbutts enemies and wraps you in a small Shield.', en: 'Bastion Tortoise' },
+  rimefox: { n: 'Rimefox', r: 5, atk: 80, atkG: 10, k: { critDmg: 15, crit: 3 }, kG: { critDmg: 3, crit: .5 }, fx: 'freeze', f: 'Whips icy tails that Chill twice, so Freezes come fast.', en: 'Aurora Fox' },
+  nimbus: { n: 'Nimbus', r: 5, atk: 70, atkG: 9, k: { atkP: 8, aspd: 6 }, kG: { atkP: 2, aspd: 1 }, fx: 'storm', f: 'A tiny sky whale that rains sparks on every enemy and Shocks them.', en: 'Thunderhead' }
 };
+const PETFAM = { glowbug: 'bright', puffowl: 'bright', gemhopper: 'bright', mossnail: 'frost', rimefox: 'frost', emberpup: 'blaze', drake: 'blaze', stormferret: 'storm', nimbus: 'storm', thornback: 'wild', bogtoad: 'wild', tidepup: 'guard', rootling: 'guard', shellguard: 'guard' };
+const PETSET = {
+  blaze: { n: 'Blaze', k: 'burnP', v: 25, k2: 'atkP', v2: 5 }, frost: { n: 'Frost', k: 'chillP', v: 25, k2: 'critDmg', v2: 15 }, storm: { n: 'Storm', k: 'shockP', v: 25, k2: 'aspd', v2: 5 },
+  wild: { n: 'Wild', k: 'bleedP', v: 20, k2: 'poisonP', v2: 20 }, guard: { n: 'Guardian', k: 'hpP', v: 10, k2: 'shieldP', v2: 20 }, bright: { n: 'Bright', k: 'gold', v: 15, k2: 'xp', v2: 15 }
+};
+const petSet = s => { const [a, b] = s.petEq || []; if (!a || !b || !(s.pets || {})[a] || !s.pets[b] || PETFAM[a] !== PETFAM[b]) return null; return PETFAM[a]; };
 const EGGODDS = [0, 50, 30, 14, 5, 1];
-const PETK = { atkP: 'ATK', hpP: 'HP', crit: 'crit chance', gold: 'gold', xp: 'XP', regen: 'max HP regen /s', aspd: 'attack speed' };
+const PETK = { atkP: 'ATK', hpP: 'HP', crit: 'crit chance', gold: 'gold', xp: 'XP', regen: 'max HP regen /s', aspd: 'attack speed', critDmg: 'crit damage', dotP: 'damage over time', dr: 'less damage taken', burnP: 'Burn damage', chillP: 'Freeze time', shockP: 'Shock damage', bleedP: 'Bleed damage', poisonP: 'Poison damage', shieldP: 'Shield strength' };
+const petSetDesc = f => { const S = PETSET[f]; return `${S.n} pair: +${S.v}% ${PETK[S.k]}${S.k2 ? `, +${S.v2}% ${PETK[S.k2]}` : ''}`; };
 const petVal = (id, lv, evo) => { const P = PETS[id], o = {}; for (const k in P.k) o[k] = +((P.k[k] + (P.kG[k] || 0) * (lv - 1)) * (evo ? K.evoBonus : 1)).toFixed(2); return o; };
 const petAtk = (id, lv, evo) => Math.round((PETS[id].atk + PETS[id].atkG * (lv - 1)) * (evo ? K.evoAtk : 1));
 const petName = (id, evo) => evo ? PETS[id].en : PETS[id].n;
@@ -417,7 +430,7 @@ const flexWhy = () => [`Opens at hero level ${K.flex1Lv}`, 'Opens when you pick 
 const sChestCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.sChestCost * Math.pow(K.sChestGrow, s.tot.bought || 0));
 const sChestUpCost = lv => Math.round(K.sChestUp * Math.pow(K.sChestUpGrow, lv - 1));
 const copies = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
-const TUNABLE = { K, PETS, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
+const TUNABLE = { K, PETS, PETSET, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
 const leaves = (o, pre, out) => {
   for (const k in o) {
     const v = o[k], p = pre ? pre + '.' + k : k;
@@ -490,6 +503,7 @@ function stats(s, eq = s.eq) {
   let atk = K.heroAtk * Math.pow(K.heroGrow, L - 1) * C.atk * (A ? A.atk : 1) * (Z ? Z.atk : 1), hp = K.heroHp * Math.pow(K.heroGrow, L - 1) * C.hp * (A ? A.hp : 1) * (Z ? Z.hp : 1);
   const o = { crit: K.heroCrit + s.train.crit * TRAIN.crit.v, critDmg: K.heroCritDmg, aspd: C.aspd + (A ? A.aspd : 0) + (Z ? Z.aspd : 0), life: 0, dodge: 0, combo: 0, stun: 0, counter: 0, regen: 0, boss: 0, atkP: 0, hpP: 0, mana: 0, coreDmg: 0, cdr: 0, sumDmg: 0, ultDmg: 0, dotP: 0, costRed: 0, dr: 0, advDmg: 0, gold: 0, xp: 0, bleedP: 0, burnP: 0, poisonP: 0, shockP: 0, chillP: 0, markAmp: 0, shieldP: 0, shieldAmp: 0, reactP: 0, formP: 0, sapP: 0, rootT: 0 };
   for (const id of s.petEq || []) { if (!id || !PETS[id] || !(s.pets || {})[id]) continue; const v = petVal(id, s.pets[id].lv, s.pets[id].evo); for (const k in v) o[k] += v[k]; }
+  const pf = petSet(s); if (pf) { const S = PETSET[pf]; o[S.k] += S.v; if (S.k2) o[S.k2] += S.v2; }
   if (s.tower) { o.atkP += s.tower * K.towerBonus; o.hpP += s.tower * K.towerBonus; }
   for (const sl in eq) { const c = eq[sl] && eq[sl].curse; if (c) { o[c.k] += c.v; o[c.dk] += c.dv; } }
   const sc = setCount(eq); for (const z in sc) { const t = setTier(sc[z]), S = ZSET[z]; if (t && S) { o[S.k] += S.v[t - 1]; if (S.k2) o[S.k2] += S.v2[t - 1]; } }
@@ -959,7 +973,7 @@ function create(save) {
       const f = foes(); if (!f.length || !f.some(inReach)) { B.pets[i] = .3; continue; }
       B.pets[i] = K.petEvery * (1 + i * .12);
       const m = f[0], pct = petAtk(id, lv, s.pets[id].evo), o = { src: 'pet', noCrit: 0 };
-      const tg = P.fx === 'chain' ? f.slice(0, 3) : P.fx === 'breath' ? f : [m];
+      const tg = P.fx === 'chain' ? f.slice(0, 3) : P.fx === 'breath' || P.fx === 'storm' ? f : [m];
       emit('petSwing', { i, id, m, targets: tg });
       later(.35, () => {
         for (const t of tg) {
@@ -968,9 +982,14 @@ function create(save) {
           if (P.fx === 'chill') chill(t);
           if (P.fx === 'burn') dot(t, 'burn', pct * .6);
           if (P.fx === 'mark') mark(t, 4);
-          if (P.fx === 'chain') shock(t);
+          if (P.fx === 'chain' || P.fx === 'storm') shock(t);
+          if (P.fx === 'bleed') dot(t, 'bleed', pct * .5);
+          if (P.fx === 'poison') dot(t, 'poison', pct * .3, 2);
+          if (P.fx === 'root') root(t, K.petRoot);
+          if (P.fx === 'freeze') chill(t, 2);
         }
         if (P.fx === 'heal') healHero(st.hp * .012);
+        if (P.fx === 'shield') shieldHero(K.petShield, 4);
       });
     }
   }
@@ -1487,6 +1506,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
