@@ -15,7 +15,7 @@ const Core = require(ROOT + '/game.js');
   p.on('pageerror', e => console.log('pageerror:', e.message, (e.stack || '').split('\n')[1]));
   p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
   await p.goto('file://' + ROOT + '/index.html');
-  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
   const shot = n => p.screenshot({ path: `${OUT}/sh_${n}.png` });
   await p.waitForTimeout(5000); await shot('elite');
   await p.locator('#cew').click(); await p.waitForTimeout(400); await shot('deals');

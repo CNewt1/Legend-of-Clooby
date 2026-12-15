@@ -175,7 +175,22 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 .dlg{text-align:center}
 .dlg h2{font:400 26px 'Lilita One',sans-serif;color:var(--gold);margin:6px 0}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 28px 'Lilita One',sans-serif;color:var(--gold);z-index:30}
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 42%,#4a2f78 0,#2a1a46 45%,#150f20 100%);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#title svg{width:min(360px,92vw);height:auto;filter:drop-shadow(0 0 18px rgba(255,190,80,.25))}
+#tcv{width:min(220px,58vw);height:auto;aspect-ratio:1}
+#load,#tplay{font:400 24px 'Lilita One',sans-serif;color:var(--gold);margin:0;min-height:52px;display:grid;place-items:center}
+#tplay{animation:tpulse 1.4s ease-in-out infinite;text-shadow:0 3px 0 var(--line)}
+@keyframes tpulse{50%{opacity:.45;transform:scale(.96)}}
+#title i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px 3px rgba(255,214,90,.6);animation:tfly 7s linear infinite;opacity:0}
+@keyframes tfly{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-220px)}}
+#title.out{transition:opacity .35s;opacity:0;pointer-events:none}
+.rmo #title i,.rmo #tplay{animation:none}
+.rmo #title i{display:none}
+.wl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;text-align:left}
+.wl li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:5px 8px;font-size:14px}
+.wl li b{font:400 14px/1.1 'Lilita One',sans-serif;color:var(--gold)}
+.wl li.ok{opacity:.55}.wl li.ok b::after{content:' ✓';color:#7ff07a}
+.wt{text-align:left;margin:4px 0;padding-left:18px;font-size:14px}.wt li{margin:3px 0}
 
 .skrow{display:flex;align-items:center;gap:4px}
 .skrow .sep{width:3px;height:30px;background:#5a4a7a;border-radius:2px;margin:0 2px}
@@ -288,7 +303,22 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 </style>
 </head>
 <body>
-<div id="load">Lighting the lanterns...</div>
+<div id="title"><i style="left:12%;top:70%;animation-delay:0s"></i><i style="left:82%;top:62%;animation-delay:1.5s"></i><i style="left:24%;top:88%;animation-delay:3s"></i><i style="left:70%;top:84%;animation-delay:4.2s"></i><i style="left:50%;top:76%;animation-delay:2.2s"></i><i style="left:90%;top:90%;animation-delay:5.4s"></i><i style="left:6%;top:50%;animation-delay:6s"></i><svg viewBox="0 0 360 176" role="img" aria-label="Legend of Clooby"><defs><linearGradient id="lgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#ffc23a"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient><radialGradient id="lgl"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf4a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient><clipPath id="lgc"><rect x="0" y="0" width="360" height="118"/></clipPath></defs>
+<g font-family="'Lilita One',sans-serif" text-anchor="middle" stroke-linejoin="round" paint-order="stroke">
+<text x="196" y="64" font-size="42" fill="#2b1d2f" stroke="#2b1d2f" stroke-width="12">Legend of</text>
+<text x="196" y="58" font-size="42" fill="url(#lgf)" stroke="#2b1d2f" stroke-width="10">Legend of</text>
+<text x="180" y="164" font-size="96" fill="#2b1d2f" stroke="#2b1d2f" stroke-width="14">Clooby</text>
+<text x="180" y="156" font-size="96" fill="url(#lgf)" stroke="#2b1d2f" stroke-width="12">Clooby</text>
+<text x="180" y="156" font-size="96" fill="#fff" opacity=".35" clip-path="url(#lgc)">Clooby</text>
+</g>
+<path d="M44 0V22" stroke="#2b1d2f" stroke-width="4" fill="none"/>
+<circle cx="44" cy="46" r="30" fill="url(#lgl)"/>
+<path d="M33 24h22l-3 7H36Z" fill="#7a4a2a" stroke="#2b1d2f" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M34 31h20c4 6 4 24 0 30H34c-4-6-4-24 0-30Z" fill="#ffd95a" stroke="#2b1d2f" stroke-width="4" stroke-linejoin="round"/>
+<path d="M44 33v26M37 34c-2 8-2 16 0 24M51 34c2 8 2 16 0 24" stroke="#c9852a" stroke-width="2" fill="none"/>
+<path d="M38 37c-1 5-1 9 0 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".8"/>
+<path d="M33 61h22l-3 6H36Z" fill="#7a4a2a" stroke="#2b1d2f" stroke-width="3.5" stroke-linejoin="round"/>
+</svg><canvas id="tcv" width="440" height="440"></canvas><p id="load">Lighting the lanterns...</p><p id="tplay" hidden>Tap to play</p></div>
 <div id="app">
 <div class="btl">
 <canvas id="cv"></canvas>
@@ -350,6 +380,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <div class="pane" id="p-set" hidden>
 <h3>Settings</h3>
 <div id="prefs"></div>
+<div class="row"><button id="howto" class="alt">How to play</button></div>
 <div id="cloudsec"><h3>Cloud save</h3><div id="cloud"></div><p class="note" id="cmsg"></p></div>
 <h3>Save</h3>
 <p class="note">Progress saves in this browser every few seconds. Copy the save code somewhere safe to move or back up your hero.</p>
@@ -1558,7 +1589,7 @@ function showItem(it) {
 }
 function dialog(html, btns) {
   modalOpen = true;
-  $('mbox').innerHTML = `<div class="dlg">${html}</div><div class="mbtn" style="margin-top:12px">${btns.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.t}</button>`).join('')}</div>`;
+  $('mbox').innerHTML = `<div class="dlg">${html}</div><div class="mbtn" style="margin-top:12px${btns.length === 1 ? ';grid-template-columns:1fr' : ''}">${btns.map((b, i) => `<button data-i="${i}" class="${b.alt ? 'alt' : ''}">${b.t}</button>`).join('')}</div>`;
   $('modal').classList.add('show');
   $('mbox').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { closeModal(); btns[+el.dataset.i].f && btns[+el.dataset.i].f(); });
 }
@@ -1586,6 +1617,7 @@ $('mute').onclick = () => { G.s.mute = !G.s.mute; Snd.unlock(); applyPrefs(); hu
 $('gearb').onclick = () => showTab($('p-set').hidden ? 'set' : 'chest');
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Snd.unlock(), { passive: true });
 $('bak').onclick = () => { const o = readJson(BKEY); if (!o) { toast('No backup yet'); return; } dialog(`<h2>Restore the backup?</h2><p>This loads the copy saved at ${new Date(o.saved || 0).toLocaleTimeString()} (level ${o.lvl}, stage ${o.stage}). Your current progress here will be replaced.</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Restore', f: () => restart(o) }]); };
+$('howto').onclick = () => { Snd.click(); welcome(); };
 $('upd').onclick = () => { persist(); location.reload(); };
 $('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
 $('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
@@ -1751,6 +1783,37 @@ function frame(now) {
   updSkrow();
   requestAnimationFrame(frame);
 }
+function welcome() {
+  const s = G.s, K = KC, cls = s.cls !== 'novice';
+  const U = [
+    ['Level 3', 'A flex skill slot for a third skill', s.lvl >= 3],
+    [`Level ${K.classLv}`, 'Pick a class: Warrior, Archer or Mage. Talents open too', cls],
+    [`Stage ${K.petStage}`, 'Beat the first chapter boss for pets, Cursed energy and the Cursed shop', s.best >= K.petStage],
+    [`Stage ${K.towerStage}`, 'The Lantern Tower: climb floors for permanent ATK and HP', s.best >= K.towerStage],
+    ['Stage 20', 'A third flex skill slot', s.best >= 20],
+    [`Stage ${K.pet2Stage}`, 'A second pet slot', s.best >= K.pet2Stage],
+    [`Stage ${K.advStage}`, 'Advanced class with new skills and a new talent branch', !!s.adv]
+  ];
+  dialog(`<h2>Welcome to Legend of Clooby</h2>
+<ul class="wt"><li>Your hero fights on their own. Waves come first, then a boss, and every 10th stage is a chapter boss.</li><li>Tap the chest to open gear. Each piece shows how it compares, so equip it or sell it for gold.</li><li>Stuck on a boss? Spend gold on Train, upgrade your chest, or let the hero farm.</li><li>Skill chests give skills and runes. Quests give daily rewards and medals.</li><li>You keep earning for up to ${K.offHours} hours while you're away.</li></ul>
+<h3 style="margin:10px 0 0">What unlocks when</h3><ul class="wl">${U.map(([w, t, ok]) => `<li class="${ok ? 'ok' : ''}"><b>${w}</b><span>${t}</span></li>`).join('')}</ul>
+<p class="nx" style="margin:8px 0 0">Find this again in Settings under How to play.</p>`, [{ t: "Let's go" }]);
+}
+function titleWait() {
+  const cv = $('tcv'), x = cv.getContext('2d'), a = R.hero && new Rig.Actor(R.hero.rig, R.hero.anims);
+  let t0 = performance.now(), live = true;
+  const draw = now => {
+    if (!live) return;
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+    x.clearRect(0, 0, cv.width, cv.height);
+    const g = x.createRadialGradient(220, 250, 10, 220, 250, 200); g.addColorStop(0, 'rgba(255,207,74,.35)'); g.addColorStop(1, 'rgba(255,207,74,0)'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
+    if (a) { a.update(dt); Rig.shadow(x, 220, 410, 90, .35); Rig.draw(x, a.rig, a.pose(), 220, 410, 2); }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  $('tplay').hidden = false;
+  return new Promise(done => $('title').addEventListener('click', () => { live = false; Snd.unlock(); Snd.click(); $('title').classList.add('out'); setTimeout(() => $('title').remove(), 380); done(); }, { once: true }));
+}
 (async () => {
   applyPrefs(); G.dayCheck(); checkVer(); setInterval(checkVer, 600000);
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => { });
@@ -1762,13 +1825,14 @@ function frame(now) {
   buildSkrow();
   hud();
   $('load').remove();
+  await titleWait();
   if (fromBak) toast('Your save was damaged, so the last backup was loaded');
-  if (!save) toast('Your hero fights on their own. Tap the chest to open loot.');
+  if (!save) queue(welcome);
   else { offlineCheck(); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } }
   requestAnimationFrame(frame);
   fetchLive(); setInterval(fetchLive, 600000);
   cloudStart();
-})().catch(e => { $('load').textContent = 'Error: ' + e.message; console.error(e); });
+})().catch(e => { const l = $('load'); if (l) l.textContent = 'Error: ' + e.message; console.error(e); });
 }
 </script>
 </body>

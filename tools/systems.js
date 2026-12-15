@@ -23,7 +23,7 @@ const SD = Core.SD;
   p.on('pageerror', e => console.log('pageerror:', e.message, (e.stack || '').split('\n')[1]));
   p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
   await p.goto('file://' + ROOT + '/index.html');
-  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
   for (let i = 0; i < 8; i++) { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/pu_play${i}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); }
   await go(p, 'skill'); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/pu_skills.png', fullPage: true });

@@ -9,7 +9,10 @@ const ROOT = path.resolve(__dirname, '..');
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errs.push(m.text()); });
   await p.goto('file://' + ROOT + '/index.html');
-  await p.waitForSelector('#load', { state: 'detached', timeout: 120000 });
+  await p.waitForSelector('#load', { state: 'detached', timeout: 120000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
+  await p.waitForSelector('#modal.show', { timeout: 5000 });
+  if (!/Welcome to Legend of Clooby/.test(await p.locator('#mbox h2').textContent())) errs.push('no welcome popup on a new game');
+  await p.locator('#mbox button').click();
   await p.waitForTimeout(3000);
   for (const t of ['gear', 'skill', 'tal', 'train', 'quest', 'chest']) { await go(p, t); await p.waitForTimeout(300); }
   for (const q of ['ach', 'codex', 'stats', 'daily']) { await p.locator(`[data-q="${q}"]`).click({ timeout: 3000 }).catch(() => { }); await p.waitForTimeout(200); }

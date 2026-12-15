@@ -66,7 +66,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.p
   let errs = 0; p.on('pageerror', e => { errs++; console.log('pageerror:', e.message); });
   p.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
   await p.goto('http://localhost:8765/index.html');
-  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
   await p.waitForSelector('#modal.show', { timeout: 8000 }).catch(() => { });
   const news = await p.locator('#mbox').innerHTML();
   ok(news.includes('Hello &lt;b&gt;heroes&lt;/b&gt;') && news.includes('Line one<br>Line two'), 'news shows once, escaped, with line breaks');
@@ -122,7 +122,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.p
 
   await p.goto('about:blank');
   await p.goto('http://localhost:8765/index.html#access_token=tok1&refresh_token=ref1&expires_in=3600&token_type=bearer&type=magiclink');
-  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.waitForTimeout(1200);
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' }); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => !location.hash && JSON.parse(localStorage.getItem('clooby.auth')).id === 'u1'), 'magic link signs in and clears the hash');
   ok(log.some(l => l.startsWith('GET /auth/v1/user')), 'magic link fetches the user');
   ok(log.some(l => l.startsWith('POST /auth/v1/otp?redirect_to=http%3A%2F%2Flocalhost%3A8765%2F')), 'link redirects to the web version');

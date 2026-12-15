@@ -16,7 +16,7 @@ const Core = require(ROOT + '/game.js');
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('pageerror:', e.message));
     await p.goto('file://' + ROOT + '/index.html');
-    await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+    await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
     await p.waitForTimeout(1500);
     for (const t of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'shop', 'set']) {
       await go(p, t); await p.waitForTimeout(400);

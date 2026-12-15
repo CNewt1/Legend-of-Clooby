@@ -13,7 +13,7 @@ const Core = require(ROOT + '/game.js');
     const p = await ctx.newPage();
     p.on('pageerror', e => console.log('pageerror', e.message));
     await p.goto('file://' + ROOT + '/index.html');
-    await p.waitForSelector('#load', { state: 'detached', timeout: 60000 });
+    await p.waitForSelector('#load', { state: 'detached', timeout: 60000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
     await p.evaluate(() => ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu'].forEach(t => addEventListener(t, e => (window.EV = window.EV || []).push(t), true)));
     const cdp = await ctx.newCDPSession(p);
     const hold = async (sel, ms) => {
