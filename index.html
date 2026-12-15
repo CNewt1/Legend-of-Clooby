@@ -388,7 +388,7 @@ const BKEY = 'clooby.save.bak', PKEY = 'clooby.prefs';
 const readJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return undefined; } };
 let save = readJson(KEY), G, fromBak = false;
 try { if (save === undefined) throw 0; G = Core.create(save); } catch (e) { save = readJson(BKEY) || null; fromBak = !!save; G = Core.create(save); }
-const P = Object.assign({ music: .6, sfx: 1, nums: 'all', shake: 1, fps30: 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, text: 1, haptic: 1 }, readJson(PKEY) || {});
+const P = Object.assign({ music: .5, sfx: 1, nums: 'all', shake: 1, fps30: 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, text: 1, haptic: 1 }, readJson(PKEY) || {});
 function applyPrefs() { document.documentElement.style.setProperty('--ts', P.text); document.body.classList.toggle('rmo', !!P.reduce); Music.setVolume(G.s.mute ? 0 : P.music); }
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) { } applyPrefs(); };
 const buzz = pat => { if (P.haptic && navigator.vibrate) try { navigator.vibrate(pat); } catch (e) { } };
