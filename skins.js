@@ -281,8 +281,8 @@ function bask() {
 }
 
 const DEF = { bone, clock, pumpkin, wraith, surf, bask };
-function rig(id, cls, t = 0) {
-  const d = DEF[id](), K = kind(cls);
+function build(id, d, cls, t = 0) {
+  const K = kind(cls);
   let ws = d.w[K](t);
   if (t >= 4) ws = aura(0, K === 'b' ? 0 : -50, 50, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e') + ws;
   const pv = d.piv || {}, hd = pv.hand || [104, 147];
@@ -291,7 +291,7 @@ function rig(id, cls, t = 0) {
   const ly = d.legY || (d.robe ? 150 : 146);
   const head = N('head', d.headP || [82, 110], d.head + (d.hat || ''), [N('eyes', d.eyesP || [104, 84], d.eyes), ...(d.headFx || [])]);
   return {
-    k: 'hero', cls, skin: id, box: [20, 0, 140, 200],
+    k: 'hero', cls, skin: id, box: d.box || [20, 0, 140, 200],
     root: N('root', [84, 192], '', [
       ...(d.back ? [N('back', d.float ? [84, 118] : [56, 112], d.back)] : []),
       N('armB', pv.armB || [68, 120], d.armB),
@@ -304,9 +304,9 @@ function rig(id, cls, t = 0) {
   };
 }
 const cache = {};
-function anims(id, cls) {
-  const key = id + cls; if (cache[key]) return cache[key];
-  const a = Art.anims.hero(cls), d = DEF[id]();
+function animsFor(key, d, cls) {
+  if (cache[key]) return cache[key];
+  const a = Art.anims.hero(cls);
   a.idle = { ...a.idle, t: { ...a.idle.t, ...d.idle } };
   if (d.float) {
     const bob = [k(0, { y: -6 }), k(.3, { y: -2 }), k(.6, { y: -6 })];
@@ -314,5 +314,7 @@ function anims(id, cls) {
   }
   return cache[key] = a;
 }
-return { ids: Object.keys(DEF), rig, anims };
+const rig = (id, cls, t) => build(id, DEF[id](), cls, t);
+const anims = (id, cls) => animsFor(id + cls, DEF[id](), cls);
+return { ids: Object.keys(DEF), rig, anims, build, animsFor };
 })();

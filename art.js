@@ -130,73 +130,6 @@ const ADVC = {
   pyromancer: { tun: '#d8452c', pant: '#7a2a2a', boot: '#ff8a2e', hat: '#c8352c', trim: '#ffcf4a', arm: '#d8452c' },
   stormcaller: { tun: '#2f8fb0', pant: '#24405a', boot: '#3ac0d8', hat: '#245a8a', trim: '#bff4ff', arm: '#2f8fb0' }
 };
-const ASCC = {
-  dawnguard: { tun: '#fffaf0', pant: '#5a6ab8', boot: '#ffd86a', arm: '#ffe9a8', trim: '#ffb02e', shield: '#fff6dc', plume: '#fffbe8', plumeHi: '#ffcf4a' },
-  ravager: { tun: '#5a2a22', pant: '#2a2430', boot: '#4a3a34', arm: '#6a7080', trim: '#e8321e', shield: '#4a2a1e', plume: '#e8321e', plumeHi: '#ff9a6a' },
-  skyhunter: { tun: '#2a3a8a', pant: '#1e2440', boot: '#c8a46a', hood: '#1e2a5e', vest: '#ffcf4a', scarf: '#fff4e0', arm: '#2a3a8a' },
-  wildheart: { tun: '#5a7a3a', pant: '#3a2e22', boot: '#4a3424', hood: '#2a5a2e', vest: '#3e7a3a', scarf: '#ff9ad6', arm: '#5a7a3a' },
-  emberlord: { tun: '#3a2a2e', pant: '#241a1e', boot: '#ff6a2e', hat: '#2e2228', trim: '#ff8a2e', arm: '#3a2a2e' },
-  skybreaker: { tun: '#3a3a9a', pant: '#1e1e4a', boot: '#ffcf4a', hat: '#24246a', trim: '#8ae8ff', arm: '#3a3a9a' }
-};
-const blossom = (x, y, r, c = '#ff9ad6') => [0, 72, 144, 216, 288].map(a => S(E(n1(x + r * .9 * Math.cos(a * Math.PI / 180)), n1(y + r * .9 * Math.sin(a * Math.PI / 180)), r * .62), c, { w: 2, s: 1, l: .6 })).join('') + F(E(x, y, r * .45), '#ffe27a');
-const crack = (d, c = '#ff8a2e') => L(d, 4, O, .5) + L(d, 2.4, c) + L(d, 1, '#ffe27a', .9);
-const zz = (d, w = 1, c = '#8ae8ff') => L(d, 7 * w, O) + L(d, 4 * w, c) + L(d, 1.5 * w, '#fff');
-function ascFx(asc, c) {
-  const o = { back0: '', back: '', head0: '', head1: '', torso: '', armF: '', armB: '', flop: '' };
-  if (asc === 'dawnguard') {
-    o.head0 += aura(84, 40, 46, '#fffbe0', '#ffcf4a') + [-60, -40, -20, 0, 20, 40, 60].map(a => G(`rotate(${a} 86 50)`, S('M82 50L86 8L90 50Z', a % 40 ? '#fff3a0' : '#ffcf4a', { w: 2.5, s: 1.5, l: .8 }))).join('');
-    o.head1 += L(E(84, 22, 26, 7), 7, O) + L(E(84, 22, 26, 7), 4, '#ffcf4a') + L('M62 20C70 16 84 15 96 17', 1.6, '#fffbe0') + sparkle(112, 16, 5, '#fff3a0') + sparkle(58, 28, 3.5, '#fff3a0');
-    o.back += G('rotate(-14 50 128)', L('M30 102C40 97 62 97 72 102C74 127 66 145 51 156C36 145 28 127 30 102Z', 5, '#ffb02e') + L('M33 104C42 100 60 100 69 104', 2, '#fffbe0') +
-      [0, 45, 90, 135, 180, 225, 270, 315].map(a => L(`M${n1(51 + 9 * Math.cos(a * Math.PI / 180))} ${n1(124 + 9 * Math.sin(a * Math.PI / 180))}L${n1(51 + 17 * Math.cos(a * Math.PI / 180))} ${n1(124 + 17 * Math.sin(a * Math.PI / 180))}`, 3, '#ffb02e')).join('') + S(E(51, 124, 8), '#ffe27a', { w: 2.5, s: 2, lc: '#fffbe0' }));
-    o.armF += S('M84 116C84 100 114 100 116 118C107 126 92 127 84 116Z', '#ffe27a', { s: 4, in: L('M88 112C96 105 106 105 113 112', 3, '#ffb02e') }) + S(star(100, 108, 6, 2.6, 4, 0), '#fffbe0', { w: 2, s: 1 });
-    o.torso += S(star(84, 128, 9, 4.5, 8), '#ffcf4a', { w: 2.5, s: 2 }) + F(E(84, 128, 3.5), '#fffbe0');
-  }
-  if (asc === 'ravager') {
-    o.head1 += S('M64 52C44 50 26 34 28 8C34 22 46 32 62 36C52 30 46 22 46 12C54 26 62 34 74 40Z', '#f4ead0', { s: 4, in: L('M36 22l8 4M42 32l8 2M50 38l6 1', 2, dk('#f4ead0', .3)) }) +
-      S('M106 46C126 40 136 22 130 -2C126 14 118 24 104 32Z', '#f4ead0', { s: 4, in: L('M124 10l-6 4M120 22l-7 3', 2, dk('#f4ead0', .3)) }) +
-      L('M92 92l6 -3M92 98l7 -3M112 92l5 -2', 3.2, '#e8321e') + L('M86 69L118 69', 4, '#2b1d2f', .35);
-    o.back0 += G('rotate(-30 42 118)', S('M40 60L46 60L46 150L40 150Z', '#6a4430', { w: 3, s: 2 }) + S('M46 64C70 56 84 74 80 98C70 90 58 90 46 94Z', '#c8ccd6', { s: 4, in: L('M50 68C66 64 76 74 76 90', 2, '#fff', .8) }) + S('M40 66C22 62 12 76 16 96C24 88 32 88 40 90Z', '#aab0bc', { s: 4 }));
-    o.torso += S('M58 108C66 96 102 94 112 108C108 118 100 120 92 116C86 122 78 122 72 116C66 120 60 118 58 108Z', '#8a5a36', { s: 4, in: L('M64 108l3 6M74 104l2 8M86 104l1 8M98 105l-1 8M106 108l-2 6', 2, dk('#8a5a36', .35)) }) +
-      L('M70 130L98 146M98 130L70 146', 3, '#e8321e', .8);
-    o.armF += S('M84 114C80 100 112 96 116 114C108 122 92 124 84 114Z', '#9aa0ae', { s: 4 }) + P('M92 104l3 -10l4 9ZM104 104l4 -9l2 10Z', '#f4ead0', 2.5);
-  }
-  if (asc === 'skyhunter') {
-    o.back += G('rotate(22 56 126)', [44, 51, 58, 65].map((x, i) => S(star(x, 84 - (i % 2) * 4, 6, 2.6), i % 2 ? '#ffcf4a' : '#fff4e0', { w: 2.4, s: 1.5 })).join('') + L('M45 118h22', 3, '#ffcf4a')) +
-      G('translate(48 86) scale(-1.1 1.1)', S('M0 22C-4 8 6 -2 18 0C28 2 32 12 28 22C22 30 6 30 0 22Z', '#a8743a', { s: 4, in: F(E(18, 14, 8, 9), '#fff1d6') + L('M2 14C6 20 12 24 20 26', 2, dk('#a8743a', .35)) }) +
-        S('M20 2C22 -10 34 -12 38 -4C36 2 30 6 22 6Z', '#a8743a', { s: 3 }) + P('M36 -6l8 3l-7 3Z', '#ffcf4a', 2.5) + F(E(31, -5, 2, 2.2), O) + F(E(31.6, -5.8, .7), '#fff') +
-        S('M2 18C-12 10 -18 0 -14 -10C-6 -2 0 4 8 8Z', dk('#a8743a', .15), { w: 3, s: 2 }) + L('M8 30l-2 6M16 30l0 6', 3, '#ffcf4a'));
-    o.head1 += [[60, 52, -30], [66, 44, -18], [74, 38, -6]].map(([x, y, r], i) => G(`rotate(${r} ${x} ${y})`, S(`M${x} ${y}C${x - 4} ${y - 18} ${x + 2} ${y - 30} ${x + 8} ${y - 36}C${x + 12} ${y - 24} ${x + 8} ${y - 10} ${x + 4} ${y}Z`, ['#fff4e0', '#ffcf4a', '#4ac0ff'][i], { w: 2.8, s: 2 }))).join('') +
-      S('M86 76C92 71 108 71 112 78L110 90C102 95 90 93 86 88Z', '#ffcf4a', { w: 2.8, s: 2, in: F(E(100, 82, 8, 4), '#fff', .4) }) + L('M110 78L124 74M86 78L58 74', 3, '#ffcf4a') + S(star(98, 80, 4, 1.8), '#fff', { w: 1.6, s: 1 });
-    o.torso += S(star(86, 128, 7, 3, 5), '#ffcf4a', { w: 2.4, s: 1.5 });
-  }
-  if (asc === 'wildheart') {
-    const ant = (x, y, d) => { const p = `M${x} ${y}C${x - d * 6} ${y - 16} ${x + d * 2} ${y - 30} ${x + d * 10} ${y - 42}M${x - d * 2} ${y - 16}L${x - d * 16} ${y - 24}M${x + d * 3} ${y - 28}L${x + d * 18} ${y - 32}M${x + d * 6} ${y - 36}L${x + d * 2} ${y - 48}`; return L(p, 9, O) + L(p, 5, '#e8c89a') + L(p, 1.6, '#fff4e0', .7); };
-    o.head1 += ant(64, 42, -1) + ant(102, 38, 1) + blossom(52, 18, 6) + blossom(118, 8, 6, '#ffd0ec') + blossom(46, 30, 4.5, '#fff4e0') + blossom(120, 20, 4.5) +
-      S('M66 40C74 34 84 36 88 40C82 44 74 44 66 40Z', '#6fcf5a', { w: 2.5, s: 1.5 }) + S('M90 38C96 32 104 32 108 36C102 40 96 41 90 38Z', '#9ad65a', { w: 2.5, s: 1.5 }) +
-      L('M88 94q4 -4 8 0M108 92q3 -3 6 0', 3, '#7dff9a') + F(E(92, 93, 6, 3), '#7dff9a', .25) + L('M78 74l4 4l4 -4', 2.4, '#7dff9a');
-    o.back0 += S('M66 106C54 128 42 152 30 176C46 186 74 184 92 174L98 108Z', '#3e6a2e', { s: 5, in: L('M58 126C52 142 46 156 40 168M76 122C72 140 68 158 66 176', 2, '#2a4a22') +
-      [[42, 172], [56, 178], [72, 178], [86, 172], [48, 150], [70, 156]].map(([x, y]) => S(fluff(x, y, 7, 5, 6, .2), '#6fbf4a', { w: 2, s: 1.5 })).join('') + blossom(60, 136, 4.5) + blossom(80, 160, 4, '#fff4e0') });
-    o.torso += S(fluff(84, 112, 22, 7, 9, .25), '#6fbf4a', { w: 3, s: 2 }) + blossom(96, 112, 4.5);
-    o.flop += blossom(18, 64, 5) + blossom(40, 72, 4, '#fff4e0');
-  }
-  if (asc === 'emberlord') {
-    o.head1 += [[60, 58, 18], [70, 54, 24], [80, 52, 20], [90, 52, 24], [100, 54, 18]].map(([x, y, h], i) => flame(x, y, h, 7, i % 2 ? '#ff5a2e' : '#ff8a2e', '#ffe27a')).join('') +
-      L('M56 60C70 55 90 55 102 59', 3, '#ff8a2e') + F(E(96, 85, 8.5, 9), '#ff8a2e', .2) + F(E(111.5, 84, 6.5, 8.2), '#ff8a2e', .2);
-    o.flop += flame(46, 10, 34, 13, '#ff3a2e', '#ffd24a') + flame(46, 6, 20, 7, '#ffd24a', '#fffbe0');
-    o.torso += crack('M66 140L72 150L68 160L74 170') + crack('M100 128L96 140L102 150L98 166') + crack('M80 150L84 158L80 168') +
-      S('M54 166C72 176 96 176 114 166L116 172C96 182 72 182 52 172Z', '#ff6a2e', { w: 3, s: 2, lc: '#ffd24a' }) + [[60, 100, 3], [112, 120, 2.5], [50, 140, 2.5], [118, 156, 3]].map(([x, y, r]) => F(E(x, y, r), '#ffb02e', .9) + F(E(x, y, r * .5), '#fffbe0')).join('');
-    o.back0 += aura(84, 140, 60, '#ffb02e', '#ff3a2e');
-  }
-  if (asc === 'skybreaker') {
-    o.head1 += S(fluff(80, 58, 44, 10, 11, .28), '#5a5a9a', { s: 5, lc: '#9a9ad8', sc: '#2e2e5e' }) + zz('M60 66L56 76L62 76L58 88', .7) + zz('M108 64L112 74L106 74L110 84', .7) +
-      S(star(84, 32, 5, 2, 4, 0), '#8ae8ff', { w: 2, s: 1 }) + sparkle(64, 26, 4, '#e8fbff');
-    o.flop += zz('M46 -4L38 12L46 12L40 28', .8);
-    o.back0 += S('M68 106C58 128 46 152 34 178C52 186 76 184 94 174L98 108Z', '#24246a', { s: 5, in: zz('M62 124L52 144L60 144L50 166', .6) + zz('M80 128L76 150L84 150L78 172', .6) }) +
-      G('translate(36 100)', aura(0, 0, 22, '#e8fbff', '#8ae8ff') + L(E(0, 0, 13), 6, O) + L(E(0, 0, 13), 3, '#8ae8ff') + L(star(0, 0, 9, 3.6, 4, 0), 2, '#fff') + F(E(0, 0, 2.5), '#fff'));
-    o.torso += zz('M76 118L72 126L78 126L74 136', .5) + S('M60 132C74 138 94 138 110 132L111 139C94 145 74 145 59 139Z', '#8ae8ff', { w: 3, s: 2 });
-  }
-  return o;
-}
 function leg(x, c, b, t = 0) {
   const p = b ? dk(c.pant, .25) : c.pant, bo = b ? dk(c.boot, .25) : c.boot, T = TIER[t], d = v => b ? dk(v, .25) : v;
   let s = S(`M${x - 6} 142h13v28h-13Z`, p, { s: 3 }) +
@@ -265,8 +198,8 @@ const OUTFIT = {
   verdant: { tun: '#3f9a4a', pant: '#4a3a24', boot: '#6a4a2a', arm: '#8ac860', trim: '#ff9ad6', hood: '#2e6b3a', vest: '#7a5a3a', scarf: '#ff9ad6', hat: '#2e6b3a', shield: '#3f9a4a', plume: '#ff9ad6', plumeHi: '#ffd0ec' },
   ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' }
 };
-function hero(cls, wt = 0, adv = null, gear = null, outfit = null, asc = null) {
-  const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(ASCC[asc] || {}), ...(OUTFIT[outfit] || {}) };
+function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
+  const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(OUTFIT[outfit] || {}) };
   const gt = k => Math.max(0, Math.min(5, (gear && gear[k]) | 0)), bt = gt('boots');
   let back = '', torso, hair = '', hat = '', flop = null, armFs, armBs, extraHead = '';
   const sleeveF = 'M90 114C98 108 108 112 108 120L110 140C106 146 98 146 96 140Z';
@@ -339,9 +272,7 @@ function hero(cls, wt = 0, adv = null, gear = null, outfit = null, asc = null) {
   const wpn = N('wpn', [104, 147], G(`translate(104 147) rotate(${wr})`, weaponArt[cls](wt)));
   if (cls === 'archer') wpn.svg = G('translate(104 147) rotate(18) scale(.9)', bow(wt));
   const gx = gearFx(cls, c, gt('helmet'), gt('armor'), gt('gloves'));
-  const ax = ascFx(asc, c);
-  back = gx.back0 + ax.back0 + back + ax.back; torso += ax.torso + gx.torso; armFs += ax.armF + gx.armF; armBs += ax.armB + gx.armB;
-  if (flop && ax.flop) flop.svg += ax.flop;
+  back = gx.back0 + back; torso += gx.torso; armFs += gx.armF; armBs += gx.armB;
   const headKids = [N('eyes', [104, 84], eyesSvg())];
   if (flop) headKids.push(flop);
   const armF = N('armF', [98, 120], armFs, [wpn], 0);
@@ -353,7 +284,7 @@ function hero(cls, wt = 0, adv = null, gear = null, outfit = null, asc = null) {
       N('armB', [68, 120], armBs),
       ...legs,
       N('torso', [84, 150], torso),
-      N('head', [82, 110], ax.head0 + gx.head0 + headSvg() + hair + faceSvg() + hat + extraHead + ax.head1 + gx.head1, headKids),
+      N('head', [82, 110], gx.head0 + headSvg() + hair + faceSvg() + hat + extraHead + gx.head1, headKids),
       armF
     ])
   };

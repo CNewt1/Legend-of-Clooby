@@ -403,6 +403,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <script src="art.js"></script>
 <script src="rig.js"></script>
 <script src="skins.js"></script>
+<script src="asclooks.js"></script>
 <script src="zone2.js"></script>
 <script src="zone3.js"></script>
 <script src="zone4.js"></script>
@@ -615,18 +616,19 @@ function drawAura(k, x, y) {
   ctx.restore();
 }
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
+const lookOf = (cls, t, adv, gt, o, asc, sk) => sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
 async function portrait(c, adv, asc) {
-  const rig = await Rig.load(Art.hero(c, 2, adv, null, null, asc), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
-  const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
+  const [svg, an] = lookOf(c, 2, adv, null, null, asc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, an).pose(), 84, 176, .9);
   return cc.toDataURL();
 }
 async function heroRig() {
   const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const sk = G.s.cos.hskin, rig = await Rig.load(sk ? HeroSkin.rig(sk, cls, t) : Art.hero(cls, t, adv, gt, G.s.cos.outfit, asc), 1.6);
+  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin), rig = await Rig.load(svg, 1.6);
   if (key !== R.heroKey) return;
-  const a = new Rig.Actor(rig, sk ? HeroSkin.anims(sk, cls) : Art.anims.hero(cls));
+  const a = new Rig.Actor(rig, an);
   if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
@@ -1495,7 +1497,7 @@ const outfitPics = {};
 async function outfitPic(o) {
   const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null, asc = Core.ascOn(s) ? s.asc : null, k = cls + (adv || '') + (asc || '') + o;
   if (outfitPics[k]) return outfitPics[k];
-  const rig = await Rig.load(Art.hero(cls, 2, adv, null, o, asc), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const rig = await Rig.load(Art.hero(cls, 2, adv, null, o), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), 84, 176, .9);
   outfitPics[k] = cc.toDataURL(); shopHtml = ''; return outfitPics[k];
 }
