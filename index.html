@@ -51,7 +51,7 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);b
 .cg>div{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px}
 .cg>div.wear{border-color:#b88aff;box-shadow:0 0 0 2px rgba(184,138,255,.35)}
 .cg img{width:100%;aspect-ratio:1;object-fit:contain}.cg small{color:var(--mute);font-weight:800}
-.cg button{min-height:32px;padding:2px 6px;font-size:12px;width:100%}
+.cg button{min-height:32px;padding:2px 6px;font-size:12px;width:100%;margin-top:auto}
 .sw{width:70%;aspect-ratio:1;border-radius:50%;border:3px solid var(--line);margin:4px auto}
 .card li.cu b{color:#7dff9a}.card li.cd b{color:#ff7a8a}
 .lvl{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--panel);border-bottom:3px solid var(--line)}
@@ -358,6 +358,7 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 <button id="upd" hidden>New version ready. Tap to reload</button>
 <script src="art.js"></script>
 <script src="rig.js"></script>
+<script src="skins.js"></script>
 <script src="zone2.js"></script>
 <script src="zone3.js"></script>
 <script src="zone4.js"></script>
@@ -565,12 +566,12 @@ async function portrait(c, adv) {
   return cc.toDataURL();
 }
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, gt = gearTiers(), key = cls + t + (adv || '') + Object.values(gt).join('') + (G.s.cos.outfit || '');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, gt = gearTiers(), key = cls + t + (adv || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const rig = await Rig.load(Art.hero(cls, t, adv, gt, G.s.cos.outfit), 1.6);
+  const sk = G.s.cos.hskin, rig = await Rig.load(sk ? HeroSkin.rig(sk, cls, t) : Art.hero(cls, t, adv, gt, G.s.cos.outfit), 1.6);
   if (key !== R.heroKey) return;
-  const a = new Rig.Actor(rig, Art.anims.hero(cls));
+  const a = new Rig.Actor(rig, sk ? HeroSkin.anims(sk, cls) : Art.anims.hero(cls));
   if (R.hero) { a.play(R.hero.name === 'death' ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
@@ -750,7 +751,7 @@ function onEvent(t, d) {
     case 'dailyClaim': Snd.coin(); break;
     case 'evolve': petSig = ''; break;
     case 'curseReady': setTimeout(() => { card('zone', 'Cursed energy', 'Unlocked', '#c9a8ff', 3); toast('Spend Cursed energy in the shop. Tap the purple counter up top'); }, 2600); break;
-    case 'cos': if (d.type === 'outfit') { R.heroKey = ''; heroRig(); } petSig = ''; shopHtml = ''; break;
+    case 'cos': if (d.type === 'outfit' || d.type === 'hskin') { R.heroKey = ''; heroRig(); } petSig = ''; shopHtml = ''; break;
     case 'towerAuto': towSig = ''; break;
     case 'lock': gearSig = ''; break;
     case 'respawn': if (h) { h.play('idle'); R.heroFade = 0; } break;
@@ -1422,6 +1423,13 @@ async function outfitPic(o) {
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(cls)).pose(), 84, 176, .9);
   outfitPics[k] = cc.toDataURL(); shopHtml = ''; return outfitPics[k];
 }
+const skinPics = {};
+async function skinPic(id) {
+  const k = G.s.cls + id; if (skinPics[k]) return skinPics[k];
+  const rig = await Rig.load(HeroSkin.rig(id, G.s.cls, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+  const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, HeroSkin.anims(id, G.s.cls)).pose(), 84, 176, .9);
+  skinPics[k] = cc.toDataURL(); shopHtml = ''; return skinPics[k];
+}
 const ceTag = c => `<img class="cei" src="${UI.ce}" alt="">${fmt(c)}`;
 const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
 function cosCard(type, id, name, img, cost, wearing) {
@@ -1443,7 +1451,8 @@ function shopPane() {
     h = `<p class="note">Cursed gear is a rarity above Mythic that only this shop sells. Each piece rolls at your best stage with six bonus stats and a curse: one big bonus with a drawback. Every purchase raises the price a little.</p><div class="cg">${Core.SLOTS.map(sl => { const it = s.eq[sl], cur = it && it.r >= 6; return `<div class="${cur ? 'wear' : ''}"><div class="fr" style="${frameBg(6)};width:100%"><img src="${itemIcon({ slot: sl, r: 6, z: Math.min(9, Math.floor((Math.max(1, s.best) - 1) / 10)) })}" alt=""></div>${sl}<small>${cur ? 'Cursed on' : it ? T[it.r].n + ' on' : 'Empty'}</small><button data-cg="${sl}" ${s.curse >= c && !s.pending ? '' : 'disabled'}>${ceTag(c)}</button></div>`; }).join('')}</div>`;
   } else {
     h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, KC.auraCost, s.cos.aura === a.id); }).join('')}</div>`;
-    h += `<h3>Outfits</h3><p class="note">Recolours for your current class.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, KC.outfitCost, s.cos.outfit === o.id); }).join('')}</div>`;
+    h = `<h3>Hero skins</h3><p class="note">Complete redesigns with their own weapons. They work on every class and cover your outfit and gear looks while worn.</p><div class="cg">${Core.HSKINS.map(o => { const k = s.cls + o.id; if (!skinPics[k]) skinPic(o.id); return cosCard('hskin', o.id, o.n, `<img src="${skinPics[k] || HEXE}" alt="">`, KC.hskinCost, s.cos.hskin === o.id); }).join('')}</div>` + h;
+    h += `<h3>Outfits</h3><p class="note">Recolours for your current class${s.cos.hskin ? '. Take off your hero skin to see them' : ''}.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, KC.outfitCost, s.cos.outfit === o.id); }).join('')}</div>`;
     const pets = Object.keys(s.pets);
     h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, KC.skinCost, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
   }

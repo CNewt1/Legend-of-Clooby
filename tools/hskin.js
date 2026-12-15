@@ -1,0 +1,36 @@
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+const go = require('./nav');
+(async () => {
+  const b = await chromium.launch();
+  const cls = process.env.CLS || 'mage';
+  const s = Core.fresh(); s.lvl = 40; s.cls = cls; s.stage = 3; s.best = 21; s.classAsk = true; s.advAsk = true; s.curseOn = true; s.curse = 1400; s.saved = Date.now();
+  const C = Core.CLASS[cls]; for (const id of [C.basic, C.core]) s.sk[id] = { lv: 5, c: 0 }; s.load = { basic: C.basic, core: C.core, flex: [null, null, null] };
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(s));
+  const p = await ctx.newPage();
+  let errs = 0;
+  p.on('pageerror', e => { errs++; console.log('pageerror:', e.message); });
+  await p.goto('file://' + ROOT + '/index.html');
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
+  await p.evaluate(() => closeModal && closeModal());
+  await go(p, 'shop');
+  await p.locator('[data-st="looks"]').click();
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => { document.getElementById('p-shop').scrollTop = 150; }); await p.waitForTimeout(200);
+  await p.screenshot({ path: OUT + '/hs_shop.png' });
+  for (const id of ['bone', 'wraith']) { await p.locator(`[data-cos="hskin"][data-id="${id}"]`).click(); await p.waitForTimeout(300); }
+  await p.waitForTimeout(1200);
+  await p.screenshot({ path: OUT + '/hs_worn.png' });
+  await p.waitForTimeout(3000);
+  await p.screenshot({ path: OUT + '/hs_fight.png' });
+  await p.waitForTimeout(6000);
+  const st = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('clooby.save.v1')); return { worn: s.cos.hskin, own: Object.keys(s.cos.own), ce: s.curse }; });
+  console.log(JSON.stringify(st), 'errors', errs);
+  await p.reload(); await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.waitForTimeout(1500);
+  await p.screenshot({ path: OUT + '/hs_reload.png' });
+  await b.close();
+})();

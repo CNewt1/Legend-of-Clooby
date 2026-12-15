@@ -100,7 +100,7 @@ const K = {
   petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8,
   towerStage: 15, towerMax: 60, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
   curseStage: 10, ceBoss: 2, ceChapter: 20, cePerZone: 2, cursedChance: 1.2, cursedHp: 4, cursedAtk: 1.6, ceElite: 4, ceTower: 3, ceTowerBoss: 12, ceDaily: 6, ceDailyBonus: 20, ceAch: 15,
-  cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150,
+  cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150, hskinCost: 500,
   evoCopies: 5, evoBonus: 2, evoAtk: 1.5, forgeCost: 15, dustDupe: 1, dustMax: 5, codexKills: 100, codexBoss: 10, codexBonus: .25, achBonus: .5, offSChestEvery: 600, offSChestCap: 30, offEggEvery: 3600, offEggCap: 12,
   offHours: 12, offRate: 80, offChestRate: 50, offChestCap: 150, offMin: 60,
   cpOff: 5, cpDef: .5
@@ -175,6 +175,7 @@ const DEALS = [
 const AURAS = [{ id: 'void', n: 'Void Wisp' }, { id: 'ember', n: 'Emberglow' }, { id: 'frost', n: 'Hoarfrost' }, { id: 'gilded', n: 'Gilded Halo' }, { id: 'verdant', n: 'Verdant Bloom' }];
 const OUTFITS = [{ id: 'shadow', n: 'Shadowweave' }, { id: 'frost', n: 'Frostbound' }, { id: 'royal', n: 'Royal Crimson' }, { id: 'verdant', n: 'Wildwood' }, { id: 'ember', n: 'Ashen Ember' }];
 const SKINS = [{ id: 'shadow', n: 'Shadow' }, { id: 'golden', n: 'Golden' }];
+const HSKINS = [{ id: 'bone', n: 'Bone Knight' }, { id: 'clock', n: 'Clockwork Automaton' }, { id: 'pumpkin', n: 'Pumpkin Hexer' }, { id: 'wraith', n: 'Void Wraith' }, { id: 'surf', n: 'Surfside' }, { id: 'bask', n: 'Sunbather' }];
 const cgCost = s => Math.round(K.cgCost * Math.pow(K.cgGrow, s.cgBought || 0));
 const ceBossGain = (n, chapter) => Math.round((chapter ? K.ceChapter : K.ceBoss) + Math.floor((n - 1) / 10) * K.cePerZone * (chapter ? 2 : 1));
 const ceEliteGain = n => Math.round(K.ceElite + Math.floor((n - 1) / 10) * K.cePerZone / 2);
@@ -416,7 +417,7 @@ function create(save) {
   const s = Object.assign(fresh(), save || {});
   s.v = 2; s.tot = Object.assign({ kills: 0, chests: 0, play: 0, skills: 0 }, s.tot);
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
-  s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
+  s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, hskin: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
   const ls = [];
   const emit = (t, d) => { for (const f of ls) f(t, d); };
@@ -1128,7 +1129,7 @@ function create(save) {
     it.name = 'Cursed ' + it.name.split(' ').slice(1).join(' ');
     s.pending = it; emit('shop', { it }); return it;
   }
-  const COST = { aura: () => K.auraCost, outfit: () => K.outfitCost, skin: () => K.skinCost };
+  const COST = { aura: () => K.auraCost, outfit: () => K.outfitCost, skin: () => K.skinCost, hskin: () => K.hskinCost };
   function buyCos(type, id) {
     const key = type + ':' + id; if (s.cos.own[key] || s.curse < COST[type]()) return false;
     s.curse -= COST[type](); s.cos.own[key] = 1; wearCos(type, id); return true;
@@ -1157,6 +1158,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

@@ -17,7 +17,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Eight pets that level up from duplicates and evolve at max level
 - The Lantern Tower, 60 floors with auto-climb
 - Daily goals, medals, a monster codex and a lifetime stats page
-- Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits and pet skins
+- Cursed energy, a second currency from bosses, Cursed elites, the tower, dailies and medals, spent in a shop with daily deals, Cursed gear (a rarity above Mythic with a curse and a drawback), hero auras, outfits, pet skins and full hero skins that work on any class
 - Up to 12 hours of offline rewards
 
 ## Files
