@@ -1,0 +1,7 @@
+const HUB = { set: null, chest: 'chest', gear: 'hero', train: 'hero', tal: 'hero', skill: 'skill', pet: 'pet', quest: 'adv', tow: 'adv', shop: 'adv' };
+module.exports = async (p, t) => {
+  if (t === 'set') { await p.locator('#gearb').click(); return; }
+  await p.locator(`.tabs [data-h="${HUB[t]}"]`).click();
+  const sub = p.locator(`#hubsub [data-t="${t}"]`);
+  if (await sub.isVisible()) await sub.click();
+};

@@ -1,3 +1,4 @@
+const go = require('./nav');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -22,7 +23,7 @@ const Core = require(ROOT + '/game.js');
       await p.waitForTimeout(300);
     };
     for (const [tab, sel, read] of [['chest', '#chup', '#chlv'], ['train', '#trains button', '#trains h4'], ['skill', '#schup', '#schlv'], ['pet', '#eggbuy', '#eggn']]) {
-      await p.click(`.tabs button[data-t="${tab}"]`); await p.waitForTimeout(300);
+      await go(p, tab); await p.waitForTimeout(300);
       if (!(await p.locator(sel).first().isVisible())) { console.log(name, tab, 'hidden'); continue; }
       const a = await p.locator(read).first().textContent(); await p.evaluate(() => window.EV = []);
       await hold(sel, 2500);

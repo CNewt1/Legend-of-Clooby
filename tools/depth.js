@@ -1,3 +1,4 @@
+const go = require('./nav');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -29,7 +30,7 @@ const Core = require(ROOT + '/game.js');
   await p.waitForTimeout(1500);
   const shot = async n => p.screenshot({ path: `${OUT}/dp_${n}.png` });
   await shot('main');
-  const tab = async t => { await p.locator(`.tabs [data-t="${t}"]`).click(); await p.waitForTimeout(500); };
+  const tab = async t => { await go(p, t); await p.waitForTimeout(500); };
   await tab('gear'); await shot('gear');
   await p.locator('#slots .slot').nth(1).click(); await p.waitForTimeout(300); await p.locator('#mlock').click(); await p.waitForTimeout(300); await shot('lock');
   await p.evaluate(() => closeModal());

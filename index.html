@@ -82,7 +82,16 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);b
 .tabs button[hidden]{display:none}
 .tabs .dot{position:absolute;top:3px;right:3px;font:400 11px/1 'Lilita One',sans-serif;background:#ff4a5a;color:#fff;border:2px solid var(--line);border-radius:99px;padding:1px 5px}
 .tabs button:last-child{border-right:0}
-.tabs button.sel{background:var(--panel2);color:var(--gold)}
+.tabs button.sel{background:var(--panel2);color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.tabs button{min-height:52px;padding:4px 2px;display:grid;place-items:center}
+.tabs button img{width:34px;height:34px;object-fit:contain;filter:saturate(.55) brightness(.8);transition:transform .15s}
+.tabs button.sel img{filter:none;transform:translateY(-2px) scale(1.12)}
+.hubsub{display:flex;gap:6px;padding:8px 12px 0;background:var(--bg)}
+.hubsub[hidden]{display:none}
+.hubsub button{flex:1;min-height:34px;padding:2px 6px;font-size:13px;position:relative}
+.hubsub button[hidden]{display:none}
+.hubsub .dot{position:absolute;top:-6px;right:-4px;font:400 11px/1 'Lilita One',sans-serif;background:#ff4a5a;color:#fff;border:2px solid var(--line);border-radius:99px;padding:1px 5px}
+.hubsub button.pulse{animation:pulse 1.1s ease-in-out infinite}
 .tabs button.pulse,.ch.pulse{animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{background:#7a55b8;color:#fff;filter:brightness(1.25)}}
 .sub{display:flex;gap:6px;margin-bottom:10px}.sub button{flex:1;min-height:36px;padding:2px 4px;font-size:13px}
@@ -217,7 +226,6 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .offl{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font:400 20px 'Lilita One';margin:8px 0}
 .offl span{display:flex;align-items:center;gap:4px}
 .offl img{width:30px;height:30px}
-.tabs button{font-size:13px;padding:6px 4px}
 @media (prefers-reduced-motion:reduce){.ch.has img,.reveal.go .rays{animation:none}}
 #trains button, #chup, #schup, #sbuy { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .runes { margin-top: 10px; text-align: left; }
@@ -267,7 +275,6 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .tnext { background: var(--panel2); border-radius: 14px; padding: 10px; }
 .tnext h3 { margin: 0 0 2px; color: var(--gold); }
 .tnext button { width: 100%; margin-top: 6px; }
-.tabs button { font-size: 11px; padding: 4px 1px; }
 </style>
 </head>
 <body>
@@ -285,7 +292,8 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 </div></div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
 <div class="boss" id="bossrow" hidden><p id="bosstxt"></p><button id="retry" class="alt">Auto-retry</button><button id="chal">Challenge</button></div>
-<div class="tabs" role="tablist"><button data-t="chest" class="sel">Chest<span class="dot" id="tchn" hidden></span></button><button data-t="gear">Gear</button><button data-t="skill">Skills<span class="dot" id="tsd" hidden>!</span></button><button data-t="tal">Talents<span class="dot" id="ttd" hidden>!</span></button><button data-t="train">Train</button><button data-t="pet" id="tpet" hidden>Pets<span class="dot" id="tpd" hidden>!</span></button><button data-t="tow" id="ttow" hidden>Tower</button><button data-t="quest">Quests<span class="dot" id="tqd" hidden>!</span></button></div>
+<div class="tabs" role="tablist"><button data-h="chest" class="sel" aria-label="Chest" title="Chest"><img id="hi-chest" alt=""><span class="dot" id="hd-chest" hidden></span></button><button data-h="hero" aria-label="Hero: gear, training and talents" title="Hero"><img id="hi-hero" alt=""><span class="dot" id="hd-hero" hidden>!</span></button><button data-h="skill" aria-label="Skills" title="Skills"><img id="hi-skill" alt=""><span class="dot" id="hd-skill" hidden>!</span></button><button data-h="pet" id="tpet" aria-label="Pets" title="Pets" hidden><img id="hi-pet" alt=""><span class="dot" id="hd-pet" hidden>!</span></button><button data-h="adv" aria-label="Adventure: quests, tower and shop" title="Adventure"><img id="hi-adv" alt=""><span class="dot" id="hd-adv" hidden>!</span></button></div>
+<div class="hubsub" id="hubsub" hidden></div>
 <div class="pane" id="p-chest"><div class="chestp" style="margin:-12px -12px 0;border-bottom:0">
 <button class="ch" id="chest" aria-label="Open a chest"><img id="chimg" alt=""><span class="n" id="chn">0</span></button>
 <div class="chc">
@@ -503,7 +511,7 @@ async function loadAssets() {
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
-  for (const c of ['warrior', 'archer', 'mage']) {
+  for (const c of ['novice', 'warrior', 'archer', 'mage']) {
     const rig = await Rig.load(Art.hero(c, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
     const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
     portraits[c] = cc.toDataURL();
@@ -987,7 +995,7 @@ function hud() {
   const need = Core.xpNeed(s.lvl);
   $('xpb').style.width = (s.xp / need * 100).toFixed(1) + '%';
   $('xpt').textContent = fmt(s.xp) + ' / ' + fmt(need);
-  $('chn').textContent = s.chests; $('tchn').hidden = !s.chests || !$('p-chest').hidden; $('tchn').textContent = s.chests > 99 ? '99+' : s.chests;
+  $('chn').textContent = s.chests; $('hd-chest').hidden = !s.chests || curPage === 'chest'; $('hd-chest').textContent = s.chests > 99 ? '99+' : s.chests;
   $('chest').classList.toggle('has', s.chests > 0);
   const ci = chestImg(s.chestLv, 0); if ($('chimg').src !== ci) $('chimg').src = ci;
   $('open').disabled = s.chests <= 0 || !!s.pending;
@@ -1017,7 +1025,6 @@ function hud() {
   if (!$('p-pet').hidden) petPane();
   if (!$('p-tow').hidden) towPane();
   $('tpet').hidden = s.best < KC.petStage && !Object.keys(s.pets).length && !s.eggs;
-  $('ttow').hidden = s.best < KC.towerStage;
   if (!$('p-skill').hidden) skillPane();
   if (!$('p-tal').hidden) talPane();
 }
@@ -1264,17 +1271,50 @@ const HINTS = [
 const hintSaid = {};
 let achSeen = new Set(), achT = 0;
 function dot(id, on) { $(id).hidden = !on; }
+const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop'] };
+const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', quest: 'Quests', tow: 'Tower', shop: 'Shop' };
+const HUBLAST = {};
+let curPage = 'chest', PAGEDOT = {}, subSig = '';
+const hubOf = t => Object.keys(HUBS).find(h => HUBS[h].includes(t)) || null;
+const pageOpen = t => t === 'tow' ? G.s.best >= KC.towerStage : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
+function renderSub() {
+  const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
+  $('hubsub').hidden = list.length < 2;
+  if (sig === subSig) return; subSig = sig;
+  $('hubsub').innerHTML = list.map(p => `<button data-t="${p}" class="${p === curPage ? '' : 'alt'}">${SUBN[p]}<span class="dot" hidden>!</span></button>`).join('');
+}
+const hubIcon = {};
+function setIcon(k, url) { if (url && hubIcon[k] !== url) { hubIcon[k] = url; $('hi-' + k).src = url; } }
+const headCrop = {};
+function heroHead(cls, adv) {
+  const k = cls + (adv || ''), src = portraits[adv || cls] || portraits[cls]; if (!src) return null;
+  if (headCrop[k]) return headCrop[k];
+  const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(img, 22, 4, 124, 124, 0, 0, 96, 96); headCrop[k] = c.toDataURL(); setIcon('hero', headCrop[k]); }; img.src = src;
+  return null;
+}
+function updHubIcons() {
+  const s = G.s;
+  setIcon('chest', chestImg(s.chestLv, 0));
+  setIcon('hero', heroHead(s.cls, s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : null));
+  setIcon('skill', skUrl(s.load.core));
+  setIcon('pet', eggUrl(3));
+  setIcon('adv', svgUrl(PetArt.ui.tower));
+  renderSub();
+}
 function badges() {
   const s = G.s, h = s.hints || (s.hints = {});
-  dot('tsd', s.sChests > 0 && $('p-skill').hidden);
-  dot('ttd', ((s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s))) && $('p-tal').hidden);
-  dot('tpd', (s.eggs > 0 || evoReady()) && $('p-pet').hidden);
-  const qr = questReady(); dot('tqd', qr && $('p-quest').hidden);
+  const want = { skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
+  PAGEDOT = want;
+  for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
+  $('hubsub').querySelectorAll('[data-t]').forEach(b => { const d = b.querySelector('.dot'); if (d) d.hidden = !(want[b.dataset.t] && curPage !== b.dataset.t); });
+  updHubIcons();
   let one = false;
   for (const x of HINTS) {
-    const on = !one && !h[x.k] && x.c(s) && !(x.tab && !$('p-' + x.tab).hidden), el = x.el ? $(x.el) : document.querySelector(`.tabs [data-t="${x.tab}"]`);
+    const on = !one && !h[x.k] && x.c(s) && !(x.tab && curPage === x.tab), el = x.el && (x.el !== 'cew' || !$('cew').hidden) ? $(x.el) : x.tab && hubOf(curPage) === hubOf(x.tab) ? $('hubsub').querySelector(`[data-t="${x.tab}"]`) : x.tab ? document.querySelector(`.tabs [data-h="${hubOf(x.tab)}"]`) : null;
+    for (const b of document.querySelectorAll('.tabs button,.hubsub button')) if (b !== el && b.dataset.hk === x.k) { b.classList.remove('pulse'); delete b.dataset.hk; }
+    if (el && on) el.dataset.hk = x.k;
     if (on) one = true;
-    if (el) el.classList.toggle('pulse', on);
+    if (el && (on || el.dataset.hk === x.k)) { el.classList.toggle('pulse', on); if (!on) delete el.dataset.hk; }
     if (on && x.t && !hintSaid[x.k]) { hintSaid[x.k] = 1; toast(x.t); }
   }
   achT -= .12; if (achT <= 0) { achT = 1; for (const a of achReady()) { const k = a.id + (s.ach[a.id] || 0); if (!achSeen.has(k)) { achSeen.add(k); toast(`Medal earned: ${a.n}. Claim it in Quests`); Snd.ding(); } } }
@@ -1402,7 +1442,7 @@ $('sbody').onclick = e => {
   shopHtml = ''; shopPane(); hud();
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.t === t)); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); } hud(); }
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); } hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st;
@@ -1423,7 +1463,8 @@ function trainPane() {
 }
 holdBtn($('trains'), 'button', k => { if (!paid(() => G.train(k))) return false; Snd.click(); trainSig = ''; hud(); return true; }, (n, k) => { if (n > 1) toast(`${Core.TRAIN[k].n} +${n} levels, now Lv ${G.s.train[k]}`); });
 $('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return; const it = G.s.eq[b.dataset.s]; if (it) showItem(it); };
-document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); const h = b.dataset.h; showTab(HUBLAST[h] && pageOpen(HUBLAST[h]) ? HUBLAST[h] : HUBS[h].find(pageOpen)); };
+$('hubsub').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); showTab(b.dataset.t); };
 
 const setText = (k, v) => ({ hpP: `+${v}% HP`, regen: `+${v}% HP regen per second`, crit: `+${v}% crit chance`, dr: `-${v}% damage taken`, atkP: `+${v}% ATK`, life: `+${v}% lifesteal`, critDmg: `+${v}% crit damage`, aspd: `+${v}% attack speed`, boss: `+${v}% boss damage`, cdr: `-${v}% cooldowns` })[k];
 const CUN = { atkP: 'ATK', hpP: 'HP', critDmg: 'Crit damage', dr: 'Damage taken', aspd: 'Attack speed', boss: 'Boss damage', life: 'Lifesteal', cdr: 'Cooldowns', crit: 'Crit chance' };

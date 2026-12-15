@@ -1,3 +1,4 @@
+const go = require('./nav');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -24,12 +25,12 @@ const SD = Core.SD;
   await p.goto('file://' + ROOT + '/index.html');
   await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
   for (let i = 0; i < 8; i++) { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/pu_play${i}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); }
-  await p.getByRole('button', { name: 'Skills', exact: true }).click(); await p.waitForTimeout(400);
+  await go(p, 'skill'); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/pu_skills.png', fullPage: true });
   await p.locator('#loadout button').first().click(); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/pu_skdet.png', fullPage: true });
   await p.keyboard.press('Escape'); await p.evaluate(() => closeModal());
-  await p.getByRole('button', { name: 'Pets', exact: true }).click(); await p.waitForTimeout(400);
+  await go(p, 'pet'); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/pu_pets.png', fullPage: true });
   await p.locator('#hatch').click(); await p.waitForTimeout(1200);
   await p.screenshot({ path: OUT + '/pu_hatch.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
@@ -37,7 +38,7 @@ const SD = Core.SD;
   await p.locator('#pgrid [data-p]:not([disabled])').first().click(); await p.waitForTimeout(300);
   await p.screenshot({ path: OUT + '/pu_petdet.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
   await p.evaluate(() => closeModal());
-  await p.getByRole('button', { name: 'Tower', exact: true }).click(); await p.waitForTimeout(400);
+  await go(p, 'tow'); await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/pu_tower.png', fullPage: true });
   await p.locator('#climb').click(); await p.evaluate(() => scrollTo(0, 0));
   for (let i = 0; i < 14; i++) { await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/pu_tw${String(i).padStart(2, '0')}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); }

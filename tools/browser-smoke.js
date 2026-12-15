@@ -1,3 +1,4 @@
+const go = require('./nav');
 const path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
@@ -10,10 +11,10 @@ const ROOT = path.resolve(__dirname, '..');
   await p.goto('file://' + ROOT + '/index.html');
   await p.waitForSelector('#load', { state: 'detached', timeout: 120000 });
   await p.waitForTimeout(3000);
-  for (const t of ['gear', 'skill', 'tal', 'train', 'quest', 'chest']) { await p.locator(`.tabs [data-t="${t}"]`).click(); await p.waitForTimeout(300); }
+  for (const t of ['gear', 'skill', 'tal', 'train', 'quest', 'chest']) { await go(p, t); await p.waitForTimeout(300); }
   for (const q of ['ach', 'codex', 'stats', 'daily']) { await p.locator(`[data-q="${q}"]`).click({ timeout: 3000 }).catch(() => { }); await p.waitForTimeout(200); }
   await p.locator('#gearb').click(); await p.waitForTimeout(300);
-  await p.locator('.tabs [data-t="chest"]').click();
+  await go(p, 'chest');
   await p.locator('#open').click({ timeout: 3000 }).catch(() => { });
   await p.waitForTimeout(2000);
   const h = await p.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);

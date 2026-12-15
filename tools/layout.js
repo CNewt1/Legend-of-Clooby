@@ -1,3 +1,4 @@
+const go = require('./nav');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -17,8 +18,8 @@ const Core = require(ROOT + '/game.js');
     await p.goto('file://' + ROOT + '/index.html');
     await p.waitForSelector('#load', { state: 'detached', timeout: 90000 });
     await p.waitForTimeout(1500);
-    for (const t of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'set']) {
-      await p.click(`.tabs button[data-t="${t}"]`); await p.waitForTimeout(400);
+    for (const t of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'shop', 'set']) {
+      await go(p, t); await p.waitForTimeout(400);
       const m = await p.evaluate(() => ({ doc: document.documentElement.scrollHeight, win: innerHeight, tabsBottom: document.querySelector('.tabs').getBoundingClientRect().bottom }));
       console.log(name, t, JSON.stringify(m));
       await p.screenshot({ path: `${OUT}/m2_${name}_${t}.png` });
