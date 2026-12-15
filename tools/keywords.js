@@ -201,5 +201,23 @@ function arena(o = {}) {
   G.T.doBasic('thorn', m);
   ok(!(p.mark > 0) && m.mark > 0, 'Sundering rune Marks');
 }
+{
+  const pet = (id, t = 8, n = 1) => { const a = arena({ cls: 'mage', pets: { [id]: { lv: 5, c: 0 } }, petEq: [id, null] }); const ms = a.mon(n); a.run(t); return { ...a, ms }; };
+  { const { G, ms } = pet('thornback'); ok(G.stacks(ms[0], 'bleed') > 0, 'Thornback leaves Bleed'); }
+  { const { G, ms } = pet('bogtoad'); ok(G.stacks(ms[0], 'poison') >= 2, 'Bogtoad leaves 2 Poison'); }
+  { const { ev } = pet('rootling'); ok(ev.some(e => e[0] === 'root'), 'Rootling Roots its target'); }
+  { const { B } = pet('shellguard'); ok(B.hero.ward > 0, 'Shellguard Shields the hero'); }
+  { const { ev } = pet('rimefox'); ok(ev.some(e => e[0] === 'freeze'), 'Rimefox Chills fast enough to Freeze'); }
+  { const { ms } = pet('nimbus', 8, 3); ok(ms.every(m => m.shock > 0), 'Nimbus Shocks every enemy'); }
+}
+{
+  const s = Core.fresh(); s.pets = { thornback: { lv: 1, c: 0 }, bogtoad: { lv: 1, c: 0 }, rootling: { lv: 1, c: 0 } };
+  s.petEq = ['thornback', 'rootling']; const mix = Core.stats(s);
+  s.petEq = ['thornback', 'bogtoad']; const pair = Core.stats(s);
+  ok(Core.petSet(s) === 'wild' && pair.bleedP - mix.bleedP === Core.PETSET.wild.v, 'Two Wild pets give the Wild pair bonus');
+  s.petEq = ['thornback', null]; ok(!Core.petSet(s), 'One pet gives no pair bonus');
+  ok(Object.keys(Core.PETS).every(id => Core.PETSET[Core.PETFAM[id]]), 'Every pet has a family');
+  ok(Object.keys(Core.PETSET).every(f => Object.values(Core.PETFAM).filter(x => x === f).length >= 2), 'Every family has at least two pets');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all keyword checks passed');
