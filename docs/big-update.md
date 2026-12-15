@@ -277,6 +277,12 @@ Keywords added a lot of damage, so monsters get extra HP through `K.kwHp` (1.45)
 
 1.45 is a little quicker than before, and 1.65 jumps straight into a wall, so I kept 1.45. Single-seed sims vary a lot (one mage run took 42h to reach stage 50). Sims on both main and this branch stall at around stage 95 to 115 within 400 hours, so stage 150 is checked with the fixed-account bench above, not with the pacing sim.
 
+### Visuals
+
+Every skill now has its own effect (`fx_*.js`). One impact frame per skill: [skills-contact.jpg](img/skills-contact.jpg). Every Ultimate before and after: [ultimates-before-after.jpg](img/ultimates-before-after.jpg). Per class sheets with six frames each come from `tools/fxpreview.js` and `tools/fxsheet.py`.
+
+Performance: with 4x CPU throttling and every Ultimate cast every 300ms, the effect code itself used under 1s of script time in a 6s window. Nearly all frame time went to software canvas rasterization, which headless Chromium does without a GPU, so this is not a real phone measurement. The particle cap (140, or 70 with reduce effects) still applies.
+
 ### Known issues
 
 - Starfall meteors still use the old meteor art.
