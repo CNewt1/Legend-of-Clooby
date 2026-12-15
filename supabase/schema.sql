@@ -35,3 +35,7 @@ drop policy if exists "change own score" on public.scores;
 create policy "anyone reads scores" on public.scores for select using (true);
 create policy "add own score" on public.scores for insert with check (auth.uid() = user_id);
 create policy "change own score" on public.scores for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select on public.scores to anon, authenticated;
+grant insert, update on public.scores to authenticated;
+grant select, insert, update on public.saves to authenticated;

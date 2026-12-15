@@ -18,7 +18,7 @@ const srv = http.createServer((q, res) => {
   if (u === '/live.json') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(live)); return; }
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
   let body = fs.readFileSync(f);
-  if (u === '/cloud.js') body = body.toString().replace("url: ''", `url: '${API}'`).replace("key: ''", "key: 'anon'").replace("web: 'https://cnewt1.github.io/Legend-of-Clooby/'", "web: 'http://localhost:8765/'");
+  if (u === '/cloud.js') body = body.toString().replace(/url: '[^']*'/, `url: '${API}'`).replace(/key: '[^']*'/, "key: 'anon'").replace("web: 'https://cnewt1.github.io/Legend-of-Clooby/'", "web: 'http://localhost:8765/'");
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); res.end(body);
 }).listen(8765);
 

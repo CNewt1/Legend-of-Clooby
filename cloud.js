@@ -1,4 +1,4 @@
-const CLOUD = { url: '', key: '', web: 'https://cnewt1.github.io/Legend-of-Clooby/' };
+const CLOUD = { url: 'https://csgwnhgszkltyinuecmw.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzZ3duaGdzemtsdHlpbnVlY213Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTkyOTIsImV4cCI6MjExMjkzNTI5Mn0.kX0eoU2prVvHBZRBfHVDldKndcXtmjUdYw-3HKpxZZw', web: 'https://cnewt1.github.io/Legend-of-Clooby/' };
 const Cloud = (() => {
   const AKEY = 'clooby.auth';
   const sandboxed = /claudeusercontent|claude\.ai/.test(location.hostname) || [...(location.ancestorOrigins || [])].some(o => /claude\.ai/.test(o));
