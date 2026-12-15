@@ -228,7 +228,11 @@ const OUTFIT = {
   frost: { tun: '#9fd8f4', pant: '#3a5a7a', boot: '#e6f4ff', arm: '#d6ecff', trim: '#ffffff', hood: '#5aa8d8', vest: '#cfe8f8', scarf: '#ffffff', hat: '#5aa8d8', shield: '#9fd8f4', plume: '#e6f8ff', plumeHi: '#ffffff' },
   royal: { tun: '#b0203a', pant: '#3a1a2a', boot: '#ffcf4a', arm: '#f0d27a', trim: '#ffcf4a', hood: '#7a1428', vest: '#ffcf4a', scarf: '#ffe27a', hat: '#7a1428', shield: '#b0203a', plume: '#ffcf4a', plumeHi: '#fff1b8' },
   verdant: { tun: '#3f9a4a', pant: '#4a3a24', boot: '#6a4a2a', arm: '#8ac860', trim: '#ff9ad6', hood: '#2e6b3a', vest: '#7a5a3a', scarf: '#ff9ad6', hat: '#2e6b3a', shield: '#3f9a4a', plume: '#ff9ad6', plumeHi: '#ffd0ec' },
-  ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' }
+  ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' },
+  carnival: { tun: '#5a3aa8', pant: '#2a1a4a', boot: '#ffcf4a', arm: '#7a5ad8', trim: '#ffd24a', hood: '#3a2478', vest: '#ffd24a', scarf: '#ff7ab8', hat: '#3a2478', shield: '#5a3aa8', plume: '#ffd24a', plumeHi: '#fff4b0' },
+  tidal: { tun: '#1f8a9a', pant: '#163a4a', boot: '#e8c070', arm: '#5ac8c8', trim: '#ffcf4a', hood: '#126a7a', vest: '#f0e6d0', scarf: '#ff8a7a', hat: '#126a7a', shield: '#1f8a9a', plume: '#ff8a7a', plumeHi: '#ffc8b8' },
+  sakura: { tun: '#ffd0e4', pant: '#8a4a6a', boot: '#fff4f8', arm: '#ffe6f0', trim: '#ff7ab0', hood: '#ff9ac8', vest: '#ffffff', scarf: '#ff7ab0', hat: '#ff9ac8', shield: '#ffd0e4', plume: '#ff7ab0', plumeHi: '#ffe0ee' },
+  patron: { tun: '#2a2a5a', pant: '#1a1a36', boot: '#ffcf4a', arm: '#3a3a7a', trim: '#ffcf4a', hood: '#1e1e48', vest: '#ffcf4a', scarf: '#ffe27a', hat: '#1e1e48', shield: '#2a2a5a', plume: '#ffe27a', plumeHi: '#fff6c8' }
 };
 function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
   const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(OUTFIT[outfit] || {}) };

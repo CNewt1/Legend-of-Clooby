@@ -5,6 +5,7 @@ const { O, dk, lt } = Art;
 const shine = (x, y, rx, ry, op = .45) => F(E(x, y, rx, ry), '#fff', op);
 const blush = (x, y, r = 5) => F(E(x, y, r, r * .6), '#ff7aa0', .55);
 const smile = (x, y, w = 6) => L(`M${x - w} ${y}q${w} ${w * .8} ${w * 2} 0`, 2.6);
+const eyeS = (x, y, rx, ry, iris) => F(E(x, y, rx, ry), O) + F(E(x, y + ry * .34, rx * .7, ry * .48), iris, .8) + F(star(x + rx * .2, y - ry * .3, rx * .66, rx * .2, 4, 0), '#fff') + F(E(x - rx * .36, y + ry * .46, rx * .2, ry * .13), '#fff', .9) + F(E(x + rx * .4, y + ry * .3, rx * .12), '#fff', .8);
 
 function glowbug(evo = 0) {
   const body = evo ? '#2e3aa0' : '#4a5ac8', lamp = evo ? '#fff27a' : '#ffe25a';
@@ -269,6 +270,63 @@ function nimbus(evo = 0) {
   };
 }
 
+function lunacat(evo = 0) {
+  const fur = evo ? '#352f8c' : '#4c48bc', belly = evo ? '#beb4ff' : '#cdc8ff', moon = evo ? '#ffd24a' : '#ffeaa0', ruff = evo ? '#a86aff' : '#ff7ac8', iris = evo ? '#ffd24a' : '#8ab8ff';
+  const cres = (x, y, r, a = 0) => `M${n1(x + r * .3 * Math.cos(a) + r * Math.sin(a))} ${n1(y + r * .3 * Math.sin(a) - r * Math.cos(a))}` + ((p, q) => `C${p(-1.4, -1)} ${p(-1.4, 1)} ${p(.3, 1)}C${p(-.5, .5)} ${p(-.5, -.5)} ${p(.3, -1)}Z`)((u, v) => n1(x + r * (u * Math.cos(a) - v * Math.sin(a))) + ' ' + n1(y + r * (u * Math.sin(a) + v * Math.cos(a))));
+  const leg = (x, b) => S(`M${x - 6} 112L${x - 6} 134C${x - 6} 140 ${x + 6} 140 ${x + 6} 134L${x + 6} 112Z`, b ? dk(fur, .25) : fur, { w: 3.2, s: 2 }) + F(E(x, 136, 5.6, 3.2), b ? dk(belly, .2) : belly) + L(`M${x - 2} 139v-2.4M${x + 2} 139v-2.4`, 1.4, dk(belly, .4));
+  const td = evo ? 'M48 106C22 110 6 94 10 72C14 54 32 50 30 30' : 'M48 106C28 108 16 96 19 80C22 66 34 62 36 50', tp = evo ? [30, 28] : [36, 48];
+  const tail = L(td, 15, O) + L(td, 9.5, fur) + L(td, 3, lt(fur, .25), .5) + (evo ? [[14, 80], [16, 62], [26, 46], [10, 94]].map(([x, y], i) => F(star(x, y, i % 2 ? 2.6 : 3.4, 1.2, 4, 0), '#fff6c8')).join('') : F(cres(24, 84, 3.6, -.6), moon) + F(E(28, 68, 2.2), moon)) +
+    aura(tp[0], tp[1], evo ? 26 : 18, '#fffbe0', evo ? '#ffb02e' : '#ffe25a') + S(star(tp[0], tp[1], evo ? 13 : 10.5, evo ? 5.6 : 4.6), '#ffe25a', { w: 3, s: 2, lc: '#fffbe0', in: F(star(tp[0] - 1, tp[1] - 1, 4, 1.8), '#fff', .7) }) + sparkle(tp[0] + 12, tp[1] - 8, 4, '#fffbe0');
+  const pa = i => n1(100 + 26 * Math.cos(i * Math.PI / 5)) + ' ' + n1(101 + 13 * Math.sin(i * Math.PI / 5));
+  const pleat = Array.from({ length: 10 }, (_, i) => i % 2 ? F(`M100 101L${pa(i - .5)}L${pa(i + .5)}Z`, '#fff4fa') : '').join('');
+  return {
+    k: 'pet', box: [0, 15, 150, 130], root: N('root', [75, 140], '', [
+      N('tail', [48, 106], tail, [], -1),
+      N('legB', [70, 112], leg(54, 1) + leg(88, 1), [], -1),
+      N('body', [72, 106], S('M42 108C42 93 54 87 74 87C94 87 106 94 106 108C106 122 94 126 74 126C54 126 42 122 42 108Z', fur, { s: 6, in: F(E(80, 121, 22, 6.5), belly) + shine(58, 94, 11, 3.5, .35) + F(cres(58, 104, 6.5, -.4), moon) + F(cres(74, 96, 4.6, .3), moon) + F(cres(50, 115, 4, -.9), moon) + F(E(66, 111, 2), moon, .8) }) +
+        S(fluff(100, 101, 20, 9.5, 10, .26, 18), ruff, { w: 3, s: 2.5, lc: lt(ruff, .5), in: pleat }) + S(E(103, 114, 4), '#ffd24a', { w: 2.4, s: 1.2, lc: '#fffbe0' }), [
+        N('head', [106, 92], S('M82 82C80 62 94 50 111 50C129 50 142 62 142 79C142 96 128 104 112 104C96 104 84 96 82 82Z', fur, { s: 6, in: shine(98, 58, 10, 4) + F(E(130, 92, 11, 7), belly) + F(cres(112, 59, 4.6, .25), moon) }) +
+          eyeS(106, 78, 7.8, 9.8, iris) + eyeS(126, 76, 6.4, 8.8, iris) + blush(100, 92, 5) + F('M132 87h5l-2.5 3Z', '#ff7aa8') + L('M132 87h5l-2.5 3Z', 1.6) + L('M130 92.5q2.2 2.4 4.5 0q2.2 2.4 4.5 0', 2) +
+          L('M144 86l9 -2.5M144 90.5l9 1M84 88l-8 -1.5M84 92l-7 2', 1.6), [
+          ...(evo ? [N('halo', [98, 62], aura(98, 62, 50, '#fff3c0', '#ffb02e') + L(Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6 + .2, q = i % 2 ? 37 : 43; return `M${n1(98 + 33 * Math.cos(a))} ${n1(62 + 33 * Math.sin(a))}L${n1(98 + q * Math.cos(a))} ${n1(62 + q * Math.sin(a))}`; }).join(''), 2.6, '#ffd24a') +
+            S(E(98, 62, 31), '#ffd24a', { w: 3, s: 2, lc: '#fffbe0' }) + S(E(98, 62, 27), '#1e1850', { w: 2.4, s: 3, lc: '#3a2e88' }) + sparkle(64, 40, 5, '#fffbe0'), [], -1)] : []),
+          N('earB', [96, 60], S('M95 62L86 33L112 52Z', dk(fur, .18), { w: 3.5, s: 3, in: F('M95 57L89 41L106 52Z', dk('#ff9ad8', .25)) }), [], -1),
+          N('ear', [128, 58], S('M120 55L134 27L142 62Z', fur, { w: 3.5, s: 3, in: F('M124 54L133 37L138 58Z', '#ff9ad8') }))
+        ])
+      ]),
+      N('legF', [66, 112], leg(66)),
+      N('paw', [98, 112], leg(98))
+    ])
+  };
+}
+
+function krakling(evo = 0) {
+  const c = evo ? '#2a9aa4' : '#ff8c9e', belly = evo ? '#b4f4ec' : '#ffd6dc', suck = evo ? '#d8a8ff' : '#5ae0cc', spot = evo ? '#c27aff' : '#ffbcc8';
+  const bz = (P, t) => [0, 1].map(j => (1 - t) ** 3 * P[j] + 3 * (1 - t) ** 2 * t * P[j + 2] + 3 * (1 - t) * t * t * P[j + 4] + t ** 3 * P[j + 6]);
+  const tent = (P, w, col, sd = 1) => {
+    const A = [], B = [], D = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14, [x, y] = bz(P, t), [x1, y1] = bz(P, Math.max(0, t - .02)), [x2, y2] = bz(P, Math.min(1, t + .02)), l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l, ny = (x2 - x1) / l, q = w * (1 - t * .72);
+      A.push(n1(x + nx * q) + ' ' + n1(y + ny * q)); B.unshift(n1(x - nx * q) + ' ' + n1(y - ny * q));
+      if (i > 2 && i < 13 && i % 3 === 0) D.push(S(E(x + nx * q * .5 * sd, y + ny * q * .5 * sd, q * .42), suck, { w: 1.8, s: 1, lc: '#fff' }));
+    }
+    return S('M' + A.join('L') + 'L' + B.join('L') + 'Z', col, { w: 3.2, s: 2.5 }) + D.join('');
+  };
+  const coin = (x, y) => aura(x, y, 16, '#fff6c0', '#ffd24a') + S(E(x, y, 8), '#ffd24a', { w: 3, s: 2.5, lc: '#fff3c0', in: L(E(x, y, 5.2), 1.4, '#c8902e') + F(star(x, y, 3.4, 1.5), '#c8902e') }) + sparkle(x + 9, y - 8, 4, '#fff');
+  const back = [[58, 104, 40, 110, 24, 108, 20, 94], [86, 110, 88, 128, 80, 142, 68, 140], [114, 104, 130, 108, 142, 100, 140, 88], ...(evo ? [[70, 110, 58, 132, 40, 142, 30, 134], [104, 110, 116, 128, 132, 138, 140, 128]] : [])];
+  const front = [[68, 108, 62, 126, 48, 134, 40, 126], [98, 110, 104, 128, 116, 138, 124, 130], [112, 104, 126, 116, 140, 122, 142, 112]];
+  return {
+    k: 'pet', fly: 1, box: [0, 10, 150, 136], root: N('root', [75, 172], '', [
+      N('body', [86, 96], aura(86, 84, 60, evo ? '#e8fbff' : '#fff0f4', evo ? '#8a5aff' : '#ff9ab8') +
+        S('M50 98C40 76 44 46 74 36C104 28 132 48 132 80C132 100 118 112 92 112C68 112 56 108 50 98Z', c, { s: 7, in: F(E(102, 108, 32, 9), belly) + shine(70, 50, 13, 6, .5) + F(E(58, 64, 6, 5), spot) + F(E(52, 82, 4), spot) + F(E(76, 44, 3.6), spot) + F(E(64, 52, 2.6), spot) + F(E(110, 46, 3), spot, .8) }) +
+        eyeS(99, 83, 7.6, 9.4, evo ? '#c890ff' : '#3ac8c0') + eyeS(119, 81, 6.4, 8.4, evo ? '#c890ff' : '#3ac8c0') + blush(91, 98, 5.4) + blush(128, 95, 4) + L('M106 97q5 4.5 10 0', 2.6) + F('M108 98.5q3 3 6 0Z', '#ff6a8a'), [
+        N('tentB', [86, 108], back.map(P => tent(P, 7.5, dk(c, .22), -1)).join(''), [], -1),
+        N('tentF', [88, 110], front.map((P, i) => tent(P, 8, c, i ? 1 : -1)).join('') + coin(136, 112))
+      ])
+    ])
+  };
+}
+
 const pG = (o = {}) => ({
   happy: { d: .8, t: { root: [k(0), k(.12, { sy: .85, sx: 1.12 }), k(.4, { y: -34, sy: 1.1, sx: .92 }, 'o'), k(.62, { y: 0, sy: .88, sx: 1.1 }, 'i'), k(.8)], ...(o.happy || {}) } }
 });
@@ -343,6 +401,16 @@ const anims = {
     idle: { d: 1.2, loop: 1, t: { root: [k(0, { y: -4 }), k(.6, { y: 4 }), k(1.2, { y: -4 })], body: [k(0, { r: -2 }), k(.6, { r: 2 }), k(1.2, { r: -2 })], tail: [k(0, { r: -12 }), k(.6, { r: 12 }), k(1.2, { r: -12 })], finF: [k(0, { r: 10 }), k(.6, { r: -12 }), k(1.2, { r: 10 })], finB: [k(0, { r: -8 }), k(.6, { r: 10 }), k(1.2, { r: -8 })], cloud: [k(0), k(.6, { sx: 1.05, sy: .94, y: 1 }), k(1.2)], spout: [k(0, { sy: .9 }), k(.6, { sy: 1.1 }), k(1.2, { sy: .9 })] } },
     attack: { d: .6, hit: .3, t: { root: [k(0), k(.15, { x: -6, y: 4 }), k(.3, { x: 12, y: -4 }, 'o'), k(.6)], body: [k(0), k(.15, { r: 8 }), k(.3, { r: -6 }, 'o'), k(.6)], tail: [k(0), k(.15, { r: 30 }), k(.3, { r: -36 }, 'o'), k(.45, { r: 10 }), k(.6)], spout: [k(0), k(.15, { sy: .5 }), k(.3, { sy: 1.9, sx: 1.25 }, 'o'), k(.45, { sy: 1.2 }), k(.6)], cloud: [k(0), k(.15, { sx: .92, sy: .92 }), k(.3, { sx: 1.18, sy: 1.12 }, 'o'), k(.6)], finF: [k(0), k(.3, { r: -24 }), k(.6)] } },
     ...pG({ happy: { tail: [k(0), k(.2, { r: 30 }), k(.4, { r: -30 }), k(.6, { r: 30 }), k(.8)], spout: [k(0), k(.4, { sy: 1.8, sx: 1.2 }), k(.8)], cloud: [k(0), k(.4, { y: -8 }), k(.8)] } })
+  }),
+  lunacat: () => ({
+    idle: { d: 1.4, loop: 1, t: { body: [k(0), k(.7, { sy: .97, sx: 1.02 }), k(1.4)], head: [k(0, { r: -2 }), k(.7, { r: 4, y: 2 }), k(1.4, { r: -2 })], ear: [k(0), k(.9), k(.95, { r: 14 }), k(1), k(1.4)], tail: [k(0, { r: -6 }), k(.7, { r: 8 }), k(1.4, { r: -6 })], halo: [k(0), k(.7, { r: 6, sx: 1.04, sy: 1.04 }), k(1.4)] } },
+    attack: { d: .6, hit: .3, t: { root: [k(0), k(.15, { x: -8, y: 2, sx: 1.06, sy: .94 }), k(.3, { x: 20, y: -10 }, 'o'), k(.45, { x: 8 }, 'i'), k(.6)], head: [k(0), k(.15, { r: -10 }), k(.3, { r: 10 }, 'o'), k(.6)], paw: [k(0), k(.15, { r: 30, y: -4 }), k(.3, { r: -70, y: -12 }, 'o'), k(.45, { r: -30, y: -4 }), k(.6)], legF: [k(0), k(.3, { r: -16 }), k(.6)], legB: [k(0), k(.3, { r: 20 }), k(.6)], tail: [k(0), k(.15, { r: -20 }), k(.3, { r: 30 }, 'o'), k(.6)], ear: [k(0), k(.15, { r: -16 }), k(.6)] } },
+    ...pG({ happy: { tail: [k(0), k(.2, { r: 30 }), k(.4, { r: -24 }), k(.6, { r: 30 }), k(.8)], ear: [k(0), k(.2, { r: 16 }), k(.4), k(.6, { r: 16 }), k(.8)], head: [k(0), k(.4, { r: -14 }), k(.8)], paw: [k(0), k(.2, { r: -50, y: -6 }), k(.4, { r: -20 }), k(.6, { r: -50, y: -6 }), k(.8)] } })
+  }),
+  krakling: () => ({
+    idle: { d: 1.6, loop: 1, t: { root: [k(0, { y: -5 }), k(.8, { y: 5 }), k(1.6, { y: -5 })], body: [k(0, { r: -2, sx: .98, sy: 1.02 }), k(.8, { r: 2, sx: 1.03, sy: .97 }), k(1.6, { r: -2, sx: .98, sy: 1.02 })], tentF: [k(0, { r: -5, sy: 1.04 }), k(.8, { r: 6, sy: .94 }), k(1.6, { r: -5, sy: 1.04 })], tentB: [k(0, { r: 6, sy: .95 }), k(.8, { r: -5, sy: 1.05 }), k(1.6, { r: 6, sy: .95 })] } },
+    attack: { d: .6, hit: .3, t: { root: [k(0), k(.15, { x: -8, y: -6 }), k(.3, { x: 12, y: 2 }, 'o'), k(.6)], body: [k(0), k(.15, { sx: 1.12, sy: .88, r: -6 }), k(.3, { sx: .9, sy: 1.12, r: 8 }, 'o'), k(.45, { sx: 1.04, sy: .97 }), k(.6)], tentF: [k(0), k(.15, { r: -12, sy: .8 }), k(.3, { r: 16, sy: 1.18 }, 'o'), k(.6)], tentB: [k(0), k(.15, { r: 12, sy: .8 }), k(.3, { r: -14, sy: 1.18 }, 'o'), k(.6)] } },
+    ...pG({ happy: { tentF: [k(0), k(.2, { r: 16 }), k(.4, { r: -14 }), k(.6, { r: 16 }), k(.8)], tentB: [k(0), k(.2, { r: -16 }), k(.4, { r: 14 }), k(.6, { r: -16 }), k(.8)], body: [k(0), k(.4, { r: -10 }), k(.8)] } })
   })
 };
 
@@ -369,7 +437,11 @@ const fx = {
   frostShot: aura(0, 0, 16, '#ffffff', '#9fe8ff') + S('M-24 -9L-18 -6L-20 -3Z', '#9fe8ff', { w: 2, s: 1 }) + S('M-26 7L-19 5L-21 9Z', '#9fe8ff', { w: 2, s: 1 }) +
     S('M20 0L4 -7L-14 -3L-18 0L-14 3L4 7Z', '#9fe8ff', { w: 2.6, s: 2, lc: '#fff', in: F('M4 -7L20 0L4 0Z', '#e8fbff') + L('M-12 0L14 0', 1.4, '#fff', .8) }) + sparkle(-10, -10, 4, '#e8fbff'),
   rainShot: aura(0, 0, 16, '#fff6c0', '#8a5aff') + F(E(-16, 0, 8, 3), '#8ac8ff', .5) + S('M-16 0C-8 -4 0 -10 6 -10C12 -10 14 -4 14 0C14 6 10 10 4 10C-2 10 -8 4 -16 0Z', '#7ab8ff', { w: 2.6, s: 2.5, lc: '#e0f4ff' }) +
-    L('M6 -6l-4 6h6l-4 6', 4.4, O) + L('M6 -6l-4 6h6l-4 6', 2.2, '#fff27a') + sparkle(17, -9, 5, '#fff27a')
+    L('M6 -6l-4 6h6l-4 6', 4.4, O) + L('M6 -6l-4 6h6l-4 6', 2.2, '#fff27a') + sparkle(17, -9, 5, '#fff27a'),
+  moonShot: aura(0, 0, 20, '#fffbe0', '#c27aff') + F('M-18 -13C-2 -11 2 11 -18 13C-8 7 -8 -7 -18 -13Z', '#c27aff', .45) + F('M-28 -9C-16 -8 -13 8 -28 9C-21 5 -21 -5 -28 -9Z', '#c27aff', .25) +
+    S('M-6 -17C16 -15 21 13 -6 17C7 9 7 -9 -6 -17Z', '#fff3b0', { w: 2.6, s: 2.5, lc: '#fff', in: L('M0 -12C10 -8 12 6 2 12', 1.6, '#ffd24a', .8) }) + sparkle(14, -13, 4.5, '#fff') + sparkle(-12, 12, 3.5, '#e8d0ff'),
+  inkShot: F(E(-14, 0, 12, 5), '#7a5ab8', .35) + S(E(-21, 4, 3), '#3a2e5e', { w: 2, s: 1, lc: '#8a6ac8' }) + S(E(-14, -6, 2.4), '#3a2e5e', { w: 2, s: 1, lc: '#8a6ac8' }) + S(E(-26, -2, 2), '#7ad84a', { w: 1.8, s: 1 }) +
+    S(fluff(0, 0, 10.5, 9.5, 7, .16), '#3a2e5e', { w: 3, s: 3, lc: '#8a6ac8', in: F(E(3, 4, 4.5, 2.8), '#7ad84a', .6) + F(E(-4, 4, 1.8), '#a85ad8', .8) }) + F(E(-3, -4, 2.8, 2), '#fff', .8)
 };
 
 const EGG = [
@@ -511,7 +583,16 @@ const EVO = {
     cloud: S(fluff(78, 50, 14, 9, 7, .22), '#56568a', { w: 3.5, s: 3, lc: '#8a8ac0' }) + S(fluff(112, 50, 13, 8, 7, .22), '#56568a', { w: 3.5, s: 3, lc: '#8a8ac0' }) +
       [[80, 70], [98, 72]].map(([x, y]) => S(`M${x} ${y - 4}C${x + 3} ${y} ${x + 3} ${y + 4} ${x} ${y + 4}C${x - 3} ${y + 4} ${x - 3} ${y} ${x} ${y - 4}Z`, '#8ac8ff', { w: 2, s: 1, lc: '#fff' })).join(''),
     finF: S('M84 106L74 114L80 116L64 128L86 116L80 114L90 106Z', '#fff27a', { w: 3, s: 2, lc: '#fffbe0' }),
-    tail: L('M10 80l6 4l-4 2l6 4M12 104l6 -4l-2 -2l6 -4', 4.4, O) + L('M10 80l6 4l-4 2l6 4M12 104l6 -4l-2 -2l6 -4', 2, '#fff27a') } }
+    tail: L('M10 80l6 4l-4 2l6 4M12 104l6 -4l-2 -2l6 -4', 4.4, O) + L('M10 80l6 4l-4 2l6 4M12 104l6 -4l-2 -2l6 -4', 2, '#fff27a') } },
+  lunacat: { s: 1.14, glow: ['#fff3c0', '#8a6aff', 74, 96, 64], add: {
+    body: L('M48 96C56 89 66 87 80 87', 2.6, '#ffd24a', .9) + L('M46 116C44 110 44 104 46 100', 2, '#ffd24a', .7) + sparkle(40, 88, 4.5, '#fff6c8') + gem(100, 108, 3.6, '#6ff2ff'),
+    head: L('M86 72C90 58 100 52 112 51', 2.6, '#ffd24a', .9) + S('M104 54L108 44L112 53Z', '#ffd24a', { w: 2.4, s: 1, lc: '#fffbe0' }) + S('M112 53L118 40L122 54Z', '#ffd24a', { w: 2.4, s: 1, lc: '#fffbe0' }) + gem(113, 56, 3, '#c27aff'),
+    tail: L('M46 101C28 104 16 92 16 76', 2, '#ffd24a', .7) } },
+  krakling: { s: 1.14, glow: ['#e0fff8', '#8a5aff', 86, 92, 66], add: {
+    body: S('M70 42L67 27L76 33L82 20L89 31L98 24L99 38C91 36 78 38 70 42Z', '#ffd8c8', { w: 3, s: 2.5, lc: '#fffbf4', in: L('M76 38L76 32M83 36L83 26M91 36L94 29', 1.6, '#e8a898') }) + S(E(84, 38, 4), '#fff4fa', { w: 2.2, s: 1.2, lc: '#fff' }) + F(E(83, 37, 1.3), '#fff') +
+      [[58, 64, 5], [52, 82, 3.6], [76, 44, 3], [66, 92, 3], [112, 54, 3.4]].map(([x, y, r], i) => aura(x, y, r * 2.6, '#ffffff', i % 2 ? '#6ff2ff' : '#c27aff') + F(E(x, y, r * .7), i % 2 ? '#c8fbff' : '#f0d8ff')).join(''),
+    tentF: [[56, 128], [110, 132], [130, 118]].map(([x, y], i) => aura(x, y, 7, '#fff', i % 2 ? '#c27aff' : '#6ff2ff') + F(E(x, y, 1.8), '#fff')).join(''),
+    tentB: sparkle(22, 88, 4, '#c8fbff') + sparkle(142, 84, 3.5, '#f0d8ff') } }
 };
 function evolve(id, rig) {
   const e = EVO[id], R = rig.root.p, sc = e.s;
@@ -525,9 +606,9 @@ function evolve(id, rig) {
   rig.evo = 1;
   return rig;
 }
-const BASE = { glowbug, mossnail, emberpup, puffowl, tidepup, gemhopper, stormferret, drake, thornback, bogtoad, rootling, shellguard, rimefox, nimbus };
+const BASE = { glowbug, mossnail, emberpup, puffowl, tidepup, gemhopper, stormferret, drake, thornback, bogtoad, rootling, shellguard, rimefox, nimbus, lunacat, krakling };
 const rigs = Object.fromEntries(Object.entries(BASE).map(([id, f]) => [id, (evo = 0) => evo ? evolve(id, f(1)) : f()]));
-const EVONAME = { glowbug: 'Lumen Beetle', mossnail: 'Grovesnail', emberpup: 'Blazehound', puffowl: 'Stormowl', tidepup: 'Tidecaller', gemhopper: 'Prismhare', stormferret: 'Thunderferret', drake: 'Lantern Wyrm', thornback: 'Bladeback', bogtoad: 'Mire Baron', rootling: 'Elderling', shellguard: 'Bastion Tortoise', rimefox: 'Aurora Fox', nimbus: 'Thunderhead' };
+const EVONAME = { glowbug: 'Lumen Beetle', mossnail: 'Grovesnail', emberpup: 'Blazehound', puffowl: 'Stormowl', tidepup: 'Tidecaller', gemhopper: 'Prismhare', stormferret: 'Thunderferret', drake: 'Lantern Wyrm', thornback: 'Bladeback', bogtoad: 'Mire Baron', rootling: 'Elderling', shellguard: 'Bastion Tortoise', rimefox: 'Aurora Fox', nimbus: 'Thunderhead', lunacat: 'Eclipse Cat', krakling: 'Abyss Kraken' };
 
 return { rigs, evoName: EVONAME, evoScale: 1, anims, fx, egg, bgTower, ui };
 })();

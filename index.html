@@ -303,6 +303,29 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .rk.me{border-color:var(--gold)}
 .rk:nth-child(-n+3) b{font-size:18px}
 #cloud input{flex:1;min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:3px solid var(--line);padding:0 10px;min-width:0}
+
+.evc{background:linear-gradient(160deg,color-mix(in srgb,var(--e1) 55%,#241638),#241638 70%);border:3px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.evh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.evh b{font:400 20px/1.1 'Lilita One',sans-serif;color:var(--e2)}.evh small{display:block;color:var(--mute);font-size:12px;font-weight:800}
+.tixn{display:flex;align-items:center;gap:4px;font:400 16px/1 'Lilita One',sans-serif;background:#3a2458;border:2px solid var(--line);border-radius:10px;padding:3px 8px;white-space:nowrap}
+.cei{width:16px;height:16px;vertical-align:middle}
+.gp{display:flex;align-items:center;gap:6px;background:#0003;border-radius:10px;padding:4px 8px;margin-bottom:6px}.gp img,.gp .sw{width:60px;height:60px;object-fit:contain;flex:none}.gp .sw{width:48px;height:48px;border-radius:50%;border:2px solid var(--line)}
+.gp b{display:block;font-size:13px;color:#fff3dc}.gp small{display:block;color:var(--mute);font-size:11px;font-weight:800}
+.whw{position:relative;width:min(78vw,280px);aspect-ratio:1;margin:4px auto 8px}.whl{width:100%;height:100%;will-change:transform}.whl svg{width:100%;height:100%;display:block}
+.whl text{font:400 11px 'Lilita One',sans-serif;fill:#fff;stroke:#2b1d2f;stroke-width:3px;paint-order:stroke}
+.ptr{position:absolute;left:50%;top:-8px;z-index:1;width:0;height:0;margin-left:-12px;border:12px solid transparent;border-top:22px solid #fff3c8;filter:drop-shadow(0 2px 0 #2b1d2f) drop-shadow(0 -1px 0 #2b1d2f)}
+.spinb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.spinb button{display:flex;align-items:center;justify-content:center;gap:4px}.spinb button:only-child{grid-column:1/-1}
+.odds summary{font-weight:900;font-size:13px;cursor:pointer;padding:4px 0}.orow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:2px 0}.orow img,.orow .sw{width:24px;height:24px;object-fit:contain}.orow span{flex:1}
+.ptrack{max-height:340px;overflow-y:auto;background:#0003;border-radius:10px;padding:4px}
+.phd,.prow{display:grid;grid-template-columns:28px 1fr 1fr;gap:4px;align-items:center;margin-bottom:4px}.phd small{text-align:center;color:var(--mute);font-weight:900;font-size:11px}
+.prow>b{font:400 15px/1 'Lilita One',sans-serif;text-align:center;color:var(--mute)}.prow.on>b{color:var(--e2)}
+.pc{display:flex;align-items:center;gap:4px;min-height:44px;padding:2px 6px;background:var(--panel2);font-size:11px;box-shadow:0 2px 0 var(--line)}.pc img,.pc .sw{width:30px;height:30px;object-fit:contain;flex:none}.pc small{font-weight:800;text-align:left;line-height:1.1}
+.pc:disabled{opacity:1;filter:none}.pc.big{border-color:var(--e1)}.pc.ok{background:#4a8a3a;animation:pcg 1.2s infinite}.pc.got{opacity:.45}.pc.got small::after{content:' ✓'}.pc.lk img{filter:grayscale(.7) brightness(.8)}
+@keyframes pcg{50%{box-shadow:0 2px 0 var(--line),0 0 10px #9dff7a}}
+.wres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wres>div{background:#0003;border:2px solid var(--line);border-radius:10px;padding:4px;text-align:center}.wres img,.wres .sw{width:100%;aspect-ratio:1;object-fit:contain}.wres small{font-size:11px;font-weight:800}
+.wres .gr{border-color:#ffcf4a;background:#ffcf4a33}.wres .rr{border-color:#ff8ad0;background:#ff8ad033}
+.sale.exl{background:#7a5aff}
+.ce.rdy::before{content:'';position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#ff4a5a;border:2px solid var(--line)}.ce.rdy{position:relative}
+#ssub button{position:relative}
 </style>
 </head>
 <body>
@@ -553,7 +576,7 @@ const cv = $('cv'); let ctx, DPR = 1;
 function sizeCanvas() { DPR = Math.min(window.devicePixelRatio || 1, 2); const w = cv.clientWidth || 400; cv.width = Math.round(w * DPR); cv.height = Math.round(w * .75 * DPR); ctx = cv.getContext('2d'); }
 const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
 const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(PetArt.egg(r)));
-const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath', thornback: 'thornShot', bogtoad: 'bogShot', rootling: 'rootShot', shellguard: 'shellShot', rimefox: 'frostShot', nimbus: 'rainShot' };
+const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath', thornback: 'thornShot', bogtoad: 'bogShot', rootling: 'rootShot', shellguard: 'shellShot', rimefox: 'frostShot', nimbus: 'rainShot', lunacat: 'moonShot', krakling: 'inkShot' };
 const PETX = [56, 20];
 const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
 const monScale = k => .62, heroScale = .55;
@@ -613,10 +636,10 @@ function loadPet(k, evo) {
   })());
 }
 const petPic = id => { const o = G.s.pets[id]; return (o && o.evo && petPics[id + '_e']) || petPics[id]; };
-const SKINF = { shadow: 'brightness(.62) saturate(1.5) hue-rotate(235deg) contrast(1.15)', golden: 'sepia(.85) saturate(2.6) hue-rotate(-12deg) brightness(1.12)' };
+const SKINF = { shadow: 'brightness(.62) saturate(1.5) hue-rotate(235deg) contrast(1.15)', golden: 'sepia(.85) saturate(2.6) hue-rotate(-12deg) brightness(1.12)', starlit: 'brightness(.88) saturate(1.8) hue-rotate(190deg) contrast(1.12)' };
 const petSkin = id => G.s.cos.pet[id] || null;
 const petStyle = id => petSkin(id) ? ` style="filter:${SKINF[petSkin(id)]}"` : '';
-const AURAC = { void: ['#9a5aff', '#5effa8'], ember: ['#ff7a2e', '#ffd24a'], frost: ['#8ad8ff', '#ffffff'], gilded: ['#ffcf4a', '#fff6c8'], verdant: ['#5fd068', '#ff9ad6'] };
+const AURAC = { void: ['#9a5aff', '#5effa8'], ember: ['#ff7a2e', '#ffd24a'], frost: ['#8ad8ff', '#ffffff'], gilded: ['#ffcf4a', '#fff6c8'], verdant: ['#5fd068', '#ff9ad6'], petal: ['#ff8ad0', '#ffe0f0'], patron: ['#ffcf4a', '#ffffff'] };
 function drawAura(k, x, y) {
   const [c1, c2] = AURAC[k], p = .5 + Math.sin(tAll * 3) * .5;
   ctx.save();
@@ -625,7 +648,17 @@ function drawAura(k, x, y) {
   ctx.fillStyle = c2;
   for (let i = 0; i < 7; i++) {
     const ph = (tAll * .45 + i / 7) % 1, a = i * 2.4 + tAll * (k === 'gilded' ? 1.4 : .6), r = 22 + (i % 3) * 7;
-    ctx.globalAlpha = Math.sin(ph * Math.PI) * .9; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y - 8 - ph * 92, k === 'frost' ? 2.6 : 3.2, 0, 7); ctx.fill();
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * .9;
+    if (k === 'petal') { const px = x + Math.cos(a) * r * 1.5, py = y - 104 + ph * 112; ctx.save(); ctx.translate(px, py); ctx.rotate(a + ph * 5); ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 2.2, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    else { ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y - 8 - ph * 92, k === 'frost' ? 2.6 : 3.2, 0, 7); ctx.fill(); }
+  }
+  if (k === 'patron') {
+    const hy = y - 116 + Math.sin(tAll * 2) * 3, hx = x + 30;
+    ctx.globalAlpha = .35 + p * .25; ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(hx, hy, 15, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx, hy - 16); ctx.lineTo(hx, hy - 9); ctx.stroke();
+    ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.roundRect(hx - 7, hy - 9, 14, 17, 4); ctx.fill();
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(hx - 4.5, hy - 6.5, 9, 12, 3); ctx.fill();
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(hx, hy, 2.4 + p, 0, 7); ctx.fill();
   }
   if (k === 'gilded') { ctx.globalAlpha = .9; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x - 2, y - 112 + Math.sin(tAll * 2) * 2, 15, 5, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = c1; ctx.lineWidth = 2.6; ctx.stroke(); }
   ctx.restore();
@@ -922,6 +955,7 @@ function onEvent(t, d) {
     case 'pets': petSig = ''; break;
     case 'eggBuy': petSig = ''; break;
     case 'hatch': petSig = ''; break;
+    case 'pay': toast('Purchases are coming soon'); break;
     case 'petsReady': toast('Pets unlocked! You got an egg. Open the Pets tab to hatch it'); petSig = ''; break;
     case 'towerReady': toast('The Lantern Tower is open. Check the Tower tab'); towSig = ''; break;
     case 'timeout': banner('Out of time', '', '#ff7a8a', 1.4); break;
@@ -1511,6 +1545,7 @@ function badges() {
   const s = G.s, h = s.hints || (s.hints = {});
   const want = { skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
   PAGEDOT = want;
+  $('cew').classList.toggle('rdy', curPage !== 'shop' && storeReady());
   for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
   $('hubsub').querySelectorAll('[data-t]').forEach(b => { const d = b.querySelector('.dot'); if (d) d.hidden = !(want[b.dataset.t] && curPage !== b.dataset.t); });
   updHubIcons();
@@ -1603,6 +1638,7 @@ async function checkVer() {
   try { const r = await fetch('version.json', { cache: 'no-store' }); if (!r.ok) return; const v = (await r.json()).v; if (v && v !== BUILD) $('upd').hidden = false; } catch (e) { }
 }
 let sTab = 'deals', shopHtml = '';
+const showEx = (type, o, pid) => !o.ex || G.s.cos.own[type + ':' + (pid ? '*.' + o.id : o.id)] || (pid && G.s.cos.own['skin:' + pid + '.' + o.id]);
 const outfitPics = {};
 async function outfitPic(o) {
   const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null, asc = Core.ascOn(s) ? s.asc : null, k = cls + (adv || '') + (asc || '') + o;
@@ -1619,19 +1655,102 @@ async function skinPic(id) {
   skinPics[k] = cc.toDataURL(); shopHtml = ''; return skinPics[k];
 }
 const ceTag = c => `<img class="cei" src="${UI.ce}" alt="">${fmt(c)}`;
+const TIX = svgUrl(wrapSvg('<path d="M-13 -8h26v5a3 3 0 0 0 0 6v5h-26v-5a3 3 0 0 0 0 -6Z" fill="#ffcf4a" stroke="#2b1d2f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6 -8v16" stroke="#2b1d2f" stroke-width="1.6" stroke-dasharray="2.5 2"/><path d="M4 -4.5l1.3 2.7 3 .4 -2.2 2 .6 3 -2.7 -1.5 -2.7 1.5 .6 -3 -2.2 -2 3 -.4Z" fill="#fff6c8" stroke="#2b1d2f" stroke-width="1.2" stroke-linejoin="round"/>', '-15 -11 30 22'));
+const tixTag = n => `<img class="cei" src="${TIX}" alt="">${n}`;
+const price = id => { const it = Core.STORE[id]; return KC.paid ? `$${it.usd.toFixed(2)}` : ceTag(it.ce); };
+const canPay = id => KC.paid || G.s.curse >= Core.STORE[id].ce;
+let wheelRot = 0, spinning = false, spinDraw = false;
+const tLeft = ms => ms > 2 * 864e5 ? `${Math.floor(ms / 864e5)}d ${Math.floor(ms % 864e5 / 36e5)}h` : dur(ms / 1000);
+function exPic(id) { if (!petPics[id] && PetArt.rigs[id]) loadPet(id).then(() => { shopHtml = ''; }); return petPics[id] || HEXE; }
+function cosPic(type, id) {
+  const s = G.s;
+  if (type === 'aura') { const [c1, c2] = AURAC[id]; return [null, `radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)`]; }
+  if (type === 'hskin') { const k = s.cls + id; if (!skinPics[k] && HeroSkin.ids.includes(id)) skinPic(id); return [skinPics[k] || HEXE]; }
+  if (type === 'outfit') { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + id; if (!outfitPics[k]) outfitPic(id); return [outfitPics[k] || HEXE]; }
+  const pid = s.petEq.find(Boolean) || Object.keys(s.pets)[0] || 'glowbug'; return [exPic(pid), null, SKINF[id.split('.').pop()]];
+}
+function cosName(type, id) { const L = { aura: Core.AURAS, outfit: Core.OUTFITS, skin: Core.SKINS, hskin: Core.HSKINS }[type], o = L.find(x => x.id === id.split('.').pop()); return o ? o.n + (type === 'skin' ? ' pet skins' : type === 'aura' ? ' aura' : type === 'outfit' ? ' outfit' : ' hero skin') : id; }
+function rw(r, ss, real) {
+  const s = G.s;
+  if (r.cos) { const id = r.cos === 'skin' ? ss.skin : ss[r.cos], [img, bg, f] = cosPic(r.cos, id); return { img, bg, f, t: cosName(r.cos, id), big: 1 }; }
+  if (r.pet) return { img: exPic(r.pet), t: (r.copies ? `${r.copies}× ` : '') + Core.PETS[r.pet].n, big: 1 };
+  if (r.hs) { const [img] = cosPic('hskin', r.hs); return { img, t: cosName('hskin', r.hs), big: 1 }; }
+  if (r.gold) return { img: UI.coin, t: real ? fmt(r.gold) : 'Gold bag' };
+  if (r.sChests) return { img: skChestImg(s.sChestLv, 0), t: '×' + r.sChests };
+  if (r.eggs) return { img: eggUrl(3), t: '×' + r.eggs };
+  if (r.chests) return { img: chestImg(s.chestLv, 0), t: '×' + r.chests };
+  if (r.dust) return { img: uiUrl('anvil'), t: '×' + r.dust };
+  if (r.tix) return { img: TIX, t: '×' + r.tix };
+  if (r.ce) return { img: UI.ce, t: '×' + r.ce };
+  return { img: HEXE, t: '' };
+}
+const rwImg = (o, cls = '') => o.img ? `<img class="${cls}" src="${o.img}" alt=""${o.f ? ` style="filter:${o.f}"` : ''}>` : `<div class="sw ${cls}" style="background:${o.bg}"></div>`;
+function slotRw(z, ev) { return z.id === 'grand' ? { pet: ev.pet } : z.id === 'rare' ? { cos: 'outfit' } : z.id === 'jackpot' ? { ce: z.n } : { [z.id]: z.n }; }
+function wheelSvg(ev) {
+  const n = Core.WHEEL.length, a = 360 / n, [c1, c2] = ev.c, pt = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return `${(Math.cos(t) * r).toFixed(2)} ${(Math.sin(t) * r).toFixed(2)}`; };
+  return `<svg viewBox="-110 -110 220 220">${Core.WHEEL.map((z, i) => {
+    const o = rw(slotRw(z, ev), ev), fill = z.id === 'grand' ? c2 : z.id === 'rare' ? '#ff8ad0' : i % 2 ? c1 : '#3a2458';
+    return `<path d="M0 0L${pt(i * a - a / 2, 100)}A100 100 0 0 1 ${pt(i * a + a / 2, 100)}Z" fill="${fill}" stroke="#2b1d2f" stroke-width="2.5"/><g transform="rotate(${i * a})">${o.img ? `<image href="${o.img}" x="-15" y="-93" width="30" height="30"${o.f ? ` style="filter:${o.f}"` : ''}/>` : `<circle cy="-78" r="12" fill="${c2}"/>`}<text y="-50" text-anchor="middle">${z.id === 'grand' ? 'GRAND' : z.id === 'rare' ? 'RARE' : z.id === 'gold' ? 'Gold' : '×' + z.n}</text></g>`;
+  }).join('')}<circle r="100" fill="none" stroke="#2b1d2f" stroke-width="5"/>${Array.from({ length: n }, (_, i) => `<circle cx="${pt(i * a + a / 2, 100).split(' ')[0]}" cy="${pt(i * a + a / 2, 100).split(' ')[1]}" r="3.5" fill="#fff3c8" stroke="#2b1d2f" stroke-width="1.5"/>`).join('')}<circle r="22" fill="${c2}" stroke="#2b1d2f" stroke-width="4"/><image href="${TIX}" x="-14" y="-10" width="28" height="20"/></svg>`;
+}
+function storeHtml() {
+  const s = G.s, now = Date.now(), { ev, ends, w } = G.wheelState(now), S = Core.seasonAt(now), P = G.passState(now), lv = Core.passLv(s), max = Core.PASSLV, need = KC.passNeed, ss = S.ss;
+  const wt = Core.WHEEL.reduce((a, b) => a + b.w, 0), togo = KC.pity - w.pity, grandPet = Core.PETS[ev.pet], hs = cosPic('hskin', ev.hskin)[0];
+  let h = `<div class="evc" style="--e1:${ev.c[0]};--e2:${ev.c[1]}"><div class="evh"><div><b>${ev.n}</b><small>Event wheel · ends in ${tLeft(ends - now)}</small></div><span class="tixn">${tixTag(s.tix)}</span></div>`;
+  h += `<div class="gp"><img src="${hs}" alt=""><img src="${exPic(ev.pet)}" alt=""><div><small>Grand prize</small><b>${cosName('hskin', ev.hskin)}</b><b>+ ${grandPet.n}</b><small>${w.grand ? 'Won! Further grand prizes give pet copies' : `Guaranteed within ${togo} spin${togo === 1 ? '' : 's'}`}</small></div></div>`;
+  h += `<div class="whw"><i class="ptr"></i><div class="whl" id="whl" style="transform:rotate(${wheelRot}deg)">${wheelSvg(ev)}</div></div>`;
+  h += `<div class="spinb"><button data-spin="1" ${s.tix >= 1 && !spinning ? '' : 'disabled'}>Spin ${tixTag(1)}</button><button data-spin="10" ${s.tix >= KC.tixMulti && !spinning ? '' : 'disabled'}>Spin ×10 ${tixTag(KC.tixMulti)}</button></div>`;
+  h += `<details class="odds"><summary>Odds and how to get tickets</summary><p class="note">Earn tickets from chapter bosses, area bosses, tower floors and the daily bonus. Ten spins cost ${KC.tixMulti} tickets. The rare prize is the ${cosName('outfit', ev.outfit)}; once you own it, it pays ${KC.rareDupeCe} cursed energy instead.</p>${Core.WHEEL.map(z => { const o = rw(slotRw(z, ev), ev); return `<div class="orow">${rwImg(o)}<span>${z.id === 'grand' ? 'Grand prize' : z.id === 'rare' ? 'Rare outfit' : z.id === 'jackpot' ? 'Cursed jackpot' : o.t}</span><b>${(z.w / wt * 100).toFixed(z.w / wt < .1 ? 1 : 0)}%</b></div>`; }).join('')}</details></div>`;
+  const at = lv >= max ? 1 : (P.pts - lv * need) / need, ready = Core.PASS.some((r, i) => i < lv && (!P.got.f.includes(i + 1) || (P.prem && !P.got.p.includes(i + 1))));
+  h += `<div class="evc pass" style="--e1:${ss.c[0]};--e2:${ss.c[1]}"><div class="evh"><div><b>${ss.n}</b><small>Season pass · ends in ${tLeft(S.ends - now)}</small></div><span class="tixn">Lv ${lv}/${max}</span></div>`;
+  h += `<div class="pb2"><i style="width:${(at * 100).toFixed(1)}%"></i></div><p class="note">${lv >= max ? 'Pass complete!' : `${fmt(P.pts - lv * need)} / ${fmt(need)} points to level ${lv + 1}.`} Points come from every kill, boss, tower floor and daily goal.</p>`;
+  h += `<div class="spinb">${P.prem ? '<button class="on" disabled>Premium unlocked</button>' : `<button data-buy="pass" ${canPay('pass') ? '' : 'disabled'}>Unlock premium ${price('pass')}</button>`}<button data-claimall ${ready ? '' : 'disabled'}>Claim all</button></div>`;
+  h += `<div class="ptrack"><div class="phd"><span></span><small>Free</small><small>Premium</small></div>${Core.PASS.map((r, i) => {
+    const l = i + 1, cell = (t, rr) => { const o = rw(rr, ss), got = P.got[t].includes(l), ok = l <= lv && !got && (t === 'f' || P.prem); return `<button class="pc${o.big ? ' big' : ''}${got ? ' got' : ''}${ok ? ' ok' : ''}${t === 'p' && !P.prem ? ' lk' : ''}" data-pc="${t}" data-lv="${l}" ${ok ? '' : 'disabled'}>${rwImg(o)}<small>${o.t}</small></button>`; };
+    return `<div class="prow${l <= lv ? ' on' : ''}"><b>${l}</b>${cell('f', r.f)}${cell('p', r.p)}</div>`;
+  }).join('')}</div></div>`;
+  const sup = s.ent.sup, [pp] = cosPic('outfit', 'patron');
+  h += `<div class="evc sup" style="--e1:#3a4a8a;--e2:#ffcf4a"><div class="evh"><div><b>Supporter pack</b><small>One-time pack</small></div></div><div class="gp"><img src="${pp}" alt="">${rwImg({ bg: cosPic('aura', 'patron')[1] })}<div><b>Lantern Patron outfit</b><b>Patron's Lantern aura</b><small>Offline earnings cap raised from ${KC.offHours}h to ${KC.supOffHours}h</small></div></div><div class="spinb">${sup ? '<button class="on" disabled>Owned. Thank you!</button>' : `<button data-buy="supporter" ${canPay('supporter') ? '' : 'disabled'}>Get it ${price('supporter')}</button>`}</div></div>`;
+  h += '<h3>Wheel tickets</h3>' + ['tix10', 'tix50'].map(id => { const it = Core.STORE[id]; return qRow(TIX, it.n, id === 'tix50' ? 'Best value' : 'Ten spins on the event wheel', null, `<button data-buy="${id}" ${canPay(id) ? '' : 'disabled'}>${price(id)}</button>`); }).join('');
+  if (!KC.paid) h += '<p class="note">Everything here is bought with cursed energy for now.</p>';
+  return h;
+}
+function spinRes(out, ev) {
+  const E = Core.EVENTS.find(x => x.id === ev), grand = out.find(x => x.id === 'grand'), rare = out.find(x => x.id === 'rare' && x.got.cos);
+  if (grand) { Snd.fanfare(true); flash(E.c[1], .7); buzz([40, 40, 120]); } else if (rare) { Snd.fanfare(false); buzz([30, 30, 60]); } else Snd.coin();
+  if (out.length === 1 && !grand && !rare) { const o = rw(out[0].got, E, 1); toast(`<img src="${o.img}" alt="" style="width:20px;height:20px;vertical-align:middle${o.f ? ';filter:' + o.f : ''}"> ${o.t}`); return; }
+  const cells = out.map(x => { const g = x.got, parts = []; if (g.hs) parts.push({ hs: g.hs }); if (g.pet) parts.push({ pet: g.pet.id, copies: x.id === 'grand' && !g.hs ? KC.grandCopies : 0 }); if (g.cos) parts.push({ cos: g.cos[0] }); for (const k of ['gold', 'sChests', 'eggs', 'chests', 'dust', 'tix', 'ce']) if (g[k]) parts.push({ [k]: g[k] }); return parts.map(p => { const o = rw(p, E, 1); return `<div class="${x.id === 'grand' ? 'gr' : x.id === 'rare' ? 'rr' : ''}">${rwImg(o)}<small>${o.t}</small></div>`; }).join(''); }).join('');
+  dialog(`<h2 style="color:${E.c[1]}">${grand ? 'GRAND PRIZE!' : rare ? 'Rare prize!' : 'Wheel prizes'}</h2><div class="wres">${cells}</div>`, [{ t: 'Nice' }]);
+}
+function doSpin(n) {
+  if (spinning) return;
+  const out = G.spin(n); if (!out) return;
+  const best = out.reduce((a, b) => a.slot <= b.slot ? a : b), a = 360 / Core.WHEEL.length, cur = wheelRot, tgt = -best.slot * a + (Math.random() - .5) * a * .6;
+  wheelRot = cur + 1440 + (((tgt - cur) % 360) + 360) % 360;
+  const ev = G.s.wheel.ev;
+  spinning = spinDraw = true; Snd.click(); shopHtml = ''; shopPane(); spinDraw = false;
+  const el = $('whl'), t = P.reduce ? .4 : 2.6;
+  el.style.transform = `rotate(${cur}deg)`; el.getBoundingClientRect();
+  el.style.transition = `transform ${t}s cubic-bezier(.15,.85,.25,1)`; el.style.transform = `rotate(${wheelRot}deg)`;
+  setTimeout(() => { spinning = false; wheelRot %= 360; shopHtml = ''; shopPane(); hud(); persist(); spinRes(out, ev); }, t * 1000 + 150);
+}
+const storeReady = () => { const s = G.s; if (!s.pass) return s.tix > 0; const lv = Core.passLv(s); return s.tix > 0 || Core.PASS.some((r, i) => i < lv && (!s.pass.got.f.includes(i + 1) || (s.pass.prem && !s.pass.got.p.includes(i + 1)))); };
 const dealImg = d => d.id === 'schest' ? skChestImg(G.s.sChestLv, 0) : d.id === 'eggs' ? eggUrl(3) : d.id === 'dust' ? uiUrl('anvil') : d.id === 'gold' ? UI.coin : d.id === 'chests' ? chestImg(G.s.chestLv, 0) : chestImg(d.id === 'legend' ? 15 : 10, 0);
 const FULL = { aura: 'auraCost', outfit: 'outfitCost', skin: 'skinCost', hskin: 'hskinCost' };
 const offOf = (type, id) => Core.LIVE.off[type + ':' + (type === 'skin' ? id.split('.')[1] : id)] || 0;
 function cosCard(type, id, name, img, wearing) {
-  const own = G.s.cos.own[type + ':' + id], cost = Core.cosCost(type, id), off = !own && offOf(type, id);
-  return `<div class="${wearing ? 'wear' : ''}">${off ? `<i class="sale">-${off}%</i>` : ''}${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost) + (off ? `<s>${fmt(KC[FULL[type]])}</s>` : '')}</button></div>`;
+  const own = G.s.cos.own[type + ':' + id] || (type === 'skin' && G.s.cos.own['skin:*.' + id.split('.')[1]]), cost = Core.cosCost(type, id), off = !own && offOf(type, id);
+  const L = { aura: Core.AURAS, outfit: Core.OUTFITS, skin: Core.SKINS, hskin: Core.HSKINS }[type], ex = (L.find(x => x.id === id.split('.').pop()) || {}).ex;
+  return `<div class="${wearing ? 'wear' : ''}">${off ? `<i class="sale">-${off}%</i>` : ex ? '<i class="sale exl">Exclusive</i>' : ''}${img}${name}<button data-cos="${type}" data-id="${id}" class="${own ? (wearing ? 'on' : 'alt') : ''}" ${!own && G.s.curse < cost ? 'disabled' : ''}>${own ? (wearing ? 'Wearing' : 'Wear') : ceTag(cost) + (off ? `<s>${fmt(KC[FULL[type]])}</s>` : '')}</button></div>`;
 }
 function shopPane() {
+  if (spinning && !spinDraw) return;
   const s = G.s, sh = G.shopCheck();
   $('shoph').html = `<div class="shoph"><img src="${UI.ce}" alt=""><div><b>${fmt(s.curse)}</b><small>Cursed energy. Earn it from bosses, purple Cursed elites, tower floors, daily goals and medals.</small></div></div>`;
-  $('ssub').html = [['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}</button>`).join('');
+  $('ssub').html = [['store', 'Events'], ['deals', 'Deals'], ['gear', 'Cursed gear'], ['looks', 'Looks']].map(([k, t]) => `<button data-st="${k}" class="${k === sTab ? '' : 'alt'}">${t}${k === 'store' && sTab !== 'store' && storeReady() ? '<i class="dot">!</i>' : ''}</button>`).join('');
   let h = '';
-  if (sTab === 'deals') {
+  if (sTab === 'store') h = storeHtml();
+  else if (sTab === 'deals') {
     h = `<p class="note">Four deals a day, one of each. New stock in ${untilReset()}.</p>` + sh.deals.map((q, i) => {
       const d = Core.DEALS.find(x => x.id === q.id), sub = d.d || (d.gold ? 'A big bag of gold for your stage' : 'Delivered right away');
       const c = Core.dealCost(d), off = Core.LIVE.off['deal:' + d.id];
@@ -1641,11 +1760,11 @@ function shopPane() {
     const c = Core.cgCost(s);
     h = `<p class="note">Cursed gear is a rarity above Mythic that only this shop sells. Each piece rolls at your best stage with six bonus stats and a curse: one big bonus with a drawback. Every purchase raises the price a little.</p><div class="cg">${Core.SLOTS.map(sl => { const it = s.eq[sl], cur = it && it.r >= 6; return `<div class="${cur ? 'wear' : ''}"><div class="fr" style="${frameBg(6)};width:100%"><img src="${itemIcon({ slot: sl, r: 6, z: Math.min(9, Math.floor((Math.max(1, s.best) - 1) / 10)) })}" alt=""></div>${sl}<small>${cur ? 'Cursed on' : it ? T[it.r].n + ' on' : 'Empty'}</small><button data-cg="${sl}" ${s.curse >= c && !s.pending ? '' : 'disabled'}>${ceTag(c)}</button></div>`; }).join('')}</div>`;
   } else {
-    h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, s.cos.aura === a.id); }).join('')}</div>`;
-    h = `<h3>Hero skins</h3><p class="note">Complete redesigns with their own weapons. They work on every class and cover your outfit and gear looks while worn.</p><div class="cg">${Core.HSKINS.map(o => { const k = s.cls + o.id; if (!skinPics[k]) skinPic(o.id); return cosCard('hskin', o.id, o.n, `<img src="${skinPics[k] || HEXE}" alt="">`, s.cos.hskin === o.id); }).join('')}</div>` + h;
-    h += `<h3>Outfits</h3><p class="note">Recolours for your current class${s.cos.hskin ? '. Take off your hero skin to see them' : ''}.</p><div class="cg">${Core.OUTFITS.map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, s.cos.outfit === o.id); }).join('')}</div>`;
+    h = `<h3>Hero auras</h3><div class="cg">${Core.AURAS.filter(a => showEx('aura', a)).map(a => { const [c1, c2] = AURAC[a.id]; return cosCard('aura', a.id, a.n, `<div class="sw" style="background:radial-gradient(circle,${c2} 0 18%,${c1} 45%,${c1}33 75%)"></div>`, s.cos.aura === a.id); }).join('')}</div>`;
+    h = `<h3>Hero skins</h3><p class="note">Complete redesigns with their own weapons. They work on every class and cover your outfit and gear looks while worn.</p><div class="cg">${Core.HSKINS.filter(o => showEx('hskin', o)).map(o => { const k = s.cls + o.id; if (!skinPics[k]) skinPic(o.id); return cosCard('hskin', o.id, o.n, `<img src="${skinPics[k] || HEXE}" alt="">`, s.cos.hskin === o.id); }).join('')}</div>` + h;
+    h += `<h3>Outfits</h3><p class="note">Recolours for your current class${s.cos.hskin ? '. Take off your hero skin to see them' : ''}.</p><div class="cg">${Core.OUTFITS.filter(o => showEx('outfit', o)).map(o => { const k = s.cls + (s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : '') + o.id; if (!outfitPics[k]) outfitPic(o.id); return cosCard('outfit', o.id, o.n, `<img src="${outfitPics[k] || HEXE}" alt="">`, s.cos.outfit === o.id); }).join('')}</div>`;
     const pets = Object.keys(s.pets);
-    h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
+    h += `<h3>Pet skins</h3>${pets.length ? `<div class="cg">${pets.flatMap(id => Core.SKINS.filter(k => showEx('skin', k, id)).map(k => cosCard('skin', id + '.' + k.id, `${k.n} ${Core.petName(id, s.pets[id].evo)}`, `<img src="${petPic(id)}" alt="" style="filter:${SKINF[k.id]}">`, s.cos.pet[id] === k.id))).join('')}</div>` : '<p class="note">Hatch a pet to unlock its skins.</p>'}`;
   }
   if (h !== shopHtml) $('sbody').html = shopHtml = h;
 }
@@ -1655,9 +1774,22 @@ $('sbody').onclick = e => {
   const d = e.target.closest('[data-deal]'), g = e.target.closest('[data-cg]'), c = e.target.closest('[data-cos]');
   if (d) { const r = G.buyDeal(+d.dataset.deal); if (r) { Snd.coin(); if (r.it) openReveal(r.it); else toast(r.sChests ? `+${r.sChests} skill chests` : r.eggs ? `+${r.eggs} eggs` : r.dust ? `+${r.dust} rune dust` : r.chests ? `+${r.chests} gear chests` : `+${fmt(r.gold)} gold`); } }
   if (g) { const it = G.buyCursed(g.dataset.cg); if (it) { Snd.fanfare(true); flash('#9a5aff', .6); buzz([40, 40, 90]); openReveal(it); } }
-  if (c) { const type = c.dataset.cos, id = c.dataset.id; if (G.s.cos.own[type + ':' + id]) G.wearCos(type, id); else if (G.buyCos(type, id)) { Snd.ding(); buzz(30); toast('Unlocked and equipped'); } Snd.click(); }
+  const sp = e.target.closest('[data-spin]'), by = e.target.closest('[data-buy]'), pc = e.target.closest('[data-pc]');
+  if (sp) { doSpin(+sp.dataset.spin); return; }
+  if (by) { const id = by.dataset.buy; if (G.buyStore(id)) { Snd.fanfare(id !== 'tix10'); buzz([30, 30, 60]); toast(id === 'pass' ? 'Premium pass unlocked' : id === 'supporter' ? 'Thank you! Supporter pack unlocked' : `+${Core.STORE[id].tix} wheel tickets`); } }
+  if (pc) { const o = G.claimPass(pc.dataset.pc, +pc.dataset.lv); if (o) { Snd.coin(); claimToast([o]); } }
+  if (e.target.closest('[data-claimall]')) { const o = G.claimAllPass(); if (o.length) { Snd.fanfare(false); claimToast(o); } }
+  if (c) { const type = c.dataset.cos, id = c.dataset.id; if (G.s.cos.own[type + ':' + id] || (type === 'skin' && G.s.cos.own['skin:*.' + id.split('.')[1]])) G.wearCos(type, id); else if (G.buyCos(type, id)) { Snd.ding(); buzz(30); toast('Unlocked and equipped'); } Snd.click(); }
   shopHtml = ''; shopPane(); hud();
 };
+function claimToast(list) {
+  const t = {}, cos = [];
+  for (const o of list) for (const k in o) if (k === 'cos') cos.push(o.cos); else if (k === 'pet') t.pet = o.pet; else if (typeof o[k] === 'number') t[k] = (t[k] || 0) + o[k];
+  const L = { gold: fmt, sChests: n => `${n} skill chests`, eggs: n => `${n} eggs`, chests: n => `${n} gear chests`, dust: n => `${n} rune dust`, tix: n => `${n} tickets`, ce: n => `${n} cursed` };
+  const bits = Object.keys(L).filter(k => t[k]).map(k => k === 'gold' ? `${fmt(t.gold)} gold` : L[k](t[k]));
+  for (const [type, id] of cos) bits.push(cosName(type, id.split('.').pop()));
+  toast('+' + bits.join(', '));
+}
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
 function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';

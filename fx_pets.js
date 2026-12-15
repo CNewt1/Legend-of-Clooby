@@ -90,7 +90,9 @@
     shellShot: (c, x, y, a, u, t) => { c.save(); c.translate(x, y); c.rotate(t * 14); c.beginPath(); c.ellipse(0, 0, 9, 7, 0, 0, TAU); c.fillStyle = '#7ab84a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = O; c.stroke(); c.beginPath(); c.moveTo(-4, -5); c.lineTo(0, -2); c.lineTo(4, -5); c.moveTo(0, -2); c.lineTo(0, 5); c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.ellipse(-3, -3, 2.5, 1.5, -.5, 0, TAU); c.fillStyle = '#ffd24a'; c.fill(); c.restore(); },
     frostShot: (c, x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(12, 0); c.lineTo(0, -5); c.lineTo(-9, 0); c.lineTo(0, 5); c.closePath(); c.fillStyle = '#9fe8ff'; c.fill(); c.lineWidth = 2.5; c.lineJoin = 'round'; c.strokeStyle = O; c.stroke(); c.beginPath(); c.moveTo(9, 0); c.lineTo(-5, 0); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke(); c.restore(); },
     rootShot: (c, x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 8, 6, 0, 0, TAU); c.fillStyle = '#a0683a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = O; c.stroke(); c.beginPath(); c.ellipse(-5, 0, 4, 7, 0, 0, TAU); c.fillStyle = '#6a4a2a'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(-8, 0); c.quadraticCurveTo(-14, -6, -18, -2); c.lineWidth = 2.5; c.strokeStyle = '#5ac85a'; c.stroke(); c.restore(); },
-    rainShot: (c, x, y) => { c.save(); c.lineCap = 'round'; for (const [w, cc] of [[5, O], [2.6, '#fff27a']]) { c.lineWidth = w; c.strokeStyle = cc; c.beginPath(); c.moveTo(x + 3, y - 12); c.lineTo(x - 2, y - 4); c.lineTo(x + 2, y - 3); c.lineTo(x - 2, y + 4); c.stroke(); } c.restore(); }
+    rainShot: (c, x, y) => { c.save(); c.lineCap = 'round'; for (const [w, cc] of [[5, O], [2.6, '#fff27a']]) { c.lineWidth = w; c.strokeStyle = cc; c.beginPath(); c.moveTo(x + 3, y - 12); c.lineTo(x - 2, y - 4); c.lineTo(x + 2, y - 3); c.lineTo(x - 2, y + 4); c.stroke(); } c.restore(); },
+    moonShot: (c, x, y, a) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-4, -11); c.bezierCurveTo(10, -10, 14, 8, -4, 11); c.bezierCurveTo(4, 5, 4, -5, -4, -11); c.closePath(); c.fillStyle = '#fff3b0'; c.fill(); c.lineWidth = 2.5; c.lineJoin = 'round'; c.strokeStyle = O; c.stroke(); c.restore(); },
+    inkShot: (c, x, y) => { blob(c, x, y, 7, '#3a2e5e'); c.save(); c.fillStyle = '#7ad84a'; c.globalAlpha = .6; c.beginPath(); c.arc(x + 2, y + 3, 3, 0, TAU); c.fill(); c.globalAlpha = .8; c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 2, y - 3, 1.8, 0, TAU); c.fill(); c.restore(); }
   };
   const art = k => DRAW[k];
 
@@ -267,6 +269,58 @@
         });
       });
       A.later(T, () => { if (!A.reduce()) A.shake(.1); });
+    },
+    lunacat: (A, d, px, py) => {
+      const m = d.m, [x, y, s] = spot(A, m);
+      wind(A, px, py, MARK, '#fff3b0'); glint(A, px - 10, py - 16, '#ffe25a', .16, .8, .04);
+      shot(A, 'moonShot', px + 4, py - 2, x, y, { d: .18, arc: 18, s: .55, tr: ['#fffbe0', '#fff3b0', MARK], r: 4, gap: .05, dots: 1, draw: art('moonShot') });
+      A.later(T, () => {
+        if (!A.reduce()) A.shake(.08);
+        hit(A, x, y, s, { core: '#fff3b0', ring: MARK, p1: MARK, p2: '#fff3b0', n: 4, R: 17, k: 6, decal: MARK });
+        for (const [j, o] of [[0, -7], [1, 7]].slice(0, A.reduce() ? 1 : 2)) A.addFx(.3, u => {
+          const c = A.ctx(), g = Math.min(1, u * 4), R = 30 * s, a0 = -2.5, a1 = a0 + 2.6 * g, al = u > .5 ? (1 - u) / .5 : 1;
+          c.save(); c.translate(x + o * s, y + o * s * .4); c.globalAlpha = al; c.lineCap = 'round';
+          for (const [w, col] of [[10, O], [6.5, MARK], [3, '#fff3b0'], [1.2, '#fff']]) { c.lineWidth = w * s * (1 - u * .4); c.strokeStyle = col; c.beginPath(); c.arc(-8 * s, 4 * s, R, Math.max(a0, a1 - 1.6), a1); c.stroke(); }
+          c.restore();
+        }, j * .05);
+        A.addFx(.7, (u, t) => {
+          if (m.dead) return; const c = A.ctx(), e = 1 - (1 - Math.min(1, u * 2.4)) ** 3, r = (42 - 20 * e) * s, al = u > .7 ? (1 - u) / .3 : 1;
+          c.save(); c.translate(x, y); c.rotate((1 - e) * -1.8); c.globalAlpha = al; c.lineCap = 'round';
+          for (const [w, col] of [[7, O], [3.5, MARK], [1.2, '#f0d8ff']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; c.moveTo(Math.cos(a - .5) * r, Math.sin(a - .5) * r); c.arc(0, 0, r, a - .5, a + .5); const b = i * PI / 2; c.moveTo(Math.cos(b) * (r + 7 * s), Math.sin(b) * (r + 7 * s)); c.lineTo(Math.cos(b) * (r - 7 * s), Math.sin(b) * (r - 7 * s)); } c.stroke(); }
+          c.restore(); spike(c, x, y, 6 * s * e, 2 * s, 4, t * 3, '#fff3b0', '#fff', al, 2);
+        }, .05);
+        for (let i = 0; i < n2(A, 4); i++) glint(A, x + rnd(-26, 26) * s, y + rnd(-30, 8) * s, i % 2 ? '#fff3b0' : '#e8d0ff', .24, .8, .06 + i * .07);
+        const P = Array.from({ length: n2(A, 5) }, () => [rnd(-30, 30), rnd(-46, -24), rnd(0, TAU), rnd(.7, 1.1)]);
+        A.addFx(.8, (u, t) => { const c = A.ctx(); for (const [ox, oy, ph, k] of P) spike(c, x + ox * s, y + (oy + u * 40) * s, 5 * k * s, 1.6 * k * s, 4, ph + t * 2, '#fff6c8', null, (1 - u) * Math.min(1, u * 6), 2); }, .08, 1);
+        A.later(.06, () => ring2(A, x, y, '#fff3b0', 10 * s, 38 * s, .3, 3));
+      });
+    },
+    krakling: (A, d, px, py) => {
+      const ts = (d.targets || []).slice(0, 3); if (!ts.length) return;
+      const P = ts.map(m => spot(A, m)), x0 = px + 6, y0 = py + 2, ax = P.reduce((a, q) => a + q[0], 0) / P.length, ay = P.reduce((a, q) => a + q[1], 0) / P.length, sx = x0 + (ax - x0) * .42, sy = y0 + (ay - y0) * .42 - 18;
+      A.glow(x0, y0, '#7a5ab8cc', 26, .2); gather(A, x0, y0, '#3a2e5e', .14, 5, 24); bubbles(A, x0, y0, 3, ['#aee8ff', '#7ad84a'], .45, 6, 22);
+      const tr = ['#a88ad8', '#5a3a8a', '#2e2448'], ink = art('inkShot');
+      shot(A, 'inkShot', x0, y0, sx, sy, { d: .12, dl: .1, arc: 10, s: .6, tr, r: 5, gap: .06, draw: ink });
+      A.later(.22, () => { pop(A, sx, sy, 12, '#5a3a8a', .14, 7); puff(A, sx, sy, 2, '#3a2e5e', .35, 0, 8, .45); });
+      P.forEach(([x, y], i) => shot(A, 'inkShot', sx, sy, x, y, { d: .14, dl: .2 + i * .03, arc: 14 + i * 6, s: .5, tr, r: 3.8, gap: .05, drip: 1, dots: 1, draw: ink }));
+      A.later(T, () => { if (!A.reduce()) A.shake(.1); });
+      P.forEach(([x, y, s], i) => A.later(T - .02 + i * .03, () => {
+        hit(A, x, y, s, { core: '#a88ad8', ring: '#7ad84a', p1: '#2e2448', p2: '#7ad84a', n: 4, R: 16, k: 7, decal: '#2e2448' });
+        A.glow(x, y, '#7ad84acc', 34 * s, .4);
+        const B = Array.from({ length: n2(A, 7) }, () => [rnd(0, TAU), rnd(11, 21), rnd(1.6, 3.4)]), D = Array.from({ length: n2(A, 4) }, () => [rnd(-14, 14), rnd(-4, 8), rnd(20, 40), rnd(2.4, 3.6), rnd(0, .25)]);
+        A.addFx(.8, u => {
+          const c = A.ctx(), g = Math.min(1, u * 8), al = (u > .45 ? (1 - u) / .55 : 1) * .85;
+          c.save(); c.globalAlpha = al;
+          for (const [w, col] of [[2.2, O], [0, '#2e2448']]) { c.fillStyle = col; c.beginPath(); c.arc(x, y, 9 * s * g + w, 0, TAU); c.fill(); for (const [a, q, r] of B) { c.moveTo(x + Math.cos(a) * q * s * g, y + Math.sin(a) * q * s * g); c.arc(x + Math.cos(a) * q * s * g, y + Math.sin(a) * q * s * g, r * s * g + w, 0, TAU); } c.fill(); }
+          c.fillStyle = '#7ad84a'; c.globalAlpha = al * .45; c.beginPath(); c.arc(x + 2 * s, y + 2 * s, 5 * s * g, 0, TAU); c.fill();
+          c.globalAlpha = al * .7; c.fillStyle = '#8a6ac8'; c.beginPath(); c.arc(x - 3 * s, y - 3.5 * s, 2.4 * s * g, 0, TAU); c.fill();
+          for (const [ox, oy, l, r, d0] of D) { const v = Math.max(0, (u - d0) / (1 - d0)), X = x + ox * s, Y = y + oy * s, e = l * s * v * v; if (!v) continue; c.globalAlpha = al; c.lineCap = 'round'; c.lineWidth = r * 2 * s + 3; c.strokeStyle = O; c.beginPath(); c.moveTo(X, Y); c.lineTo(X, Y + e); c.stroke(); c.lineWidth = r * 2 * s; c.strokeStyle = '#2e2448'; c.stroke(); blob(c, X, Y + e + r * s * .6, r * s * 1.25, '#3a2e5e'); }
+          c.restore();
+        });
+        sparks(A, x, y, 4, '#7ad84a', 30 * s);
+        bubbles(A, x, y - 4, 5, ['#7ad84a', '#a85ad8', '#b8f08a', '#aee8ff'], .85, 16 * s, 46, .05);
+        puff(A, x, y - 8, 3, '#5a9a3a', .7, .08, 16, .35);
+      }));
     }
   };
 
