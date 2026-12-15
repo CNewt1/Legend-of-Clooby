@@ -156,5 +156,50 @@ function arena(o = {}) {
   const nu = Core.create(null);
   ok(nu.s.kw === 1 && !nu.s.kwNote, 'New saves skip migration');
 }
+{
+  const base = arena({ cls: 'mage' }).G.st.burnP;
+  const s = Core.fresh(); s.kw = 1; s.lvl = 60; s.cls = 'mage';
+  for (const sl of Core.SLOTS.slice(0, 4)) s.eq[sl] = { id: 900 + Core.SLOTS.indexOf(sl), slot: sl, r: 2, ilvl: 40, z: 4, main: { k: sl === 'weapon' ? 'atk' : 'hp', v: 100 }, subs: [], name: 'Test' };
+  const G = Core.create(s);
+  ok(G.st.burnP - base === Core.ZSET[4].v2[1], 'Four Cinder pieces add Burn damage');
+}
+{
+  still();
+  const tick = o => { const { G, mon, ev, run } = arena(o); const [m] = mon(); G.T.dot(m, 'burn', 100); run(2); return ev.filter(e => e[0] === 'heroHit' && e[1].src === 'burn').reduce((a, e) => a + e[1].d, 0); };
+  const plain = tick({ cls: 'mage' }), hot = tick({ cls: 'mage', tal: { kindle: 5 } });
+  ok(hot > plain * 1.2, 'Burn talents make Burn ticks hit harder');
+  Math.random = rand;
+}
+{
+  const { G, mon, run } = arena({ cls: 'mage', pets: { emberpup: { lv: 5, c: 0 } }, petEq: ['emberpup', null] }); const [m] = mon();
+  run(6);
+  ok(G.stacks(m, 'burn') > 0, 'Ember Pup leaves Burn');
+}
+{
+  const { G, mon, run } = arena({ cls: 'mage', pets: { stormferret: { lv: 5, c: 0 } }, petEq: ['stormferret', null] }); const [m] = mon();
+  run(8);
+  ok(m.shock > 0, 'Stormferret Shocks');
+}
+{
+  still();
+  const { G, mon } = arena({ cls: 'mage', sk: { frost: { lv: 3, c: 0 } }, runes: { 'frost:burn': { lv: 1, c: 0 } }, runeEq: { frost: 'frost:burn' } }); const [m] = mon();
+  G.T.doBasic('frost', m);
+  ok(G.stacks(m, 'burn') > 0 && m.chill > 0, 'Searing rune makes Frost Bolt Chill and Burn');
+  Math.random = rand;
+}
+{
+  still();
+  const { G, mon, run, ev } = arena({ cls: 'archer', sk: { nock: { lv: 3, c: 0 } }, runes: { 'nock:chain': { lv: 1, c: 0 } }, runeEq: { nock: 'nock:chain' } }); const [a, b] = mon(2);
+  G.T.doBasic('nock', a); run(.3);
+  ok(a.shock > 0 && ev.some(e => e[0] === 'runeArc'), 'Arcing rune Shocks and arcs to a second enemy');
+  Math.random = rand;
+}
+{
+  const plain = arena({ cls: 'archer', sk: { thorn: { lv: 3, c: 0 } } }), [p] = plain.mon();
+  plain.G.T.doBasic('thorn', p);
+  const { G, mon } = arena({ cls: 'archer', sk: { thorn: { lv: 3, c: 0 } }, runes: { 'thorn:expose': { lv: 1, c: 0 } }, runeEq: { thorn: 'thorn:expose' } }); const [m] = mon();
+  G.T.doBasic('thorn', m);
+  ok(!(p.mark > 0) && m.mark > 0, 'Sundering rune Marks');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all keyword checks passed');
