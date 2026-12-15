@@ -117,6 +117,10 @@ function kick(c, out, t, v) {
   o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
   o.connect(g); g.connect(out); o.start(t); o.stop(t + .27);
+  const k2 = c.createOscillator(), g2 = c.createGain();
+  k2.type = 'triangle'; k2.frequency.setValueAtTime(320, t); k2.frequency.exponentialRampToValueAtTime(140, t + .05);
+  g2.gain.setValueAtTime(v * .7, t); g2.gain.exponentialRampToValueAtTime(.001, t + .07);
+  k2.connect(g2); g2.connect(out); k2.start(t); k2.stop(t + .09);
 }
 function hat(c, out, t, v, hf = 7000, len = .04) {
   const n = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
@@ -165,7 +169,7 @@ function bar(p, t) {
     pos += nt.d;
   }
   p.prev = deg ?? p.prev;
-  const B = tr.bass, bb = tr.root - 24, bn = (d, at, len, ins = B) => note(c, [g], t + at * e, mtof(pitch(tr, d, bb)), len * e, ins);
+  const B = tr.bass, bb = tr.root - 24, BH = { ...B, w: 'square', g: B.g * .3, lp: 1500, a: Math.max(B.a ?? .005, .005) }, bn = (d, at, len, ins = B) => { const f = mtof(pitch(tr, d, bb)); note(c, [g], t + at * e, f, len * e, ins); note(c, [g], t + at * e, f * 2, len * e, BH); };
   if (B.st === 'rf') { bn(ch, 0, 3); bn(ch + 4, 4, 3); }
   else if (B.st === 'r8') for (let i = 0; i < n8; i++) bn(ch + (i % 2 ? 7 : 0), i, .9);
   else if (B.st === 'pulse') for (let i = 0; i < n8 * 2; i++) bn(i === n8 * 2 - 2 ? ch + 4 : ch, i / 2, .45);
@@ -194,10 +198,10 @@ function bar(p, t) {
   p.next = t + n8 * e;
   p.bar++;
 }
-const outLevel = v => .9 * v;
+const outLevel = v => 2.6 * v;
 function chain(c, v) {
   const mg = c.createGain(), cp = c.createDynamicsCompressor();
-  cp.threshold.value = -18; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = .005; cp.release.value = .2;
+  cp.threshold.value = -16; cp.knee.value = 10; cp.ratio.value = 10; cp.attack.value = .005; cp.release.value = .2;
   mg.gain.value = outLevel(v);
   mg.connect(cp); cp.connect(c.destination);
   return mg;
@@ -235,7 +239,7 @@ return {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ctx = new AC(); master = chain(ctx, vol);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => { });
     if (!timer) tick();
     if (want && !cur) start(want);
   },

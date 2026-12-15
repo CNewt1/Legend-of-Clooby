@@ -388,7 +388,7 @@ const BKEY = 'clooby.save.bak', PKEY = 'clooby.prefs';
 const readJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return undefined; } };
 let save = readJson(KEY), G, fromBak = false;
 try { if (save === undefined) throw 0; G = Core.create(save); } catch (e) { save = readJson(BKEY) || null; fromBak = !!save; G = Core.create(save); }
-const P = Object.assign({ music: .5, sfx: 1, nums: 'all', shake: 1, fps30: 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, text: 1, haptic: 1 }, readJson(PKEY) || {});
+const P = Object.assign({ music: .6, sfx: 1, nums: 'all', shake: 1, fps30: 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, text: 1, haptic: 1 }, readJson(PKEY) || {});
 function applyPrefs() { document.documentElement.style.setProperty('--ts', P.text); document.body.classList.toggle('rmo', !!P.reduce); Music.setVolume(G.s.mute ? 0 : P.music); }
 const savePrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch (e) { } applyPrefs(); };
 const buzz = pat => { if (P.haptic && navigator.vibrate) try { navigator.vibrate(pat); } catch (e) { } };
@@ -458,7 +458,7 @@ const Snd = (() => {
   let lastHit = 0;
   return {
     unlock() { try { ctx().resume(); } catch (e) { } Music.unlock(); },
-    hit(crit) { const n = performance.now(); if (n - lastHit < 60) return; lastHit = n; noise(.08, crit ? .14 : .08, crit ? 2600 : 1400); if (crit) tone(880, .08, 'square', .04, .5); },
+    hit(crit) { const n = performance.now(); if (n - lastHit < 60) return; lastHit = n; noise(.08, crit ? .11 : .06, crit ? 2600 : 1400); if (crit) tone(880, .08, 'square', .04, .5); },
     hurt() { tone(160, .15, 'sawtooth', .06, .5); },
     coin() { tone(1320, .06, 'square', .03); tone(1760, .08, 'square', .03, 1, .05); },
     chest() { [523, 659, 784].forEach((f, i) => tone(f, .12, 'triangle', .07, 1, i * .07)); },
@@ -1538,7 +1538,7 @@ $('retry').onclick = () => { G.s.retry = !G.s.retry; hud(); };
 $('spd').onclick = () => { G.s.speed = G.s.speed >= 5 ? 1 : G.s.speed + 1; hud(); };
 $('mute').onclick = () => { G.s.mute = !G.s.mute; Snd.unlock(); applyPrefs(); hud(); };
 $('gearb').onclick = () => showTab($('p-set').hidden ? 'set' : 'chest');
-document.addEventListener('pointerdown', () => Snd.unlock(), { passive: true });
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Snd.unlock(), { passive: true });
 $('bak').onclick = () => { const o = readJson(BKEY); if (!o) { toast('No backup yet'); return; } dialog(`<h2>Restore the backup?</h2><p>This loads the copy saved at ${new Date(o.saved || 0).toLocaleTimeString()} (level ${o.lvl}, stage ${o.stage}). Your current progress here will be replaced.</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Restore', f: () => restart(o) }]); };
 $('upd').onclick = () => { persist(); location.reload(); };
 $('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
