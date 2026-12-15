@@ -113,14 +113,43 @@ function staff(t) {
   if (t === 6) s += flame(-10, -76, 20, 7, '#7b3fe4', '#c9a8ff') + flame(10, -80, 22, 8, '#3fd47a', '#b8ffcf');
   return s;
 }
-const weaponArt = { warrior: sword, novice: sword, archer: bow, mage: staff };
+function totem(t) {
+  const T = TIER[t];
+  const wood = ['#9a6a3e', '#9a6a3e', '#6a7a3a', '#5a4a7a', '#c88a2a', '#7a1f3d', '#2a2038'][t];
+  const bl = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050'][t];
+  const cr = ['#8ad66a', '#8affb0', '#6ab8ff', '#d07bff', '#ff8a3a', '#5ff2ff', '#7dff9a'][t];
+  const lf = (x, y, r, a, c) => G(`rotate(${a} ${x} ${y})`, S(`M${x} ${y}C${x + r * .5} ${y - r * .7} ${x + r * 1.5} ${y - r * .7} ${x + r * 2} ${y}C${x + r * 1.5} ${y + r * .7} ${x + r * .5} ${y + r * .7} ${x} ${y}Z`, c, { w: 2.5, s: 1.2, in: L(`M${x + 1} ${y}L${x + r * 1.8} ${y}`, 1.2, dk(c, .3)) }));
+  let s = '';
+  if (t >= 4) s += aura(16, -70, 40, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t === 5) s += flame(30, -84, 24, 8, '#ff3d6e', '#ffb2c8') + flame(46, -70, 20, 7, '#ff7a3d', '#ffd24a');
+  if (t === 6) s += flame(30, -84, 24, 8, '#7b3fe4', '#c9a8ff') + flame(46, -70, 20, 7, '#3fd47a', '#b8ffcf');
+  const tw = 'M-2 -62C-10 -70 -12 -80 -8 -90M-9 -74L-17 -78';
+  s += L(tw, 9, O) + L(tw, 4.5, wood);
+  if (t >= 3) for (const [x, y, a] of [[-8, -90, -110], [-17, -78, 200]]) s += lf(x, y, 5, a, t >= 6 ? '#7dff9a' : '#6fc24a');
+  s += S('M-3.8 42C-5 22 -2.5 2 -4 -18C-5.5 -38 -3 -50 -4.5 -64L4.5 -64C3 -50 5.5 -36 4 -18C3 2 5 22 3.8 42Z', wood, { w: 3.5, s: 3, in: L('M-4 -8l8 3M-4 14l8 3', 1.6, '#000', .25) + F(E(0, -30, 1.6, 2.6), dk(wood, .4)) });
+  if (t >= 1) s += S('M-6.5 -26h13v6h-13Z', T.t, { w: 2.5, s: 2 });
+  const bd = 'M-3 -64C-2 -88 26 -98 46 -80C48 -76 46 -72 42 -73C32 -84 14 -82 5 -58Z';
+  s += S(bd, bl, { s: 4, in: L('M6 -64C12 -78 28 -84 40 -78', 2, '#fff', .8) + (t >= 4 ? L('M2 -66C6 -86 28 -94 44 -80', 2.4, T.t) : '') });
+  s += S('M-7 -62h14v10h-14Z', t >= 2 ? T.t : '#c8a46a', { w: 3, s: 2, in: L('M-7 -58l14 -2M-7 -54l14 -2', 1.4, '#000', .3) });
+  s += S('M-5 -70C-5 -78 5 -78 5 -70L5 -63L-5 -63Z', wood, { w: 3, s: 2, in: F(E(-1.5, -70, 1.4, 1.8), O) + F(E(2.2, -70, 1.2, 1.6), O) });
+  const ch = t >= 2 ? -14 : -11;
+  s += L(`M-5 -56C-9 -50 ${ch} -44 ${ch} -36`, 2, O);
+  if (t >= 2) s += S(`M${ch - 3} -42C${ch - 9} -40 ${ch - 13} -32 ${ch - 12} -22C${ch - 8} -28 ${ch - 5} -32 ${ch - 1} -36Z`, t >= 4 ? T.t : '#fff4e0', { w: 2.2, s: 1.2 });
+  s += aura(ch, -30, 10 + t, lt(cr, .5), cr) + S(E(ch, -30, 6, 6.5), t >= 2 ? cr : '#c8925a', { w: 3, s: 2, in: t >= 2 ? F(E(ch - 2, -32, 1.6, 2), '#fff', .8) : L(`M${ch} -30m-2.5 0a2.5 2.5 0 1 1 2.5 2.5`, 1.4, dk('#c8925a', .45)) });
+  if (t >= 3) s += S(`M${ch + 4} -24L${ch + 7} -14L${ch + 2} -16Z`, '#fff4e0', { w: 2, s: 1 }) + L(`M${ch + 1} -24l3 2`, 1.6, O);
+  s += S(E(0, 43, 5, 4.5), t >= 2 ? T.t : wood, { w: 3, s: 2 });
+  if (t >= 4) s += sparkle(56, -92, 5) + sparkle(-18, -56, 3.5);
+  return s;
+}
+const weaponArt = { warrior: sword, novice: sword, archer: bow, mage: staff, druid: totem };
 
 const SKIN = '#ffcf9e', HAIR = '#ff8a3a';
 const HC = {
   novice: { tun: '#f2b04e', pant: '#7a5a44', boot: '#9a5a36', arm: '#f2b04e' },
   warrior: { tun: '#e8453c', pant: '#5b4a6b', boot: '#aab5c5', arm: '#cdd6e3', trim: '#ffc94a' },
   archer: { tun: '#7ccf4f', pant: '#6b4a3a', boot: '#8a5a36', hood: '#3d9b5a', vest: '#a8693f', scarf: '#ffcf3f', arm: '#7ccf4f' },
-  mage: { tun: '#5a6cf0', pant: '#3e3f8f', boot: '#7d4be0', hat: '#7d4be0', trim: '#ffcf4a', arm: '#5a6cf0' }
+  mage: { tun: '#5a6cf0', pant: '#3e3f8f', boot: '#7d4be0', hat: '#7d4be0', trim: '#ffcf4a', arm: '#5a6cf0' },
+  druid: { tun: '#4f9a4a', pant: '#6a4a34', boot: '#7a5232', arm: '#4f9a4a', hood: '#8a5a36', vest: '#c8956a', scarf: '#8aef5a', trim: '#f0e4c4' }
 };
 const ADVC = {
   paladin: { tun: '#f4efe2', pant: '#6a7aa8', boot: '#e8d9a8', arm: '#f2e2a8', trim: '#ffcf4a', shield: '#f4efe2', plume: '#fff4d6', plumeHi: '#ffe27a' },
@@ -128,7 +157,9 @@ const ADVC = {
   sharpshooter: { tun: '#4a6ad0', pant: '#2e3550', boot: '#5a4a3a', hood: '#2f3f7a', vest: '#c8a46a', scarf: '#ff5a4a', arm: '#4a6ad0' },
   warden: { tun: '#8a6a3a', pant: '#4a3a2a', boot: '#5a4028', hood: '#2e6b3a', vest: '#5a8a3a', scarf: '#9ad65a', arm: '#8a6a3a' },
   pyromancer: { tun: '#d8452c', pant: '#7a2a2a', boot: '#ff8a2e', hat: '#c8352c', trim: '#ffcf4a', arm: '#d8452c' },
-  stormcaller: { tun: '#2f8fb0', pant: '#24405a', boot: '#3ac0d8', hat: '#245a8a', trim: '#bff4ff', arm: '#2f8fb0' }
+  stormcaller: { tun: '#2f8fb0', pant: '#24405a', boot: '#3ac0d8', hat: '#245a8a', trim: '#bff4ff', arm: '#2f8fb0' },
+  moonfang: { tun: '#3e3c86', pant: '#2a2848', boot: '#5a5878', arm: '#3e3c86', hood: '#b8c2dc', vest: '#e4e8f4', scarf: '#ff4a5e', trim: '#e8ecf8' },
+  grovecaller: { tun: '#3f8a3a', pant: '#5a3a24', boot: '#6a4a2a', arm: '#3f8a3a', hood: '#4a7a2e', vest: '#8a5a32', scarf: '#ffb02e', trim: '#ffcf4a' }
 };
 function leg(x, c, b, t = 0) {
   const p = b ? dk(c.pant, .25) : c.pant, bo = b ? dk(c.boot, .25) : c.boot, T = TIER[t], d = v => b ? dk(v, .25) : v;
@@ -148,13 +179,14 @@ function gearFx(cls, c, h, a, g) {
   if (h) {
     const T = TIER[h];
     if (h === 5) o.head0 += aura(82, 70, 60, '#ffe0ec', T.c);
-    const wp = { warrior: [60, 52], archer: [56, 56], mage: [62, 50], novice: [52, 66] }[cls];
+    const wp = { warrior: [60, 52], archer: [56, 56], mage: [62, 50], novice: [52, 66], druid: [54, 58] }[cls];
     if (h >= 3) o.head0 += (h >= 4 ? wing(wp[0] + 6, wp[1] - 2, .9, dk('#fff4e0', .12)) : '') + wing(wp[0], wp[1], h >= 4 ? 1.15 : .9, '#fff4e0');
     if (cls === 'warrior') o.head1 += L('M114 71C106 62 95 59 85 61C75 63 67 72 66 86', 5, T.c) + S('M64 44C78 34 100 34 112 46L108 52C98 43 80 43 69 51Z', T.c, { w: 3.5, s: 3 });
     if (cls === 'archer') o.head1 += L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 6.5, O) + L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 3.5, T.c);
     if (M) o.head1 += S('M55 54C70 49 92 49 101 53L102 60C90 56 70 56 55 62Z', T.c, { w: 3, s: 2 });
+    if (cls === 'druid') o.head1 += L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 6.5, O) + L('M121 76C114 66 102 61 88 63C74 65 68 76 68 92', 3.5, T.c);
     if (cls === 'novice') o.head1 += L('M50 76C58 58 96 50 121 66', 9, O) + L('M50 76C58 58 96 50 121 66', 5.5, T.c);
-    const gp = { warrior: [88, 61], archer: [90, 63], mage: [80, 55], novice: [88, 57] }[cls];
+    const gp = { warrior: [88, 61], archer: [90, 63], mage: [80, 55], novice: [88, 57], druid: [90, 63] }[cls];
     if (h >= 2) o.head1 += gem(gp[0], gp[1], h >= 4 ? 6 : 5, T.g);
     if (h >= 4) o.head1 += sparkle(gp[0] + 9, gp[1] - 8, 3.5);
   }
@@ -163,7 +195,7 @@ function gearFx(cls, c, h, a, g) {
     o.torso += L(hem, 8, O) + L(hem, 4.5, T.c);
     if (a >= 4) o.torso += L(M ? 'M57 165C72 172 96 172 111 165' : 'M62 147C72 156 98 156 106 147', 1.6, T.t);
     if (a >= 3) {
-      const cp = { warrior: [74, 128], archer: [74, 132], mage: [74, 122], novice: [74, 126] }[cls];
+      const cp = { warrior: [74, 128], archer: [74, 132], mage: [74, 122], novice: [74, 126], druid: [72, 136] }[cls];
       o.torso += a >= 4 ? S(star(cp[0], cp[1], 9, 5, 8), T.t, { w: 2.5, s: 2 }) + gem(cp[0], cp[1], 4.5, T.g) : S(E(cp[0], cp[1], 7), T.t, { w: 2.5, s: 2 }) + gem(cp[0], cp[1], 4, T.g);
       const cape = 'M68 108C60 126 50 148 38 168C52 178 72 176 86 168L96 110Z', cc = dk(T.c, .2);
       o.back0 += S(cape, cc, { s: 5, in: L('M62 124C56 140 50 152 44 162M74 120C70 138 66 154 62 170', 2, dk(cc, .3)) }) + (a >= 4 ? L('M38 168C52 178 72 176 86 168', 3, T.t) : '');
@@ -199,7 +231,6 @@ const OUTFIT = {
   ember: { tun: '#3a302e', pant: '#24201e', boot: '#ff6a2e', arm: '#5e5450', trim: '#ff8a2e', hood: '#2e2624', vest: '#5e4040', scarf: '#ff6a2e', hat: '#2e2624', shield: '#3a302e', plume: '#ff6a2e', plumeHi: '#ffcf4a' }
 };
 function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
-  if (!HC[cls]) cls = 'archer';
   const c = { shield: '#3d7bf0', plume: '#ff4a3d', plumeHi: '#ff9a8a', ...HC[cls], ...(ADVC[adv] || {}), ...(OUTFIT[outfit] || {}) };
   const gt = k => Math.max(0, Math.min(5, (gear && gear[k]) | 0)), bt = gt('boots');
   let back = '', torso, hair = '', hat = '', flop = null, armFs, armBs, extraHead = '';
@@ -267,9 +298,60 @@ function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
     if (adv === 'pyromancer') torso += flame(72, 156, 12, 5, '#ff8a2e', '#ffe27a') + flame(98, 152, 10, 4, '#ff8a2e', '#ffe27a');
     if (adv === 'stormcaller') torso += S('M74 140L68 152L73 152L69 162L80 148L75 148L79 140Z', c.trim, { w: 2, s: 1.5 }) + S('M100 124L95 133L99 133L96 141L104 130L100 130L103 124Z', c.trim, { w: 2, s: 1.5 });
   }
+  if (cls === 'druid') {
+    const mf = adv === 'moonfang', gc = adv === 'grovecaller';
+    const lf = (x, y, r, a, cl) => G(`rotate(${a} ${x} ${y})`, S(`M${x} ${y}C${x + r * .5} ${y - r * .7} ${x + r * 1.5} ${y - r * .7} ${x + r * 2} ${y}C${x + r * 1.5} ${y + r * .7} ${x + r * .5} ${y + r * .7} ${x} ${y}Z`, cl, { w: 2.5, s: 1.2, in: L(`M${x + 1} ${y}L${x + r * 1.8} ${y}`, 1.2, dk(cl, .3)) }));
+    const cres = (x, y, r, cl) => S(`M${x + r * .3} ${y - r}C${x - r * 1.4} ${y - r} ${x - r * 1.4} ${y + r} ${x + r * .3} ${y + r}C${x - r * .55} ${y + r * .5} ${x - r * .55} ${y - r * .5} ${x + r * .3} ${y - r}Z`, cl, { w: 2.2, s: 1 });
+    const amb = (x, y, r) => aura(x, y, r * 2.4, '#ffe9a0', c.scarf) + S(E(x, y, r, r * 1.15), c.scarf, { w: 2.2, s: 1.2, in: F(E(x - r * .3, y - r * .35, r * .3, r * .35), '#fff', .8) });
+    const fang = (x, y) => P(`M${x} ${y}l2 6l2.6 -6Z`, '#fff4e0', 2);
+    const lc = mf ? dk(c.tun, .25) : dk(c.tun, .18);
+    if (mf) back = S('M66 104C56 126 44 150 32 178L42 172L46 184L56 174L62 186L70 174L78 184L84 170L92 176L98 110Z', c.hood, { s: 6, in: L('M60 124C54 140 48 156 42 168M74 120C70 138 68 156 66 174', 2.2, dk(c.hood, .3)) }) + G('translate(52 148)', aura(0, 0, 13, '#ffd0d6', c.scarf) + cres(0, 0, 11, c.scarf));
+    else back = S(gc ? 'M64 102C52 124 38 152 28 182C46 192 74 190 94 180L100 108Z' : 'M66 106C56 126 46 150 36 176C52 184 72 182 90 176L98 110Z', lc, { s: 6, in: L('M60 124C54 140 48 156 42 170M74 120C70 138 68 156 66 176', 2, dk(lc, .3)) + F(E(56, 140, 7, 4), lt(lc, .2), .7) + F(E(74, 160, 8, 4), lt(lc, .2), .7) }) +
+      (gc ? [[30, 180, 0], [42, 186, 1], [56, 188, 0], [70, 188, 1], [84, 184, 0]] : [[38, 176, 0], [50, 181, 1], [62, 182, 0], [76, 180, 1]]).map(([x, y, i]) => lf(x, y - 4, 6.5, 80 + (i ? 14 : -10), i ? c.tun : lt(c.tun, .1))).join('') + (gc ? amb(50, 150, 3.2) + amb(72, 168, 2.6) : '');
+    const belt2 = L('M61 142C75 148 95 148 107 142', 8, O) + L('M61 142C75 148 95 148 107 142', 4.5, mf ? '#5a4a6a' : '#c8a46a') + S('M88 144C84 152 86 158 90 160L94 146Z', mf ? '#8a90b0' : '#c8a46a', { w: 2.5, s: 1.5 }) +
+      S('M64 146h12v12h-12Z', dk(c.pant, -.1), { w: 3, s: 2, in: L('M64 150h12', 1.6, dk(c.pant, .4)) });
+    const skirt = [62, 70, 78, 86, 94, 102].map((x, i) => lf(x - 1, 149, 5.5 + (i % 2) * 1.2, 84 + (i - 2.5) * 7, i % 2 ? c.tun : dk(c.tun, .14))).join('');
+    const collar = S(fluff(84, 109, 28, 9, 11, .2, 8), c.vest, { s: 3, in: L('M64 112l3 3M76 116l2 3M92 116l-1 3M104 112l-3 3', 1.6, dk(c.vest, .3)) });
+    const neck = L('M70 116C74 128 96 128 100 116', 4.5, O) + L('M70 116C74 128 96 128 100 116', 2, mf ? '#8a90b0' : '#c8a46a') +
+      (gc ? amb(85, 128, 5) : mf ? fang(73.6, 121) + fang(94.6, 121) + S('M80 122C80 132 90 132 90 122Z', '#e4e8f4', { w: 2.5, s: 1.5 }) + cres(86, 126, 4.2, c.scarf) :
+        fang(74.6, 122) + fang(93.6, 122) + S(E(85, 128, 6), '#a8703e', { w: 2.5, s: 2, in: L('M85 128m-3 0a3 3 0 1 1 3 3a2 2 0 0 1 -2 -2', 1.5, c.scarf) }));
+    torso = skirt + S(tunic, c.tun, { s: 6, in: L('M84 128L84 142', 2.4, dk(c.tun, .3)) + F(E(74, 122, 6, 4), '#fff', .2) }) + belt2 + collar + neck;
+    const sh = gc ? S('M86 118C86 105 112 103 114 118C106 126 93 126 86 118Z', c.vest, { s: 4, in: L('M92 110C94 116 93 120 94 124M100 107C102 114 101 120 102 125M108 110C109 115 108 119 109 122', 1.4, dk(c.vest, .35)) }) + lf(94, 106, 5, -30, '#6fc24a') + amb(108, 112, 2.6)
+      : S(fluff(99, 116, 12, 9, 7, .22, 10), mf ? c.hood : c.vest, { s: 3 });
+    const brc = (b) => S(b ? 'M60 128L75 128L74 140L60 140Z' : 'M95 128L110 126L111 140L97 142Z', b ? dk(c.vest, .4) : dk(c.vest, .2), { w: 2.8, s: 1.5, in: L(b ? 'M60 132h15M60 136h15' : 'M96 131l14 -2M96 136l15 -2', 1.6, mf ? c.trim : '#e8d2a8') });
+    armFs = S(sleeveF, c.arm) + brc(0) + (mf ? S('M110 128l7 -3l-5 6ZM111 134l7 -2l-6 5Z', '#f4ecd8', { w: 2, s: 1 }) : '') + handSvg(104, 147) + sh;
+    armBs = S(sleeveB, dk(c.arm, .25)) + brc(1) + handSvg(66, 147, 1) + S(fluff(68, 117, 11, 8, 7, .22), dk(gc ? c.vest : mf ? c.hood : c.vest, .25), { s: 3 });
+    hair = S('M86 64L92 76L96 66L102 74L106 64L112 70L114 62Z', HAIR, { w: 3, s: 2 });
+    const hood = 'M46 96C36 58 58 34 86 34C112 34 126 52 121 76C114 66 102 61 88 63C74 65 68 76 68 92L62 102C54 104 48 100 46 96Z';
+    const tufts = S('M50 100L38 98L44 92L34 86L42 82L34 74L42 70L38 60L50 64Z', dk(c.hood, .12), { w: 3.5, s: 3 });
+    if (gc) {
+      const tw = [[58, 50, -1, 18], [70, 42, -1, 24], [86, 38, 1, 26], [102, 40, 1, 22], [114, 48, 1, 16]];
+      const br = tw.map(([x, y, d, h]) => `M${x} ${y}C${x + d * 2} ${y - h * .5} ${x - d * 2} ${y - h * .8} ${x + d * 3} ${y - h}M${x + d} ${y - h * .5}L${x + d * 8} ${y - h * .7}`).join('');
+      hat = L(br, 10, O) + L(br, 5.5, '#8a5a32') + L(br, 1.6, '#c8925a', .7) +
+        tw.map(([x, y, d, h], i) => lf(x + d * 8, y - h * .7, 4.5, d > 0 ? -40 : 220, i % 2 ? '#6fc24a' : '#9ad65a')).join('') +
+        S(hood, c.hood, { s: 7, in: F(E(74, 46, 14, 6), '#fff', .25) + F(E(58, 80, 6, 10), dk(c.hood, .25), .6) }) +
+        [[60, 96, 150], [52, 84, 170], [50, 70, 190], [104, 66, 20], [116, 70, 0]].map(([x, y, a], i) => lf(x, y, 5, a, i % 2 ? '#6fc24a' : '#9ad65a')).join('') +
+        L('M52 64C64 46 98 40 120 54', 9, O) + L('M52 64C64 46 98 40 120 54', 5, '#8a5a32') + L('M54 61C66 46 96 42 118 53', 1.6, '#c8925a') +
+        tw.map(([x, y, d, h]) => amb(x + d * 3, y - h, 4)).join('') + S(E(87, 44, 4.5, 5), c.trim, { w: 2.5, s: 1.5 }) + amb(87, 44, 2.6);
+      extraHead = F(E(88, 96, 1.6), c.scarf) + F(E(92, 99, 1.3), c.scarf) + F(E(86, 101, 1.2), c.scarf);
+      flop = N('flop', [52, 62], lf(52, 62, 7, 160, '#6fc24a') + lf(50, 66, 6, 130, '#4f9a4a') + amb(40, 68, 2.4), [], -1);
+    } else {
+      const ears = mf ? S('M54 50L56 20L74 42Z', dk(c.hood, .15), { w: 3.5, s: 3, in: F('M58 42L58 30L67 41Z', dk(c.hood, .45)) }) + S('M90 40L104 10L112 42Z', c.hood, { w: 3.5, s: 3, in: F('M96 38L103 22L107 39Z', '#ff9aa8', .8) })
+        : S(E(60, 42, 10, 9.5), dk(c.hood, .15), { s: 3, in: F(E(61, 43, 5, 4.6), dk(c.hood, .5)) }) + S(E(98, 34, 10.5, 10), c.hood, { s: 3, in: F(E(99, 35, 5.5, 5), '#e89a7a', .8) });
+      const sn = mf ? 'M90 52C104 42 126 44 138 54C140 60 134 66 126 66L98 66C92 62 88 58 90 52Z' : 'M90 50C102 42 120 42 128 50C134 56 132 66 124 68L98 67C92 62 88 56 90 50Z';
+      const nz = mf ? [137, 55] : [128, 53];
+      hat = ears + tufts + S(hood, c.hood, { s: 7, in: F(E(70, 46, 14, 6), '#fff', .3) + L('M54 86l-4 4M56 74l-5 2M62 60l-4 -2', 1.8, dk(c.hood, .3)) }) +
+        S(sn, c.vest, { s: 4, in: F(E(110, 50, 10, 3), '#fff', .45) }) + S(E(nz[0], nz[1], 5.5, 4.5), '#3a2630', { w: 2.5, s: 1.5, in: F(E(nz[0] - 1.5, nz[1] - 1.5, 1.6, 1), '#fff', .8) }) +
+        fang(103, 65.5) + fang(117, 66) + L('M82 52C88 44 96 42 100 46', 3.5, O) + F(E(94, 49, 3.2, 2.3), O) + F(E(95, 48.4, 1.2), c.scarf) +
+        (mf ? cres(76, 48, 7, c.scarf) + L('M64 60l6 -3M62 68l6 -2', 2.6, c.scarf) : F(star(74, 50, 5, 2.4, 4, 0), c.scarf, .9) + L('M64 62l5 -3M62 70l5 -2', 2.4, c.scarf, .9));
+      extraHead = mf ? L('M84 92l8 6M82 98l8 5', 2.6, c.scarf) : L('M84 93q4 2 7 1M84 98q4 2 7 1', 2.2, '#4f9a4a');
+      flop = N('flop', [52, 64], L('M52 64C46 70 42 76 42 84', 2.2, O) + S('M38 84C36 92 40 98 44 102C46 96 48 90 46 84Z', mf ? '#e4e8f4' : '#fff4e0', { w: 2.2, s: 1.2 }) + S(E(42, 82, 3.4), mf ? c.scarf : '#a8703e', { w: 2, s: 1 }) +
+        lf(46, 74, 5, 100, mf ? c.hood : '#6fc24a'), [], -1);
+    }
+  }
   if (cls === 'mage') { var legs = [N('legB', [78, 150], leg(76, c, 1, bt)), N('legF', [92, 150], leg(90, c, 0, bt))]; }
   else { var legs = [N('legB', [78, 146], leg(76, c, 1, bt)), N('legF', [92, 146], leg(90, c, 0, bt))]; }
-  const wr = { warrior: 40, novice: 40, archer: 18, mage: 30 }[cls];
+  const wr = { warrior: 40, novice: 40, archer: 18, mage: 30, druid: 20 }[cls];
   const wpn = N('wpn', [104, 147], G(`translate(104 147) rotate(${wr})`, weaponArt[cls](wt)));
   if (cls === 'archer') wpn.svg = G('translate(104 147) rotate(18) scale(.9)', bow(wt));
   const gx = gearFx(cls, c, gt('helmet'), gt('armor'), gt('gloves'));
@@ -277,7 +359,7 @@ function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
   const headKids = [N('eyes', [104, 84], eyesSvg())];
   if (flop) headKids.push(flop);
   const armF = N('armF', [98, 120], armFs, [wpn], 0);
-  if (cls === 'mage') wpn.z = -1;
+  if (cls === 'mage' || cls === 'druid') wpn.z = -1;
   return {
     k: 'hero', cls, box: [20, 0, 140, 200],
     root: N('root', [84, 192], '', [
@@ -464,7 +546,6 @@ function motif(z) {
   return G('translate(11.5 11.5) scale(1.3)', F(E(0, 0, 9.5), O, .4) + d);
 }
 function iconInner(slot, t, cls = 'warrior', z = 0) {
-  if (!weaponArt[cls]) cls = 'mage';
   return zoneInner(slot, t, cls, z) + (ZONE[z] ? motif(z) : '');
 }
 function zoneInner(slot, t, cls, z) {
@@ -476,7 +557,7 @@ function zoneInner(slot, t, cls, z) {
   const spk = t >= 4 ? sparkle(52, 12, 4.5) + sparkle(12, 18, 3.2) : t >= 2 ? sparkle(52, 12, 3) : '';
   if (slot === 'weapon') {
     const f = weaponArt[cls];
-    const tr2 = cls === 'archer' ? 'translate(34 33) rotate(40) scale(.5)' : cls === 'mage' ? 'translate(30 46) rotate(35) scale(.42)' : 'translate(26 42) rotate(42) scale(.52)';
+    const tr2 = cls === 'archer' ? 'translate(34 33) rotate(40) scale(.5)' : cls === 'mage' ? 'translate(30 46) rotate(35) scale(.42)' : cls === 'druid' ? 'translate(22 50) rotate(30) scale(.42)' : 'translate(26 42) rotate(42) scale(.52)';
     return G(tr2, f(t)) + (t >= 4 ? sparkle(52, 50, 3) : '');
   }
   if (slot === 'helmet') {

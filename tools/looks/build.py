@@ -1,7 +1,7 @@
 import os, re
 D = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(D))
-ORDER = ['dawnguard', 'ravager', 'skyhunter', 'wildheart', 'emberlord', 'skybreaker']
+ORDER = ['dawnguard', 'ravager', 'skyhunter', 'wildheart', 'emberlord', 'skybreaker', 'eclipsefang', 'eldergrove']
 ids = [i for i in ORDER if os.path.exists(f'{D}/{i}.js')]
 out = open(f'{D}/head.js').read()
 for i in ids:
