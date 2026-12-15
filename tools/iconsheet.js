@@ -1,0 +1,22 @@
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out', 'fx');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const SD = require(ROOT + '/skilldata.js');
+const cls = process.env.CLS || 'warrior';
+const ids = process.env.IDS ? process.env.IDS.split(',') : SD.LIST.filter(k => k.cls === cls).map(k => k.id);
+const tag = process.env.TAG || cls;
+const scripts = ['art.js', 'rig.js', 'skilldata.js', 'skills.js', 'advskills.js', 'ascskills.js', 'skillfx.js', 'fx_common.js', 'fx_warrior.js', 'fx_archer.js', 'fx_mage.js', 'fx_druid.js'];
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  fs.writeFileSync(path.join(OUT, 'iconsheet.html'), `<!doctype html><body style="margin:0;background:#2b1d2f;font:bold 13px sans-serif;color:#fff">${scripts.map(s => `<script src="../../../${s}"></script>`).join('')}<div id="g" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px;width:1176px"></div></body>`);
+  await p.goto('file://' + path.join(OUT, 'iconsheet.html'));
+  await p.evaluate(ids => { const g = document.getElementById('g'); for (const id of ids) { const d = document.createElement('div'); d.style.cssText = 'width:136px;text-align:center'; d.innerHTML = `${Skills.icon(id)}<div>${id}</div>`; g.append(d); } }, ids);
+  await p.waitForTimeout(300);
+  const h = await p.evaluate(() => document.getElementById('g').offsetHeight);
+  await p.screenshot({ path: path.join(OUT, `icons_${tag}.png`), clip: { x: 0, y: 0, width: 1200, height: h } });
+  console.log('icons', ids.length, 'errors', errs.length, errs.slice(0, 3).join(' | '));
+  await b.close();
+})();
