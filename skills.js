@@ -7,11 +7,23 @@ const { LIST, CATS, MANA, cost, MAXLV, COPIES, CHEST, TYPEC, vals, desc } = Skil
 function badge(r, inner) {
   const T = TIER[r], id = 'b' + Math.random().toString(36).slice(2, 8);
   const hex = 'M32 2L58 16L58 48L32 62L6 48L6 16Z';
+  if (r === 7) return radBadge(id, hex, inner);
   return `<defs><radialGradient id="${id}" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="${lt(T.c, .45)}"/><stop offset=".6" stop-color="${T.c}"/><stop offset="1" stop-color="${dk(T.c, .5)}"/></radialGradient></defs>` +
     `<path d="${hex}" fill="url(#${id})" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>` +
     `<path d="M32 6L54 18L54 46L32 58L10 46L10 18Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linejoin="round"/>` +
     G('translate(32 33) scale(.78) translate(-32 -32)', inner) +
     (r >= 4 ? sparkle(52, 12, 4) + sparkle(10, 50, 3) : '');
+}
+function radBadge(id, hex, inner) {
+  const rays = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `M${(32 + c * 8).toFixed(1)} ${(32 + s * 8).toFixed(1)}L${(32 + c * 34).toFixed(1)} ${(32 + s * 34).toFixed(1)}`; }).join('');
+  return `<defs><radialGradient id="${id}" cx=".5" cy=".42" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff6d8"/><stop offset="1" stop-color="#f2c94c"/></radialGradient>` +
+    `<linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ad5"/><stop offset=".25" stop-color="#ffe680"/><stop offset=".5" stop-color="#8af5ff"/><stop offset=".75" stop-color="#b9a4ff"/><stop offset="1" stop-color="#ff9ad5"/></linearGradient>` +
+    `<clipPath id="${id}c"><path d="${hex}"/></clipPath></defs>` +
+    `<path d="${hex}" fill="url(#${id})" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>` +
+    `<path d="${rays}" clip-path="url(#${id}c)" stroke="#ffd34d" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M32 5.5L55 18L55 46L32 58.5L9 46L9 18Z" fill="none" stroke="url(#${id}p)" stroke-width="3.2" stroke-linejoin="round"/>` +
+    G('translate(32 33) scale(.78) translate(-32 -32)', inner) +
+    sparkle(53, 11, 5, '#fff') + sparkle(10, 51, 4, '#fffbe0') + sparkle(54, 52, 3, '#bff8ff') + sparkle(11, 13, 3, '#ffd6f0');
 }
 const ICON = {
   swing: () => L('M8 50C10 26 26 10 50 8', 9, O) + L('M8 50C10 26 26 10 50 8', 5, '#fff3c8') + L('M14 46C16 30 28 18 44 14', 2.5, '#ffd84a') + L('M40 26L22 48', 7, O) + L('M40 26L22 48', 4, '#a8693f') + S('M34 30h16l-2 -5h-12Z', '#5a3a4a', { w: 3, s: 2 }) + S('M36 30h12v14h-12Z', '#ffe27a', { w: 3, s: 3, in: F(E(42, 37, 3, 4), '#ff9a2e') }) + S('M34 44h16v4h-16Z', '#5a3a4a', { w: 3, s: 2 }) + aura(42, 37, 16, '#fff6c0', '#ffb02e') + sparkle(54, 20, 4, '#fff3a0'),
