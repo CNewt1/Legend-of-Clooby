@@ -173,7 +173,7 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   ok(back.pets.owl && back.eggs === 1 && back.petEq[0] === 'pup' && back.curse === 500, 'switching back brings shared items and keeps the hero\'s own');
   h.pets = {}; ok(Core.share(h, JSON.parse(JSON.stringify(s))).petEq[0] === null, 'an equipped pet that is gone gets unequipped');
   const all = [s, h];
-  ok(Core.advTaken(all, h).join() === 'paladin' && !Core.clsOpen([s, h, Core.newHero('warrior', s)]).includes('warrior'), 'one of each advanced class: two heroes per base class at most');
+  ok(Core.advTaken(all, h).join() === 'paladin' && Core.clsOpen([s, h, Core.newHero('warrior', s)]).includes('warrior') && !Core.clsOpen([s, h, Core.newHero('warrior', s), Core.newHero('warrior', s)]).includes('warrior'), 'one of each advanced class: three warriors at most');
   const w = Core.create(Core.newHero('warrior', s)); w.s.best = 30;
   w.pickAdv('paladin', Core.advTaken([s, w.s], w.s)); ok(!w.s.adv, 'an advanced class another hero has is refused');
   w.pickAdv('berserker', Core.advTaken([s, w.s], w.s)); ok(w.s.adv === 'berserker', 'the free advanced class can be picked');
@@ -182,8 +182,8 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
 }
 {
   const R = Core.RASC, L = Core.SD.LIST.filter(x => x.r === 7);
-  ok(Object.keys(R).length === 8 && Object.keys(Core.ASC).every(a => Core.rascOf(a)), 'every ascension has a Radiant ascension');
-  ok(L.length === 24 && Object.keys(R).every(a => ['Basic', 'Core', 'Ultimate'].every(c => L.some(x => x.rasc === a && x.cat === c))), 'each Radiant ascension has a Radiant Basic, Core and Ultimate');
+  ok(Object.keys(R).length === 10 && Object.keys(Core.ASC).every(a => Core.rascOf(a)), 'every ascension has a Radiant ascension');
+  ok(L.length === 30 && Object.keys(R).every(a => ['Basic', 'Core', 'Ultimate'].every(c => L.some(x => x.rasc === a && x.cat === c))), 'each Radiant ascension has a Radiant Basic, Core and Ultimate');
   ok(L.every(x => Core.SD.RUNESET[x.id] && Core.SD.desc(x, 1).length > 20), 'Radiant skills have runes and text');
   ok(Object.keys(R).every(a => Core.TAL[a] && Core.TAL[a].length === 4), 'each Radiant ascension has a talent branch');
   const { G, s, ev } = game({ cls: 'mage', adv: 'pyromancer', asc: 'emberlord', best: 109, stage: 109, lvl: 150, tower: 112 });

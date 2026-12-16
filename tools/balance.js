@@ -15,7 +15,9 @@ const BUILDS = [
   ['Pyromancer Frost', 'mage', 'pyromancer', ['frost', 'glacier', 'phoenix', 'meteor', 'golem'], ['frost', 'glacier', 'cataclysm', 'meteor', 'golem'], ['might', 'rime', 'quick', 'arch', 'fanned', 'kindle2', 'phxh', 'ignite', 'magmah', 'sunb']],
   ['Stormcaller Shock', 'mage', 'stormcaller', ['jolt', 'tempest', 'eye', 'moon', 'golem'], ['arclance', 'thunderclap', 'stormcrown', 'eye', 'golem'], ['focus', 'static', 'quick', 'arch', 'charged', 'static2', 'thund', 'overl', 'conduit', 'crownt']],
   ['Moonfang Feral', 'druid', 'moonfang', ['moonclaw', 'feralleap', 'bloodmoon', 'stampede', 'treant'], ['eclipseclaw', 'lunarmaul', 'eclipse', 'bloodmoon', 'treant'], ['wildg', 'mauler', 'primal', 'heartg', 'lunar', 'frenzy2', 'howl', 'umbral', 'devour', 'blackm']],
-  ['Grovecaller Sap', 'druid', 'grovecaller', ['seedburst', 'overgrowth', 'eldertreant', 'treant', 'barkskin'], ['sapbolt', 'worldroot', 'verdant', 'eldertreant', 'treant'], ['fur', 'thornb', 'droot', 'heartg', 'sapw', 'thicket', 'elderc', 'amber', 'worldv', 'eldst']]
+  ['Grovecaller Sap', 'druid', 'grovecaller', ['seedburst', 'overgrowth', 'eldertreant', 'treant', 'barkskin'], ['sapbolt', 'worldroot', 'verdant', 'eldertreant', 'treant'], ['fur', 'thornb', 'droot', 'heartg', 'sapw', 'thicket', 'elderc', 'amber', 'worldv', 'eldst']],
+  ['Hell Knight Corrupt', 'warrior', 'hellknight', ['hellslash', 'doomcleave', 'hellgate', 'quake', 'squire'], ['dreadblade', 'soulrend', 'dreadaura', 'hellgate', 'squire'], ['brawn', 'blood', 'gash', 'jugg', 'brimst', 'rot', 'doomb', 'dread', 'harvest', 'enddays']],
+  ['Necromancer Thralls', 'druid', 'necromancer', ['gravebolt', 'corpseburst', 'raisedead', 'treant', 'barkskin'], ['lichtouch', 'deathpact', 'bonecolossus', 'raisedead', 'treant'], ['fur', 'thornb', 'droot', 'heartg', 'gravec', 'bones', 'blight', 'phyl', 'host', 'wither']]
 ];
 const STAGES = (process.env.STAGES || '50,100,150').split(',').map(Number);
 const SKLV = { 50: 5, 100: 8, 150: 10 };

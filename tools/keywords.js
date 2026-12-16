@@ -219,5 +219,41 @@ function arena(o = {}) {
   ok(Object.keys(Core.PETS).every(id => Core.PETSET[Core.PETFAM[id]]), 'Every pet has a family');
   ok(Object.keys(Core.PETSET).every(f => Object.values(Core.PETFAM).filter(x => x === f).length >= 2), 'Every family has at least two pets');
 }
+{
+  still();
+  const { G, B, ev, mon, run, reacts } = arena({ cls: 'warrior', adv: 'hellknight', advSk: 1, load: { basic: 'hellslash', core: 'doomcleave', flex: [null, null, null] } });
+  const [a, b, c] = mon(3);
+  for (let i = 0; i < K.corrCap + 1; i++) G.T.corrupt(a);
+  ok(a.corr === 0 && reacts('erupt') === 1, `Corruption caps at ${K.corrCap} and the next stack Erupts`);
+  run(.2);
+  ok(b.corr === K.corrSpread && c.corr === K.corrSpread && b.hp < b.max, 'An Eruption hits the other enemies and spreads Corruption');
+  const [x, y] = mon(2); G.T.corrupt(x, 5);
+  const hx = x.hp; G.T.strike(x, 100); const hy = y.hp; G.T.strike(y, 100);
+  ok(Math.abs((x.max - hx) - (hx - x.hp)) > 0 && (hx - x.hp) / (hy - y.hp) > 1.1, 'Corrupted enemies take more from your hits');
+  run(K.corrT + .5);
+  ok(!(x.corr > 0), 'Corruption fades');
+  const [z] = mon(); G.T.doBasic('hellslash', z);
+  ok(z.corr === 1, 'Hellfire Slash adds Corruption');
+  Math.random = rand;
+}
+{
+  still();
+  const { G, B, mon, run, reacts } = arena({ cls: 'druid', adv: 'necromancer', advSk: 1, load: { basic: 'gravebolt', core: 'corpseburst', flex: [null, null, null] } });
+  const ms = mon(3, 50);
+  const th = () => B.sums.filter(x => x.id === 'thrall').length;
+  ms[0].raiseSure = 1; G.T.kill(ms[0]);
+  ok(th() === 1, 'A slain foe rises as a thrall');
+  G.T.raise(20);
+  ok(th() === K.thrallMax, `Thralls cap at ${K.thrallMax}`);
+  const [m] = mon(1, 1e9);
+  const hp = m.hp; G.T.doCore('corpseburst', m); run(1);
+  ok(th() === K.thrallMax - 3 && reacts('sacrifice') === 1 && m.hp < hp, 'Corpse Explosion sacrifices thralls to hit every enemy');
+  G.T.sacrifice(99, 10, { src: 'corpseburst' }); run(1);
+  const h0 = B.hero.hp; G.T.doCore('corpseburst', m); run(1);
+  ok(B.hero.hp < h0, 'With no thralls, Corpse Explosion costs HP');
+  G.T.raise(2); run(K.thrallT + 1);
+  ok(th() === 0, 'Thralls crumble after a while');
+  Math.random = rand;
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all keyword checks passed');
