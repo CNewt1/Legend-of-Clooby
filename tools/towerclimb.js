@@ -3,7 +3,7 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 const Core = require(ROOT + '/game.js');
 if (process.env.TUNE) Core.tune(JSON.parse(process.env.TUNE));
 let seed = 11; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const builds = (process.env.BUILDS || 'paladin,berserker,sharpshooter,warden,pyromancer,stormcaller,moonfang,grovecaller').split(',');
+const builds = (process.env.BUILDS || 'paladin,berserker,sharpshooter,warden,pyromancer,stormcaller,moonfang,grovecaller,hellknight,necromancer').split(',');
 const enh = +(process.env.ENH || 0), mins = +(process.env.MINS || 60);
 for (const adv of builds) {
   const f = `${OUT}/b150_warrior_${adv}.json`; if (!fs.existsSync(f)) continue;

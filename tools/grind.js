@@ -3,7 +3,7 @@ const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
 const Core = require(ROOT + '/game.js');
 if (process.env.TUNE) Core.tune(JSON.parse(process.env.TUNE));
 let seed = 7; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const builds = (process.env.BUILDS || 'paladin,berserker,sharpshooter,warden,pyromancer,stormcaller,moonfang,grovecaller').split(',');
+const builds = (process.env.BUILDS || 'paladin,berserker,sharpshooter,warden,pyromancer,stormcaller,moonfang,grovecaller,hellknight,necromancer').split(',');
 const load = (st, adv) => JSON.parse(fs.readFileSync(`${OUT}/b${st}_warrior_${adv}.json`, 'utf8'));
 function climb(G, mins) {
   let wins = 0, fails = 0;

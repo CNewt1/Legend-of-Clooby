@@ -233,7 +233,7 @@ const K = {
   burnT: 4, bleedT: 4, poisonT: 6, burnCap: 5, bleedCap: 8, poisonCap: 10, bleedAmp: 3, poisonRamp: 6, shockCap: 5, shockT: 4, shockArc: 8, shockArcDmg: 40, overload: 120,
   chillCap: 5, chillSlow: 8, chillT: 4, freezeT: 1.5, freezeImm: 3, kwHp: 1.45, markAmp: 15, markMana: 4, markT: 6, rootDot: 25, rootImm: 2, shatter: 60, thaw: 30, wildfire: 2, plague: 50,
   sapMax: 50, sapRate: 200, bearDr: 20, bearDmg: 15, bloomHeal: 1, primal: 100,
-  corrCap: 8, corrT: 6, corrAmp: 3, corrErupt: 38, corrSplash: 50, corrSpread: 3, raise: 30, thrallMax: 5, thrallT: 14, thrallDmg: 60, armyCap: 3
+  corrCap: 8, corrT: 6, corrAmp: 3, corrErupt: 38, corrSplash: 50, corrSpread: 3, raise: 30, thrallMax: 5, thrallT: 14, thrallDmg: 55, armyCap: 3
 };
 const SUMT = { squire: 15, fox: 14, golem: 16, treant: 15, eldertreant: 16, bonecolossus: 16 };
 const PETS = {
