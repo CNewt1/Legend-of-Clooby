@@ -995,7 +995,7 @@ function fresh() {
     tot: { kills: 0, chests: 0, play: 0, skills: 0 }, saved: Date.now()
   };
 }
-const SHARE = ['pets', 'eggs', 'snacks', 'tix', 'ent', 'wheel', 'pass', 'jour', 'cal'];
+const SHARE = ['pets', 'eggs', 'heggs', 'hpity', 'snacks', 'tix', 'ent', 'wheel', 'pass', 'jour', 'cal'];
 const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
 const newCid = () => 'h' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
 function share(from, to) {
