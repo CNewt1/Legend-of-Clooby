@@ -21,3 +21,4 @@ jobs:
       - run: node tools/taps.js
       - run: node tools/cursekeep.js
       - run: node tools/radiant.js
+      - run: node tools/heroes.js

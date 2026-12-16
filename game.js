@@ -125,6 +125,7 @@ const K = {
   mana: 100, maxLv: 10, skBase: 4, skRarity: 3, skLevel: .8, cdStart: 30,
   sChestStart: 2, sChestCost: 60, sChestGrow: 1.045, sChestUp: 3000, sChestUpGrow: 4, sChestMax: 5, dupeGold: 8,
   sumEvery: 1.1, golemEvery: 1.6, golemBlock: 50, wardTime: 8, roarTime: 8, hawkTime: 7, mothsTime: 3, moonTime: 5,
+  heroUnlock: 100, heroStage: 10, heroLv: 18, heroChests: 10, heroSChests: 5, heroGearR: 2, heroTrain: 25,
   classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30, ascStage: 80,
   runeDrop: 30,
   petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, dunTries: 2, dunLvls: 20, dunStep: 7, dunGrow: 18, dunHp: 1.2, dunTime: 50, dunEmb: 30, dunDust: 25, dunSnack: 10, snackCost: 10, riftHp: .5, riftGrow: 1.07, riftAtkGrow: 1.05, riftElite: 1.5, riftBossHp: 1.6, riftTime: 45, riftBossTime: 60, riftKeep: 50, riftEmb: 40, riftEmbGrow: 8, riftCe: 30, riftTix: 3, enhMax: 15, enhStep: 8, enhGold: 6, enhGrow: 1.22, enhEmb: 12, rerollEmb: 15, lockCe: 40, craftEmb: 120, craftGold: 20, jourPts: 5, jourDays: 14, gameSpeed: 1.2, maxSpeed: 3, paid: 0, epoch: 1797206400000, evDays: 14, ssDays: 28, pity: 60, passNeed: 1000, spKill: 1, spBoss: 10, spChapter: 40, spDaily: 60, spTower: 20, tixChapter: 3, tixBoss: 10, tixDaily: 3, tixTower: 1, tixMulti: 9, grandCopies: 3, rareDupeCe: 60, supOffHours: 24, exDupeCe: 200, petRoot: 1.2, petShield: 3,
@@ -674,6 +675,28 @@ function fresh() {
     tot: { kills: 0, chests: 0, play: 0, skills: 0 }, saved: Date.now()
   };
 }
+const SHARE = ['pets', 'eggs', 'snacks', 'tix', 'ent', 'wheel', 'pass', 'jour', 'cal'];
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const newCid = () => 'h' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+function share(from, to) {
+  for (const k of SHARE) if (from[k] !== undefined) to[k] = clone(from[k]);
+  const c = from.cos || {};
+  to.cos = Object.assign({}, to.cos, { own: clone(c.own || {}), pet: clone(c.pet || {}) });
+  if (to.petEq) to.petEq = to.petEq.map(id => id && to.pets && to.pets[id] ? id : null);
+  return to;
+}
+const heroSlots = all => Math.min(Object.keys(ADV).length, 1 + all.filter(s => (s.best || 0) >= K.heroUnlock).length);
+const advTaken = (all, me) => all.filter(s => s !== me && s.cid !== me.cid && s.adv).map(s => s.adv);
+const clsOpen = all => Object.keys(CLASS).filter(c => CLASS[c].basic && Object.keys(ADV).filter(a => ADV[a].of === c).length > all.filter(s => s.cls === c).length);
+function newHero(cls, from) {
+  const s = share(from, fresh());
+  Object.assign(s, { cid: newCid(), lvl: K.heroLv, stage: K.heroStage, best: K.heroStage, chests: K.heroChests, sChests: K.heroSChests, hints: clone(from.hints || {}), speed: from.speed || 1, mute: !!from.mute });
+  s.train = { atk: K.heroTrain, hp: K.heroTrain, crit: 0 };
+  for (const sl of SLOTS) s.eq[sl] = rollItem(s, K.heroStage, sl, K.heroGearR);
+  const g = create(s);
+  g.pickClass(cls);
+  return g.s;
+}
 function sChestOdds(lv) {
   const t = SD.CHEST, n = t.length;
   lv = Math.max(1, Math.round(lv) || 1);
@@ -784,6 +807,7 @@ function create(save) {
   s.tix = s.tix || 0; s.ent = Object.assign({ sup: 0 }, s.ent); s.wheel = s.wheel || null; s.pass = s.pass || null;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
   if (old) migrate(s); else s.kw = 1;
+  s.cid = s.cid || newCid();
   curseUp(s);
   const ls = [];
   const emit = (t, d) => { for (const f of ls) f(t, d); };
@@ -1732,8 +1756,8 @@ function create(save) {
     recalc(); H.hp = st.hp;
     emit('asc', { asc: a });
   }
-  function pickAdv(a) {
-    if (!ADV[a] || ADV[a].of !== s.cls || s.adv || s.best < K.advStage) return;
+  function pickAdv(a, taken = []) {
+    if (!ADV[a] || ADV[a].of !== s.cls || s.adv || s.best < K.advStage || taken.includes(a)) return;
     s.adv = a; grantAdv(a);
     recalc(); H.hp = st.hp;
     emit('adv', { adv: a });
@@ -2041,6 +2065,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

@@ -14,6 +14,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Warrior, Archer, Mage and Druid (Protector of the Forests, who shifts between Bear and Bloom forms), each with two advanced classes, their own skills and a talent tree with two build paths
 - Shared keywords (Burn, Bleed, Poison, Shock, Chill and Freeze, Mark, Root, Shield) that skills apply, consume and combine into combos
 - An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
+- Extra heroes: every hero that reaches stage 100 opens another slot, up to one of each advanced class. New heroes start at stage 10 and share pets, eggs, snacks, cosmetics, store items, the starter journey and the login calendar. Switch between them from Settings
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus

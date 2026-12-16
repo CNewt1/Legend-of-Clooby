@@ -158,5 +158,27 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   g.G.T.doBasic('frost', m);
   ok((m.dots || []).filter(d => d.kind === 'burn').length === n0 + 1, 'the Pyromancer Radiant weapon adds a Burn to every Basic attack');
 }
+{
+  const { G, s } = game({ cls: 'warrior', adv: 'paladin', best: 99, lvl: 120, eggs: 4, snacks: 7, tix: 30, pets: { pup: { lv: 3, c: 0 } }, petEq: ['pup', null], cal: { last: 5, n: 3, got: 1 }, curse: 500, dust: 9 });
+  s.cos.own['aura:ember'] = 1; s.cos.aura = 'ember'; s.ach.kills = 2;
+  ok(Core.heroSlots([s]) === 1, 'no extra hero slot before stage 100');
+  s.best = 100; ok(Core.heroSlots([s]) === 2, 'stage 100 opens a second slot');
+  const h = Core.newHero('archer', s);
+  ok(h.cls === 'archer' && h.stage === K.heroStage && h.best === K.heroStage && h.lvl === K.heroLv && h.cid && h.cid !== s.cid, 'a new hero starts at stage 10 with its own id and class');
+  ok(Core.SLOTS.every(sl => h.eq[sl]) && h.chests === K.heroChests, 'a new hero gets a starter set and chests');
+  ok(h.eggs === 4 && h.snacks === 7 && h.tix === 30 && h.pets.pup && h.cal.n === 3 && h.cos.own['aura:ember'], 'pets, eggs, snacks, tickets, calendar and owned cosmetics are shared');
+  ok(!h.curse && !h.dust && !Object.keys(h.ach).length && !h.cos.aura && h.gold === 0, 'cursed energy, rune dust, achievements and worn cosmetics stay with each hero');
+  h.pets.owl = { lv: 1, c: 0 }; h.eggs = 1;
+  const back = Core.share(h, JSON.parse(JSON.stringify(s)));
+  ok(back.pets.owl && back.eggs === 1 && back.petEq[0] === 'pup' && back.curse === 500, 'switching back brings shared items and keeps the hero\'s own');
+  h.pets = {}; ok(Core.share(h, JSON.parse(JSON.stringify(s))).petEq[0] === null, 'an equipped pet that is gone gets unequipped');
+  const all = [s, h];
+  ok(Core.advTaken(all, h).join() === 'paladin' && !Core.clsOpen([s, h, Core.newHero('warrior', s)]).includes('warrior'), 'one of each advanced class: two heroes per base class at most');
+  const w = Core.create(Core.newHero('warrior', s)); w.s.best = 30;
+  w.pickAdv('paladin', Core.advTaken([s, w.s], w.s)); ok(!w.s.adv, 'an advanced class another hero has is refused');
+  w.pickAdv('berserker', Core.advTaken([s, w.s], w.s)); ok(w.s.adv === 'berserker', 'the free advanced class can be picked');
+  const many = Object.keys(Core.ADV).map(() => ({ best: 150 }));
+  ok(Core.heroSlots(many) === Object.keys(Core.ADV).length, 'slots stop at one per advanced class');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

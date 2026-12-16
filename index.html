@@ -302,6 +302,8 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .rk b{color:var(--gold)}.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.rk small{display:block;color:var(--mute);font-size:12px}.rk em{font-style:normal;font-weight:900}
 .rk.me{border-color:var(--gold)}
 .rk:nth-child(-n+3) b{font-size:18px}
+.hr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px}
+.hr.me{border-color:var(--gold)}.hr img{width:44px;height:44px;border-radius:10px}.hr span{font-weight:800;min-width:0}.hr small{display:block;color:var(--mute);font-size:12px}.hr em{font-style:normal;font-weight:900;color:var(--gold)}
 #cloud input{flex:1;min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:3px solid var(--line);padding:0 10px;min-width:0}
 
 .evc{background:linear-gradient(160deg,color-mix(in srgb,var(--e1) 55%,#241638),#241638 70%);border:3px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px}
@@ -440,6 +442,8 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <h3>Settings</h3>
 <div id="prefs"></div>
 <div class="row"><button id="howto" class="alt">How to play</button></div>
+<h3>Heroes</h3>
+<div id="heroes"></div>
 <div id="cloudsec"><h3>Cloud save</h3><div id="cloud"></div><p class="note" id="cmsg"></p></div>
 <h3>Save</h3>
 <p class="note">Progress saves in this browser every few seconds. Copy the save code somewhere safe to move or back up your hero.</p>
@@ -510,6 +514,9 @@ loadTune();
 const KC = Core.K;
 const BKEY = 'clooby.save.bak', PKEY = 'clooby.prefs';
 const readJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return undefined; } };
+const HKEY = 'clooby.heroes.v1';
+let alts = readJson(HKEY) || [];
+const saveAlts = () => { try { localStorage.setItem(HKEY, JSON.stringify(alts)); } catch (e) { } };
 let save = readJson(KEY), G, fromBak = false;
 try { if (save === undefined) throw 0; G = Core.create(save); } catch (e) { save = readJson(BKEY) || null; fromBak = !!save; G = Core.create(save); }
 const P = Object.assign({ music: .5, sfx: 1, nums: 'all', shake: 1, fps30: 0, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, text: 1, haptic: 1 }, readJson(PKEY) || {});
@@ -1460,11 +1467,11 @@ function classPick() {
 function advPick() {
   const s = G.s; if (s.cls === 'novice' || s.adv || s.best < KC.advStage) return;
   modalOpen = true;
-  const A = Core.ADV, opts = Object.keys(A).filter(a => A[a].of === s.cls);
+  const A = Core.ADV, taken = Core.advTaken([s, ...alts], s), opts = Object.keys(A).filter(a => A[a].of === s.cls && !taken.includes(a));
   $('mbox').innerHTML = `<div class="dlg"><h2>Choose your path</h2><p class="note" style="margin-top:0">Your ${Core.CLASS[s.cls].n} can now take an advanced class. You get its three skills right away, already equipped, plus its own talent branch and some extra stats. You keep everything you have now. This choice is permanent.</p></div><div class="cls">${opts.map(a => `<div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A[a].n}</h4><p>${Core.advDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.adv === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-a="${a}" style="margin-top:6px;width:100%">Become a ${A[a].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
   $('modal').classList.add('show');
   $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Talents tab'); };
-  $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a) }]); });
+  $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a, taken) }]); });
 }
 function ascPick() {
   const s = G.s; if (!s.adv || s.asc || s.best < KC.ascStage) return;
@@ -1474,6 +1481,35 @@ function ascPick() {
   $('modal').classList.add('show');
   $('mclose').onclick = () => { closeModal(); toast('You can ascend any time from the Talents tab'); };
   $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickAsc(a); };
+}
+function heroPane() {
+  const all = [G.s, ...alts], n = Core.heroSlots(all), max = Object.keys(Core.ADV).length, open = Core.clsOpen(all);
+  const pic = s => portraits[Core.ascOn(s) ? s.asc : s.adv || s.cls] || portraits[s.cls] || '';
+  const row = (s, me) => `<div class="hr${me ? ' me' : ''}"><img src="${pic(s)}" alt=""><span>${Core.className(s)}<small>Level ${s.lvl}, best stage ${s.best}${s.tower ? `, floor ${s.tower}` : ''}</small></span>${me ? '<em>Playing</em>' : `<button data-hero="${s.cid}">Play</button>`}</div>`;
+  const more = all.length < n && open.length;
+  const why = n < max && all.length >= n ? `<p class="note">Get ${all.length > 1 ? 'another' : 'a'} hero to stage ${KC.heroUnlock} to open ${all.length > 1 ? 'one more slot' : 'a slot for a second hero'}.</p>` : '';
+  $('heroes').innerHTML = all.map((s, i) => row(s, !i)).join('') + why + (more ? '<div class="row"><button id="newhero">New hero</button></div>' : '') + `<p class="note">${all.length} of ${n} slots used. Every hero that reaches stage ${KC.heroUnlock} opens another slot, up to ${max}: one of each advanced class. New heroes start at stage ${KC.heroStage}. Pets, eggs, snacks, cosmetics, tickets, the supporter pack, the wheel, the season pass, the starter journey and the login calendar are shared. Only the hero you're playing earns offline rewards.</p>`;
+}
+$('heroes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; Snd.click();
+  if (b.id === 'newhero') newHero();
+  else if (b.dataset.hero) { const h = alts.find(x => x.cid === b.dataset.hero); if (h) dialog(`<h2>Play your ${Core.className(h)}?</h2><p>Your ${Core.className(G.s)} rests where it is. Heroes you aren't playing don't earn offline rewards.</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Switch', f: () => switchHero(h.cid) }]); }
+});
+function shelve() { persist(); const cur = JSON.parse(JSON.stringify(G.s)); cur.cp = Math.floor(G.st.cp); return cur; }
+function switchHero(cid) {
+  const i = alts.findIndex(x => x.cid === cid); if (i < 0) return;
+  const cur = shelve(), nx = Core.share(cur, alts[i]);
+  nx.saved = Date.now(); alts.splice(i, 1, cur); saveAlts();
+  restart(nx); showTab('set'); toast(`Now playing your ${Core.className(G.s)}`);
+}
+function newHero() {
+  const all = [G.s, ...alts], open = Core.clsOpen(all); if (all.length >= Core.heroSlots(all) || !open.length) return;
+  modalOpen = true;
+  const C = Core.CLASS, A = Core.ADV, an = n => (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n, free = c => Core.advOf(c).filter(a => !all.some(s => s.adv === a)).map(a => A[a].n).join(' or ');
+  $('mbox').innerHTML = `<div class="dlg"><h2>New hero</h2><p class="note" style="margin-top:0">Your new hero starts at stage ${KC.heroStage} with a set of gear, some chests and the class you pick. Pets, eggs, cosmetics and store items come along.</p></div><div class="cls">${open.map(c => `<div class="cl"><img class="p" src="${portraits[c]}" alt=""><div><h4>${C[c].n}</h4><p>${Core.classDesc(c)}</p><p class="note">${/ or /.test(free(c)) ? 'Paths' : 'Path'} left: ${free(c)}</p><button data-c="${c}" style="margin-top:6px;width:100%">Start ${an(C[c].n)}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Not now</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => closeModal();
+  $('mbox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeModal(true); const c = b.dataset.c; dialog(`<h2>Start ${an(C[c].n)}?</h2><p>Your ${Core.className(G.s)} rests where it is and you can switch back any time from Settings.</p>`, [{ t: 'Back', alt: 1, f: () => queue(newHero) }, { t: `Yes, ${C[c].n}`, f: () => { const cur = shelve(); alts.push(cur); saveAlts(); restart(Core.newHero(c, cur)); showTab('chest'); toast(`Your ${C[c].n} is ready`); } }]); });
 }
 const dur = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; };
 function kwNote() {
@@ -2020,7 +2056,7 @@ $('evbody').onclick = e => {
   evHtml = ''; evPane(); hud();
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = ''; if (t === 'set') { prefsPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st;
@@ -2095,7 +2131,7 @@ function dialog(html, btns) {
   $('modal').classList.add('show');
   $('mbox').querySelectorAll('[data-i]').forEach(el => el.onclick = () => { closeModal(); btns[+el.dataset.i].f && btns[+el.dataset.i].f(); });
 }
-function peek() { return { G, R, P }; }
+function peek() { return { G, R, P, alts }; }
 function closeModal(chain) { $('modal').classList.remove('show'); modalOpen = false; gearSig = skSig = talSig = ''; hud(); persist(); if (!chain && R.after.length) setTimeout(() => { if (!modalOpen && R.after.length) R.after.shift()(); }, 120); }
 function manualOpen() {
   Snd.unlock();
@@ -2122,9 +2158,9 @@ for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEv
 $('bak').onclick = () => { const o = readJson(BKEY); if (!o) { toast('No backup yet'); return; } dialog(`<h2>Restore the backup?</h2><p>This loads the copy saved at ${new Date(o.saved || 0).toLocaleTimeString()} (level ${o.lvl}, stage ${o.stage}). Your current progress here will be replaced.</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Restore', f: () => restart(o) }]); };
 $('howto').onclick = () => { Snd.click(); welcome(); };
 $('upd').onclick = async () => { persist(); try { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('clooby-')).map(k => caches.delete(k))); } catch (e) { } location.reload(); };
-$('exp').onclick = async () => { persist(); const c = Core.exportSave(G.s); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
-$('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the hero in the code (level ${o.lvl}, stage ${o.stage}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => restart(o) }]); };
-$('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes your hero, gear and gold in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => restart(null) }]);
+$('exp').onclick = async () => { persist(); const c = Core.exportSave(account()); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
+$('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the ${o.heroes && o.heroes.length ? 'heroes' : 'hero'} in the code (level ${o.lvl}, stage ${o.stage}${o.heroes && o.heroes.length ? `, plus ${o.heroes.length} more` : ''}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => loadAccount(o) }]); };
+$('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes every hero, with their gear and gold, in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => { alts = []; saveAlts(); restart(null); } }]);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (modalOpen && !G.s.pending) closeModal(); else if (!$('evs').hidden) closeEvents(); });
 const liveOn = x => { const n = Date.now(), a = Date.parse(x.from || '') || 0, b = x.to ? Date.parse(x.to) : Infinity; return n >= a && n < (isNaN(b) ? Infinity : b); };
 let LIVEJ = {}, liveEv = [], liveSales = [], liveSig = '';
@@ -2203,12 +2239,24 @@ $('cloud').addEventListener('click', e => {
   if (b.id === 'cnsave') cloudDo(async () => { const n = $('cname').value.trim(); if (n.length < 2) { cmsg('Names need at least 2 letters'); return; } cloudName = n; await cloudPush(); cmsg('Name saved'); rankCache = {}; });
 });
 $('cloud').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = e.target.id === 'cemail' ? $('csend') : e.target.id === 'ccode' ? $('cver') : e.target.id === 'cname' ? $('cnsave') : null; if (b) b.click(); });
-function scoreRow() { const s = G.s; const w = Core.riftWeek(); return { name: cloudName, cls: Core.className(s), stage: s.best, tower: s.tower, cp: Math.floor(G.st.cp), rift: Core.riftOpen(s) ? G.riftState().best : 0, rift_wk: w }; }
+function scoreRow() {
+  const w = Core.riftWeek(), me = { ...G.s, cp: Math.floor(G.st.cp) }, all = [me, ...alts];
+  const top = all.reduce((a, b) => b.best > a.best || (b.best === a.best && (b.cp || 0) > (a.cp || 0)) ? b : a);
+  const rb = s => s === me ? (Core.riftOpen(G.s) ? G.riftState().best : 0) : s.rift && s.rift.wk === w ? s.rift.best : 0;
+  return { name: cloudName, cls: Core.className(top), stage: top.best, tower: Math.max(...all.map(s => s.tower || 0)), cp: Math.max(...all.map(s => s.cp || 0)), rift: Math.max(...all.map(rb)), rift_wk: w };
+}
+function account() { return alts.length ? { ...G.s, heroes: alts } : G.s; }
+function loadAccount(o) {
+  const { heroes, ...s } = o;
+  if (alts.length) try { localStorage.setItem(HKEY + '.bak', JSON.stringify(alts)); } catch (e) { }
+  alts = Array.isArray(heroes) ? heroes : []; saveAlts();
+  restart(s);
+}
 async function cloudPush(bg) {
   if (!Cloud.user || !cloudOk) return;
   persist();
-  const big = JSON.stringify(G.s).length > 60000;
-  await Cloud.push(G.s, bg && !big);
+  const data = account(), big = JSON.stringify(data).length > 60000;
+  await Cloud.push(data, bg && !big);
   if (cloudName) { const row = scoreRow(); try { await Cloud.score(row, bg); } catch (e) { if (!/rift/.test(e.message)) throw e; delete row.rift; delete row.rift_wk; await Cloud.score(row, bg); } }
   lastPush = Date.now();
 }
@@ -2223,7 +2271,7 @@ async function cloudJoin() {
   if (!c || near || ahead) { cloudOk = true; await cloudPush(); return; }
   await new Promise(done => queue(() => dialog(`<h2>Which hero do you keep?</h2><p>The cloud has a hero at ${heroLine(c)}, saved ${new Date(c.saved || 0).toLocaleString()}.</p><p>This device has ${heroLine(l)}.</p><p class="nx">The one you don't keep is replaced. This device's hero stays in its backup slot either way.</p>`,
     [{ t: 'Keep this device', alt: 1, f: () => { cloudOk = true; cloudPush().catch(() => { }).finally(done); } },
-     { t: 'Load the cloud', f: () => { try { localStorage.setItem(BKEY, JSON.stringify(G.s)); } catch (e) { } restart(c); cloudOk = true; toast('Cloud hero loaded'); cloudPush().catch(() => { }).finally(done); } }])));
+     { t: 'Load the cloud', f: () => { try { localStorage.setItem(BKEY, JSON.stringify(G.s)); } catch (e) { } loadAccount(c); cloudOk = true; toast('Cloud hero loaded'); cloudPush().catch(() => { }).finally(done); } }])));
 }
 async function cloudStart() {
   if (!Cloud.ready()) return;
