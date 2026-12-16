@@ -164,7 +164,8 @@ const ADVC = {
   pyromancer: { tun: '#d8452c', pant: '#7a2a2a', boot: '#ff8a2e', hat: '#c8352c', trim: '#ffcf4a', arm: '#d8452c' },
   stormcaller: { tun: '#2f8fb0', pant: '#24405a', boot: '#3ac0d8', hat: '#245a8a', trim: '#bff4ff', arm: '#2f8fb0' },
   moonfang: { tun: '#3e3c86', pant: '#2a2848', boot: '#5a5878', arm: '#3e3c86', hood: '#b8c2dc', vest: '#e4e8f4', scarf: '#ff4a5e', trim: '#e8ecf8' },
-  grovecaller: { tun: '#3f8a3a', pant: '#5a3a24', boot: '#6a4a2a', arm: '#3f8a3a', hood: '#4a7a2e', vest: '#8a5a32', scarf: '#ffb02e', trim: '#ffcf4a' }
+  grovecaller: { tun: '#3f8a3a', pant: '#5a3a24', boot: '#6a4a2a', arm: '#3f8a3a', hood: '#4a7a2e', vest: '#8a5a32', scarf: '#ffb02e', trim: '#ffcf4a' },
+  hellknight: { tun: '#7a1a26', pant: '#24202c', boot: '#3a3644', arm: '#4a4658', trim: '#ff5a2e', shield: '#2e2a38', plume: '#ff4a1e', plumeHi: '#ffc24a' }
 };
 function leg(x, c, b, t = 0) {
   const p = b ? dk(c.pant, .25) : c.pant, bo = b ? dk(c.boot, .25) : c.boot, T = TIER[t], d = v => b ? dk(v, .25) : v;
@@ -274,6 +275,14 @@ function hero(cls, wt = 0, adv = null, gear = null, outfit = null) {
       back += S('M34 98C48 90 70 92 82 100C80 110 74 116 66 118C56 112 44 110 34 112Z', '#8a5a36', { w: 3.5, s: 4, in: L('M42 102l4 6M54 100l3 7M66 101l2 7', 2, dk('#8a5a36', .35)) });
     }
     if (adv === 'paladin') hat += sparkle(118, 34, 5) + sparkle(46, 40, 3.5);
+    if (adv === 'hellknight') {
+      flop = N('flop', [88, 40], flame(88, 44, 40, 16, '#ff3a1e', '#ffc24a') + flame(80, 44, 26, 9, '#b65cff', '#e6c8ff'), [], -1);
+      hat += S('M62 52C48 46 40 32 44 14C50 28 58 36 72 42Z', '#2a2632', { w: 3.5, s: 3, lc: '#5e5a6e', in: L('M50 28l7 3M53 36l7 2', 2, '#ff5a2e', .8) }) + S('M108 46C122 38 128 24 124 8C118 22 110 28 100 34Z', '#2a2632', { w: 3.5, s: 3, lc: '#5e5a6e' }) +
+        L('M70 80C84 76 104 74 124 74', 9, O) + L('M70 80C84 76 104 74 124 74', 5, '#1a1620') + aura(106, 76, 10, '#ffd0a0', '#ff3a1e') + F(E(106, 76, 3.4, 2), '#ffb02e') + F(E(120, 75, 2.6, 1.6), '#ffb02e') + sparkle(56, 46, 3.5, '#d6a8ff');
+      back = G('rotate(-14 50 128)', S('M30 102C40 97 62 97 72 102C74 127 66 145 51 156C36 145 28 127 30 102Z', c.shield, { s: 6 }) + L('M35 106C44 102 58 102 67 106C68 126 62 140 51 149C40 140 34 126 35 106Z', 3, c.trim) +
+        aura(51, 124, 16, '#e6c8ff', '#b65cff') + S('M38 124C44 114 58 114 64 124C58 134 44 134 38 124Z', '#b65cff', { w: 2.5, s: 2, lc: '#e6c8ff' }) + F(E(51, 124, 3.4, 5), '#1a1620') + L('M51 104L51 112M51 136L51 146', 2.5, c.trim)) +
+        S('M34 98C46 92 70 94 82 100L78 176L64 168L56 180L46 168L34 176Z', '#4a1620', { w: 3.5, s: 4, in: L('M46 104L44 164M64 104L64 160', 2, '#2a0c12', .8) });
+    }
   }
   if (cls === 'archer') {
     back = G('rotate(22 56 126)', S('M47 100h18l-3 48h-12Z', '#8a5230', { s: 5 }) + S('M45 108h22v6h-22Z', c.scarf, { w: 3, s: 2 }) +

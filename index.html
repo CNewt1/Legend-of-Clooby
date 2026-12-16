@@ -830,7 +830,7 @@ function tintFor(t, d) {
   return r ? SD.ELEM[SD.RUNES[r].el].c : null;
 }
 const ELFX = { flame: 's_burn', venom: 's_goo', frost: 's_chill', storm: 's_spark', blood: 's_drop', shadow: 's_spark', earth: 's_rock', arcane: 's_star' };
-const FS = .6, HAND = [Core.HX + 24, GY - 52];
+const FS = .6, HAND = [Core.HX + 24, GY - 52], SUMX = [52, 26, 78, 4, 100, -18, 122, -40, 144, -62];
 const mpos = m => [m.x - (m.reach || 0) * .5, m.chapter ? GY - 95 : GY - 32 * (m.sc || 1)];
 function proj(name, x0, y0, x1, y1, d, arc = 0, s = FS, spin = 0, onEnd) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, spin ? t * spin : Math.atan2(dy, x1 - x0), s); });
@@ -844,7 +844,7 @@ function bolt(pts, d) {
 function stunFx(m, dur) { const sc = m.chapter ? 1.6 : m.sc || 1; addFx(dur, (u, tt) => { for (let i = 0; i < 3; i++) { const an = tt * 5 + i * 2.1; spr('stun', m.x + Math.cos(an) * 16 * sc, GY - (m.chapter ? 175 : 92 * sc) + Math.sin(an) * 4, an, .8); } }); }
 const RANGED = { shot: 's_arrow', nock: 's_arrow', thorn: 's_thornArrow', spark: 's_bolt', frost: 's_frost', wisp: 's_wisp', snipe: 'a_deadeyeArrow', vine: 'a_vineArrow', scorch: 'a_firebolt', jolt: 'a_joltOrb' };
 const FSP = ['s_arrow', 's_thornArrow', 'a_deadeyeArrow', 'a_vineArrow'];
-const SRCCOL = { radiant: '#ffe680', bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0', treant: '#ffe2b0', eldertreant: '#ffe2b0', shock: '#fff27a', overload: '#fff27a', thaw: '#ffd0a0', sap: '#ffd36a', sunhalo: '#ffe9a0' };
+const SRCCOL = { erupt: '#d98aff', thrall: '#bfffe0', bonecolossus: '#ffe2b0', dreadaura: '#d98aff', abyssthrone: '#d98aff', radiant: '#ffe680', bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0', treant: '#ffe2b0', eldertreant: '#ffe2b0', shock: '#fff27a', overload: '#fff27a', thaw: '#ffd0a0', sap: '#ffd36a', sunhalo: '#ffe9a0' };
 function fxCore(d) {
   const m = d.m, [mx, my] = mpos(m), HX = Core.HX;
   Snd.core();
@@ -987,10 +987,10 @@ function onEvent(t, d) {
     case 'starFall': { if (own('star')) break; const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
     case 'quakeHit': { if (own('quake')) { Snd.big(); break; } R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
     case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, () => { boomAt(x, my + 10, .55); R.shake = .15; }); break; }
-    case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = [0, 1, 2].find(i => !used.includes(i)) ?? 0; R.sums.set(d.uid, { a, k, slot, x: [Core.HX + 52, Core.HX + 26, Core.HX + 78][slot] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
+    case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = SUMX.findIndex((_, i) => !used.includes(i)), sl = slot < 0 ? 0 : slot; R.sums.set(d.uid, { a, k, slot: sl, x: Core.HX + SUMX[sl] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
     case 'sumSwing': { const x = R.sums.get(d.uid); if (x) x.a.play('attack'); break; }
     case 'sumLeave': { const x = R.sums.get(d.uid); if (x) { x.a.play('leave', null); x.leaving = 1; } break; }
-    case 'block': { const x = [...R.sums.values()].find(v => v.k === 'golem'); num(x ? x.x : Core.HX + 40, GY - 90, 'Blocked', '#9fd8ff'); break; }
+    case 'block': { const x = [...R.sums.values()].find(v => v.k === 'golem' || v.k === 'treant' || v.k === 'bonecolossus'); num(x ? x.x : Core.HX + 40, GY - 90, 'Blocked', '#9fd8ff'); break; }
     case 'wardHit': num(Core.HX, GY - 120, 'Absorbed', '#9be07a', -1); break;
     case 'wardBreak': addFx(.4, u => spr('s_poof', Core.HX, GY - 50, 0, .4 + u * .4, 1 - u)); break;
     case 'heal': num(Core.HX, GY - 118, '+' + fmt(d.v), '#7dff7a', d.v < G.st.hp * .04 ? -1 : 0); if (h && d.v >= G.st.hp * .04) { h.flash = .5; h.flashColor = '#7dff7a'; } break;
@@ -1300,7 +1300,7 @@ function render(dt) {
     }
   }
 }
-const PIPS = ['burn', 'bleed', 'poison', 'shock', 'chill', 'mark', 'root'];
+const PIPS = ['burn', 'bleed', 'poison', 'shock', 'chill', 'corrupt', 'mark', 'root'];
 function glyph(k, x, y, r) {
   ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
   if (k === 'burn') { ctx.moveTo(0, -r); ctx.quadraticCurveTo(r, 0, 0, r * .8); ctx.quadraticCurveTo(-r, 0, 0, -r); ctx.fill(); }
@@ -1308,6 +1308,7 @@ function glyph(k, x, y, r) {
   else if (k === 'shock') { ctx.moveTo(1, -r); ctx.lineTo(-r * .6, 1); ctx.lineTo(r * .4, 0); ctx.lineTo(-1, r); ctx.stroke(); }
   else if (k === 'chill') { for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(-Math.cos(a) * r, -Math.sin(a) * r); } ctx.stroke(); }
   else if (k === 'mark') { ctx.arc(0, 0, r * .75, 0, 7); ctx.moveTo(0, -r); ctx.lineTo(0, r); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke(); }
+  else if (k === 'corrupt') { ctx.moveTo(0, -r); ctx.quadraticCurveTo(r, -r * .1, r * .5, r * .7); ctx.quadraticCurveTo(0, r * 1.1, -r * .5, r * .7); ctx.quadraticCurveTo(-r, -r * .1, 0, -r); ctx.stroke(); }
   else if (k === 'root') { ctx.moveTo(-r, r * .6); ctx.quadraticCurveTo(0, -r * 1.4, r, r * .6); ctx.moveTo(0, -r * .3); ctx.lineTo(0, r); ctx.stroke(); }
   ctx.restore();
 }
@@ -1317,7 +1318,7 @@ function pips(m, x, y, big) {
   if (!list.length) return;
   const r = big ? 7 : 5.5, gap = r * 2 + (big ? 14 : 9), x0 = x - (list.length - 1) * gap / 2;
   list.forEach(([k, n], i) => {
-    const cx = x0 + i * gap, c = SD.KW[k].c, full = n >= (KC[k + 'Cap'] || 99);
+    const cx = x0 + i * gap, c = SD.KW[k].c, full = n >= (KC[(k === 'corrupt' ? 'corr' : k) + 'Cap'] || 99);
     ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(cx, y, r + 2, 0, 7); ctx.fill();
     ctx.fillStyle = k === 'chill' && m.frz > 0 ? '#e8fbff' : c; ctx.beginPath(); ctx.arc(cx, y, r, 0, 7); ctx.fill();
     if (full) { ctx.save(); ctx.globalAlpha = .5 + Math.sin(tAll * 10) * .3; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, y, r + 3.5, 0, 7); ctx.stroke(); ctx.restore(); }
@@ -1330,6 +1331,7 @@ function kwOver(m, x, sc) {
   if (m.frz > 0) { ctx.save(); ctx.globalAlpha = Math.min(.6, m.frz * 2); ctx.fillStyle = '#bff0ff'; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 3; ctx.beginPath(); const w = 30 * sc, hh = (GY - top) * .9; ctx.moveTo(x - w, GY); ctx.lineTo(x - w * 1.1, GY - hh * .6); ctx.lineTo(x - w * .4, GY - hh); ctx.lineTo(x + w * .6, GY - hh * .9); ctx.lineTo(x + w * 1.1, GY - hh * .4); ctx.lineTo(x + w, GY); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
   if (m.root > 0) { ctx.save(); ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 6; ctx.lineCap = 'round'; const w = 22 * sc; for (const pass of [0, 1]) { ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(x + i * w, GY + 2); ctx.quadraticCurveTo(x + i * w * 1.6, GY - 18 * sc, x + i * w * .4, GY - 30 * sc - Math.sin(tAll * 3 + i) * 2); } ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#9a6a3a'; } ctx.restore(); }
   if (m.mark > 0) spr('a_markReticle', x, top + 12 * sc, tAll * 1.5, .32 * Math.min(1.6, sc), .75);
+  if (m.corr >= 4) { ctx.save(); ctx.globalAlpha = .18 + m.corr * .04 + Math.sin(tAll * 7 + m.x) * .06; ctx.fillStyle = '#b65cff'; ctx.beginPath(); ctx.ellipse(x, GY - 3, 26 * sc, 7 * sc, 0, 0, 7); ctx.fill(); ctx.restore(); if (Math.random() < .05 * m.corr) { const x0 = x + (Math.random() - .5) * 30 * sc; addFx(.7, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .8; ctx.fillStyle = u < .4 ? '#e0b0ff' : '#7a2ac8'; ctx.beginPath(); ctx.arc(x0 + Math.sin(u * 9) * 4, GY - 8 - u * 46 * sc, 3.5 * (1 - u * .6), 0, 7); ctx.fill(); ctx.restore(); }); } }
   if (m.shock >= 3 && Math.random() < .12 * m.shock) { const y = GY - 30 * sc; bolt([[x - 16 * sc, y - 10], [x + 16 * sc, y + 8]], .08); }
 }
 function bounceChest() { const el = $('chimg'); el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 250 }); }
@@ -1563,7 +1565,7 @@ function advPick() {
   const s = G.s; if (s.cls === 'novice' || s.adv || s.best < KC.advStage) return;
   modalOpen = true;
   const A = Core.ADV, taken = Core.advTaken([s, ...alts], s), opts = Object.keys(A).filter(a => A[a].of === s.cls && !taken.includes(a));
-  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your path</h2><p class="note" style="margin-top:0">Your ${Core.CLASS[s.cls].n} can now take an advanced class. You get its three skills right away, already equipped, plus its own talent branch and some extra stats. You keep everything you have now. This choice is permanent.</p></div><div class="cls">${opts.map(a => `<div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A[a].n}</h4><p>${Core.advDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.adv === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-a="${a}" style="margin-top:6px;width:100%">Become a ${A[a].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
+  $('mbox').innerHTML = `<div class="dlg"><h2>Choose your path</h2><p class="note" style="margin-top:0">Your ${Core.CLASS[s.cls].n} can now take an advanced class. You get its three skills right away, already equipped, plus its own talent branch and some extra stats. You keep everything you have now. This choice is permanent.</p></div><div class="cls">${opts.map(a => `<div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A[a].n}</h4><p>${Core.advDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.adv === a && !x.asc).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-a="${a}" style="margin-top:6px;width:100%">Become a ${A[a].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
   $('modal').classList.add('show');
   $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Talents tab'); };
   $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a, taken) }]); });

@@ -13,8 +13,8 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - 300 stages across thirty zones, each with its own monsters, chapter boss, painted background and music. Zones 1 to 15 climb to the Dawnspire; zones 16 to 30 are the Descent, a mirror of the climb that ends in a burned Bramblebottom
 - The Descent adds hellfire hazards in every zone (strikes, burning vents, chains, ash storms and eruptions) and demonic monster traits: Undying foes rise once, Bloodthirsty ones heal as they hit, Brood ones burst into imps, Hellwarded ones start behind a dark-fire shield and Branding ones set you alight
 - Malgrath, the Lord Below, waits at stage 300 and rises once after you kill him. Beating him plays the ending and gives the Hellbound Conqueror skin and the Crown of Hellfire aura, which can't be bought
-- Warrior, Archer, Mage and Druid (Protector of the Forests, who shifts between Bear and Bloom forms), each with two advanced classes, their own skills and a talent tree with two build paths
-- Shared keywords (Burn, Bleed, Poison, Shock, Chill and Freeze, Mark, Root, Shield) that skills apply, consume and combine into combos
+- Warrior, Archer, Mage and Druid (Protector of the Forests, who shifts between Bear and Bloom forms), each with advanced classes, their own skills and a talent tree with two build paths. The Warrior and Druid each have a third, darker path at stage 30: the Hell Knight, who stacks Corruption until it Erupts in black fire and spreads, and the Necromancer, whose slain foes rise as thralls he can blow up for big hits or pay for with his own HP
+- Shared keywords (Burn, Bleed, Poison, Shock, Chill and Freeze, Mark, Root, Shield, Corruption) that skills apply, consume and combine into combos
 - An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
 - A Radiant ascension at stage 110, the last one for every class: a radiant look, more stats, a Radiant talent row and the only three Radiant skills in the game. Radiant skills hit harder for every piece of Radiant gear you wear, and their copies drop from Lantern Tower floors past 100
 - Extra heroes: every hero that reaches stage 100 opens another slot, up to one of each advanced class. New heroes start at stage 10 and share pets, eggs, snacks, cosmetics, store items, the starter journey and the login calendar. Switch between them from Settings
@@ -22,7 +22,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus
 - Trials: the Lantern Tower (200 floors with auto-climb), three daily dungeons and the Rift
-- Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each piece has a power that fits your advanced class: the Pyromancer's set spreads and detonates Burns, the Berserker's feeds Bleeds and Fury, the Sharpshooter's chases crits on Marked foes, and so on, one power per slot for all eight advanced classes
+- Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each piece has a power that fits your advanced class: the Pyromancer's set spreads and detonates Burns, the Berserker's feeds Bleeds and Fury, the Sharpshooter's chases crits on Marked foes, and so on, one power per slot for all ten advanced classes
 - Daily dungeons: the Hatchery (eggs and pet snacks), the Ember Forge (embers) and the Rune Vault (rune dust), with 2 attempts a day each, 20 levels, and sweeping for levels already cleared. A lost fight doesn't use an attempt
 - The Rift, endless floors that open after the stage 150 boss. Every week brings a new foe curse and hero boon, milestones every 5 floors pay embers, Cursed energy and tickets, and the best floor of the week goes on a leaderboard that resets on Monday
 - The Forge: enhance each gear slot up to +15 (it stays with the slot), reroll a piece's bonus stats with one locked, and craft a piece from any zone set you've reached
@@ -36,7 +36,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
-- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `darkart_hk.js`, `darkart_nc.js`, `pets.js` and `ui.js` draw everything as SVG.
 - `skillfx.js` is the effects registry. `fx_*.js` fill it with each class's skill visuals and icons, and `fx_pets.js` with every pet's attack.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
