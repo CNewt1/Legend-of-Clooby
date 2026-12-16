@@ -1,0 +1,258 @@
+{
+ "order": [
+  "warrior",
+  "archer",
+  "mage",
+  "druid",
+  "paladin",
+  "dawnguard",
+  "sunseraph",
+  "berserker",
+  "ravager",
+  "worldrender",
+  "hellknight",
+  "dreadknight",
+  "sovereign",
+  "sharpshooter",
+  "skyhunter",
+  "astral",
+  "warden",
+  "wildheart",
+  "primeval",
+  "pyromancer",
+  "emberlord",
+  "phoenixking",
+  "stormcaller",
+  "skybreaker",
+  "thunderking",
+  "moonfang",
+  "eclipsefang",
+  "devourer",
+  "grovecaller",
+  "eldergrove",
+  "worldtree",
+  "necromancer",
+  "lich",
+  "boneemperor",
+  "bear_druid",
+  "bear_moonfang",
+  "bear_eclipsefang",
+  "bear_grovecaller",
+  "bear_eldergrove",
+  "wraith_necromancer",
+  "wraith_lich",
+  "wraith_boneemperor"
+ ],
+ "rows": {
+  "warrior": {
+   "fit": 1.32766,
+   "x": 130.64,
+   "y": 270.47
+  },
+  "archer": {
+   "fit": 1.3,
+   "x": 173.02,
+   "y": 259.75
+  },
+  "mage": {
+   "fit": 1.25638,
+   "x": 141.28,
+   "y": 272.51
+  },
+  "druid": {
+   "fit": 1.25016,
+   "x": 123.52,
+   "y": 270.79
+  },
+  "paladin": {
+   "fit": 1.32766,
+   "x": 130.64,
+   "y": 270.47
+  },
+  "dawnguard": {
+   "fit": 1.07107,
+   "x": 148.88,
+   "y": 270.05
+  },
+  "sunseraph": {
+   "fit": 0.87371,
+   "x": 146.06,
+   "y": 271.15
+  },
+  "berserker": {
+   "fit": 1.2955,
+   "x": 133.36,
+   "y": 270.6
+  },
+  "ravager": {
+   "fit": 1.0178,
+   "x": 128.8,
+   "y": 269.64
+  },
+  "worldrender": {
+   "fit": 0.81681,
+   "x": 131.85,
+   "y": 264.09
+  },
+  "hellknight": {
+   "fit": 1.1606,
+   "x": 127.03,
+   "y": 271.16
+  },
+  "dreadknight": {
+   "fit": 1.03957,
+   "x": 138.45,
+   "y": 268.06
+  },
+  "sovereign": {
+   "fit": 0.76385,
+   "x": 159.81,
+   "y": 266.98
+  },
+  "sharpshooter": {
+   "fit": 1.22353,
+   "x": 171.67,
+   "y": 260.71
+  },
+  "skyhunter": {
+   "fit": 1.26061,
+   "x": 167.51,
+   "y": 272.5
+  },
+  "astral": {
+   "fit": 1.19617,
+   "x": 154.57,
+   "y": 259.39
+  },
+  "warden": {
+   "fit": 1.2,
+   "x": 171.25,
+   "y": 261
+  },
+  "wildheart": {
+   "fit": 1.09474,
+   "x": 165.2,
+   "y": 260.04
+  },
+  "primeval": {
+   "fit": 1.04874,
+   "x": 164.57,
+   "y": 265.08
+  },
+  "pyromancer": {
+   "fit": 1.15913,
+   "x": 141.95,
+   "y": 272.78
+  },
+  "emberlord": {
+   "fit": 1.24385,
+   "x": 152.59,
+   "y": 272.54
+  },
+  "phoenixking": {
+   "fit": 1.18857,
+   "x": 152.89,
+   "y": 272.7
+  },
+  "stormcaller": {
+   "fit": 1.20774,
+   "x": 141.61,
+   "y": 272.65
+  },
+  "skybreaker": {
+   "fit": 1.15556,
+   "x": 154.01,
+   "y": 272.79
+  },
+  "thunderking": {
+   "fit": 0.98526,
+   "x": 156.84,
+   "y": 273.26
+  },
+  "moonfang": {
+   "fit": 1.25016,
+   "x": 123.52,
+   "y": 270.79
+  },
+  "eclipsefang": {
+   "fit": 1.14353,
+   "x": 123,
+   "y": 265.68
+  },
+  "devourer": {
+   "fit": 1.00916,
+   "x": 137.74,
+   "y": 266.89
+  },
+  "grovecaller": {
+   "fit": 1.248,
+   "x": 123.57,
+   "y": 266.47
+  },
+  "eldergrove": {
+   "fit": 1.07278,
+   "x": 136.59,
+   "y": 255.89
+  },
+  "worldtree": {
+   "fit": 1.01189,
+   "x": 137.35,
+   "y": 268.97
+  },
+  "necromancer": {
+   "fit": 1.18176,
+   "x": 118.4,
+   "y": 271.08
+  },
+  "lich": {
+   "fit": 1.08908,
+   "x": 120.88,
+   "y": 269.19
+  },
+  "boneemperor": {
+   "fit": 0.87681,
+   "x": 128.69,
+   "y": 247.38
+  },
+  "bear_druid": {
+   "fit": 1.06813,
+   "x": 132.2,
+   "y": 258.94
+  },
+  "bear_moonfang": {
+   "fit": 1.02586,
+   "x": 127.56,
+   "y": 259.61
+  },
+  "bear_eclipsefang": {
+   "fit": 0.99437,
+   "x": 132.39,
+   "y": 260.12
+  },
+  "bear_grovecaller": {
+   "fit": 1.06813,
+   "x": 132.2,
+   "y": 258.94
+  },
+  "bear_eldergrove": {
+   "fit": 0.92133,
+   "x": 126.97,
+   "y": 261.28
+  },
+  "wraith_necromancer": {
+   "fit": 1.18176,
+   "x": 118.4,
+   "y": 271.08
+  },
+  "wraith_lich": {
+   "fit": 1.08908,
+   "x": 120.88,
+   "y": 269.19
+  },
+  "wraith_boneemperor": {
+   "fit": 0.87681,
+   "x": 128.69,
+   "y": 247.38
+  }
+ }
+}

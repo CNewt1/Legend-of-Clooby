@@ -41,6 +41,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `darkart_hk.js`, `darkart_nc.js`, `hollow1.js` to `hollow5.js`, `hollowart.js`, `pets.js` and `ui.js` draw everything as SVG.
 - `img/pets/` holds the painted pet sprite strips and `petsprites.js` their sizes. `tools/petimport.py` cuts them out of the painted sheets in `art/pets_src/` (6 frames per pet, background removed); rerun it after updating a sheet.
 - `img/bg/` holds the painted zone backdrops, 5 layers each, and `bgpaint.js` lists which zones have them. `tools/bgimport.py` builds them from `art/bg_src/<zone>/` (1_sky to 5_foreground), blending each layer's edges so it tiles; rerun it after adding or updating a zone.
+- `img/heroes/` holds the painted hero sprite strips (plus `_p` portraits and `_h` head icons) and `herosprites.js` their sizes. `tools/heroimport.py` cuts them out of the sheets in `art/heroes_src/`, placing each hero where it stood in the template using `anchors.json`, which `tools/heroanchors.js` writes. Novice and hero skins still use the drawn rigs.
 - `skillfx.js` is the effects registry. `fx_*.js` fill it with each class's skill visuals and icons, and `fx_pets.js` with every pet's attack.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.

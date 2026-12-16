@@ -565,6 +565,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="pets.js"></script>
 <script src="petsprites.js"></script>
 <script src="bgpaint.js"></script>
+<script src="herosprites.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -762,6 +763,7 @@ async function loadAssets() {
   await Promise.all(Object.keys(PetSprites).map(k => loadPet(k, 0)));
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
   for (const c of Object.keys(Core.CLASS)) {
+    if (heroSprId(c)) { portraits[c] = `img/heroes/${c}_p.webp`; continue; }
     const rig = await Rig.load(Art.hero(c, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
     const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, Art.anims.hero(c)).pose(), 84, 176, .9);
     portraits[c] = cc.toDataURL();
@@ -859,15 +861,73 @@ function drawAura(k, x, y) {
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
 const lookOf = (cls, t, adv, gt, o, asc, sk, form, rasc) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t, rasc), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : rasc && RadLook.has(rasc) ? [RadLook.rig(rasc, cls, t), RadLook.anims(rasc, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : adv === 'hellknight' && AscLook.has(adv) ? [AscLook.rig(adv, cls, t), AscLook.anims(adv, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
 async function portrait(c, adv, asc, rasc) {
+  const sid = heroSprId(c, adv, asc, rasc);
+  if (sid) return `img/heroes/${sid}_p.webp`;
   const [svg, an] = lookOf(c, 2, adv, null, null, asc, null, null, rasc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, an).pose(), 84, 176, .9);
   return cc.toDataURL();
 }
+const heroImg = {};
+const heroSprLoad = k => heroImg[k] ? Promise.resolve(heroImg[k]) : new Promise(res => { const im = new Image(); im.onload = () => res(heroImg[k] = im); im.onerror = () => res(null); im.src = 'img/heroes/' + k + '.webp'; });
+function heroSprId(cls, adv, asc, rasc, form, sk) {
+  if (sk || typeof HeroSprites === 'undefined') return null;
+  const id = form === 'bear' ? 'bear_' + (asc || adv || cls) : form === 'wraith' ? 'wraith_' + (rasc || asc || adv) : rasc || asc || adv || cls;
+  return HeroSprites.s[id] ? id : null;
+}
+class SprHero extends Rig.Actor {
+  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.rig = { spr: id }; this.glow = glow; }
+  frame() {
+    const n = this.name, an = this.an, t = this.t;
+    if (n === 'idle') return t % an.d < an.d / 2 ? 0 : 1;
+    if (n === 'walk') return t % an.d < an.d / 2 ? 2 : 0;
+    if (n === 'hit' || n === 'death') return 5;
+    const h = an.hit != null ? an.hit : an.d * .45;
+    return t < h ? 3 : t < h + Math.max(.2, (an.d - h) * .6) ? 4 : 0;
+  }
+}
+const heroGlowCache = {};
+function heroGlow(h, f) {
+  const k = h.id + f + h.glow; if (heroGlowCache[k]) return heroGlowCache[k];
+  const M = h.M, p = 30, c = document.createElement('canvas'); c.width = M.w + p * 2; c.height = M.h + p * 2;
+  const x = c.getContext('2d'); x.shadowColor = T[h.glow].c; x.shadowBlur = 8 + h.glow * 3;
+  for (let i = 0; i < (h.glow >= 4 ? 2 : 1); i++) x.drawImage(heroImg[h.id], f * M.w, 0, M.w, M.h, p, p, M.w, M.h);
+  return heroGlowCache[k] = { cv: c, p };
+}
+let heroScratch = null;
+function drawHeroSpr(x, h, px, gy, sc, o = {}) {
+  const M = h.M, im = heroImg[h.id]; if (!im) return;
+  const f = h.frame(), k = sc / HeroSprites.u, r = h.pose().root || {};
+  let src = im, sx = f * M.w, sw = M.w, sh = M.h, p = 0;
+  if (h.glow) { const g = heroGlow(h, f); src = g.cv; sx = 0; p = g.p; sw += p * 2; sh += p * 2; }
+  if (o.flash > 0) {
+    if (!heroScratch) heroScratch = document.createElement('canvas');
+    heroScratch.width = sw; heroScratch.height = sh;
+    const c = heroScratch.getContext('2d');
+    c.drawImage(src, sx, 0, sw, sh, 0, 0, sw, sh);
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = o.flashColor || '#fff'; c.globalAlpha = Math.min(1, o.flash); c.fillRect(0, 0, sw, sh);
+    src = heroScratch; sx = 0;
+  }
+  x.save();
+  x.translate(px + (r.x || 0) * sc, gy + (r.y || 0) * sc);
+  if (r.r) x.rotate(r.r * Math.PI / 180);
+  if (r.sx != null && (r.sx !== 1 || r.sy !== 1)) x.scale(r.sx, r.sy);
+  x.globalAlpha *= Math.max(0, (r.a != null ? r.a : 1) * (o.alpha != null ? o.alpha : 1));
+  x.drawImage(src, sx, 0, sw, sh, (-M.cx - p) * k, (-M.gy - p) * k, sw * k, sh * k);
+  x.restore();
+}
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, rasc = Core.rascOn(G.s) ? G.s.rasc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + (rasc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '') + (cls === 'druid' ? G.B.form : '');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, rasc = Core.rascOn(G.s) ? G.s.rasc : null, gt = gearTiers(), form = cls === 'druid' ? G.B.form : null, key = cls + t + (adv || '') + (asc || '') + (rasc || '') + Object.values(gt).join('') + (G.s.cos.hskin || '') + (form || '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin, cls === 'druid' ? G.B.form : null, rasc), rig = await Rig.load(svg, 1.6);
+  const [svg, an] = lookOf(cls, t, adv, gt, null, asc, G.s.cos.hskin, form, rasc), sid = heroSprId(cls, adv, asc, rasc, form, G.s.cos.hskin);
+  if (sid && await heroSprLoad(sid)) {
+    if (key !== R.heroKey) return;
+    const a = new SprHero(sid, an, asc ? 0 : t);
+    if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
+    R.hero = a; R.hero.speed = 1;
+    return;
+  }
+  const rig = await Rig.load(svg, 1.6);
   if (key !== R.heroKey) return;
   const a = new Rig.Actor(G.B.form === 'wraith' ? Rig.tint(rig, '#7affb0', .42) : rig, an);
   if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
@@ -1305,14 +1365,16 @@ function render(dt) {
     if (B.hero.sap > 0) spr('s_poof', Core.HX, GY - 60, 0, .1 + B.hero.sap / G.st.hp * .3, .25 + Math.sin(tAll * 4) * .05);
     if (R.heroFade < 1) R.heroFade = Math.min(1, R.heroFade + dt * 3);
     drawPets(dt, walking);
-    Rig.shadow(ctx, Core.HX, GY, 24);
+    if (!(h instanceof SprHero)) Rig.shadow(ctx, Core.HX, GY, 24);
     const bf = B.buf, bc = bf.atk || bf.rage ? '#ff4a3d' : bf.aspd || bf.fury ? '#ffb02e' : bf.crit ? '#ffd84a' : null;
     if (G.s.cos.aura && AURAC[G.s.cos.aura]) drawAura(G.s.cos.aura, Core.HX, GY);
     if (B.hpow) spr('o_aura', Core.HX, GY + 2, 0, .55 + Math.sin(tAll * 2) * .02, .55 + Math.sin(tAll * 3) * .12);
     if (bf.rage) spr('a_rageAura', Core.HX, GY + 2, 0, .52 + Math.sin(tAll * 10) * .02, .55 + Math.sin(tAll * 7) * .15);
     const wr = G.B.form === 'wraith';
     if (wr) { const g = ctx.createRadialGradient(Core.HX, GY - 40, 4, Core.HX, GY - 40, 70); g.addColorStop(0, 'rgba(90,255,154,.28)'); g.addColorStop(1, 'rgba(90,255,154,0)'); ctx.fillStyle = g; ctx.fillRect(Core.HX - 70, GY - 110, 140, 140); }
-    Rig.draw(ctx, h.rig, h.pose(), Core.HX, wr ? GY - 8 + Math.sin(tAll * 2.4) * 4 : GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade * (wr ? .78 : 1) });
+    const ho = { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc };
+    if (h instanceof SprHero) drawHeroSpr(ctx, h, Core.HX, wr ? GY - 4 + Math.sin(tAll * 2.4) * 3 : GY, heroScale, { ...ho, alpha: R.heroFade * (wr ? .9 : 1) });
+    else Rig.draw(ctx, h.rig, h.pose(), Core.HX, wr ? GY - 8 + Math.sin(tAll * 2.4) * 4 : GY, heroScale, { ...ho, alpha: R.heroFade * (wr ? .78 : 1) });
     if (h.flash <= 0) h.flashColor = null;
     if (froze) spr((B.boss && B.boss.def && B.boss.def.freezeFx || [0, 'z_frozen'])[1], Core.HX + 2, GY + 2, 0, .62, Math.min(1, B.hero.stun * 4));
     if (B.hero.ward > 0) { if (B.hero.wardRef) { spr('s_wardFill', Core.HX, GY - 50, 0, .55); spr('s_ward', Core.HX, GY - 50, Math.sin(tAll * 2) * .05, .55); } else spr('a_holyWard', Core.HX, GY - 50, Math.sin(tAll * 2) * .04, .55, .85 + Math.sin(tAll * 5) * .1); }
@@ -1976,6 +2038,7 @@ function setIcon(k, url) { if (url && hubIcon[k] !== url) { hubIcon[k] = url; $(
 const headCrop = {};
 function heroHead(cls, adv, asc) {
   const k = cls + (adv || '') + (asc || ''), src = portraits[asc || adv || cls] || portraits[cls]; if (!src) return null;
+  if (src.startsWith('img/heroes/')) return src.replace('_p.webp', '_h.webp');
   if (headCrop[k]) return headCrop[k];
   const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(img, 22, 4, 124, 124, 0, 0, 96, 96); headCrop[k] = c.toDataURL(); setIcon('hero', headCrop[k]); }; img.src = src;
   return null;
@@ -2715,14 +2778,14 @@ function welcome() {
 <p class="nx" style="margin:8px 0 0">Find this again in Settings under How to play.</p>`, [{ t: "Let's go" }]);
 }
 function titleWait() {
-  const cv = $('tcv'), x = cv.getContext('2d'), a = R.hero && new Rig.Actor(R.hero.rig, R.hero.anims);
+  const cv = $('tcv'), x = cv.getContext('2d'), a = R.hero && (R.hero instanceof SprHero ? new SprHero(R.hero.id, R.hero.anims, R.hero.glow) : new Rig.Actor(R.hero.rig, R.hero.anims));
   let t0 = performance.now(), live = true;
   const draw = now => {
     if (!live) return;
     const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
     x.clearRect(0, 0, cv.width, cv.height);
     const g = x.createRadialGradient(220, 250, 10, 220, 250, 200); g.addColorStop(0, 'rgba(255,207,74,.35)'); g.addColorStop(1, 'rgba(255,207,74,0)'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
-    if (a) { a.update(dt); Rig.shadow(x, 220, 410, 90, .35); Rig.draw(x, a.rig, a.pose(), 220, 410, 2); }
+    if (a) { a.update(dt); if (a instanceof SprHero) drawHeroSpr(x, a, 220, 410, 2); else { Rig.shadow(x, 220, 410, 90, .35); Rig.draw(x, a.rig, a.pose(), 220, 410, 2); } }
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
