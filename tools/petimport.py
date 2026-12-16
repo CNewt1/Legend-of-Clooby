@@ -11,6 +11,10 @@ SHEETS = [
     ('sheet3_poison_mark', ['venomoth', 'hydrabell', 'oculynx', 'starfall']),
     ('sheet4_shield_corruption', ['pebblegard', 'aegisseraph', 'gloomhorn', 'cerbie']),
     ('sheet5_summons', ['ossling', 'soulshepherd']),
+    ('sheet6_common_uncommon', ['glowbug', 'mossnail', 'emberpup', 'puffowl']),
+    ('sheet7_rare', ['tidepup', 'gemhopper', 'thornback', 'bogtoad']),
+    ('sheet8_epic', ['stormferret', 'rootling', 'shellguard', 'drake']),
+    ('sheet9_legendary', ['rimefox', 'nimbus', 'lunacat', 'krakling']),
 ]
 TW, C, GAP, LH, RP, LINE = 1828, 300, 4, 34, 338, 276
 H = 192
