@@ -22,3 +22,4 @@ jobs:
       - run: node tools/cursekeep.js
       - run: node tools/radiant.js
       - run: node tools/heroes.js
+      - run: node tools/rasc.js

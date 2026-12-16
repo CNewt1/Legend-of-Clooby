@@ -180,5 +180,31 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   const many = Object.keys(Core.ADV).map(() => ({ best: 150 }));
   ok(Core.heroSlots(many) === Object.keys(Core.ADV).length, 'slots stop at one per advanced class');
 }
+{
+  const R = Core.RASC, L = Core.SD.LIST.filter(x => x.r === 7);
+  ok(Object.keys(R).length === 8 && Object.keys(Core.ASC).every(a => Core.rascOf(a)), 'every ascension has a Radiant ascension');
+  ok(L.length === 24 && Object.keys(R).every(a => ['Basic', 'Core', 'Ultimate'].every(c => L.some(x => x.rasc === a && x.cat === c))), 'each Radiant ascension has a Radiant Basic, Core and Ultimate');
+  ok(L.every(x => Core.SD.RUNESET[x.id] && Core.SD.desc(x, 1).length > 20), 'Radiant skills have runes and text');
+  ok(Object.keys(R).every(a => Core.TAL[a] && Core.TAL[a].length === 4), 'each Radiant ascension has a talent branch');
+  const { G, s, ev } = game({ cls: 'mage', adv: 'pyromancer', asc: 'emberlord', best: 109, stage: 109, lvl: 150, tower: 112 });
+  G.pickRasc('phoenixking'); ok(!s.rasc, 'Radiant ascension waits for stage 110');
+  s.best = 110; G.pickRasc('thunderking'); ok(!s.rasc, 'only the Radiant ascension of your own ascension');
+  const cp = G.st.atk; G.pickRasc('phoenixking');
+  ok(s.rasc === 'phoenixking' && Core.className(s) === 'Phoenix King' && G.st.atk > cp, 'Radiant ascension applies and raises ATK');
+  ok(s.load.basic === 'solarflare' && s.load.core === 'supernova' && s.load.flex.includes('rebirth'), 'Radiant skills are equipped right away');
+  const cop = id => { const o = s.sk[id]; let n = o.c; for (let l = 1; l < o.lv; l++) n += Core.copies(l); return n; };
+  const got = ['solarflare', 'supernova', 'rebirth'].reduce((a, id) => a + cop(id), 0);
+  ok(got === 10 * K.rsCopy + 2 * K.rsCopyBoss && s.rsF === 112, 'floors 101 to 112 already cleared count toward Radiant skill copies');
+  ok(Array.from({ length: 200 }, () => { const g = Core.create(JSON.parse(JSON.stringify(s))); g.s.sChests = 1; const r = g.openSkillChest(); return r && Core.SD.byId[r.id].r === 7; }).every(x => !x), 'skill chests never drop Radiant skills');
+  s.tower = 115; const c2 = G.rsCatch(); ok(Object.values(c2).reduce((a, b) => a + b, 0) === 2 * K.rsCopy + K.rsCopyBoss && !G.rsCatch(), 'new floors past 100 add copies once');
+  const g2 = game({ cls: 'warrior', adv: 'paladin', asc: 'dawnguard', rasc: 'sunseraph', best: 120, stage: 120, lvl: 150 });
+  g2.s.load.flex = ['seraphim', null, null]; g2.G.recalc();
+  g2.G.challenge(); for (let i = 0; i < 400 && !g2.G.B.mons.length && !g2.G.B.boss; i++) g2.G.step(.05);
+  g2.G.T.tryCast('seraphim'); g2.G.B.hero.hp = 1; g2.G.B.hero.ward = 0;
+  for (let i = 0; i < 40; i++) { const f = g2.G.B.mons.concat(g2.G.B.boss || []); f.forEach(m => m.atk = g2.G.st.hp * 5); g2.G.step(.05); }
+  ok(g2.G.B.hero.hp >= 1 && !g2.ev.some(e => e[0] === 'heroDie'), 'Seraphic Descent keeps you above 1 HP');
+  const base = Core.stats(g2.s).radDmg;
+  ok(base >= 15, 'Radiant ascension adds Radiant skill damage');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

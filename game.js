@@ -534,7 +534,7 @@ const RASC = {
   devourer: { n: 'Moon Devourer', of: 'eclipsefang', atk: 1.16, hp: 1.1, aspd: 8, k: { radDmg: 15, bleedP: 25, formP: 10 }, f: 'A beast that swallowed the moon. Bear and Bloom at once, under a sky that bleeds.' },
   worldtree: { n: 'World Tree', of: 'eldergrove', atk: 1.12, hp: 1.18, aspd: 0, k: { radDmg: 15, sapP: 40, poisonP: 25 }, f: 'The tree at the centre of the world, awake. Its roots reach every enemy at once.' }
 };
-const ADVK = { radDmg: 'Radiant skill damage', dr: 'less damage taken', regen: 'HP regen /s', life: 'lifesteal', crit: 'crit chance', critDmg: 'crit damage', sumDmg: 'summon damage', dotP: 'damage over time', coreDmg: 'Core damage', cdr: 'faster cooldowns', ultDmg: 'Ultimate damage', mana: 'mana from Basics', bleedP: 'Bleed damage', poisonP: 'Poison damage', formP: 'form strength', sapP: 'Sap gained' };
+const ADVK = { radDmg: 'Radiant skill damage', dr: 'less damage taken', regen: 'HP regen /s', life: 'lifesteal', crit: 'crit chance', critDmg: 'crit damage', sumDmg: 'summon damage', dotP: 'damage over time', coreDmg: 'Core damage', cdr: 'faster cooldowns', ultDmg: 'Ultimate damage', mana: 'mana from Basics', bleedP: 'Bleed damage', poisonP: 'Poison damage', formP: 'form strength', sapP: 'Sap gained', shieldP: 'Shield strength', burnP: 'Burn damage', shockP: 'Shock and Overload damage', markAmp: 'damage to Marked enemies' };
 function advDesc(a) {
   const A = ADV[a], p = [];
   if (A.atk !== 1) p.push(pctTxt(A.atk, 'ATK'));
