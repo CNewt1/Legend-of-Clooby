@@ -206,5 +206,34 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   const base = Core.stats(g2.s).radDmg;
   ok(base >= 15, 'Radiant ascension adds Radiant skill damage');
 }
+{
+  const Z = Core.ZONES.slice(Core.CLIMB / 10);
+  ok(Core.ZONES.length === 30 && Core.MAXSTAGE === 300 && Z.every(z => z.hz && z.mons.every(k => Core.MON[k]) && Core.MON[z.boss] === undefined), 'thirty zones, the hell ones with hazards and known monsters');
+  ok(new Set(Core.ZONES.flatMap(z => z.mons)).size === 150 && Z.every(z => z.mons.some(k => Core.MON[k].dm)), 'every hell zone has demonic monsters and no monster repeats');
+  ok(Core.ZSET.length === 30 && Core.curves.mhp(300) / Core.curves.itemBase('atk', 300) < 5 * Core.curves.mhp(150) / Core.curves.itemBase('atk', 150), 'hell growth tracks gear');
+  ok(Core.towerN(Core.K.towerTop + 5) === 150 && Core.riftFoe(80).bg && Core.ZONES.slice(0, 15).some(z => z.bg === Core.riftFoe(80).bg), 'tower and Rift stay in the first fifteen zones');
+  const soft = g => { for (const m of g.B.mons) { if (m.dm === 'ward' && m.shield > 0) seen.ward = 1; if (!m.soft) { m.soft = 1; m.atk = 0; m.hp = Math.min(m.hp, 1); m.max = 2; m.shield = Math.min(m.shield || 0, 1); } } g.B.hero.hp = g.st.hp; };
+  const seen = {};
+  const { G, s, ev } = game({ stage: 155, best: 155, lvl: 260 });
+  for (let i = 0; i < 2400 && !ev.some(e => e[0] === 'hazard'); i++) { G.step(.05); soft(G); }
+  ok(ev.some(e => e[0] === 'hazardWarn') && ev.some(e => e[0] === 'hazard' && e[1].k === 'strike'), 'Fallen Spire hazards warn, then strike');
+  const g2 = game({ stage: 25, best: 25 }); for (let i = 0; i < 2400; i++) g2.G.step(.05);
+  ok(!g2.ev.some(e => e[0] === 'hazardWarn'), 'no hazards before the descent');
+  for (const st of [162, 175, 198, 214, 238, 245, 254, 285, 294]) {
+    const g = game({ stage: st, best: st, lvl: 300 });
+    for (let i = 0; i < 4000; i++) { g.G.step(.05); for (const m of g.G.B.mons) if (m.dm === 'drain' || m.dm === 'brand') m.atk = 1; soft(g.G); }
+    for (const [t, d] of g.ev) { if (t === 'monRise') seen.rise = 1; if (t === 'monDrain') seen.drain = 1; if (t === 'heroBrand') seen.brand = 1; if (t === 'monSplit' && d.imps) seen.imps = 1; if (t === 'spawn' || t === 'kill') { if (d.m && d.m.dm === 'ward') seen.ward = 1; } }
+  }
+  ok(['rise', 'drain', 'brand', 'imps', 'ward'].every(k => seen[k]), 'every demonic trait shows up: ' + Object.keys(seen).join(' '));
+  const f = game({ stage: 300, best: 299, lvl: 400 });
+  f.G.B.wantBoss = true; f.G.B.wave = Core.K.waves; f.G.B.phase = 'walk'; f.G.B.t = 0;
+  for (let i = 0; i < 400 && f.G.B.phase !== 'boss'; i++) { f.G.step(.05); if (f.G.B.boss) f.G.B.boss.atk = 0; }
+  const b = f.G.B.boss; ok(b && b.k === 'malgrath', 'stage 300 brings Malgrath');
+  b.hp = 1; for (let i = 0; i < 400 && !f.ev.some(e => e[0] === 'bossReborn'); i++) { b.shield = 0; b.dr = 0; f.G.step(.05); f.G.B.hero.hp = f.G.st.hp; f.G.B.mons.forEach(m => m.atk = 0); }
+  ok(f.ev.some(e => e[0] === 'bossReborn') && f.G.B.boss === b && b.hp > b.max * .3, 'Malgrath rises once');
+  b.hp = 1; b.shield = 0; b.atk = 0; for (let i = 0; i < 200 && f.G.B.boss; i++) { f.G.step(.05); f.G.B.hero.hp = f.G.st.hp; if (f.G.B.boss) { f.G.B.boss.hp = Math.min(f.G.B.boss.hp, 1); f.G.B.boss.shield = 0; } }
+  ok(f.s.hellWon && f.ev.some(e => e[0] === 'finale') && Core.FINALE.every(x => f.s.cos.own[x]), 'beating Malgrath ends the descent and grants the exclusive cosmetics');
+  ok(Core.FINALE.every(x => { const [t, id] = x.split(':'); return !Core.exOk(f.s, t, id); }), 'finale cosmetics cannot be bought');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

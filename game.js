@@ -156,21 +156,21 @@ const BOSS = {
   prismhart: { hpM: 36, basic: ['gore', .5, 2.2, 1], big: ['stampede', 1, 9, 3.3, 2], rain: [13, 'shardfall', .7, 3, 1.4], rainFx: ['z_shardFall', 'z_shardPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Prism Shield', shieldAnim: 'roar', shieldFx: 'z_prismShield', addsAt: .4, adds: 'glintfox', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
   ringmaster: { hpM: 38, basic: ['cane', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 2], rain: [13, 'juggle', .7, 3, 1.4], rainFx: ['z_pinDrop', 'z_confettiPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Curtain Call', shieldAnim: 'roar', shieldFx: 'z_curtainShield', addsAt: .4, adds: 'windup', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
   sovereign: { hpM: 40, basic: ['sweep', .5, 2.2, 1], big: ['verdict', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_dawnWave', 'z_haloBind'], rain: [12, 'sunfall', .7, 4, 1.3], rainFx: ['z_sunLance', 'z_sunPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Halo Shield', shieldAnim: 'roar', shieldFx: 'z_haloShield', addsAt: .4, adds: 'halofox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
-  fallensov: { hpM: 42, basic: ['rend', .5, 2.2, 1], big: ['judgment', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_ashWave', 'z_brandChains'], rain: [12, 'starfall', .7, 4, 1.3], rainFx: ['z_hellLance', 'z_firePool'], shieldAt: .55, shieldPct: .24, shieldName: 'Black Halo', shieldAnim: 'roar', shieldFx: 'z_blackHalo', addsAt: .4, adds: 'ashfox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
-  gatewarden: { hpM: 44, basic: ['bash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 2], freeze: 1.6, freezeFx: ['z_chainWave', 'z_gateChains'], shell: [14, 3.5, .85], shieldAt: .55, shieldPct: .22, shieldName: 'Iron Gate', shieldAnim: 'roar', shieldFx: 'z_gateShield', addsAt: .4, adds: 'chainhound', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
-  shatterhart: { hpM: 46, basic: ['gore', .5, 2.2, 1], big: ['stampede', 1, 9, 3.3, 2], rain: [12, 'shardfall', .7, 4, 1.3], rainFx: ['z_blackShard', 'z_glassPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Mirror Shell', shieldAnim: 'roar', shieldFx: 'z_mirrorShield', addsAt: .4, adds: 'bloodglint', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
-  scaldjaw: { hpM: 48, basic: ['bite', .5, 2.2, 1], big: ['crash', 1, 9, 3.3, 2], dot: [11, 'steam', .6, 5, 2.4], dotFx: 'z_steamCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Boiling Shell', shieldAnim: 'roar', shieldFx: 'z_boilShield', addsAt: .4, adds: 'scaldfin', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
-  hellengine: { hpM: 50, basic: ['piston', .5, 2.2, 1], big: ['press', 1, 9, 3.3, 2], rain: [12, 'slagfall', .7, 4, 1.3], rainFx: ['z_slagDrop', 'z_slagPool'], shell: [15, 3.5, .85], addsAt: .45, adds: 'slagcog', enrageAt: .2, enrageAnim: 'roar', enter: 2.4 },
-  unmade: { hpM: 52, basic: ['grasp', .5, 2.2, 1], big: ['crush', 1, 9, 3.3, 2], dot: [13, 'unmake', .6, 5, 2.4], dotFx: 'z_unmakeCloud', rain: [14, 'cometfall', .7, 3, 1.4], rainFx: ['z_hellComet', 'z_voidFire'], shieldAt: .5, shieldPct: .22, shieldName: 'Unlight', shieldAnim: 'roar', shieldFx: 'z_unlightShield', addsAt: .35, adds: 'cindervoid', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
-  charking: { hpM: 54, basic: ['slash', .5, 2.2, 1], big: ['dread', 1.1, 10, 3, 2], freeze: 1.8, freezeFx: ['z_pyreWave', 'z_boneChains'], dot: [12, 'pyre', .6, 5, 2.4], dotFx: 'z_pyreCloud', shieldAt: .55, shieldPct: .24, shieldName: 'Crown of Cinders', shieldAnim: 'roar', shieldFx: 'z_cinderShield', addsAt: .45, adds: 'hellpup', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
-  ashwing: { hpM: 56, basic: ['peck', .5, 2.1, 1], big: ['dive', 1, 9, 3.2, 1.9], rain: [11, 'firestorm', .7, 4, 1.2], rainFx: ['z_fireBolt', 'z_brimScorch', 1], shieldAt: .55, shieldPct: .22, shieldName: 'Smoke Shroud', shieldAnim: 'roar', shieldFx: 'z_smokeShield', addsAt: .4, adds: 'hellharpy', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
-  moltencol: { hpM: 58, basic: ['smash', .5, 2.3, 1], big: ['quake', 1, 10, 3.4, 2], shell: [14, 3.5, .85], rain: [12, 'hurl', .7, 3, 1.4], rainFx: ['z_magmaRock', 'z_moltenPool'], addsAt: .45, adds: 'glassscorp', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
-  bloodmother: { hpM: 60, basic: ['lash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 1.9], dot: [10, 'bloodrain', .6, 5, 2.6], dotFx: 'z_bloodCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Blood Ward', shieldAnim: 'roar', shieldFx: 'z_bloodShield', addsAt: .45, adds: 'leechfrog', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
-  pitmaw: { hpM: 62, basic: ['claw', .5, 2.2, 1], big: ['slam', 1, 9, 3.4, 1.8], rain: [11, 'erupt', .7, 4, 1.3], rainFx: ['z_lavaBomb', 'z_lavaPool'], dot: [13, 'breath', .6, 5, 2.4], dotFx: 'z_hellBreath', addsAt: .45, adds: 'hellcinder', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
-  tyrant: { hpM: 64, basic: ['swipe', .5, 2.2, 1], big: ['breath', 1.1, 10, 3, 2], freeze: 2, freezeFx: ['z_frostWave', 'z_iceChains'], shieldAt: .55, shieldPct: .24, shieldName: 'Lake of Ice', shieldAnim: 'roar', shieldFx: 'z_lakeShield', addsAt: .4, adds: 'gravepup', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
-  broodqueen: { hpM: 66, basic: ['swat', .5, 2.2, 1], big: ['stomp', 1, 9, 3.3, 2], dot: [11, 'spawn', .6, 5, 2.4], dotFx: 'z_broodCloud', addsAt: .6, adds: 'bloodbat', shieldAt: .45, shieldPct: .22, shieldName: 'Chitin Wall', shieldAnim: 'roar', shieldFx: 'z_chitinShield', enrageAt: .22, enrageAnim: 'call', enter: 2.6 },
-  ferryman: { hpM: 68, basic: ['oar', .5, 2.2, 1], big: ['toll', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_tollWave', 'z_soulChains'], rain: [12, 'ashfall', .7, 4, 1.3], rainFx: ['z_ashBolt', 'z_ashPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Coin of Passage', shieldAnim: 'roar', shieldFx: 'z_coinShield', addsAt: .4, adds: 'ashpinchy', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
-  malgrath: { hpM: 60, basic: ['rake', .5, 2.2, 1], big: ['doom', 1.1, 10, 3.2, 2.1], freeze: 1.8, freezeFx: ['z_doomWave', 'z_rootChains'], rain: [11, 'hellfire', .7, 4, 1.3], rainFx: ['z_hellfireBolt', 'z_hellPool'], dot: [14, 'brimstone', .6, 5, 2.4], dotFx: 'z_brimCloud', shieldAt: .6, shieldPct: .24, shieldName: 'Crown of the Pit', shieldAnim: 'roar', shieldFx: 'z_pitShield', addsAt: .45, adds: 'charjaw', enrageAt: .25, enrageAnim: 'roar', reborn: .5, enter: 3.2 }
+  fallensov: { hpM: 41, basic: ['rend', .5, 2.2, 1], big: ['judgment', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_ashWave', 'z_brandChains'], rain: [12, 'starfall', .7, 4, 1.3], rainFx: ['z_hellLance', 'z_firePool'], shieldAt: .55, shieldPct: .24, shieldName: 'Black Halo', shieldAnim: 'roar', shieldFx: 'z_blackHalo', addsAt: .4, adds: 'ashfox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  gatewarden: { hpM: 42, basic: ['bash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 2], freeze: 1.6, freezeFx: ['z_chainWave', 'z_gateChains'], shell: [14, 3.5, .85], shieldAt: .55, shieldPct: .22, shieldName: 'Iron Gate', shieldAnim: 'roar', shieldFx: 'z_gateShield', addsAt: .4, adds: 'chainhound', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  shatterhart: { hpM: 43, basic: ['gore', .5, 2.2, 1], big: ['stampede', 1, 9, 3.3, 2], rain: [12, 'shardfall', .7, 4, 1.3], rainFx: ['z_blackShard', 'z_glassPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Mirror Shell', shieldAnim: 'roar', shieldFx: 'z_mirrorShield', addsAt: .4, adds: 'bloodglint', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  scaldjaw: { hpM: 44, basic: ['bite', .5, 2.2, 1], big: ['crash', 1, 9, 3.3, 2], dot: [11, 'steam', .6, 5, 2.4], dotFx: 'z_steamCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Boiling Shell', shieldAnim: 'roar', shieldFx: 'z_boilShield', addsAt: .4, adds: 'scaldfin', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  hellengine: { hpM: 45, basic: ['piston', .5, 2.2, 1], big: ['press', 1, 9, 3.3, 2], rain: [12, 'slagfall', .7, 4, 1.3], rainFx: ['z_slagDrop', 'z_slagPool'], shell: [15, 3.5, .85], addsAt: .45, adds: 'slagcog', enrageAt: .2, enrageAnim: 'roar', enter: 2.4 },
+  unmade: { hpM: 46, basic: ['grasp', .5, 2.2, 1], big: ['crush', 1, 9, 3.3, 2], dot: [13, 'unmake', .6, 5, 2.4], dotFx: 'z_unmakeCloud', rain: [14, 'cometfall', .7, 3, 1.4], rainFx: ['z_hellComet', 'z_voidFire'], shieldAt: .5, shieldPct: .22, shieldName: 'Unlight', shieldAnim: 'roar', shieldFx: 'z_unlightShield', addsAt: .35, adds: 'cindervoid', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  charking: { hpM: 47, basic: ['slash', .5, 2.2, 1], big: ['dread', 1.1, 10, 3, 2], freeze: 1.8, freezeFx: ['z_pyreWave', 'z_boneChains'], dot: [12, 'pyre', .6, 5, 2.4], dotFx: 'z_pyreCloud', shieldAt: .55, shieldPct: .24, shieldName: 'Crown of Cinders', shieldAnim: 'roar', shieldFx: 'z_cinderShield', addsAt: .45, adds: 'hellpup', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  ashwing: { hpM: 48, basic: ['peck', .5, 2.1, 1], big: ['dive', 1, 9, 3.2, 1.9], rain: [11, 'firestorm', .7, 4, 1.2], rainFx: ['z_fireBolt', 'z_brimScorch', 1], shieldAt: .55, shieldPct: .22, shieldName: 'Smoke Shroud', shieldAnim: 'roar', shieldFx: 'z_smokeShield', addsAt: .4, adds: 'hellharpy', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  moltencol: { hpM: 49, basic: ['smash', .5, 2.3, 1], big: ['quake', 1, 10, 3.4, 2], shell: [14, 3.5, .85], rain: [12, 'hurl', .7, 3, 1.4], rainFx: ['z_magmaRock', 'z_moltenPool'], addsAt: .45, adds: 'glassscorp', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  bloodmother: { hpM: 50, basic: ['lash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 1.9], dot: [10, 'bloodrain', .6, 5, 2.6], dotFx: 'z_bloodCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Blood Ward', shieldAnim: 'roar', shieldFx: 'z_bloodShield', addsAt: .45, adds: 'leechfrog', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  pitmaw: { hpM: 51, basic: ['claw', .5, 2.2, 1], big: ['slam', 1, 9, 3.4, 1.8], rain: [11, 'erupt', .7, 4, 1.3], rainFx: ['z_lavaBomb', 'z_lavaPool'], dot: [13, 'breath', .6, 5, 2.4], dotFx: 'z_hellBreath', addsAt: .45, adds: 'hellcinder', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  tyrant: { hpM: 52, basic: ['swipe', .5, 2.2, 1], big: ['breath', 1.1, 10, 3, 2], freeze: 2, freezeFx: ['z_frostWave', 'z_iceChains'], shieldAt: .55, shieldPct: .24, shieldName: 'Lake of Ice', shieldAnim: 'roar', shieldFx: 'z_lakeShield', addsAt: .4, adds: 'gravepup', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  broodqueen: { hpM: 53, basic: ['swat', .5, 2.2, 1], big: ['stomp', 1, 9, 3.3, 2], dot: [11, 'spawn', .6, 5, 2.4], dotFx: 'z_broodCloud', addsAt: .6, adds: 'bloodbat', shieldAt: .45, shieldPct: .22, shieldName: 'Chitin Wall', shieldAnim: 'roar', shieldFx: 'z_chitinShield', enrageAt: .22, enrageAnim: 'call', enter: 2.6 },
+  ferryman: { hpM: 54, basic: ['oar', .5, 2.2, 1], big: ['toll', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_tollWave', 'z_soulChains'], rain: [12, 'ashfall', .7, 4, 1.3], rainFx: ['z_ashBolt', 'z_ashPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Coin of Passage', shieldAnim: 'roar', shieldFx: 'z_coinShield', addsAt: .4, adds: 'ashpinchy', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  malgrath: { hpM: 50, basic: ['rake', .5, 2.2, 1], big: ['doom', 1.1, 10, 3.2, 2.1], freeze: 1.8, freezeFx: ['z_doomWave', 'z_rootChains'], rain: [11, 'hellfire', .7, 4, 1.3], rainFx: ['z_hellfireBolt', 'z_hellPool'], dot: [14, 'brimstone', .6, 5, 2.4], dotFx: 'z_brimCloud', shieldAt: .6, shieldPct: .24, shieldName: 'Crown of the Pit', shieldAnim: 'roar', shieldFx: 'z_pitShield', addsAt: .45, adds: 'charjaw', enrageAt: .25, enrageAnim: 'roar', reborn: .5, enter: 3.2 }
 };
 const ZPRE = {
   2: [['Damp', 'Mossy', 'Musty', 'Pale'], ['Glowcap', 'Lichen', 'Spore-touched', 'Cavern'], ['Luminous', 'Crystal', 'Deepstone', 'Mycelial'], ['Gloomspun', 'Shimmering', 'Hollowheart', 'Glimmering'], ["Queen's", 'Sporecrowned', 'Starless', 'Undercrown'], ['Everglow', 'Heartspore', 'Worldcap', 'Dreamlight']],
@@ -202,11 +202,13 @@ const ZPRE = {
   28: [['Ashy', 'Sodden', 'Greyed', 'Drifting'], ['Ashtide', 'Cindergull', 'Drowned', 'Ferry'], ['Ashwrought', 'Tollborn', 'Undertow', 'Soulsalt'], ['Ferryman', 'Deepash', 'Lastshore', 'Coinbound'], ["Ferryman's", 'Tollcrown', 'Ash-sea', 'Passage'], ['Worldash', 'Endless Tide', 'Farshore', 'Godtoll']],
   29: [['Burnt', 'Singed', 'Charcoal', 'Smoky'], ['Hellwood', 'Charbark', 'Pyrethorn', 'Ember'], ['Burningroot', 'Doomwood', 'Heraldic', 'Hellbramble'], ['Lordbelow', 'Doomforged', 'Rootfire', 'Infernal'], ["Malgrath's", 'Pitlord', 'Hellcrown', 'Worldroot'], ['Lastflame', 'Endless Hell', 'Godslayer', 'Bottomless']]
 };
+const FINALE = ['hskin:hellbound', 'aura:hellfire'];
 const HX = 90, SLOTX = [200, 258, 316], BACKX = 330;
 const K = {
   goldBase: 4, goldGrow: 1.21, xpBase: 5, xpGrow: 1.17, killGoldSpread: 20, chestDrop: 32,
-  monHp: 20, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
+  monHp: 20, monHpGrow: 1.3, monAtk: 2.2, monAtkGrow: 1.26, lateStage: 50, lateHpGrow: 1.24, lateAtkGrow: 1.21, lateWallKeep: .75, endStage: 100, endHpGrow: 1.31, endAtkGrow: 1.27, hellStage: 150, hellHpGrow: 1.25, hellAtkGrow: 1.24, earlyHp: 2.6, earlyAtk: 1.5, earlyStages: 10,
   wallStage: 12, wallGrow: 1.18, wallAtkExp: .5, wallFrom: 2, wallKeep: .92, monAtkEvery: 1.7, waves: 5, waveHeal: 30,
+  dmRise: 40, dmDrain: 40, dmImps: 2, dmWard: 30, dmBrand: 30, dmBrandT: 3, hzEvery: 10, hzWarn: 1.3, hzStrike: 1.6, hzBurn: 1.4, hzBurnT: 4, hzBind: 1, hzAsh: 30, hzAshT: 4, hzErupt: 1, hzEruptM: 10, rebornTime: 20,
   armorDr: 40, splitHp: 35, healEvery: 4.5, healPct: 12, shieldEvery: 6, shieldPct: 25, shotTime: .35,
   heroAtk: 10, heroHp: 100, heroGrow: 1.07, heroCrit: 5, heroCritDmg: 150, heroReach: 190, xpNeedBase: 20, xpNeedGrow: 1.32,
   itemAtk: 2.6, itemHp: 26, itemGrow: 1.24, itemSpread: 10, subRarity: 22, ilvlDrop: 30,
@@ -320,10 +322,10 @@ const DEALS = [
   { id: 'epic', n: 'Epic gear chest', c: 70, item: 3, d: 'Epic or better, for your stage' }, { id: 'legend', n: 'Legendary gear chest', c: 180, item: 4, d: 'Legendary or better, for your stage', need: s => s.best >= 30 },
   { id: 'chests', n: '25 gear chests', c: 35, give: { chests: 25 } }
 ];
-const AURAS = [{ id: 'void', n: 'Void Wisp' }, { id: 'ember', n: 'Emberglow' }, { id: 'frost', n: 'Hoarfrost' }, { id: 'gilded', n: 'Gilded Halo' }, { id: 'verdant', n: 'Verdant Bloom' }, { id: 'petal', n: 'Petal Drift', ex: 'pass' }, { id: 'patron', n: "Patron's Lantern", ex: 'sup' }, { id: 'dawn', n: 'First Light', ex: 'journey' }];
+const AURAS = [{ id: 'void', n: 'Void Wisp' }, { id: 'ember', n: 'Emberglow' }, { id: 'frost', n: 'Hoarfrost' }, { id: 'gilded', n: 'Gilded Halo' }, { id: 'verdant', n: 'Verdant Bloom' }, { id: 'petal', n: 'Petal Drift', ex: 'pass' }, { id: 'patron', n: "Patron's Lantern", ex: 'sup' }, { id: 'dawn', n: 'First Light', ex: 'journey' }, { id: 'hellfire', n: 'Crown of Hellfire', ex: 'hell' }];
 const OUTFITS = [{ id: 'shadow', n: 'Shadowweave' }, { id: 'frost', n: 'Frostbound' }, { id: 'royal', n: 'Royal Crimson' }, { id: 'verdant', n: 'Wildwood' }, { id: 'ember', n: 'Ashen Ember' }, { id: 'carnival', n: 'Moonlit Motley', ex: 'wheel' }, { id: 'tidal', n: 'Tidecrest', ex: 'wheel' }, { id: 'sakura', n: 'Blossom Silk', ex: 'pass' }, { id: 'patron', n: 'Lantern Patron', ex: 'sup' }];
 const SKINS = [{ id: 'shadow', n: 'Shadow' }, { id: 'golden', n: 'Golden' }, { id: 'starlit', n: 'Starlit', ex: 'pass' }];
-const HSKINS = [{ id: 'bone', n: 'Bone Knight' }, { id: 'clock', n: 'Clockwork Automaton' }, { id: 'pumpkin', n: 'Pumpkin Hexer' }, { id: 'wraith', n: 'Void Wraith' }, { id: 'surf', n: 'Surfside' }, { id: 'bask', n: 'Sunbather' }, { id: 'jester', n: 'Moonlit Jester', ex: 'wheel' }, { id: 'corsair', n: 'Coral Corsair', ex: 'wheel' }, { id: 'blossom', n: 'Blossom Sentinel', ex: 'pass' }];
+const HSKINS = [{ id: 'bone', n: 'Bone Knight' }, { id: 'clock', n: 'Clockwork Automaton' }, { id: 'pumpkin', n: 'Pumpkin Hexer' }, { id: 'wraith', n: 'Void Wraith' }, { id: 'surf', n: 'Surfside' }, { id: 'bask', n: 'Sunbather' }, { id: 'jester', n: 'Moonlit Jester', ex: 'wheel' }, { id: 'corsair', n: 'Coral Corsair', ex: 'wheel' }, { id: 'blossom', n: 'Blossom Sentinel', ex: 'pass' }, { id: 'hellbound', n: 'Hellbound Conqueror', ex: 'hell' }];
 const EVENTS = [
   { id: 'carnival', n: 'Moonlit Carnival', hskin: 'jester', pet: 'lunacat', outfit: 'carnival', c: ['#7a5aff', '#ffd24a'] },
   { id: 'sunken', n: 'Sunken Treasure', hskin: 'corsair', pet: 'krakling', outfit: 'tidal', c: ['#1fa8b8', '#ffcf4a'] }
@@ -571,9 +573,9 @@ function wallExp(s) {
 }
 const ramp = s => Math.pow(K.wallGrow, wallExp(s));
 const tu = (k, s) => 1 + (K[k] - 1) * Math.min(1, (s - 1) / Math.max(1, K.earlyStages));
-const grow = (g, lg, eg, s) => Math.pow(g, Math.min(s, K.lateStage) - 1) * Math.pow(lg, Math.max(0, Math.min(s, K.endStage) - K.lateStage)) * Math.pow(eg, Math.max(0, s - K.endStage));
-const mhp = s => tu('earlyHp', s) * K.monHp * grow(K.monHpGrow, K.lateHpGrow, K.endHpGrow, s) * ramp(s) * (1 + (K.kwHp - 1) * clamp((s - 10) / 20, 0, 1));
-const matk = s => tu('earlyAtk', s) * K.monAtk * grow(K.monAtkGrow, K.lateAtkGrow, K.endAtkGrow, s) * Math.pow(ramp(s), K.wallAtkExp);
+const grow = (g, lg, eg, s, hg = eg) => Math.pow(g, Math.min(s, K.lateStage) - 1) * Math.pow(lg, Math.max(0, Math.min(s, K.endStage) - K.lateStage)) * Math.pow(eg, Math.max(0, Math.min(s, K.hellStage) - K.endStage)) * Math.pow(hg, Math.max(0, s - K.hellStage));
+const mhp = s => tu('earlyHp', s) * K.monHp * grow(K.monHpGrow, K.lateHpGrow, K.endHpGrow, s, K.hellHpGrow) * ramp(s) * (1 + (K.kwHp - 1) * clamp((s - 10) / 20, 0, 1));
+const matk = s => tu('earlyAtk', s) * K.monAtk * grow(K.monAtkGrow, K.lateAtkGrow, K.endAtkGrow, s, K.hellAtkGrow) * Math.pow(ramp(s), K.wallAtkExp);
 const itemBase = (k, s) => (k === 'atk' ? K.itemAtk : K.itemHp) * Math.pow(K.itemGrow, s - 1);
 const xpNeed = L => Math.round(K.xpNeedBase * Math.pow(K.xpNeedGrow, L - 1));
 const chestCost = lv => Math.round(K.chestCost * Math.pow(K.chestCostGrow, lv - 1));
@@ -1445,6 +1447,7 @@ function create(save) {
     const hp = mhp(n) * d.hp * (mult.hp || 1);
     const m = { id: Math.random(), k, x, tx: SLOTX[slot] ?? SLOTX[2] + 50 * (slot - 2), hp, max: hp, atk: matk(n) * d.atk * (mult.atk || 1), spd: d.spd, hit: d.hit, atkT: rnd(.3, 1.2), swing: -1, stun: 0, elite: !!mult.elite, sc: mult.sc || 1, arrived: false, b: d.b || null, castT: rnd(1.5, 3) };
     if (d.b === 'armor') m.dr = K.armorDr / 100;
+    if (d.dm) { m.dm = d.dm; if (d.dm === 'ward') m.shield = m.max * K.dmWard / 100; }
     return m;
   }
   function spawnWave() {
@@ -1583,6 +1586,7 @@ function create(save) {
       if (was < K.ascStage && s.best >= K.ascStage && s.adv && !s.asc) emit('ascReady', {});
       if (was < K.rascStage && s.best >= K.rascStage && ascOn(s) && !s.rasc) emit('rascReady', {});
       if (n >= CLIMB && b.chapter && !s.won) { s.won = 1; emit('riftReady', {}); }
+      if (n >= MAXSTAGE && b.chapter && !s.hellWon) { s.hellWon = 1; for (const x of FINALE) s.cos.own[x] = 1; emit('finale', { got: FINALE }); }
       if (n < MAXSTAGE) { s.stage = n + 1; s.farm = false; emit('stage', { stage: s.stage, newZone: isChapter(n) }); }
       else { s.farm = true; emit('stage', { stage: s.stage, end: true }); }
     } else {
@@ -1615,6 +1619,8 @@ function create(save) {
     far.forEach((x, i) => { x.tx = melee.length ? Math.max(BACKX, melee[melee.length - 1].tx + 60) + i * 46 : SLOTX[Math.min(i, 2)] + Math.max(0, i - 2) * 50; });
   }
   function kill(m) {
+    if (m.dm === 'rise' && !m.rose && m !== B.boss) { m.rose = 1; m.hp = m.max * K.dmRise / 100; m.stun = Math.max(m.stun || 0, .8); m.dots = []; emit('monRise', { m }); return; }
+    if (m === B.boss && m.def && m.def.reborn && !m.reborn) { m.reborn = 1; m.hp = m.max * m.def.reborn; m.shield = 0; m.dr = 0; m.enraged = true; m.dots = []; m.act = 'wait'; m.actT = 2.4; B.timer += K.rebornTime; emit('bossReborn', { b: m }); emit('bossAct', { b: m, anim: 'reborn' }); return; }
     m.dead = true;
     if (!m.mini) s.codex[m.k] = (s.codex[m.k] || 0) + 1;
     if (m !== B.boss && m.dots && m.dots.length) spreadDots(m);
@@ -1623,6 +1629,11 @@ function create(save) {
       const kids = [-22, 26].map((dx, i) => { const c = mkMon(m.k, s.stage, { hp: K.splitHp / 100, atk: .6, sc: .62 }, m.x + dx, i); c.mini = 1; c.b = null; c.arrived = true; c.atkT = rnd(.6, 1.2); c.hp = c.max = m.max * K.splitHp / 100; return c; });
       B.mons.push(...kids);
       emit('monSplit', { m, kids });
+    }
+    if (m.dm === 'imps' && !m.mini) {
+      const kids = Array.from({ length: K.dmImps }, (_, i) => { const c = mkMon('hellimp', s.stage, { sc: .9 }, m.x - 20 + i * 40, i); c.mini = 1; c.arrived = true; c.atkT = rnd(.6, 1.2); return c; });
+      B.mons.push(...kids);
+      emit('monSplit', { m, kids, imps: 1 });
     }
     reslot();
     const n = s.stage, cut = m.mini ? .5 : 1;
@@ -1655,6 +1666,8 @@ function create(save) {
     }
     B.hero.hp -= d;
     emit('heroHurt', { m, d, big });
+    if (m.dm === 'drain' && alive(m)) { const v = d * K.dmDrain / 100; m.hp = Math.min(m.max, m.hp + v); emit('monDrain', { m, v }); }
+    if (m.dm === 'brand' && d > 0) { H.dots.push({ dps: d * K.dmBrand / 100 / K.dmBrandT, t: K.dmBrandT }); emit('heroBrand', { m }); }
     const back = (p, f) => later(.08, () => { if (!alive(m)) return; emit('radiant', { k: 'thorns', m }); if (p) strike(m, p, { src: 'radiant', noRune: 1 }); if (f) f(); });
     switch (pw('armor')) {
       case 'paladin': if (hw) back(0, () => dot(m, 'burn', pv('armor'))); break;
@@ -1695,6 +1708,32 @@ function create(save) {
     if (buf('deathless')) { B.hero.hp = 1; return true; }
     if (buf('rebirth')) { delete B.buf.rebirth; B.hero.hp = st.hp / 2; const a = foes(), v = V('rebirth'); emit('advFx', { id: 'reborn', targets: a }); a.forEach(x => { strike(x, v[0], { src: 'rebirth', noRune: 1 }); dot(x, 'burn', v[2] * rsM(), 2); }); return true; }
     return false;
+  }
+  function hazard(dt) {
+    if (B.ashT > 0) B.ashT -= dt;
+    const z = zoneOf(s.stage);
+    if (!z.hz || B.boss && (B.boss.towerF || B.boss.trial)) { B.hz = null; return; }
+    if (B.hz) { B.hz.t -= dt; if (B.hz.t <= 0) { const h = B.hz; B.hz = null; hazardHit(h); } return; }
+    B.hzT = (B.hzT ?? K.hzEvery * .6) - dt;
+    if (B.hzT > 0) return;
+    B.hzT = K.hzEvery * rnd(.8, 1.2);
+    const [k, name] = pick(z.hz);
+    B.hz = { k, name, t: K.hzWarn };
+    emit('hazardWarn', { k, name, t: K.hzWarn, c: z.c });
+  }
+  function hazardHit({ k, name }) {
+    const a = matk(s.stage), hit = v => { const d = v * (1 - st.dr / 100); H.hp -= d; return d; };
+    let d = 0;
+    if (k === 'strike') { if (Math.random() * 100 < st.dodge) { emit('dodge', {}); return; } d = hit(a * K.hzStrike); }
+    else if (k === 'burn') H.dots.push({ dps: a * K.hzBurn / K.hzBurnT, t: K.hzBurnT });
+    else if (k === 'bind') { H.stun = Math.max(H.stun, K.hzBind); H.swing = -1; }
+    else if (k === 'ash') B.ashT = K.hzAshT;
+    else if (k === 'erupt') {
+      d = hit(a * K.hzErupt);
+      for (const m of B.mons) if (alive(m)) { m.hp -= m.max * K.hzEruptM / 100; if (m.hp <= 0) kill(m); }
+    }
+    emit('hazard', { k, name, d, c: zoneOf(s.stage).c });
+    if (H.hp <= 0 && !cheat()) heroDie();
   }
   function heroDie() {
     B.hero.hp = 0;
@@ -1787,6 +1826,7 @@ function create(save) {
     tickDots(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
     heroTick(dt); sumAI(dt); petAI(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
     heroDots(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
+    hazard(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
     if (st.regen) h.hp = Math.min(st.hp, h.hp + st.hp * st.regen / 100 * dt);
     if (B.phase === 'boss') {
       B.timer -= dt;
@@ -1803,7 +1843,7 @@ function create(save) {
       h.atkT -= dt;
       const f = front();
       if (h.atkT <= 0 && f && inReach(f)) {
-        const as = st.as * (1 + (buf('aspd') + buf('fury') + radAs() + rv(s.load.basic, 'swift')) / 100), core = coreReady();
+        const as = st.as * (1 + (buf('aspd') + buf('fury') + radAs() + rv(s.load.basic, 'swift')) / 100) * (B.ashT > 0 ? 1 - K.hzAsh / 100 : 1), core = coreReady();
         const combo = !core && Math.random() * 100 < st.combo && h.lastCombo !== true;
         h.lastCombo = combo;
         h.atkT = combo ? .05 : 1 / as;
@@ -2263,9 +2303,9 @@ function create(save) {
     zone: () => zoneOf(s.stage), isChapter, get WAVES() { return K.waves; }
   };
 }
-const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
+const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, FINALE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
