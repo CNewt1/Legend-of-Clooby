@@ -564,6 +564,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="darkart_nc.js"></script>
 <script src="pets.js"></script>
 <script src="petsprites.js"></script>
+<script src="bgpaint.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -724,7 +725,11 @@ async function loadHell() {
 const BGS = { dimwood: () => ArtH1.bg(), drowned: () => ArtH2.bg(), mirror: () => ArtH3.bg(), choir: () => ArtH4.bg(), heart: () => ArtH5.bg(), fallen: () => ArtZ16.bg(), gate: () => ArtZ17.bg(), shatter: () => ArtZ18.bg(), boil: () => ArtZ19.bg(), furnace: () => ArtZ20.bg(), burnvoid: () => ArtZ21.bg(), ossuary: () => ArtZ22.bg(), stormfire: () => ArtZ23.bg(), glass: () => ArtZ24.bg(), bloodmire: () => ArtZ25.bg(), throat: () => ArtZ26.bg(), frozen: () => ArtZ27.bg(), writhe: () => ArtZ28.bg(), ashsea: () => ArtZ29.bg(), burnwoods: () => ArtZ30.bg(), woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
 const bgLoading = {};
 function loadBg(key) {
-  return bgLoading[key] || (bgLoading[key] = (async () => { const bg = BGS[key](); bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) }; })());
+  return bgLoading[key] || (bgLoading[key] = (async () => {
+    const bg = BGS[key]();
+    if (BgPaint.includes(key)) bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map((l, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ sp: l.sp, img: { cv: im } }); im.onerror = no; im.src = `img/bg/${key}_${i}.webp`; }))) };
+    else bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) };
+  })());
 }
 const HARTS = [ArtH1, ArtH2, ArtH3, ArtH4, ArtH5], holDone = {};
 const animOf = k => [...ARTS, ...HARTS].find(A => A.anims[k]).anims[k]();
