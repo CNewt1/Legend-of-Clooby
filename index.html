@@ -2070,6 +2070,7 @@ function openReveal(it, fromAuto) {
   $('modal').classList.add('show');
   Snd.chest();
   setTimeout(() => {
+    if (!$('rv')) return;
     $('rv').classList.remove('shake'); $('rch').src = chestImg(G.s.chestLv, 1); $('rv').classList.add('go');
     if (big) { $('fl').classList.add('go'); if (it.r >= 3) { Snd.fanfare(it.r >= 5); buzz(it.r >= 5 ? [40, 40, 90] : 30); } else Snd.rare(it.r); }
     $('rest').style.visibility = 'visible';
