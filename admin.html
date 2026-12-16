@@ -207,6 +207,7 @@ function build() {
   const rcols = RN.map((n, i) => [i, n]);
   h += sec('tables', 'Gear tables', 'Rarity power, secondary stat rolls, stat caps and chest odds. Chest odds slide from the level 1 row to the max level row.',
     `<h3>Rarity power multiplier</h3>${table([{ n: 'Main stat ×', p: 'RMULT' }].map(r => ({ ...r, p: 'RMULT' })), [...rcols, [6, 'Cursed'], [7, 'Radiant']])}
+    <h3>Radiant powers by class</h3><p class="note">Each advanced class has its own power per slot. Value 2 is only used where the text mentions a second number. Heroes without an advanced class use the Radiant values in the Tower section.</p>${table(Object.keys(T.RPV).flatMap(c => Core.SLOTS.map(sl => ({ n: `${esc(Core.CPOW[c][sl].n)}<small>${T.ADV[c].n} ${sl}</small>`, s: `${c} ${sl} ${Core.CPOW[c][sl].n}`, p: `RPV.${c}.${sl}`, d: esc(Core.CPOW[c][sl].d(T.RPV[c][sl])) }))), [[0, 'Value 1'], [1, 'Value 2']], { extra: 'Power' })}
     <h3>Main stat by slot</h3>${table(Core.SLOTS.map(sl => ({ n: `${sl}<small>${T.MAIN[sl][0].toUpperCase()}</small>`, s: sl, p: 'MAIN.' + sl })), [[1, 'Share of base']])}
     <h3>Secondary stats</h3><p class="note">Rolled between min and max, then boosted per rarity step. Higher rarities roll more secondaries (one per step).</p>${table(Object.keys(T.SUBS).map(k => ({ n: T.SUBS[k][2], s: k, p: 'SUBS.' + k })), [[0, 'Min'], [1, 'Max']])}
     <h3>Stat caps</h3>${table([{ n: 'Cap', p: 'CAP' }], Object.keys(T.CAP).map(k => [k, k]))}
@@ -256,7 +257,7 @@ function build() {
 
 function sectionOf(p) {
   if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
-  const m = { RMULT: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', WHEEL: 'stab', STORE: 'stab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  const m = { RMULT: 'tables', RPV: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', WHEEL: 'stab', STORE: 'stab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
   return m[p.split('.')[0]];
 }
 

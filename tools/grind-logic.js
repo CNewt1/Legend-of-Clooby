@@ -127,5 +127,36 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   const again = Core.create(JSON.parse(JSON.stringify(lost.s)));
   ok(again.s.radQ.length === 1, 'the Radiant repair only runs once');
 }
+{
+  const L = Core.SD.LIST || Object.values(Core.SD.byId);
+  let txt = true;
+  for (const c in Core.CPOW) for (const sl of Core.SLOTS) { const p = Core.powOf({ cls: Core.ADV[c].of, adv: c }, sl), d = p && p.d(); if (!p || !p.n || !d || /undefined|NaN/.test(d)) txt = false; }
+  ok(txt, 'all 64 class Radiant powers have a name and a description');
+  ok(Core.powOf({ cls: 'mage', adv: 'pyromancer' }, 'weapon').n === 'Kindling' && Core.powOf({ cls: 'warrior', adv: null }, 'weapon').n === 'Echo', 'powers follow the advanced class, with the universal set as fallback');
+  const errs = [];
+  for (const c in Core.CPOW) {
+    const cls = Core.ADV[c].of, mine = L.filter(x => x.adv === c), sk = {};
+    mine.forEach(x => { sk[x.id] = { lv: 5, c: 0 }; });
+    const load = { basic: mine.find(x => x.cat === 'Basic').id, core: mine.find(x => x.cat === 'Core').id, flex: mine.filter(x => x.cat !== 'Basic' && x.cat !== 'Core').slice(0, 3).map(x => x.id) };
+    while (load.flex.length < 3) load.flex.push(null);
+    const { G, s, ev } = game({ cls, adv: c, best: 150, stage: 150, lvl: 150, sk, load, farm: false });
+    s.train.atk = s.train.hp = 3000;
+    for (const sl of Core.SLOTS) s.eq[sl] = Object.assign(Core.rollItem(s, 150, sl, 7), { pow: sl });
+    G.recalc();
+    try {
+      G.challenge(); for (let i = 0; i < 400 && !G.B.boss; i++) { G.B.mons.forEach(m => m.hp = 0); G.step(.05); }
+      for (let i = 0; i < 600 && G.B.boss; i++) { G.B.boss.hp = G.B.boss.max; G.B.hero.hp = Math.max(G.B.hero.hp, G.st.hp * .3); G.B.timer = 99; G.step(.05); }
+      for (let i = 0; i < 600 && !ev.some(e => e[0] === 'radiant' && e[1].k === 'undying'); i++) { if (!G.B.boss) break; G.B.boss.atk = G.st.hp * 10; G.B.hero.hp = Math.min(G.B.hero.hp, 1); G.B.hero.ward = 0; G.step(.05); }
+      if (!ev.some(e => e[0] === 'radiant' && e[1].k === 'undying')) errs.push(c + ' belt did not save');
+    } catch (e) { errs.push(c + ': ' + e.message); }
+  }
+  ok(!errs.length, 'every class fights a boss in a full Radiant set ' + errs.join('; '));
+  const g = game({ cls: 'mage', adv: 'pyromancer', best: 150, stage: 150, lvl: 150 });
+  g.s.eq.weapon = Object.assign(Core.rollItem(g.s, 150, 'weapon', 7), { pow: 'weapon' }); g.G.recalc();
+  g.G.challenge(); for (let i = 0; i < 400 && !g.G.B.mons.length; i++) g.G.step(.05);
+  const m = g.G.B.mons[0], n0 = (m.dots || []).filter(d => d.kind === 'burn').length;
+  g.G.T.doBasic('frost', m);
+  ok((m.dots || []).filter(d => d.kind === 'burn').length === n0 + 1, 'the Pyromancer Radiant weapon adds a Burn to every Basic attack');
+}
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

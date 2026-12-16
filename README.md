@@ -18,7 +18,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus
 - Trials: the Lantern Tower (200 floors with auto-climb), three daily dungeons and the Rift
-- Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each slot has its own power: Echo (weapon), Halo (helmet), Thornlight (armor), Judgement (gloves), Swiftlight (boots), Undying (belt), Surge (ring) and Nova (amulet)
+- Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each piece has a power that fits your advanced class: the Pyromancer's set spreads and detonates Burns, the Berserker's feeds Bleeds and Fury, the Sharpshooter's chases crits on Marked foes, and so on, one power per slot for all eight advanced classes
 - Daily dungeons: the Hatchery (eggs and pet snacks), the Ember Forge (embers) and the Rune Vault (rune dust), with 2 attempts a day each, 20 levels, and sweeping for levels already cleared. A lost fight doesn't use an attempt
 - The Rift, endless floors that open after the stage 150 boss. Every week brings a new foe curse and hero boon, milestones every 5 floors pay embers, Cursed energy and tickets, and the best floor of the week goes on a leaderboard that resets on Monday
 - The Forge: enhance each gear slot up to +15 (it stays with the slot), reroll a piece's bonus stats with one locked, and craft a piece from any zone set you've reached

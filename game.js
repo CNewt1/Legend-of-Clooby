@@ -349,6 +349,101 @@ const towerHpM = f => towerHpB(f) / mhp(towerN(f)), towerAtkM = f => towerAtkB(f
 const radFloor = f => f >= K.radFrom && (f - K.radFrom) % K.radEvery === 0;
 const RSLOT = ['weapon', 'armor', 'helmet', 'amulet', 'gloves', 'ring', 'boots', 'belt'];
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const RPV = {
+  paladin: { weapon: [860, 0], gloves: [160, 0], amulet: [2150, 0], ring: [25, 0], helmet: [18, 0], armor: [1340, 0], boots: [33, 0], belt: [23, 20] },
+  berserker: { weapon: [55, 0], gloves: [810, 0], amulet: [55, 6], ring: [115, 0], helmet: [4, 0], armor: [290, 0], boots: [40, 0], belt: [16, 0] },
+  sharpshooter: { weapon: [175, 0], gloves: [220, 0], amulet: [510, 4], ring: [18, 0], helmet: [100, 0], armor: [12, 0], boots: [100, 0], belt: [95, 0] },
+  warden: { weapon: [590, 0], gloves: [590, 1.5], amulet: [195, 0], ring: [120, 0], helmet: [16, 0], armor: [1940, 0], boots: [70, 0], belt: [70, 0] },
+  pyromancer: { weapon: [460, 0], gloves: [165, 0], amulet: [830, 0], ring: [65, 0], helmet: [920, 0], armor: [1100, 0], boots: [50, 0], belt: [33, 400] },
+  stormcaller: { weapon: [900, 0], gloves: [50, 0], amulet: [65, 0], ring: [30, 0], helmet: [20, 0], armor: [3990, 0], boots: [36, 0], belt: [20, 0] },
+  moonfang: { weapon: [130, 0], gloves: [540, 0], amulet: [39, 5], ring: [95, 0], helmet: [26, 0], armor: [540, 0], boots: [20, 0], belt: [19, 0] },
+  grovecaller: { weapon: [1800, 2], gloves: [1200, 1.5], amulet: [75, 0], ring: [280, 0], helmet: [27, 5], armor: [3000, 0], boots: [33, 0], belt: [320, 0] }
+};
+const ward = () => `Every ${K.radWardT}s, gain a shield worth ${K.radWard}% of max HP`, live = `Once per fight, survive a killing blow and heal ${K.radUndy}% HP`;
+const CPOW = {
+  paladin: {
+    weapon: { n: 'Sunsteel Edge', d: v => `Basic attacks leave a holy Burn (${v[0]}% ATK)` },
+    gloves: { n: 'Aegis Oath', d: v => `Your Core skill raises a Shield worth ${v[0]}% of max HP` },
+    amulet: { n: 'Dawnfall', d: v => `Casting a skill calls a pillar of sunlight on every foe for ${v[0]}% ATK` },
+    ring: { n: 'Solar Brand', d: v => `+${v[0]}% damage to Burning foes` },
+    helmet: { n: 'Sunhelm', d: v => `${ward()}. +${v[0]}% damage while Shielded` },
+    armor: { n: 'Sunplate', d: v => `When hit while Shielded, Burn the attacker (${v[0]}% ATK)` },
+    boots: { n: 'Pilgrim Steps', d: v => `+${v[0]}% attack speed while Shielded` },
+    belt: { n: 'Undying Light', d: v => `+${v[0]}% damage above ${K.radHighAt}% HP. ${live}, and gain a Shield worth ${v[1]}% of max HP` }
+  },
+  berserker: {
+    weapon: { n: 'Bloodletter', d: v => `Basic attacks open a Bleed (${v[0]}% ATK)` },
+    gloves: { n: 'Skullbreaker', d: v => `Your Core skill Ruptures its target's Bleeds at ${v[0]}%` },
+    amulet: { n: 'Red Mist', d: v => `Casting a skill gives +${v[0]}% ATK for ${v[1]}s` },
+    ring: { n: 'Hemorrhage', d: v => `Bleeds deal +${v[0]}% damage` },
+    helmet: { n: 'Battle Trance', d: v => `${ward()}. +${v[0]}% damage per Fury stack` },
+    armor: { n: 'Spite', d: v => `When hit, gain a Fury stack and strike back for ${v[0]}% ATK` },
+    boots: { n: 'Unchained', d: v => `+${v[0]}% attack speed at full Fury` },
+    belt: { n: 'Deathwish', d: v => `+${v[0]}% damage, doubled below ${K.radHighAt}% HP. ${live}` }
+  },
+  sharpshooter: {
+    weapon: { n: 'Twin Nock', d: v => `Basic attacks fire a second arrow for ${v[0]}% ATK, seeking Marked foes` },
+    gloves: { n: 'Pinning Shot', d: v => `Your Core skill Marks its target and gets +${v[0]}% crit damage` },
+    amulet: { n: 'Starfall', d: v => `Casting a skill fires ${v[1]} arrows for ${v[0]}% ATK that always crit, seeking Marked foes` },
+    ring: { n: "Hunter's Focus", d: v => `Marked foes take +${v[0]}% damage` },
+    helmet: { n: 'Eagle Eye', d: v => `${ward()}. +${v[0]}% crit damage` },
+    armor: { n: 'Riposte', d: v => `When hit, your next ${v[0]} hits always crit` },
+    boots: { n: 'Swiftstring', d: v => `Every ${K.radHasteEvery}s, +${v[0]}% attack speed for ${K.radHasteT}s` },
+    belt: { n: 'Steady Hand', d: v => `+${v[0]}% crit damage above ${K.radHighAt}% HP. ${live}` }
+  },
+  warden: {
+    weapon: { n: 'Venom Tip', d: v => `Basic attacks add a Poison (${v[0]}% ATK)` },
+    gloves: { n: 'Snare', d: v => `Your Core skill Roots its target for ${v[1]}s and Poisons it (${v[0]}% ATK)` },
+    amulet: { n: 'Pack Leader', d: v => `Summons deal +${v[0]}% damage` },
+    ring: { n: 'Nightshade', d: v => `Poisons deal +${v[0]}% damage` },
+    helmet: { n: 'Barkhelm', d: v => `${ward()}. +${v[0]}% damage while Shielded` },
+    armor: { n: 'Thornhide', d: v => `When hit, Poison the attacker (${v[0]}% ATK)` },
+    boots: { n: 'Trailblazer', d: v => `+${v[0]}% attack speed while a summon is out` },
+    belt: { n: 'Deep Roots', d: v => `+${v[0]}% damage to Rooted foes. ${live}` }
+  },
+  pyromancer: {
+    weapon: { n: 'Kindling', d: v => `Basic attacks add a Burn (${v[0]}% ATK)` },
+    gloves: { n: 'Flashpoint', d: v => `Your Core skill Detonates its target's Burns at ${v[0]}%` },
+    amulet: { n: 'Phoenix Heart', d: v => `Casting a skill puts 2 Burns (${v[0]}% ATK each) on every foe` },
+    ring: { n: 'Inferno', d: v => `Burns deal +${v[0]}% damage` },
+    helmet: { n: 'Heat Shield', d: v => `${ward()}. Each shield sends 2 Burns (${v[0]}% ATK each) into every foe` },
+    armor: { n: 'Cinder Skin', d: v => `When hit, Burn the attacker (${v[0]}% ATK)` },
+    boots: { n: 'Firewalk', d: v => `+${v[0]}% attack speed while a foe is Burning. Every 3s, Burns spread to a nearby foe` },
+    belt: { n: 'Rebirth', d: v => `+${v[0]}% damage above ${K.radHighAt}% HP. ${live}, erupting for ${v[1]}% ATK on every foe` }
+  },
+  stormcaller: {
+    weapon: { n: 'Static Edge', d: v => `Basic attacks add a Shock and arc for ${v[0]}% ATK` },
+    gloves: { n: 'Conduit', d: v => `Your Core skill gives ${v[0]} mana back` },
+    amulet: { n: 'Thunderhead', d: v => `Skills you cast deal +${v[0]}% damage` },
+    ring: { n: 'Overcharge', d: v => `+${v[0]}% damage to Shocked foes` },
+    helmet: { n: 'Storm Shield', d: v => `${ward()}. +${v[0]}% damage while Shielded, and attackers get Shocked` },
+    armor: { n: 'Lightning Rod', d: v => `When hit, lightning strikes back for ${v[0]}% ATK and Shocks` },
+    boots: { n: 'Tailwind', d: v => `Skill cooldowns are ${v[0]}% shorter, even past the cap` },
+    belt: { n: 'Eye of Calm', d: v => `+${v[0]}% damage above ${K.radHighAt}% HP. ${live}, and Overload the field` }
+  },
+  moonfang: {
+    weapon: { n: 'Moonclaws', d: v => `Basic attacks open a Bleed in Bear form, or a Poison in Bloom (${v[0]}% ATK)` },
+    gloves: { n: 'Lunar Rupture', d: v => `Your Core skill Ruptures its target's Bleeds at ${v[0]}%` },
+    amulet: { n: 'Wolfmoon', d: v => `Shifting form or casting a skill gives +${v[0]}% attack speed for ${v[1]}s` },
+    ring: { n: 'Crimson Moon', d: v => `Bleeds deal +${v[0]}% damage` },
+    helmet: { n: 'Thick Hide', d: v => `${ward()}. +${v[0]}% damage in Bear form` },
+    armor: { n: 'Feral Retort', d: v => `When hit in Bear form, gain a Frenzy stack and claw back for ${v[0]}% ATK` },
+    boots: { n: 'Moonrush', d: v => `+${v[0]}% attack speed per Frenzy stack` },
+    belt: { n: 'Undying Beast', d: v => `+${v[0]}% damage above ${K.radHighAt}% HP. ${live}, and roar into Bear form` }
+  },
+  grovecaller: {
+    weapon: { n: 'Seedling', d: v => `Basic attacks add a Poison (${v[0]}% ATK) and grow Sap worth ${v[1]}% of max HP` },
+    gloves: { n: 'Rootsnap', d: v => `Your Core skill Roots its target for ${v[1]}s and adds 2 Poisons (${v[0]}% ATK each)` },
+    amulet: { n: 'Ancient Call', d: v => `Summons deal +${v[0]}% damage` },
+    ring: { n: 'Amber Heart', d: v => `Sap bursts deal +${v[0]}% damage` },
+    helmet: { n: 'Barkward', d: v => `${ward()}. +${v[0]}% damage while Shielded, and each shield grows Sap worth ${v[1]}% of max HP` },
+    armor: { n: 'Bramblehide', d: v => `When hit, Root the attacker and Poison it (${v[0]}% ATK)` },
+    boots: { n: 'Overgrowth', d: v => `+${v[0]}% damage to Rooted foes` },
+    belt: { n: 'Evergreen', d: v => `+${v[0]}% Sap gained. ${live}` }
+  }
+};
+const radCls = s => s && CPOW[s.adv] && ADV[s.adv] && ADV[s.adv].of === s.cls ? s.adv : null;
+const powOf = (s, sl) => { const c = radCls(s); return c ? { n: CPOW[c][sl].n, d: () => CPOW[c][sl].d(RPV[c][sl]) } : RPOW[sl]; };
 const RPOW = {
   weapon: { n: 'Echo', d: () => `Every ${ord(K.radEcho)} basic attack strikes again for ${K.radEchoP}% damage` },
   helmet: { n: 'Halo', d: () => `Every ${K.radWardT}s, gain a shield worth ${K.radWard}% of max HP. +${K.radHalo}% damage while it holds` },
@@ -545,7 +640,7 @@ const flexWhy = () => [`Opens at hero level ${K.flex1Lv}`, 'Opens when you pick 
 const sChestCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.sChestCost * Math.pow(K.sChestGrow, s.tot.bought || 0));
 const sChestUpCost = lv => Math.round(K.sChestUp * Math.pow(K.sChestUpGrow, lv - 1));
 const copies = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
-const TUNABLE = { K, PETS, PETSET, WHEEL, STORE, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
+const TUNABLE = { K, RPV, PETS, PETSET, WHEEL, STORE, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
 const leaves = (o, pre, out) => {
   for (const k in o) {
     const v = o[k], p = pre ? pre + '.' + k : k;
@@ -641,6 +736,8 @@ function stats(s, eq = s.eq, bonus) {
   }
   atk *= (1 + o.atkP / 100) * (1 + s.train.atk * TRAIN.atk.v / 100);
   hp *= (1 + o.hpP / 100) * (1 + s.train.hp * TRAIN.hp.v / 100);
+  const rc = radCls(s), rq = sl => rc && eq[sl] && eq[sl].r === 7;
+  if (rq('belt') && rc === 'grovecaller') o.sapP += RPV[rc].belt[0];
   for (const k in CAP) o[k] = Math.min(CAP[k], o[k]);
   o.atk = Math.round(atk); o.hp = Math.round(hp);
   o.as = 1 + o.aspd / 100;
@@ -701,13 +798,14 @@ function create(save) {
   const inReach = m => m.x - (m.reach || 0) - HX <= K.heroReach;
   const buf = k => B.buf[k] ? B.buf[k].v : 0;
   const rad = sl => !!(s.eq[sl] && s.eq[sl].r === 7);
+  const pw = sl => rad(sl) ? radCls(s) || 'u' : null, is = (sl, c) => pw(sl) === c, pv = (sl, i = 0) => RPV[s.adv][sl][i];
   const lvOf = id => (s.sk[id] || { lv: 1 }).lv;
   const V = id => SD.vals(SD.byId[id], lvOf(id));
   const rune = sk => { const id = runeOn(s, sk); return id ? { e: SD.RUNES[id].e, v: SD.runeVal(id, s.runes[id].lv), el: SD.RUNES[id].el } : null; };
   const rv = (sk, e) => { const r = rune(sk); return r && r.e === e ? r.v : 0; };
   const ext = sk => 1 + rv(sk, 'extend') / 100;
   const over = id => rv(id, 'power') ? 1.25 : 1;
-  const CD = id => SD.byId[id].cd * (1 - st.cdr / 100) * (1 - rv(id, 'swift') / 100) * over(id);
+  const CD = id => SD.byId[id].cd * (1 - st.cdr / 100) * (is('boots', 'stormcaller') ? 1 - pv('boots') / 100 : 1) * (1 - rv(id, 'swift') / 100) * over(id);
   const coreCost = () => s.load.core ? SD.byId[s.load.core].m * (1 - st.costRed / 100) * (1 - rv(s.load.core, 'swift') / 100) * over(s.load.core) : Infinity;
   const coreReady = () => !!s.load.core && H.mana >= coreCost();
   function gainMana(n) { H.mana = Math.min(K.mana, H.mana + n * (1 + st.mana / 100)); }
@@ -720,16 +818,55 @@ function create(save) {
   const toughest = f => f.reduce((a, b) => b.hp > a.hp ? b : a);
   const markM = m => m.mark > 0 ? 1 + (K.markAmp + st.markAmp) / 100 : 1;
   const react = (id, m, d) => emit('react', { id, m, d });
-  const radM = m => (rad('gloves') && m.hp / m.max < K.radExecAt / 100 ? 1 + K.radExec / 100 : 1) * (rad('helmet') && H.ward > 0 ? 1 + K.radHalo / 100 : 1) * (rad('belt') && H.hp >= st.hp * K.radHighAt / 100 ? 1 + K.radHigh / 100 : 1) * (rad('armor') && B.thornT > 0 ? 1 + K.radThornP / 100 : 1) * (m.radT > 0 ? 1 + K.radNovaP / 100 : 1);
+  const radM = m => {
+    let x = 1;
+    const up = p => { x *= 1 + p / 100; }, hi = H.hp >= st.hp * K.radHighAt / 100, c = pw('helmet') || pw('belt') || pw('ring') || pw('boots');
+    if (is('gloves', 'u') && m.hp / m.max < K.radExecAt / 100) up(K.radExec);
+    if (is('helmet', 'u') && H.ward > 0) up(K.radHalo);
+    if (is('belt', 'u') && hi) up(K.radHigh);
+    if (is('armor', 'u') && B.thornT > 0) up(K.radThornP);
+    if (m.radT > 0) up(K.radNovaP);
+    if (!c || c === 'u') return x;
+    const hc = pw('helmet');
+    if (H.ward > 0 && (hc === 'paladin' || hc === 'warden' || hc === 'stormcaller' || hc === 'grovecaller')) up(pv('helmet'));
+    if (hc === 'berserker') up((B.fury ? B.fury.n : 0) * pv('helmet'));
+    if (hc === 'moonfang' && bear()) up(pv('helmet'));
+    const bc = pw('belt');
+    if (bc === 'berserker') up(pv('belt') * (hi ? 1 : 2));
+    else if (bc === 'warden' ? m.root > 0 : bc && bc !== 'sharpshooter' && bc !== 'grovecaller' && hi) up(pv('belt'));
+    const rc = pw('ring');
+    if ((rc === 'paladin' && stacks(m, 'burn')) || (rc === 'sharpshooter' && m.mark > 0) || (rc === 'stormcaller' && m.shock > 0)) up(pv('ring'));
+    if (is('boots', 'grovecaller') && m.root > 0) up(pv('boots'));
+    return x;
+  };
+  const radK = k => { const c = pw('ring'); return (k === 'bleed' && (c === 'berserker' || c === 'moonfang')) || (k === 'burn' && c === 'pyromancer') || (k === 'poison' && c === 'warden') ? 1 + pv('ring') / 100 : 1; };
+  const radAs = () => {
+    const c = radCls(s), f = B.fury ? B.fury.n : 0;
+    let a = buf('radHaste');
+    if (is('boots', 'paladin') && H.ward > 0) a += pv('boots');
+    if (is('boots', 'berserker') && f >= 5) a += pv('boots');
+    if (is('boots', 'warden') && B.sums.length) a += pv('boots');
+    if (is('boots', 'pyromancer') && foes().some(m => stacks(m, 'burn'))) a += pv('boots');
+    if (is('boots', 'moonfang')) a += f * pv('boots');
+    return c || is('boots', 'u') ? a : 0;
+  };
+  const gainSap = p => { if (sapOn()) H.sap = Math.min(st.hp * K.sapMax / 100, (H.sap || 0) + st.hp * p / 100 * (1 + st.sapP / 100)); };
   function strike(m, pct, o = {}) {
     if (!alive(m)) return 0;
     const ru = !o.noRune && o.src && rune(o.src);
     const held = m.mark > 0 || m.frz > 0 || m.root > 0;
-    const crit = o.alwaysCrit || (ru && ru.e === 'crit' && held) || (!o.noCrit && Math.random() * 100 < st.crit + buf('crit') + (o.critB || 0) + (ru && ru.e === 'crit' ? ru.v : 0));
-    let d = st.atk * (1 + (buf('atk') + buf('rage')) / 100) * pct / 100 * (o.mult || 1) * rnd(.92, 1.08);
+    const sk = o.src && SD.byId[o.src], ss = radCls(s) === 'sharpshooter';
+    let rcD = 0, rcF = false;
+    if (ss) {
+      if (is('belt', 'sharpshooter') && H.hp >= st.hp * K.radHighAt / 100) rcD += pv('belt');
+      if (is('helmet', 'sharpshooter')) rcD += pv('helmet');
+      if (sk && B.rcrit > 0) { B.rcrit--; rcF = true; }
+    }
+    const crit = o.alwaysCrit || rcF || (ru && ru.e === 'crit' && held) || (!o.noCrit && Math.random() * 100 < st.crit + buf('crit') + (o.critB || 0) + (ru && ru.e === 'crit' ? ru.v : 0));
+    let d = st.atk * (1 + (buf('atk') + buf('rage') + buf('radAtk')) / 100) * pct / 100 * (o.mult || 1) * rnd(.92, 1.08);
     if (ru && ru.e === 'power') d *= 1 + ru.v / 100;
     if (ru && ru.e === 'execute' && m.hp / m.max < .35) d *= 1 + ru.v / 100;
-    if (crit) d *= (st.critDmg + buf('critDmg') + (o.critD || 0)) / 100;
+    if (crit) d *= (st.critDmg + buf('critDmg') + (o.critD || 0) + rcD) / 100;
     if (o.src && SD.byId[o.src] && SD.byId[o.src].adv) d *= 1 + st.advDmg / 100;
     if (m.vulnT > 0) d *= 1 + m.vuln / 100;
     d *= markM(m);
@@ -788,7 +925,7 @@ function create(save) {
     const ramp = kind === 'poison' ? 1 + ds.length * K.poisonRamp / 100 : 1, rt = m.root > 0 ? 1 + K.rootDot / 100 : 1;
     const left = ds.reduce((a, d) => a + d.dps * Math.max(0, d.t), 0);
     m.dots = m.dots.filter(d => d.kind !== kind);
-    const v = dmgTo(m, left * pct / 100 * ramp * rt * markM(m) * (1 + st.reactP / 100));
+    const v = dmgTo(m, left * pct / 100 * ramp * rt * markM(m) * radK(kind) * (1 + st.reactP / 100));
     react({ bleed: 'rupture', burn: 'detonate', poison: 'bloom' }[kind], m, v);
     emit('heroHit', { m, d: v, src: kind, big: 1 });
     if (m.hp <= 0) kill(m);
@@ -838,7 +975,7 @@ function create(save) {
     const v = H.sap || 0, a = foes(); if (v <= 0 || !a.length) return;
     H.sap = 0; react('sap', null, v);
     emit('advFx', { id: 'sapBurst', targets: a, v });
-    later(.2, () => a.forEach(m => { if (!alive(m)) return; const d = dmgTo(m, v * pct / 100 * (1 + st.reactP / 100) * markM(m)); emit('heroHit', { m, d, src: 'sap', big: 1 }); if (m.hp <= 0) kill(m); }));
+    later(.2, () => a.forEach(m => { if (!alive(m)) return; const d = dmgTo(m, v * pct / 100 * (1 + st.reactP / 100) * markM(m) * (is('ring', 'grovecaller') ? 1 + pv('ring') / 100 : 1)); emit('heroHit', { m, d, src: 'sap', big: 1 }); if (m.hp <= 0) kill(m); }));
   }
   function shiftForm() {
     const to = buf('bmoon') ? 'bear' : B.form === 'bear' ? 'bloom' : 'bear';
@@ -897,7 +1034,7 @@ function create(save) {
         m.dtk = 0;
         for (const k in acc) {
           if (!(acc[k] > 0) || !alive(m)) continue;
-          const v = dmgTo(m, acc[k]); acc[k] = 0;
+          const v = dmgTo(m, acc[k] * radK(k)); acc[k] = 0;
           if (k === 'bleed' && lf) healHero(v * lf / 100);
           emit('heroHit', { m, d: v, src: k, dot: 1 });
           if (m.hp <= 0) { kill(m); break; }
@@ -944,12 +1081,22 @@ function create(save) {
       default: one(m);
     }
     if (isDruid() && !bf) healHero(st.hp * K.bloomHeal / 100 * (1 + st.formP / 100));
-    if (rad('weapon') && (B.echo = (B.echo || 0) + 1) >= K.radEcho) { B.echo = 0; later(.14, () => { const t = alive(m) ? m : foes()[0]; if (!t) return; emit('radiant', { k: 'echo', m: t }); strike(t, v[0] * K.radEchoP / 100, { src: 'radiant', noRune: 1, life: 1 }); }); }
+    switch (pw('weapon')) {
+      case 'paladin': case 'pyromancer': dot(m, 'burn', pv('weapon')); break;
+      case 'berserker': dot(m, 'bleed', pv('weapon')); break;
+      case 'warden': dot(m, 'poison', pv('weapon')); break;
+      case 'moonfang': dot(m, bf ? 'bleed' : 'poison', pv('weapon')); break;
+      case 'grovecaller': dot(m, 'poison', pv('weapon')); gainSap(pv('weapon', 1)); break;
+      case 'sharpshooter': later(.12, () => { const a = foes(); const t = a.find(x => x.mark > 0) || (alive(m) ? m : a[0]); if (t) { emit('radiant', { k: 'arc', m: t }); strike(t, pv('weapon'), { src: 'radiant', noRune: 1 }); } }); break;
+      case 'stormcaller': shock(m); later(.1, () => { if (alive(m)) { emit('radiant', { k: 'arc', m }); strike(m, pv('weapon'), { src: 'radiant', noRune: 1, arc: 1 }); } }); break;
+    }
+    if (is('weapon', 'u') && (B.echo = (B.echo || 0) + 1) >= K.radEcho) { B.echo = 0; later(.14, () => { const t = alive(m) ? m : foes()[0]; if (!t) return; emit('radiant', { k: 'echo', m: t }); strike(t, v[0] * K.radEchoP / 100, { src: 'radiant', noRune: 1, life: 1 }); }); }
     if (buf('ramp')) { const rb = V('rampage')[2]; foes().filter(x => x !== m).forEach(x => { strike(x, buf('ramp'), { src: 'rampage', life: 1 }); dot(x, 'bleed', rb); }); }
     if (buf('bmoon')) { const bb = V('bloodmoon')[1]; foes().filter(x => x !== m).forEach(x => { strike(x, buf('bmoon'), { src: 'bloodmoon', life: 1 }); dot(x, 'bleed', bb); }); }
   }
   function doCore(id, m) {
-    const v = V(id), o = { src: id, mult: (1 + st.coreDmg / 100) * (rad('ring') ? 1 + K.radCore / 100 : 1) }, f = foes();
+    const v = V(id), o = { src: id, mult: (1 + st.coreDmg / 100) * (is('ring', 'u') ? 1 + K.radCore / 100 : 1) }, f = foes();
+    if (is('gloves', 'sharpshooter')) { mark(m); o.critD = pv('gloves'); }
     const into = SD.byId[id].cls === 'druid' ? shiftForm() : null;
     emit('core', { id, m, targets: f, form: into }); runeCast(id);
     switch (id) {
@@ -980,6 +1127,15 @@ function create(save) {
       case 'lunarmaul': if (into === 'bear') later(.25, () => { if (!alive(m)) return; strike(m, v[0], o); burst(m, 'bleed', v[1]); }); else later(.25, () => foes().forEach(x => { strike(x, v[0] / 2, o); mark(x); })); break;
       case 'worldroot': later(.3, () => { foes().forEach(x => { strike(x, v[0], o); root(x, v[1]); }); sapBurst(v[2]); }); break;
     }
+    switch (pw('gloves')) {
+      case 'paladin': shieldHero(pv('gloves'), 6); break;
+      case 'berserker': case 'moonfang': later(.55, () => burst(m, 'bleed', pv('gloves'))); break;
+      case 'pyromancer': later(.55, () => burst(m, 'burn', pv('gloves'))); break;
+      case 'warden': root(m, pv('gloves', 1)); dot(m, 'poison', pv('gloves')); break;
+      case 'grovecaller': root(m, pv('gloves', 1)); dot(m, 'poison', pv('gloves'), 2); break;
+      case 'stormcaller': H.mana = Math.min(K.mana, H.mana + pv('gloves')); break;
+    }
+    if (is('amulet', 'moonfang')) B.buf.radHaste = { v: pv('amulet'), t: pv('amulet', 1) };
   }
   function tryCast(id) {
     const sk = SD.byId[id], f = foes(), near = f.filter(inReach), hp = H.hp / st.hp, tele = B.boss && B.boss.act === 'tele';
@@ -989,7 +1145,7 @@ function create(save) {
     else if (id === 'ward' || id === 'barkskin') ok = near.length > 0 && (hp < .75 || tele || H.ward <= 0 && st.shieldAmp > 0);
     else ok = near.length > 0;
     if (!ok || (sk.cat === 'Summon' && B.sums.some(x => x.id === id))) return;
-    const v = V(id), o = { src: id, mult: 1 + st.ultDmg / 100, big: 1 }, bf = bear();
+    const v = V(id), o = { src: id, mult: (1 + st.ultDmg / 100) * (is('amulet', 'stormcaller') ? 1 + pv('amulet') / 100 : 1), big: 1 }, bf = bear();
     B.cds[id] = CD(id);
     emit('cast', { id, targets: f, form: isDruid() ? B.form : null }); runeCast(id);
     switch (id) {
@@ -1022,6 +1178,13 @@ function create(save) {
       case 'eldertreant': f.forEach(m => root(m, v[1])); B.sums.push({ id, t: SUMT[id] * ext(id), atkT: .9, uid: Math.random() }); emit('summon', B.sums[B.sums.length - 1]); break;
       default: { const sm = { id, t: SUMT[id] * ext(id), atkT: .9, uid: Math.random() }; B.sums.push(sm); emit('summon', sm); }
     }
+    switch (pw('amulet')) {
+      case 'paladin': later(.4, () => { const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => strike(x, pv('amulet'), { src: 'radiant', noRune: 1 })); }); break;
+      case 'berserker': B.buf.radAtk = { v: pv('amulet'), t: pv('amulet', 1) }; break;
+      case 'moonfang': B.buf.radHaste = { v: pv('amulet'), t: pv('amulet', 1) }; break;
+      case 'pyromancer': later(.3, () => { const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => dot(x, 'burn', pv('amulet'), 2)); }); break;
+      case 'sharpshooter': for (let i = 0; i < pv('amulet', 1); i++) later(.3 + i * .12, () => { const a = foes(); if (!a.length) return; const t = a.find(x => x.mark > 0) || toughest(a); emit('arrowDrop', { m: t }); strike(t, pv('amulet'), { src: 'radiant', noRune: 1, alwaysCrit: 1 }); }); break;
+    }
   }
   function sumAI(dt) {
     for (const x of B.sums) {
@@ -1032,7 +1195,7 @@ function create(save) {
   }
   function sumHit(x, m) {
     if (!alive(m)) return;
-    const v = V(x.id), mult = 1 + st.sumDmg / 100;
+    const v = V(x.id), mult = (1 + st.sumDmg / 100) * (is('amulet', 'warden') || is('amulet', 'grovecaller') ? 1 + pv('amulet') / 100 : 1);
     if (x.id === 'eldertreant') { foes().forEach(t => strike(t, v[0], { src: x.id, mult })); return; }
     strike(m, v[0], { src: x.id, mult });
     if ((x.id === 'golem' || x.id === 'treant') && Math.random() * 100 < v[1]) root(m, 1.5);
@@ -1056,9 +1219,11 @@ function create(save) {
     if (B.mkT > 0) B.mkT -= dt;
     if (foes().length && H.hp > 0) {
       if (B.thornT > 0) B.thornT -= dt;
-      if (rad('helmet') && (B.rwT = (B.rwT ?? 2) - dt) <= 0) { B.rwT = K.radWardT; shieldHero(K.radWard, K.radWardT); emit('radiant', { k: 'halo' }); }
-      if (rad('boots') && (B.rhT = (B.rhT ?? 1) - dt) <= 0) { B.rhT = K.radHasteEvery; B.buf.radHaste = { v: K.radHaste, t: K.radHasteT }; emit('radiant', { k: 'haste' }); }
-      if (rad('amulet') && (B.rnT = (B.rnT ?? 3) - dt) <= 0) { B.rnT = K.radNovaT; const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => { strike(x, K.radNova, { src: 'radiant', noRune: 1, noCrit: 1 }); x.radT = K.radNovaMark; }); }
+      if (rad('helmet') && (B.rwT = (B.rwT ?? 2) - dt) <= 0) { B.rwT = K.radWardT; shieldHero(K.radWard, K.radWardT); emit('radiant', { k: 'halo' }); if (is('helmet', 'grovecaller')) gainSap(pv('helmet', 1)); if (is('helmet', 'pyromancer')) { const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => dot(x, 'burn', pv('helmet'), 2)); } }
+      if (is('boots', 'pyromancer') && (B.rsT = (B.rsT ?? 3) - dt) <= 0) { B.rsT = 3; foes().filter(x => stacks(x, 'burn')).forEach(spreadDots); }
+      if (is('boots', 'sharpshooter') && (B.rhT = (B.rhT ?? 1) - dt) <= 0) { B.rhT = K.radHasteEvery; B.buf.radHaste = { v: pv('boots'), t: K.radHasteT }; emit('radiant', { k: 'haste' }); }
+      if (is('boots', 'u') && (B.rhT = (B.rhT ?? 1) - dt) <= 0) { B.rhT = K.radHasteEvery; B.buf.radHaste = { v: K.radHaste, t: K.radHasteT }; emit('radiant', { k: 'haste' }); }
+      if (is('amulet', 'u') && (B.rnT = (B.rnT ?? 3) - dt) <= 0) { B.rnT = K.radNovaT; const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => { strike(x, K.radNova, { src: 'radiant', noRune: 1, noCrit: 1 }); x.radT = K.radNovaMark; }); }
     }
     if (buf('halo') && (B.haloT -= dt) <= 0) { B.haloT = 1; if (H.ward > 0) { const p = H.ward / st.atk * buf('halo'); emit('advFx', { id: 'haloPulse' }); foes().forEach(x => strike(x, p, { src: 'sunhalo', noCrit: 1, noRune: 1 })); } }
     let heal = 0;
@@ -1282,6 +1447,7 @@ function create(save) {
   }
   function monStrike(m, mult = 1, big = false) {
     if (B.hero.hp <= 0) return;
+    const hw = H.ward > 0;
     if (!big && Math.random() * 100 < st.dodge) { emit('dodge', { m }); return; }
     const gol = B.sums.find(x => x.id === 'golem' || x.id === 'treant');
     if (gol && !big && Math.random() * 100 < K.golemBlock) { emit('block', { m, by: gol }); return; }
@@ -1295,9 +1461,29 @@ function create(save) {
     }
     B.hero.hp -= d;
     emit('heroHurt', { m, d, big });
-    if (rad('armor')) B.thornT = K.radThornT;
-    if (rad('armor') && alive(m)) later(.08, () => { if (alive(m)) { emit('radiant', { k: 'thorns', m }); strike(m, K.radThorns, { src: 'radiant', noRune: 1, noCrit: 1 }); } });
-    if (B.hero.hp <= 0 && rad('belt') && !B.undy) { B.undy = 1; B.hero.hp = st.hp * K.radUndy / 100; emit('radiant', { k: 'undying' }); }
+    const back = (p, f) => later(.08, () => { if (!alive(m)) return; emit('radiant', { k: 'thorns', m }); if (p) strike(m, p, { src: 'radiant', noRune: 1 }); if (f) f(); });
+    switch (pw('armor')) {
+      case 'paladin': if (hw) back(0, () => dot(m, 'burn', pv('armor'))); break;
+      case 'berserker': fury(3); back(pv('armor')); break;
+      case 'sharpshooter': B.rcrit = Math.max(B.rcrit || 0, pv('armor')); break;
+      case 'warden': back(0, () => dot(m, 'poison', pv('armor'))); break;
+      case 'pyromancer': back(0, () => dot(m, 'burn', pv('armor'))); break;
+      case 'stormcaller': back(pv('armor'), () => shock(m)); break;
+      case 'moonfang': if (bear()) { fury(3); back(pv('armor')); } break;
+      case 'grovecaller': back(0, () => { root(m, 1); dot(m, 'poison', pv('armor')); }); break;
+    }
+    if (is('helmet', 'stormcaller') && hw && alive(m)) shock(m);
+    if (is('armor', 'u')) B.thornT = K.radThornT;
+    if (is('armor', 'u') && alive(m)) later(.08, () => { if (alive(m)) { emit('radiant', { k: 'thorns', m }); strike(m, K.radThorns, { src: 'radiant', noRune: 1, noCrit: 1 }); } });
+    if (B.hero.hp <= 0 && rad('belt') && !B.undy) {
+      B.undy = 1; B.hero.hp = st.hp * K.radUndy / 100; emit('radiant', { k: 'undying' });
+      switch (pw('belt')) {
+        case 'paladin': shieldHero(pv('belt', 1), 6); break;
+        case 'pyromancer': { const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => { strike(x, pv('belt', 1), { src: 'radiant', noRune: 1 }); dot(x, 'burn', pv('belt', 1) / 4); }); break; }
+        case 'stormcaller': { const a = foes(); if (a.length) overload(a[0]); break; }
+        case 'moonfang': if (B.form !== 'bear') { B.form = 'bear'; emit('form', { form: 'bear' }); } break;
+      }
+    }
     if (st.counter && Math.random() * 100 < st.counter && alive(m)) {
       const c = dmgTo(m, st.atk * K.counterDmg / 100);
       emit('counter', { m, d: c });
@@ -1412,7 +1598,7 @@ function create(save) {
       h.atkT -= dt;
       const f = front();
       if (h.atkT <= 0 && f && inReach(f)) {
-        const as = st.as * (1 + (buf('aspd') + buf('fury') + buf('radHaste') + rv(s.load.basic, 'swift')) / 100), core = coreReady();
+        const as = st.as * (1 + (buf('aspd') + buf('fury') + radAs() + rv(s.load.basic, 'swift')) / 100), core = coreReady();
         const combo = !core && Math.random() * 100 < st.combo && h.lastCombo !== true;
         h.lastCombo = combo;
         h.atkT = combo ? .05 : 1 / as;
@@ -1855,6 +2041,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
