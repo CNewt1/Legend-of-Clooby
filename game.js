@@ -1028,7 +1028,7 @@ function create(save) {
   const thralls = () => B.sums.filter(x => x.id === 'thrall');
   const thrallM = () => (1 + (st.sumDmg + buf('huntSum') + buf('thrallP')) / 100) * (is('amulet', 'necromancer') ? 1 + pv('amulet') / 100 : 1);
   const capOf = k => K[k + 'Cap'] + Math.floor(st[k + 'Cap'] || 0);
-  const stacks = (m, k) => k === 'shock' ? m.shock || 0 : k === 'chill' ? m.chill || 0 : m.dots ? m.dots.reduce((a, d) => a + (d.kind === k), 0) : 0;
+  const stacks = (m, k) => k === 'corrupt' ? m.corr || 0 : k === 'shock' ? m.shock || 0 : k === 'chill' ? m.chill || 0 : m.dots ? m.dots.reduce((a, d) => a + (d.kind === k), 0) : 0;
   const nearest = m => foes().filter(x => x !== m).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
   const toughest = f => f.reduce((a, b) => b.hp > a.hp ? b : a);
   const markM = m => m.mark > 0 ? 1 + (K.markAmp + st.markAmp) / 100 : 1;
