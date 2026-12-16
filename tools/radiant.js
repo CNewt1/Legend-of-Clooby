@@ -15,7 +15,7 @@ const Core = require(ROOT + '/game.js');
   await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(s));
   const p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => { errs.push(e.message); console.log('pageerror:', e.message, e.stack); });
-  await p.goto('file://' + ROOT + '/index.html');
+  await p.goto('file://' + ROOT + '/index.html', { timeout: 120000 });
   await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
   const shot = n => p.screenshot({ path: `${OUT}/rd_${n}.png` });
   const shut = () => p.evaluate(() => { while (document.querySelector('#modal.show')) closeModal(); });
