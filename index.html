@@ -101,7 +101,7 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--line);b
 .pb2{height:7px;background:#241a36;border-radius:4px;overflow:hidden;margin-top:4px}.pb2 i{display:block;height:100%;background:var(--gold)}
 .cdx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .cdx div{background:var(--panel2);border:3px solid var(--line);border-radius:12px;text-align:center;padding:4px 2px;font-size:11px;font-weight:800;line-height:1.15}
-.cdx img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.cdx .sil{filter:brightness(0) opacity(.45)}.cdx .ok{border-color:var(--gold)}.cdx small{display:block;color:var(--mute)}
+.cdx img{width:100%;aspect-ratio:1;object-fit:contain;display:block}.cdx .sil{filter:brightness(0) opacity(.45)}.cdx .ok{border-color:var(--gold)}.cdx small{display:block;color:var(--mute)}.cdx em{display:block;font-style:normal;color:#ff7a4a;font-size:10px}
 .sets{margin:10px 0}.setl{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13px}.setl b{color:var(--gold)}.setl i{display:block;font-style:normal;color:var(--mute)}.setl i.on{color:#7dff7a}
 .fr .lk{position:absolute;top:3px;left:3px;width:18px;height:18px}
 .pref{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.pref>span{font-weight:800;font-size:14px}.pref input[type=range]{width:48%;accent-color:var(--gold)}
@@ -181,6 +181,17 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 #load,#tplay{font:400 24px 'Lilita One',sans-serif;color:var(--gold);margin:0;min-height:52px;display:grid;place-items:center}
 #tplay{animation:tpulse 1.4s ease-in-out infinite;text-shadow:0 3px 0 var(--line)}
 @keyframes tpulse{50%{opacity:.45;transform:scale(.96)}}
+#fin{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,#5a1406 0%,#250606 45%,#0a0203 100%);color:#ffe9d0;text-align:center;overflow:auto}
+#fin.show{display:flex}
+#fcv{width:min(78vw,330px);height:auto;flex:none}
+#ftx>*{opacity:0;animation:fin .9s ease forwards}
+#ftx h1{margin:0;font-size:calc(28px * var(--ts,1));color:#ffc94a;text-shadow:0 0 18px #ff5a1a,0 2px 0 #3a0a00;letter-spacing:.5px}
+#ftx p{margin:6px auto;max-width:340px;line-height:1.4;color:#ffd8bc}
+#ftx .frw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#ftx .frw b{background:rgba(255,90,26,.16);border:1px solid #ff7a3a;border-radius:10px;padding:6px 10px;font-weight:700;color:#ffcf9e}
+#ftx button{margin:8px 4px 0;min-width:130px}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rmo #ftx>*{animation:none;opacity:1}
 #title i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px 3px rgba(255,214,90,.6);animation:tfly 7s linear infinite;opacity:0}
 @keyframes tfly{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-220px)}}
 #title.out{transition:opacity .35s;opacity:0;pointer-events:none}
@@ -463,6 +474,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 </div>
 <div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="fin"><canvas id="fcv" width="440" height="440"></canvas><div id="ftx"></div></div>
 <div id="toasts"></div>
 <button id="upd" hidden>New version ready. Tap to reload</button>
 <script src="art.js"></script>
@@ -483,6 +495,22 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="zone13.js"></script>
 <script src="zone14.js"></script>
 <script src="zone15.js"></script>
+<script src="zone16.js"></script>
+<script src="zone17.js"></script>
+<script src="zone18.js"></script>
+<script src="zone19.js"></script>
+<script src="zone20.js"></script>
+<script src="zone21.js"></script>
+<script src="zone22.js"></script>
+<script src="zone23.js"></script>
+<script src="zone24.js"></script>
+<script src="zone25.js"></script>
+<script src="zone26.js"></script>
+<script src="zone27.js"></script>
+<script src="zone28.js"></script>
+<script src="zone29.js"></script>
+<script src="zone30.js"></script>
+<script src="hellfx.js"></script>
 <script src="skilldata.js"></script>
 <script src="skills.js"></script>
 <script src="advskills.js"></script>
@@ -626,8 +654,25 @@ const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot
 const PETX = [56, 20];
 const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
 const monScale = k => .62, heroScale = .55;
-const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10, ArtZ11, ArtZ12, ArtZ13, ArtZ14, ArtZ15];
-const BGS = { woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
+const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10, ArtZ11, ArtZ12, ArtZ13, ArtZ14, ArtZ15, ArtZ16, ArtZ17, ArtZ18, ArtZ19, ArtZ20, ArtZ21, ArtZ22, ArtZ23, ArtZ24, ArtZ25, ArtZ26, ArtZ27, ArtZ28, ArtZ29, ArtZ30];
+const HELL = Core.CLIMB / 10, artDone = {};
+async function loadArt(i) {
+  if (artDone[i]) return artDone[i];
+  return artDone[i] = (async () => {
+    const A = ARTS[i];
+    for (const k in A.monsters) rigs[k] = await Rig.load(A.monsters[k](), 1.6);
+    for (const k in A.bosses || {}) rigs[k] = await Rig.load(A.bosses[k](), 1.4);
+    if (i >= 2) for (const k in A.fx) fxImg['z_' + k] = await Rig.bake(A.fx[k], 1.5);
+  })();
+}
+const zoneIdx = () => Core.ZONES.indexOf(G.zone());
+async function loadHell() {
+  if (G.s.best < Core.CLIMB - 10) return;
+  const z = Math.max(HELL, zoneIdx());
+  for (let i = z; i < ARTS.length; i++) await loadArt(i);
+  for (let i = HELL; i < z; i++) await loadArt(i);
+}
+const BGS = { fallen: () => ArtZ16.bg(), gate: () => ArtZ17.bg(), shatter: () => ArtZ18.bg(), boil: () => ArtZ19.bg(), furnace: () => ArtZ20.bg(), burnvoid: () => ArtZ21.bg(), ossuary: () => ArtZ22.bg(), stormfire: () => ArtZ23.bg(), glass: () => ArtZ24.bg(), bloodmire: () => ArtZ25.bg(), throat: () => ArtZ26.bg(), frozen: () => ArtZ27.bg(), writhe: () => ArtZ28.bg(), ashsea: () => ArtZ29.bg(), burnwoods: () => ArtZ30.bg(), woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
 const bgLoading = {};
 function loadBg(key) {
   return bgLoading[key] || (bgLoading[key] = (async () => { const bg = BGS[key](); bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) }; })());
@@ -638,11 +683,9 @@ async function loadAssets() {
   await loadBg(G.zone().bg);
   const zi = Core.ZONES.findIndex(z => z.bg === G.zone().bg), nb = Core.ZONES[zi + 1];
   setTimeout(() => { if (nb) loadBg(nb.bg); if (G.s.best >= KC.towerStage) loadBg('tower'); }, 1500);
-  for (const A of ARTS) {
-    for (const k in A.monsters) rigs[k] = await Rig.load(A.monsters[k](), 1.6);
-    for (const k in A.bosses || {}) rigs[k] = await Rig.load(A.bosses[k](), 1.4);
-  }
-  for (const A of ARTS.slice(2)) for (const k in A.fx) fxImg['z_' + k] = await Rig.bake(A.fx[k], 1.5);
+  if (zoneIdx() >= HELL) await loadArt(zoneIdx());
+  for (let i = 0; i < HELL; i++) await loadArt(i);
+  for (const k in HellFx.FX) fxImg['h_' + k] = await Rig.bake(HellFx.FX[k], 1.5);
   for (const k in Skills.SUM) rigs['sum_' + k] = await Rig.load(Skills.SUM[k](), 1.3);
   for (const k in SkillFx.SUM) rigs['sum_' + k] = await Rig.load(SkillFx.SUM[k](), 1.3);
   for (const k in Skills.FX) fxImg['s_' + k] = await Rig.bake(Skills.FX[k], 1.5);
@@ -868,13 +911,22 @@ function num(x, y, txt, col = '#fff', big = 0, v) {
   if (R.nums.length >= 24) R.nums.splice(0, R.nums.length - 23);
   R.nums.push({ x: x + (Math.random() - .5) * 18, ox: x, oy: y, y, txt, col, big, t: 0, v, suf: txt.endsWith('!') ? '!' : '' });
 }
+const HELLBG = new Set(Core.ZONES.slice(Core.CLIMB / 10).map(z => z.bg)), hellBg = k => HELLBG.has(k);
+function hellAir(dt) {
+  const E = R.embers || (R.embers = []);
+  if (!P.reduce && E.length < 26 && Math.random() < dt * 14) E.push({ x: Math.random() * W, y: H + 6, vx: (Math.random() - .5) * 20, vy: -30 - Math.random() * 50, t: 0, d: 3 + Math.random() * 3, s: .12 + Math.random() * .16 });
+  for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; e.t += dt; e.x += (e.vx + Math.sin(e.t * 2 + e.d) * 14) * dt; e.y += e.vy * dt; if (e.t > e.d) { E.splice(i, 1); continue; } spr('h_ember', e.x, e.y, 0, e.s, Math.min(1, e.t * 3, (e.d - e.t) * 2)); }
+  const g = ctx.createRadialGradient(W / 2, H * .45, H * .3, W / 2, H * .45, H * .85); g.addColorStop(0, 'rgba(60,0,0,0)'); g.addColorStop(1, 'rgba(60,0,0,.42)');
+  ctx.save(); ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore();
+}
 function card(kind, title, sub, col, d = 2.6) { R.card = { kind, title, sub, col, t: 0, d }; }
 function banner(txt, sub, col = '#ffc94a', d = 2.2) { R.banner = { txt, sub, col, t: 0, d }; }
 function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; $('toasts').append(el); setTimeout(() => el.remove(), 1800); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); }
 const actorOf = m => m === G.B.boss ? R.boss : R.mons.get(m.id);
+const rigOf = k => { if (rigs[k]) return rigs[k]; loadArt(ARTS.findIndex(A => A.monsters[k] || (A.bosses || {})[k])); return rigs.snapjaw; };
 function ensureMon(m) {
   if (R.mons.has(m.id)) return R.mons.get(m.id);
-  const a = new Rig.Actor(rigs[m.k], animOf(m.k));
+  const a = new Rig.Actor(rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
   a.t = Math.random(); R.mons.set(m.id, a); a.m = m; return a;
 }
 function boomAt(x, y, s = 1) { addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
@@ -966,7 +1018,7 @@ function onEvent(t, d) {
     case 'lock': gearSig = ''; break;
     case 'respawn': if (h) { h.play('idle'); R.heroFade = 0; } break;
     case 'bossStart': {
-      const b = d, a = new Rig.Actor(rigs[b.k], animOf(b.k));
+      const b = d, a = new Rig.Actor(rigOf(b.k), animOf(rigs[b.k] ? b.k : 'gnarlwood'));
       R.boss = a; a.m = b;
       if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.towerF ? `Tower floor ${b.towerF}` : b.trial ? trialName(b.trial) : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.towerF || b.trial ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
       else if (b.towerF) banner(b.name, `Tower floor ${b.towerF}: ${Core.TMODS.find(t => t.id === b.mod).d}`, '#c9a8ff', 2);
@@ -975,8 +1027,8 @@ function onEvent(t, d) {
       Snd.boss(); break;
     }
     case 'bossAct': if (R.boss) { R.boss.play(d.anim, d.hold ? null : 'idle'); R.boss.speed = d.speed || 1; } const fz = d.b && d.b.def && d.b.def.freeze && d.b.def.big && d.anim === d.b.def.big[0] ? (d.b.def.freezeFx || ['z_frostBreath'])[0] : null; if (fz) later(.95, () => { if (!B.boss) return; const bx = B.boss.x - 58; addFx(.6, u => spr(fz, bx, GY - 108 + u * 40, -.2 - u * .1, .55 + u * .35, u < .2 ? u * 5 : 1 - (u - .2) / .8)); }); break;
-    case 'monShot': { const [mx, my] = mpos(d.m), k = SHOT[d.m.k] || 'z_ember'; proj(k, mx - 14, my - 6, Core.HX + 8, GY - 46, d.t, 14, k === 'z_iceShard' ? .7 : .55); break; }
-    case 'monSplit': { const [mx, my] = mpos(d.m); for (const c of d.kids) ensureMon(c); addFx(.45, u => spr('s_poof', mx, my, 0, .3 + u * .5, 1 - u)); num(mx, GY - 80, 'Split!', '#c9a8ff', -1); break; }
+    case 'monShot': { const [mx, my] = mpos(d.m), k = SHOT[d.m.k] || (fxImg['z_' + d.m.k + 'Shot'] ? 'z_' + d.m.k + 'Shot' : 'z_ember'); proj(k, mx - 14, my - 6, Core.HX + 8, GY - 46, d.t, 14, k === 'z_iceShard' ? .7 : .55); break; }
+    case 'monSplit': { const [mx, my] = mpos(d.m); for (const c of d.kids) ensureMon(c); addFx(.45, u => spr(d.imps ? 'h_dmRise' : 's_poof', mx, d.imps ? GY : my, 0, .3 + u * .5, 1 - u)); num(mx, GY - 80, d.imps ? 'Imps!' : 'Split!', d.imps ? '#ff6a3a' : '#c9a8ff', -1); break; }
     case 'monCast': { const a = actorOf(d.m); if (a) a.play(a.anims.cast ? 'cast' : 'attack'); Snd.cast(); break; }
     case 'monHeal': { const t = d.t, sc = t.sc || 1; num(t.x, GY - 84 * sc, '+' + fmt(d.v), '#7dff7a', -1); addFx(.6, u => spr('s_plus', t.x, GY - 50 * sc - u * 30, 0, .45, 1 - u)); const a = actorOf(t); if (a) { a.flash = .5; a.flashColor = '#7dff7a'; } break; }
     case 'monShield': { const t = d.t; addFx(.35, u => spr('s_ward', t.x, GY - 40 * (t.sc || 1), 0, (.15 + u * .2) * (t.sc || 1), u)); break; }
@@ -1029,10 +1081,27 @@ function onEvent(t, d) {
     case 'riftWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Rift milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#c99aff', 3); } else banner(`Rift floor ${d.f} cleared!`, G.s.riftAuto ? 'On to the next floor' : 'Climb on from Trials', '#c99aff', 2); towSig = ''; break;
     case 'riftFail': trialDown(); banner('The Rift pushes back', `Floor ${d.f} was too much. Best this week: floor ${G.s.rift.best}`, '#ff7a8a', 2.6); towSig = ''; break;
     case 'riftAuto': towSig = ''; break;
+    case 'hazardWarn': R.hz = { k: d.k, t: d.t, d: d.t, c: d.c || '#ff5a1a' }; num(Core.HX, GY - 150, d.name + '!', d.c || '#ff7a2a', 0); break;
+    case 'hazard': {
+      R.hz = null; const hx = Core.HX, c = d.c || '#ff5a1a';
+      if (d.k === 'strike') { addFx(.7, u => spr('h_hzStrike', hx, GY + 4, 0, .5 + u * .1, Math.min(1, (1 - u) * 3))); R.shake = .6; flash(c, .2); }
+      else if (d.k === 'burn') addFx(KC.hzBurnT, (u, tt) => spr('h_hzBurn', hx, GY + 2, 0, .45 + Math.sin(tt * 9) * .02, Math.min(1, tt * 5, (1 - u) * 5)));
+      else if (d.k === 'bind') { addFx(KC.hzBind, (u, tt) => spr('h_hzChains', hx, GY - 46, 0, .42, Math.min(1, tt * 6, (1 - u) * 6))); num(hx, GY - 128, 'Bound!', '#ff9a5a', 1); }
+      else if (d.k === 'ash') { addFx(KC.hzAshT, (u, tt) => spr('h_hzAsh', hx + 60 + Math.sin(tt * 1.5) * 30, GY - 60, 0, .9, Math.min(.85, tt * 3, (1 - u) * 4))); num(hx, GY - 128, 'Slowed', '#c8b8a8', 1); }
+      else if (d.k === 'erupt') { addFx(.9, u => spr('h_hzErupt', W / 2, GY + 6, 0, .9 + u * .2, Math.min(1, (1 - u) * 3))); R.shake = .8; flash(c, .25); }
+      if (d.d >= 1) num(hx, GY - 110, '-' + fmt(d.d), '#ff5a3a', 1);
+      if (d.k === 'strike' || d.k === 'erupt') { Snd.big(); buzz(30); if (h) { h.flash = .6; h.flashColor = c; } }
+      break;
+    }
+    case 'monRise': { const [mx, my] = mpos(d.m), a = actorOf(d.m); if (a) a.play('idle'); addFx(1, u => spr('h_dmRise', mx, GY + 2, 0, (.4 + u * .2) * (d.m.sc || 1), Math.min(1, (1 - u) * 3))); num(mx, my - 50, 'Rises!', '#ff4a3a', 1); break; }
+    case 'monDrain': { const [mx, my] = mpos(d.m); proj('h_dmDrain', Core.HX, GY - 50, mx, my, .3, 10, .5); num(mx, my - 40, '+' + fmt(d.v), '#ff6a8a', -1); break; }
+    case 'heroBrand': addFx(.8, u => spr('h_dmBrand', Core.HX + 6, GY - 70, 0, .35, Math.min(1, (1 - u) * 3))); break;
+    case 'bossReborn': R.shake = 1.4; flash('#ff3a0a', .6); banner(d.b.name.split(',')[0] + ' rises again', 'The Lord Below is not finished', '#ff4a1a', 3); addFx(2, u => spr('h_dmRise', d.b.x, GY + 6, 0, 1.4 + u * .4, Math.min(1, (1 - u) * 3))); Snd.boss(); buzz([80, 60, 120]); break;
+    case 'finale': setTimeout(() => queue(finale), 3400); break;
     case 'riftReady': setTimeout(() => { card('zone', 'The Rift', 'Unlocked', '#c99aff', 3); toast('Endless Rift floors are open. Find them under Trials'); Snd.fanfare(true); }, 3200); towSig = ''; break;
     case 'forge': forgeSig = ''; break;
     case 'timeout': banner('Out of time', '', '#ff7a8a', 1.4); break;
-    case 'stage': if (d.end) banner('End of this build', 'You beat all ' + Core.MAXSTAGE + ' stages', '#ffc94a', 3); else if (d.newZone) setTimeout(() => card('zone', G.zone().name, `Zone ${Core.ZONES.indexOf(G.zone()) + 1} of ${Core.ZONES.length}`, '#9fe0ff', 3), 2300); break;
+    case 'stage': if (d.end) banner('The descent is complete', 'You beat all ' + Core.MAXSTAGE + ' stages', '#ffc94a', 3); else if (d.newZone) { if (d.stage > Core.CLIMB - 10) loadHell(); const zi = zoneIdx(), hz = zi >= HELL; setTimeout(() => card('zone', G.zone().name, hz ? `The Descent, circle ${zi - HELL + 1} of ${Core.ZONES.length - HELL}` : `Zone ${zi + 1} of ${Core.ZONES.length}`, hz ? '#ff7a4a' : '#9fe0ff', 3), 2300); if (d.stage === Core.CLIMB + 1) setTimeout(() => banner('The Descent begins', 'Hellfire hazards and demons from here down', '#ff5a1a', 3.4), 5600); } break;
     case 'levelUp': Snd.level(); toast(`Level up! You're now level ${d.lvl}${G.s.cls !== 'novice' ? '. +1 talent point' : ''}`); if (d.lvl >= KC.classLv && G.s.cls === 'novice' && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (d.lvl === KC.flex1Lv) toast('Flex slot 1 is open. Check the Skills tab'); addFx(1, u => spr('lvl', Core.HX, GY - 120 - u * 30, u * 3, .6 + u * .5, 1 - u)); break;
     case 'stats': bumpCp(); break;
     case 'chestOpen': break;
@@ -1101,6 +1170,7 @@ function render(dt) {
   };
   drawLayers(bg, 0, 4);
   if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 0, 4, R.bgFade);
+  if (R.hz) { const z = R.hz; z.t -= dt; const p = 1 - Math.max(0, z.t) / z.d; spr('h_hzMark', z.k === 'erupt' ? W / 2 : Core.HX, GY + 4, 0, (z.k === 'erupt' ? .9 : .45) * (.7 + p * .3), .4 + p * .6 * (.6 + Math.sin(tAll * 20) * .4)); }
   if (rift) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#8a5ad8'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .1 + Math.sin(tAll * 1.3) * .04; ctx.fillStyle = '#c99aff'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore(); }
   if (R.dim) { const dm = R.dim; dm.t += dt; if (dm.t > dm.d) R.dim = null; else { const a = Math.min(1, dm.t / .12, (dm.d - dm.t) / .3); ctx.save(); ctx.globalAlpha = a * .5; ctx.fillStyle = '#120a1e'; ctx.fillRect(-20, -20, W + 40, H + 40); ctx.restore(); } }
   if (R.warn > 0) { R.warn -= dt; const p = 1 - R.warn / R.warnD; spr('warn', Core.HX, GY, 0, .55 + Math.sin(tAll * 18) * .04, .5 + p * .5); }
@@ -1146,7 +1216,7 @@ function render(dt) {
     Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : m.cursed ? .22 + Math.sin(tAll * 6) * .08 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : m.cursed ? '#8a4aff' : null });
     if (a.flash <= 0) a.flashColor = null;
     if (!m.dead) kwOver(m, m.x, m.sc || 1);
-    if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); }
+    if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; if (m.dm === 'ward') spr('h_dmWard', m.x, GY + 4, 0, .36 * ms, .85 + Math.sin(tAll * 4) * .1); else { spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); } }
   }
   const b = B.boss;
   if (R.boss && b) {
@@ -1168,6 +1238,7 @@ function render(dt) {
   for (let i = R.parts.length - 1; i >= 0; i--) { const q = R.parts[i]; q.t += dt; if (q.t > q.d) { R.parts.splice(i, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 380 * dt; q.vx *= .97; const r = q.r * (1 - q.t / q.d * .7); ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(q.x, q.y, r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); }
   drawLayers(bg, 4, 5);
   if (R.prevBg && R.bgFade > 0) drawLayers(R.prevBg, 4, 5, R.bgFade);
+  if (hellBg(bgk)) hellAir(dt);
   for (let i = R.calls.length - 1; i >= 0; i--) { const c = R.calls[i]; c.t += dt; if (c.t > 1.1) { R.calls.splice(i, 1); continue; } const sc = c.t < .12 ? .4 + c.t / .12 * .9 : 1.3 - Math.min(.3, (c.t - .12) * .6); ctx.save(); ctx.globalAlpha = c.t > .8 ? (1.1 - c.t) / .3 : 1; ctx.translate(c.x, c.y - c.t * 18); ctx.rotate(-.06); ctx.scale(sc, sc); txt(c.txt + (c.n > 1 ? ' x' + c.n : '') + '!', 0, 0, 20, c.col, 'center', 6); ctx.restore(); }
   for (let i = R.drops.length - 1; i >= 0; i--) {
     const d = R.drops[i]; d.t += dt; if (d.t < 0) continue;
@@ -1303,7 +1374,7 @@ function hud() {
   else { const c = Core.chestCost(s.chestLv); $('chup').html = `Upgrade <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('chup').disabled = s.gold < c; }
   const br = $('bossrow');
   br.hidden = !s.farm;
-  if (s.farm) { $('bosstxt').textContent = s.best >= Core.MAXSTAGE ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`; $('retry').className = s.retry ? 'on' : 'alt'; $('chal').disabled = !!G.B.boss || s.best >= Core.MAXSTAGE; }
+  if (s.farm) { $('bosstxt').textContent = s.best >= Core.MAXSTAGE && s.hellWon ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`; $('retry').className = s.retry ? 'on' : 'alt'; $('chal').disabled = !!G.B.boss || s.best >= Core.MAXSTAGE; }
   $('spd').textContent = s.speed + 'x';
   $('snd').src = s.mute ? UI.sOff : UI.sOn;
   Music.play(musicKey());
@@ -1646,7 +1717,7 @@ function towerHtml() {
   const s = G.s, f = s.tower + 1, busy = trBusy();
   if (s.tower >= KC.towerMax) return `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`;
   const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f), rad = Core.radFloor(f), nextRad = Array.from({ length: KC.towerMax - s.tower }, (_, i) => f + i).find(Core.radFloor);
-  const like = f > KC.towerTop ? `Beyond stage ${Core.MAXSTAGE}, ${fmt(Math.round(Core.towerHpM(f) * 100))}% of a stage ${n} ${boss ? 'boss' : 'elite'}'s HP` : `Like a stage ${n} ${boss ? 'boss' : 'elite'}`;
+  const like = f > KC.towerTop ? `Beyond stage ${Core.CLIMB}, ${fmt(Math.round(Core.towerHpM(f) * 100))}% of a stage ${n} ${boss ? 'boss' : 'elite'}'s HP` : `Like a stage ${n} ${boss ? 'boss' : 'elite'}`;
   const floors = Array.from({ length: 7 }, (_, i) => f + 3 - i).filter(x => x >= 1 && x <= KC.towerMax);
   return `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} ${like}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP${rad ? ', and a <b style="color:#ffe680">Radiant</b> piece of gear' : ''}.</p>
 <div class="row"><button id="climb" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? busyTxt() : `Climb floor ${f}`}</button><button id="tauto" class="${s.towerAuto ? 'on' : 'alt'}">Auto-climb${s.towerAuto ? ': on' : ''}</button></div><p class="note" style="margin:6px 0 0">Auto-climb takes the next floor after every win and stops at the first loss.</p></div>
@@ -1667,7 +1738,7 @@ function dunHtml() {
 }
 function riftHtml() {
   const s = G.s, now = Date.now();
-  if (!Core.riftOpen(s)) return `<div class="tnext"><div class="towh"><img src="${RIFT}" alt=""><div><h3>The Rift</h3><p class="note">Beat the stage ${Core.MAXSTAGE} boss to open the Rift: endless floors, with a new foe curse and hero boon every week.</p></div></div></div>`;
+  if (!Core.riftOpen(s)) return `<div class="tnext"><div class="towh"><img src="${RIFT}" alt=""><div><h3>The Rift</h3><p class="note">Beat the stage ${Core.CLIMB} boss to open the Rift: endless floors, with a new foe curse and hero boon every week.</p></div></div></div>`;
   const R2 = G.riftState(), f = G.riftNext(), foe = Core.riftFoe(f), M = Core.riftMods(Core.riftWeek(now)), boss = Core.riftBoss(f), busy = trBusy(), nm = R2.got + 5;
   return `<div class="tnext rift"><div class="towh"><img src="${RIFT}" alt=""><div><h3>Rift floor ${f}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${foe.name}</b></p></div></div>
 <p class="note">${boss ? 'A zone boss' : 'An elite'} that grows stronger every floor. ${boss ? KC.riftBossTime : KC.riftTime}s to win. Losing costs nothing.</p>
@@ -1736,7 +1807,7 @@ $('forge').onclick = e => {
   else return;
   Snd.click(); forgeSig = ''; hud();
 };
-const musicKey = () => { const b = G.B.boss; return b && (b.towerF || (b.trial && b.trial.mode === 'rift')) ? 'tower' : b && b.chapter ? 'chapter' : G.zone().bg; };
+const musicKey = () => { const b = G.B.boss; return R.fin ? 'victory' : b && (b.towerF || (b.trial && b.trial.mode === 'rift')) ? 'tower' : b && b.chapter ? (b.k === 'malgrath' ? 'lordbelow' : hellBg(G.zone().bg) && !b.trial && !b.towerF ? 'hellchapter' : 'chapter') : G.zone().bg; };
 const achReady = () => Core.ACH.filter(a => Core.achTier(G.s, a) > (G.s.ach[a.id] || 0));
 const dailyReady = () => { const d = G.s.daily; return !!d && (d.goals.some(q => !q.claimed && q.have >= q.need) || (!d.bonus && d.goals.every(q => q.claimed))); };
 const questReady = () => dailyReady() || achReady().length > 0;
@@ -1845,7 +1916,7 @@ function questPane() {
     h = `<p class="note">Every monster you defeat goes in the codex. Defeat ${KC.codexKills} of a monster (or ${KC.codexBoss} of a boss) to complete its entry. Each entry gives +${KC.codexBonus}% ATK. ${done} complete: +${+(done * KC.codexBonus).toFixed(2)}% ATK.</p>`;
     for (const z of Core.ZONES) {
       const zf = Core.ZONES.indexOf(z) * 10 + 1; if (s.best < zf && !z.mons.some(k => s.codex[k])) { h += `<h3>${z.name}</h3><p class="note">Reach stage ${zf} to find out.</p>`; break; }
-      h += `<h3>${z.name}</h3><div class="cdx">${[...z.mons, z.boss].map(k => { const n = s.codex[k] || 0, need = Core.codexNeed(k), nm = k === z.boss ? z.bossName : Core.MON[k].n; return `<div class="${n >= need ? 'ok' : ''}"><img src="${monPic(k)}" alt="" class="${n ? '' : 'sil'}">${n ? nm : '???'}<small>${n >= need ? 'Complete' : `${fmtN(n)} / ${need}`}</small></div>`; }).join('')}</div>`;
+      h += `<h3>${z.name}</h3>${z.hz ? `<p class="note">Hazard: ${z.hz.map(([k, n]) => `<b>${n}</b> (${Core.HZN[k].toLowerCase()})`).join(', ')}</p>` : ''}<div class="cdx">${[...z.mons, z.boss].map(k => { const n = s.codex[k] || 0, need = Core.codexNeed(k), nm = k === z.boss ? z.bossName : Core.MON[k].n, dm = k !== z.boss && Core.MON[k].dm && Core.DMN[Core.MON[k].dm]; return `<div class="${n >= need ? 'ok' : ''}"><img src="${monPic(k)}" alt="" class="${n ? '' : 'sil'}">${n ? nm : '???'}${n && dm ? `<em title="${dm[1]}">${dm[0]}</em>` : ''}<small>${n >= need ? 'Complete' : `${fmtN(n)} / ${need}`}</small></div>`; }).join('')}</div>`;
     }
   } else {
     const t = s.tot, L = [['Time played', dur(t.play)], ['Best stage', s.best], ['Hero level', s.lvl], ['Monsters defeated', fmtN(t.kills)], ['Bosses beaten', fmtN(t.bosses || 0)], ['Chapter bosses', fmtN(t.chapters || 0)], ['Gear chests opened', fmtN(t.chests)], ['Mythic gear found', t.myth || 0], ['Skill chests opened', fmtN(t.skills || 0)], ['Gold earned', fmt(t.gold || 0)], ['Tower floors', s.tower], ['Pets found', `${Object.keys(s.pets).length} / ${Object.keys(Core.PETS).length}`], ['Runes found', `${Object.keys(s.runes).length}`], ['Daily goals done', t.daily || 0], ['Cursed energy earned', fmtN(t.curse || 0)], ['Medals', `${Core.achScore(s)} / ${Core.ACH.length * 3}`], ['Codex entries', Core.codexDone(s)]];
@@ -2367,6 +2438,37 @@ function frame(now) {
   updSkrow();
   requestAnimationFrame(frame);
 }
+async function finale() {
+  modalOpen = true; R.fin = 1; Music.play(musicKey()); Snd.fanfare(true);
+  const s = G.s, cls = s.cls, adv = s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === cls ? s.adv : null;
+  const [svg, an] = lookOf(cls, s.eq.weapon ? s.eq.weapon.r : 0, adv, gearTiers(), s.cos.outfit, Core.ascOn(s) ? s.asc : null, 'hellbound', null, Core.rascOn(s) ? s.rasc : null);
+  const a = new Rig.Actor(await Rig.load(svg, 1.6), an), cv = $('fcv'), x = cv.getContext('2d'), E = [];
+  const days = Math.max(1, Math.round((s.tot.play || 0) / 3600));
+  $('ftx').innerHTML = `<h1 style="animation-delay:.6s">The Lord Below has fallen</h1>
+<p style="animation-delay:1.6s">From the roots of Bramblebottom to the Dawnspire and all the way back down, you climbed to the heavens and broke the gates of hell.</p>
+<p style="animation-delay:2.8s">Malgrath is ash. The woods can grow again.</p>
+<div class="frw" style="animation-delay:4s"><b>Hellbound Conqueror skin</b><b>Crown of Hellfire aura</b></div>
+<p style="animation-delay:4.6s;font-size:.9em;color:#c9a08a">${fmt(s.tot.kills || 0)} monsters slain over ${days} hour${days > 1 ? 's' : ''} of play</p>
+<div style="animation-delay:5.2s"><button id="fwear">Wear them</button><button id="fdone" class="alt">Keep fighting</button></div>`;
+  $('fin').classList.add('show');
+  let live = true, t0 = performance.now(), tt = 0;
+  const draw = now => {
+    if (!live) return;
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now; tt += dt;
+    x.clearRect(0, 0, 440, 440);
+    const g = x.createRadialGradient(220, 300, 20, 220, 300, 210); g.addColorStop(0, `rgba(255,${120 + Math.sin(tt * 2) * 30 | 0},40,.55)`); g.addColorStop(1, 'rgba(255,60,10,0)'); x.fillStyle = g; x.fillRect(0, 0, 440, 440);
+    if (E.length < 40 && Math.random() < dt * 30) E.push({ x: 60 + Math.random() * 320, y: 430, vy: -40 - Math.random() * 70, t: 0, d: 2 + Math.random() * 3, r: 1 + Math.random() * 2.5 });
+    for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; e.t += dt; e.y += e.vy * dt; e.x += Math.sin(e.t * 3 + e.d) * 20 * dt; if (e.t > e.d) { E.splice(i, 1); continue; } x.globalAlpha = Math.min(1, e.t * 2, (e.d - e.t)); x.fillStyle = e.r > 2 ? '#ffd27a' : '#ff7a2a'; x.beginPath(); x.arc(e.x, e.y, e.r, 0, 7); x.fill(); }
+    x.globalAlpha = Math.min(1, tt / 1.2);
+    a.update(dt); Rig.shadow(x, 220, 400, 90, .4); Rig.draw(x, a.rig, a.pose(), 220, 400, 1.9);
+    x.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  setTimeout(() => a.anims.attack && a.play('attack', 'idle'), 1800);
+  const end = wear => { live = false; R.fin = 0; $('fin').classList.remove('show'); if (wear) { if (s.cos.hskin !== 'hellbound') G.wearCos('hskin', 'hellbound'); if (s.cos.aura !== 'hellfire') G.wearCos('aura', 'hellfire'); R.heroKey = ''; heroRig(); } Music.play(musicKey()); closeModal(); };
+  $('fwear').onclick = () => end(1); $('fdone').onclick = () => end(0);
+}
 function welcome() {
   const s = G.s, K = KC, cls = s.cls !== 'novice';
   const U = [
@@ -2406,6 +2508,7 @@ function titleWait() {
   sizeCanvas();
   await document.fonts.ready.catch(() => { });
   await loadAssets();
+  loadHell();
   lastCp = G.st.cp;
   buildSkrow();
   hud();
