@@ -27,9 +27,24 @@ const ZONES = [
   { name: 'The Coral Deep', bg: 'deep', mons: ['reefdart', 'inkling', 'bloomjelly', 'coralcrab', 'pearlsage'], boss: 'lanternjaw', bossName: 'Old Lanternjaw' },
   { name: 'Prismwood', bg: 'prism', mons: ['glintfox', 'prismoth', 'geodling', 'shardshell', 'lumidryad'], boss: 'prismhart', bossName: 'The Prism Hart' },
   { name: 'Gloamfair', bg: 'carnival', mons: ['windup', 'puffloon', 'taffyblob', 'carocolt', 'jester'], boss: 'ringmaster', bossName: 'The Stringmaster' },
-  { name: 'The Dawnspire', bg: 'citadel', mons: ['halofox', 'bellwing', 'dawnjelly', 'sentinel', 'acolyte'], boss: 'sovereign', bossName: 'The Dawn Sovereign' }
+  { name: 'The Dawnspire', bg: 'citadel', mons: ['halofox', 'bellwing', 'dawnjelly', 'sentinel', 'acolyte'], boss: 'sovereign', bossName: 'The Dawn Sovereign' },
+  { name: 'The Fallen Spire', bg: 'fallen', mons: ['ashfox', 'tollwraith', 'impling', 'blacksentinel', 'cultist'], boss: 'fallensov', bossName: 'The Fallen Sovereign', hz: [['strike', 'Falling Halos']], c: '#ff7a2a' },
+  { name: 'Brimstone Gate', bg: 'gate', mons: ['chainhound', 'hexjester', 'tarblob', 'gatefiend', 'brandpriest'], boss: 'gatewarden', bossName: 'The Gatewarden', hz: [['bind', 'Hell Chains']], c: '#ff5a1a' },
+  { name: 'Shatterglass Hollow', bg: 'shatter', mons: ['bloodglint', 'cindermoth', 'shardimp', 'mirrorfiend', 'ashdryad'], boss: 'shatterhart', bossName: 'The Shattered Hart', hz: [['strike', 'Glass Rain']], c: '#ff3a6a' },
+  { name: 'The Boiling Deep', bg: 'boil', mons: ['scaldfin', 'tarink', 'blisterjelly', 'kettlecrab', 'brinefiend'], boss: 'scaldjaw', bossName: 'Old Scaldjaw', hz: [['burn', 'Scalding Vents']], c: '#ff8a3a' },
+  { name: 'The Hellforge', bg: 'furnace', mons: ['slagcog', 'brandbot', 'stokerimp', 'bellbrute', 'chainfiend'], boss: 'hellengine', bossName: 'The Hellforge Engine', hz: [['erupt', 'Slag Burst']], c: '#ffa21a' },
+  { name: 'The Burning Void', bg: 'burnvoid', mons: ['cindervoid', 'hellgazer', 'cometfiend', 'voidhound', 'ruinseer'], boss: 'unmade', bossName: 'The Unmade', hz: [['strike', 'Falling Stars']], c: '#c84aff' },
+  { name: 'The Ossuary of Flame', bg: 'ossuary', mons: ['hellpup', 'pyrewraith', 'skullimp', 'ashknight', 'bonefiend'], boss: 'charking', bossName: 'The Charred King', hz: [['burn', 'Pyre Vents']], c: '#ff6a2a' },
+  { name: 'Stormfire Wastes', bg: 'stormfire', mons: ['hellharpy', 'emberdrake', 'smogcloud', 'brimram', 'thunderimp'], boss: 'ashwing', bossName: 'Ashwing', hz: [['strike', 'Brimstone Lightning']], c: '#ffd23a' },
+  { name: 'The Glass Desert', bg: 'glass', mons: ['glassscorp', 'dustfiend', 'wyrmling', 'saltgolem', 'suneater'], boss: 'moltencol', bossName: 'The Molten Colossus', hz: [['ash', 'Ashstorm']], c: '#ffb24a' },
+  { name: 'The Blood Mire', bg: 'bloodmire', mons: ['leechfrog', 'bloodwisp', 'gutfiend', 'rothulk', 'thornhag'], boss: 'bloodmother', bossName: 'The Blood Mother', hz: [['burn', 'Boiling Blood']], c: '#e0203a' },
+  { name: 'The Molten Throat', bg: 'throat', mons: ['hellcinder', 'magmaslug', 'obsidimp', 'pitfiend', 'flamedjinn'], boss: 'pitmaw', bossName: 'Pitmaw', hz: [['erupt', 'Magma Geysers']], c: '#ff4a0a' },
+  { name: 'The Frozen Ninth', bg: 'frozen', mons: ['gravepup', 'rimedevil', 'icewraith', 'boundgiant', 'frostfiend'], boss: 'tyrant', bossName: 'The Frozen Tyrant', hz: [['bind', 'Grasping Ice']], c: '#6ad8ff' },
+  { name: 'The Writhing Dark', bg: 'writhe', mons: ['bloodbat', 'tendril', 'rotcap', 'broodspawn', 'watcher'], boss: 'broodqueen', bossName: 'The Brood Queen', hz: [['bind', 'Grasping Tendrils'], ['burn', 'Spore Rot']], c: '#b04aff' },
+  { name: 'The Sea of Ash', bg: 'ashsea', mons: ['ashpinchy', 'cindergull', 'drownfiend', 'ashturtle', 'ferryghoul'], boss: 'ferryman', bossName: 'The Ferryman', hz: [['ash', 'Ash Tides'], ['strike', 'Cinder Squall']], c: '#ff8a4a' },
+  { name: 'Burning Bramblebottom', bg: 'burnwoods', mons: ['charjaw', 'hellgobbin', 'doomimp', 'pyreboar', 'herald'], boss: 'malgrath', bossName: 'Malgrath, the Lord Below', hz: [['strike', 'Falling Embers'], ['erupt', 'Root Fire']], c: '#ff3a0a' }
 ];
-const MAXSTAGE = ZONES.length * 10;
+const MAXSTAGE = ZONES.length * 10, CLIMB = 150, CZ = CLIMB / 10;
 const MON = {
   snapjaw: { n: 'Snapjaw', hit: .4, hp: 1, atk: 1, spd: 1 }, bogblob: { n: 'Bogblob', hit: .45, hp: 1.3, atk: .8, spd: .9 },
   boar: { n: 'Thornback', hit: .52, hp: 1.2, atk: 1.2, spd: .8 }, gobbin: { n: 'Pot Gobbin', hit: .38, hp: .9, atk: 1.1, spd: 1.15 },
@@ -75,8 +90,56 @@ const MON = {
   jester: { n: 'Jingle Jester', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
   halofox: { n: 'Halo Fox', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, bellwing: { n: 'Chimebell', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
   dawnjelly: { n: 'Dawn Jelly', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, sentinel: { n: 'Marble Sentinel', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
-  acolyte: { n: 'Dawn Acolyte', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield' }
+  acolyte: { n: 'Dawn Acolyte', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield' },
+  hellimp: { n: 'Hell Imp', hit: .28, hp: .3, atk: .5, spd: 1.4 },
+  ashfox: { n: 'Ash Fox', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'brand' }, tollwraith: { n: 'Cracked Toll', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  impling: { n: 'Impling', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, blacksentinel: { n: 'Blackened Sentinel', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  cultist: { n: 'Ember Cultist', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'ward' },
+  chainhound: { n: 'Chainhound', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'drain' }, hexjester: { n: 'Grim Jester', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  tarblob: { n: 'Tar Taffy', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, gatefiend: { n: 'Gate Fiend', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'ward' },
+  brandpriest: { n: 'Brand Priest', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  bloodglint: { n: 'Bloodglint Fox', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, cindermoth: { n: 'Cinder Moth', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'brand' },
+  shardimp: { n: 'Shard Imp', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, mirrorfiend: { n: 'Mirror Fiend', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  ashdryad: { n: 'Ashen Dryad', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  scaldfin: { n: 'Scaldfin', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'brand' }, tarink: { n: 'Tar Inkling', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  blisterjelly: { n: 'Blister Jelly', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, kettlecrab: { n: 'Kettle Crab', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
+  brinefiend: { n: 'Brine Fiend', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal', dm: 'drain' },
+  slagcog: { n: 'Slag Cogling', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, brandbot: { n: 'Brand Bot', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'brand' },
+  stokerimp: { n: 'Stoker Imp', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, bellbrute: { n: 'Bellows Brute', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'ward' },
+  chainfiend: { n: 'Chain Fiend', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'imps' },
+  cindervoid: { n: 'Cinder Voidling', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, hellgazer: { n: 'Hellgazer', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'drain' },
+  cometfiend: { n: 'Comet Fiend', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, voidhound: { n: 'Void Hound', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  ruinseer: { n: 'Ruin Seer', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal' },
+  hellpup: { n: 'Hellpup', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'rise' }, pyrewraith: { n: 'Pyre Wraith', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'brand' },
+  skullimp: { n: 'Skull Imp', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, ashknight: { n: 'Ashen Knight', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  bonefiend: { n: 'Bone Fiend', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'ward' },
+  hellharpy: { n: 'Hell Harpy', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'drain' }, emberdrake: { n: 'Ember Drake', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'brand' },
+  smogcloud: { n: 'Smogcloud', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, brimram: { n: 'Brimstone Ram', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor' },
+  thunderimp: { n: 'Thunder Imp', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'imps' },
+  glassscorp: { n: 'Glass Scorpling', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'brand' }, dustfiend: { n: 'Dust Fiend', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  wyrmling: { n: 'Sand Wyrmling', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, saltgolem: { n: 'Salt Golem', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'ward' },
+  suneater: { n: 'Sun Eater', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal', dm: 'drain' },
+  leechfrog: { n: 'Leech Frog', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'drain' }, bloodwisp: { n: 'Blood Wisp', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  gutfiend: { n: 'Gutfiend', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, rothulk: { n: 'Rot Hulk', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'imps' },
+  thornhag: { n: 'Hag of Thorns', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal', dm: 'rise' },
+  hellcinder: { n: 'Hellcinder', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'brand' }, magmaslug: { n: 'Magma Slug', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  obsidimp: { n: 'Obsidian Imp', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, pitfiend: { n: 'Pit Fiend', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  flamedjinn: { n: 'Flame Djinn', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'ward' },
+  gravepup: { n: 'Grave Pup', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'rise' }, rimedevil: { n: 'Rime Devil', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  icewraith: { n: 'Ice Wraith', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, boundgiant: { n: 'Bound Giant', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'ward' },
+  frostfiend: { n: 'Frost Fiend', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal', dm: 'drain' },
+  bloodbat: { n: 'Bloodbat', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'drain' }, tendril: { n: 'Tendril Horror', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged' },
+  rotcap: { n: 'Rotcap', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split' }, broodspawn: { n: 'Brood Spawn', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'imps' },
+  watcher: { n: 'The Watcher', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'ward' },
+  ashpinchy: { n: 'Ash Pinchy', hit: .28, hp: .85, atk: 1.15, spd: 1.35 }, cindergull: { n: 'Cinder Gull', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'brand' },
+  drownfiend: { n: 'Drowned Fiend', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split', dm: 'rise' }, ashturtle: { n: 'Ashen Tideturtle', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'ward' },
+  ferryghoul: { n: 'Ferry Ghoul', hit: .42, hp: .9, atk: .8, spd: .9, b: 'heal', dm: 'drain' },
+  charjaw: { n: 'Charjaw', hit: .28, hp: .85, atk: 1.15, spd: 1.35, dm: 'brand' }, hellgobbin: { n: 'Hell Gobbin', hit: .45, hp: .8, atk: 1.15, spd: 1, b: 'ranged', dm: 'imps' },
+  doomimp: { n: 'Doom Imp', hit: .45, hp: 1.15, atk: .9, spd: .9, b: 'split', dm: 'drain' }, pyreboar: { n: 'Pyre Thornback', hit: .5, hp: 1.4, atk: 1, spd: .85, b: 'armor', dm: 'rise' },
+  herald: { n: 'Doom Herald', hit: .42, hp: 1, atk: .85, spd: .9, b: 'shield', dm: 'ward' }
 };
+const DMN = { rise: ['Undying', 'Rises once when slain'], drain: ['Bloodthirsty', 'Heals from the damage it deals'], imps: ['Brood', 'Bursts into imps when slain'], ward: ['Hellwarded', 'Starts behind a dark-fire shield'], brand: ['Branding', 'Its hits set you on fire'] };
+const HZN = { strike: 'A telegraphed blast hits you hard', burn: 'Sets you burning for a few seconds', bind: 'Binds you in place for a moment', ash: 'Slows your attacks for a few seconds', erupt: 'Hits you and every foe on the field' };
 const BOSS = {
   gnarlwood: { hpM: 15, basic: ['volley', .72, 2.4, 1], big: ['slam', .85, 9, 3.2, 1.8], shieldAt: .66, shieldPct: .2, shieldName: 'Bark Shield', shieldAnim: 'roar', addsAt: .5, adds: 'snapjaw', enrageAt: .3, enrageAnim: 'roar', enter: 2.6 },
   clamjaw: { hpM: 17, basic: ['snap', .55, 2.2, 1], big: ['crash', 1, 10, 3.4, 2], shell: [13, 3.5, .85], addsAt: .6, adds: 'pinchy', enrageAt: .25, enrageAnim: 'call', enter: 2.4 },
@@ -92,7 +155,22 @@ const BOSS = {
   lanternjaw: { hpM: 34, basic: ['bite', .5, 2.2, 1], big: ['crash', 1, 9, 3.3, 2], dot: [12, 'ink', .6, 5, 2.4], dotFx: 'z_inkCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Bubble Shield', shieldAnim: 'roar', shieldFx: 'z_bubbleShield', addsAt: .4, adds: 'reefdart', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
   prismhart: { hpM: 36, basic: ['gore', .5, 2.2, 1], big: ['stampede', 1, 9, 3.3, 2], rain: [13, 'shardfall', .7, 3, 1.4], rainFx: ['z_shardFall', 'z_shardPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Prism Shield', shieldAnim: 'roar', shieldFx: 'z_prismShield', addsAt: .4, adds: 'glintfox', enrageAt: .25, enrageAnim: 'roar', enter: 2.4 },
   ringmaster: { hpM: 38, basic: ['cane', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 2], rain: [13, 'juggle', .7, 3, 1.4], rainFx: ['z_pinDrop', 'z_confettiPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Curtain Call', shieldAnim: 'roar', shieldFx: 'z_curtainShield', addsAt: .4, adds: 'windup', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
-  sovereign: { hpM: 40, basic: ['sweep', .5, 2.2, 1], big: ['verdict', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_dawnWave', 'z_haloBind'], rain: [12, 'sunfall', .7, 4, 1.3], rainFx: ['z_sunLance', 'z_sunPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Halo Shield', shieldAnim: 'roar', shieldFx: 'z_haloShield', addsAt: .4, adds: 'halofox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 }
+  sovereign: { hpM: 40, basic: ['sweep', .5, 2.2, 1], big: ['verdict', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_dawnWave', 'z_haloBind'], rain: [12, 'sunfall', .7, 4, 1.3], rainFx: ['z_sunLance', 'z_sunPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Halo Shield', shieldAnim: 'roar', shieldFx: 'z_haloShield', addsAt: .4, adds: 'halofox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  fallensov: { hpM: 42, basic: ['rend', .5, 2.2, 1], big: ['judgment', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_ashWave', 'z_brandChains'], rain: [12, 'starfall', .7, 4, 1.3], rainFx: ['z_hellLance', 'z_firePool'], shieldAt: .55, shieldPct: .24, shieldName: 'Black Halo', shieldAnim: 'roar', shieldFx: 'z_blackHalo', addsAt: .4, adds: 'ashfox', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  gatewarden: { hpM: 44, basic: ['bash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 2], freeze: 1.6, freezeFx: ['z_chainWave', 'z_gateChains'], shell: [14, 3.5, .85], shieldAt: .55, shieldPct: .22, shieldName: 'Iron Gate', shieldAnim: 'roar', shieldFx: 'z_gateShield', addsAt: .4, adds: 'chainhound', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  shatterhart: { hpM: 46, basic: ['gore', .5, 2.2, 1], big: ['stampede', 1, 9, 3.3, 2], rain: [12, 'shardfall', .7, 4, 1.3], rainFx: ['z_blackShard', 'z_glassPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Mirror Shell', shieldAnim: 'roar', shieldFx: 'z_mirrorShield', addsAt: .4, adds: 'bloodglint', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  scaldjaw: { hpM: 48, basic: ['bite', .5, 2.2, 1], big: ['crash', 1, 9, 3.3, 2], dot: [11, 'steam', .6, 5, 2.4], dotFx: 'z_steamCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Boiling Shell', shieldAnim: 'roar', shieldFx: 'z_boilShield', addsAt: .4, adds: 'scaldfin', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  hellengine: { hpM: 50, basic: ['piston', .5, 2.2, 1], big: ['press', 1, 9, 3.3, 2], rain: [12, 'slagfall', .7, 4, 1.3], rainFx: ['z_slagDrop', 'z_slagPool'], shell: [15, 3.5, .85], addsAt: .45, adds: 'slagcog', enrageAt: .2, enrageAnim: 'roar', enter: 2.4 },
+  unmade: { hpM: 52, basic: ['grasp', .5, 2.2, 1], big: ['crush', 1, 9, 3.3, 2], dot: [13, 'unmake', .6, 5, 2.4], dotFx: 'z_unmakeCloud', rain: [14, 'cometfall', .7, 3, 1.4], rainFx: ['z_hellComet', 'z_voidFire'], shieldAt: .5, shieldPct: .22, shieldName: 'Unlight', shieldAnim: 'roar', shieldFx: 'z_unlightShield', addsAt: .35, adds: 'cindervoid', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  charking: { hpM: 54, basic: ['slash', .5, 2.2, 1], big: ['dread', 1.1, 10, 3, 2], freeze: 1.8, freezeFx: ['z_pyreWave', 'z_boneChains'], dot: [12, 'pyre', .6, 5, 2.4], dotFx: 'z_pyreCloud', shieldAt: .55, shieldPct: .24, shieldName: 'Crown of Cinders', shieldAnim: 'roar', shieldFx: 'z_cinderShield', addsAt: .45, adds: 'hellpup', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  ashwing: { hpM: 56, basic: ['peck', .5, 2.1, 1], big: ['dive', 1, 9, 3.2, 1.9], rain: [11, 'firestorm', .7, 4, 1.2], rainFx: ['z_fireBolt', 'z_brimScorch', 1], shieldAt: .55, shieldPct: .22, shieldName: 'Smoke Shroud', shieldAnim: 'roar', shieldFx: 'z_smokeShield', addsAt: .4, adds: 'hellharpy', enrageAt: .22, enrageAnim: 'roar', enter: 2.4 },
+  moltencol: { hpM: 58, basic: ['smash', .5, 2.3, 1], big: ['quake', 1, 10, 3.4, 2], shell: [14, 3.5, .85], rain: [12, 'hurl', .7, 3, 1.4], rainFx: ['z_magmaRock', 'z_moltenPool'], addsAt: .45, adds: 'glassscorp', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  bloodmother: { hpM: 60, basic: ['lash', .5, 2.2, 1], big: ['slam', 1, 9, 3.3, 1.9], dot: [10, 'bloodrain', .6, 5, 2.6], dotFx: 'z_bloodCloud', shieldAt: .55, shieldPct: .22, shieldName: 'Blood Ward', shieldAnim: 'roar', shieldFx: 'z_bloodShield', addsAt: .45, adds: 'leechfrog', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  pitmaw: { hpM: 62, basic: ['claw', .5, 2.2, 1], big: ['slam', 1, 9, 3.4, 1.8], rain: [11, 'erupt', .7, 4, 1.3], rainFx: ['z_lavaBomb', 'z_lavaPool'], dot: [13, 'breath', .6, 5, 2.4], dotFx: 'z_hellBreath', addsAt: .45, adds: 'hellcinder', enrageAt: .22, enrageAnim: 'roar', enter: 2.6 },
+  tyrant: { hpM: 64, basic: ['swipe', .5, 2.2, 1], big: ['breath', 1.1, 10, 3, 2], freeze: 2, freezeFx: ['z_frostWave', 'z_iceChains'], shieldAt: .55, shieldPct: .24, shieldName: 'Lake of Ice', shieldAnim: 'roar', shieldFx: 'z_lakeShield', addsAt: .4, adds: 'gravepup', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  broodqueen: { hpM: 66, basic: ['swat', .5, 2.2, 1], big: ['stomp', 1, 9, 3.3, 2], dot: [11, 'spawn', .6, 5, 2.4], dotFx: 'z_broodCloud', addsAt: .6, adds: 'bloodbat', shieldAt: .45, shieldPct: .22, shieldName: 'Chitin Wall', shieldAnim: 'roar', shieldFx: 'z_chitinShield', enrageAt: .22, enrageAnim: 'call', enter: 2.6 },
+  ferryman: { hpM: 68, basic: ['oar', .5, 2.2, 1], big: ['toll', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_tollWave', 'z_soulChains'], rain: [12, 'ashfall', .7, 4, 1.3], rainFx: ['z_ashBolt', 'z_ashPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Coin of Passage', shieldAnim: 'roar', shieldFx: 'z_coinShield', addsAt: .4, adds: 'ashpinchy', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  malgrath: { hpM: 60, basic: ['rake', .5, 2.2, 1], big: ['doom', 1.1, 10, 3.2, 2.1], freeze: 1.8, freezeFx: ['z_doomWave', 'z_rootChains'], rain: [11, 'hellfire', .7, 4, 1.3], rainFx: ['z_hellfireBolt', 'z_hellPool'], dot: [14, 'brimstone', .6, 5, 2.4], dotFx: 'z_brimCloud', shieldAt: .6, shieldPct: .24, shieldName: 'Crown of the Pit', shieldAnim: 'roar', shieldFx: 'z_pitShield', addsAt: .45, adds: 'charjaw', enrageAt: .25, enrageAnim: 'roar', reborn: .5, enter: 3.2 }
 };
 const ZPRE = {
   2: [['Damp', 'Mossy', 'Musty', 'Pale'], ['Glowcap', 'Lichen', 'Spore-touched', 'Cavern'], ['Luminous', 'Crystal', 'Deepstone', 'Mycelial'], ['Gloomspun', 'Shimmering', 'Hollowheart', 'Glimmering'], ["Queen's", 'Sporecrowned', 'Starless', 'Undercrown'], ['Everglow', 'Heartspore', 'Worldcap', 'Dreamlight']],
@@ -107,7 +185,22 @@ const ZPRE = {
   11: [['Damp', 'Briny', 'Kelpy', 'Barnacled'], ['Reefborn', 'Coralspun', 'Tidepool', 'Pearlbright'], ['Deepwater', 'Abyssal', 'Nacre', 'Coralforged'], ['Lanternfin', 'Leviathan', 'Trenchborn', 'Glowtide'], ["Lanternjaw's", 'Deepcrown', 'Pearlking', 'Riptide'], ['Oceanheart', 'Abyssking', 'Worldtide', 'Mother-of-Pearl']],
   12: [['Cloudy', 'Chipped', 'Glassy', 'Pebbled'], ['Quartzen', 'Facet-cut', 'Rosy', 'Glinting'], ['Prismwrought', 'Amethyst', 'Emerald', 'Gemheart'], ['Refracted', 'Crystalline', 'Spectral', 'Lumen'], ["Prism Hart's", 'Rainbowcrown', 'Starglass', 'Heartgem'], ['Everprism', 'First Facet', 'Worldgem', 'Dawnshard']],
   13: [['Faded', 'Ticket-torn', 'Creaky', 'Patchwork'], ['Painted', 'Striped', 'Tinwound', 'Spangled'], ['Carousel', 'Gilt-edged', 'Lanternstrung', 'Calliope'], ['Gloamfair', 'Clockwound', 'Puppetstring', 'Velvet'], ["Stringmaster's", 'Big Top', 'Midnight Show', 'Encore'], ['Final Act', 'Grand Finale', 'Showstopper', 'Everfair']],
-  14: [['Pale', 'Dewy', 'Rosy', 'Morning'], ['Marble', 'Gilt', 'Haloed', 'Daybreak'], ['Dawnforged', 'Sunlit', 'Seraphic', 'Aurelian'], ['Radiant', 'Hallowed', 'Spireborn', 'Goldwing'], ["Sovereign's", 'Highdawn', 'Sunthrone', 'Haloking'], ['First Morning', 'Everdawn', 'Heavenspire', 'Sunborn']]
+  14: [['Pale', 'Dewy', 'Rosy', 'Morning'], ['Marble', 'Gilt', 'Haloed', 'Daybreak'], ['Dawnforged', 'Sunlit', 'Seraphic', 'Aurelian'], ['Radiant', 'Hallowed', 'Spireborn', 'Goldwing'], ["Sovereign's", 'Highdawn', 'Sunthrone', 'Haloking'], ['First Morning', 'Everdawn', 'Heavenspire', 'Sunborn']],
+  15: [['Cracked', 'Sooty', 'Fallen', 'Dim'], ['Ashen', 'Blackened', 'Tarnished', 'Smoldering'], ['Hellgilt', 'Fallforged', 'Haloless', 'Cinderwing'], ['Brimstone', 'Duskfallen', 'Oathbroken', 'Searing'], ["Sovereign's", 'Godfallen', 'Night-crowned', 'Hellhalo'], ['Lastlight', 'Worldfallen', 'Ruinthrone', 'Eclipsed']],
+  16: [['Rusty', 'Chained', 'Grim', 'Barbed'], ['Gatebound', 'Brimstone', 'Shackled', 'Ironfang'], ['Hellgate', 'Warden', 'Sulfuric', 'Bound'], ['Infernal', 'Sealbreaker', 'Doomgate', 'Pitchblack'], ["Gatewarden's", 'Abyssal', 'Hellsworn', 'Gravechain'], ['Endgate', 'Ninefold', 'Worldchain', 'Lockless']],
+  17: [['Chipped', 'Smoky', 'Murky', 'Bloodied'], ['Shardglass', 'Crimson', 'Splintered', 'Blackglass'], ['Mirrorbound', 'Razorglass', 'Bloodshard', 'Fractured'], ['Shatterborn', 'Hellmirror', 'Cursed-glass', 'Bloodprism'], ["Hart's", 'Thousandshard', 'Hollowlight', 'Ruinprism'], ['Worldmirror', 'Shattersoul', 'Endless-glass', 'Glassgod']],
+  18: [['Soggy', 'Steaming', 'Briny', 'Tarred'], ['Scalding', 'Tarstained', 'Kettle', 'Blistered'], ['Boilforged', 'Saltfire', 'Deepboil', 'Scaldborn'], ['Seethe', 'Abyssbrine', 'Tarheart', 'Leviathan'], ["Scaldjaw's", 'Maelstrom', 'Drowned', 'Steamking'], ['Worldboil', 'Deepest', 'Tidehell', 'Endless Brine']],
+  19: [['Slagged', 'Dented', 'Greasy', 'Sooty'], ['Furnace', 'Slagforged', 'Brazen', 'Bellows'], ['Hellforged', 'Anvilborn', 'Ironblood', 'Molten'], ['Engineheart', 'Searsteel', 'Brandforged', 'Infernal'], ['Engine-made', 'Hellsmith', 'Furnacecrown', 'Crucible'], ['Worldforge', 'Godsteel', 'Starfurnace', 'Pitforged']],
+  20: [['Faded', 'Hollow', 'Smoky', 'Starburnt'], ['Cindervoid', 'Ashstar', 'Gloomfire', 'Burntsky'], ['Voidflame', 'Cometborn', 'Unlit', 'Ruinstar'], ['Unmade', 'Hellstar', 'Nightburn', 'Starless'], ["Unmade's", 'Voidcrown', 'Blackfire', 'Riftburn'], ['Worldvoid', 'Endstar', 'Nothing', 'Last Star']],
+  21: [['Brittle', 'Charred', 'Yellowed', 'Grim'], ['Pyrebone', 'Cinder', 'Ossuary', 'Smoldering'], ['Bonefire', 'Gravefire', 'Skullforged', 'Dreadflame'], ['Pyrewrought', 'Deathflame', 'Ashen-crowned', 'Wraithfire'], ["Charred King's", 'Gravecrown', 'Cinderthrone', 'Doomflame'], ['Worldpyre', 'Endbone', 'Eternal Pyre', 'Kingsash']],
+  22: [['Gusty', 'Smoky', 'Singed', 'Ragged'], ['Stormfire', 'Brimstone', 'Thunderash', 'Scorchwind'], ['Firestorm', 'Harpyfeather', 'Boltforged', 'Sulfurwind'], ['Hellstorm', 'Skyburn', 'Ashtempest', 'Wingfire'], ["Ashwing's", 'Stormcrown', 'Thunderpit', 'Blazewing'], ['Worldstorm', 'Skyfire', 'Endless Gale', 'Godbolt']],
+  23: [['Sandy', 'Glassy', 'Cracked', 'Sunbaked'], ['Glassfire', 'Saltcrust', 'Duneburn', 'Sunscorched'], ['Moltenglass', 'Ashdune', 'Wyrmscale', 'Salthell'], ['Colossal', 'Suneater', 'Searglass', 'Desertdoom'], ["Colossus's", 'Moltencrown', 'Sandhell', 'Glassking'], ['Worldglass', 'Sunless', 'Endless Dune', 'Godsand']],
+  24: [['Clotted', 'Leechy', 'Rotten', 'Damp'], ['Bloodmire', 'Thornrot', 'Gutted', 'Crimson'], ['Bloodsworn', 'Hagborn', 'Rotforged', 'Veinwrought'], ['Bloodmoon', 'Hellmire', 'Thornheart', 'Sanguine'], ["Mother's", 'Bloodcrown', 'Gorethrone', 'Rotqueen'], ['Worldblood', 'Endless Vein', 'Heartrot', 'Bloodgod']],
+  25: [['Scorched', 'Crusted', 'Smoking', 'Charred'], ['Magma', 'Obsidian', 'Pitfire', 'Throatburn'], ['Moltenheart', 'Pitforged', 'Djinnfire', 'Lavaborn'], ['Hellmaw', 'Obsidian-crowned', 'Firewell', 'Pyroclast'], ["Pitmaw's", 'Throatking', 'Molten Abyss', 'Coreburn'], ['Worldmaw', 'Endless Pit', 'Godmagma', 'Deepcore']],
+  26: [['Frozen', 'Rimed', 'Brittle', 'Numb'], ['Ninthice', 'Gravefrost', 'Bound', 'Coldfire'], ['Tyrantice', 'Frostdevil', 'Lakebound', 'Wraithfrost'], ['Coldhell', 'Glacial-dread', 'Chainfrost', 'Deathwinter'], ["Tyrant's", 'Frozencrown', 'Lake-sealed', 'Endwinter'], ['Worldfrost', 'Last Winter', 'Godice', 'Ninefrozen']],
+  27: [['Slimy', 'Twitching', 'Fleshy', 'Moldy'], ['Writhing', 'Broodborn', 'Tendriled', 'Rotcap'], ['Hiveforged', 'Eyeborn', 'Chitinous', 'Spawnwrought'], ['Broodheart', 'Watcher', 'Hivequeen', 'Squirming'], ["Queen's", 'Broodcrown', 'Many-eyed', 'Hivethrone'], ['Worldbrood', 'Endless Hive', 'Allseeing', 'Godspawn']],
+  28: [['Ashy', 'Sodden', 'Greyed', 'Drifting'], ['Ashtide', 'Cindergull', 'Drowned', 'Ferry'], ['Ashwrought', 'Tollborn', 'Undertow', 'Soulsalt'], ['Ferryman', 'Deepash', 'Lastshore', 'Coinbound'], ["Ferryman's", 'Tollcrown', 'Ash-sea', 'Passage'], ['Worldash', 'Endless Tide', 'Farshore', 'Godtoll']],
+  29: [['Burnt', 'Singed', 'Charcoal', 'Smoky'], ['Hellwood', 'Charbark', 'Pyrethorn', 'Ember'], ['Burningroot', 'Doomwood', 'Heraldic', 'Hellbramble'], ['Lordbelow', 'Doomforged', 'Rootfire', 'Infernal'], ["Malgrath's", 'Pitlord', 'Hellcrown', 'Worldroot'], ['Lastflame', 'Endless Hell', 'Godslayer', 'Bottomless']]
 };
 const HX = 90, SLOTX = [200, 258, 316], BACKX = 330;
 const K = {
@@ -177,7 +270,12 @@ const ZSET = [
   { n: 'Bramble', k: 'hpP', v: [8, 16, 30] }, { n: 'Tidewalker', k: 'regen', v: [.3, .6, 1.2] }, { n: 'Glowcap', k: 'crit', v: [3, 6, 10] },
   { n: 'Frostfang', k: 'dr', v: [4, 8, 14] }, { n: 'Cinder', k: 'atkP', v: [8, 16, 30], k2: 'burnP', v2: [10, 20, 40] }, { n: 'Mireborn', k: 'life', v: [2, 4, 7], k2: 'poisonP', v2: [10, 20, 40] },
   { n: 'Sunscour', k: 'critDmg', v: [20, 40, 75] }, { n: 'Skyreach', k: 'aspd', v: [5, 10, 18], k2: 'shockP', v2: [15, 30, 60] }, { n: 'Hollow', k: 'boss', v: [8, 16, 30], k2: 'bleedP', v2: [10, 20, 40] }, { n: 'Starless', k: 'cdr', v: [4, 8, 14] },
-  { n: 'Cogwork', k: 'regen', v: [.5, 1, 1.8] }, { n: 'Deepcoral', k: 'dr', v: [5, 10, 16], k2: 'shieldP', v2: [10, 20, 40] }, { n: 'Prismatic', k: 'critDmg', v: [20, 40, 75] }, { n: 'Gloamfair', k: 'crit', v: [3, 6, 10] }, { n: 'Dawnspire', k: 'atkP', v: [10, 20, 36] }
+  { n: 'Cogwork', k: 'regen', v: [.5, 1, 1.8] }, { n: 'Deepcoral', k: 'dr', v: [5, 10, 16], k2: 'shieldP', v2: [10, 20, 40] }, { n: 'Prismatic', k: 'critDmg', v: [20, 40, 75] }, { n: 'Gloamfair', k: 'crit', v: [3, 6, 10] }, { n: 'Dawnspire', k: 'atkP', v: [10, 20, 36] },
+  { n: 'Fallen', k: 'atkP', v: [10, 20, 36], k2: 'burnP', v2: [15, 30, 60] }, { n: 'Gatebound', k: 'dr', v: [5, 10, 16], k2: 'hpP', v2: [10, 20, 36] }, { n: 'Shatterglass', k: 'critDmg', v: [24, 48, 90], k2: 'bleedP', v2: [15, 30, 60] },
+  { n: 'Scaldtide', k: 'regen', v: [.5, 1, 2], k2: 'shieldP', v2: [15, 30, 60] }, { n: 'Hellforged', k: 'atkP', v: [12, 24, 42] }, { n: 'Voidburnt', k: 'cdr', v: [5, 10, 16], k2: 'shockP', v2: [15, 30, 60] },
+  { n: 'Pyrebone', k: 'boss', v: [10, 20, 36], k2: 'burnP', v2: [15, 30, 60] }, { n: 'Stormfire', k: 'aspd', v: [6, 12, 20], k2: 'shockP', v2: [15, 30, 60] }, { n: 'Glassborn', k: 'crit', v: [4, 7, 12] },
+  { n: 'Bloodmire', k: 'life', v: [3, 5, 8], k2: 'poisonP', v2: [15, 30, 60] }, { n: 'Pitforged', k: 'atkP', v: [12, 24, 42], k2: 'burnP', v2: [15, 30, 60] }, { n: 'Ninthfrost', k: 'dr', v: [6, 12, 18] },
+  { n: 'Broodborn', k: 'critDmg', v: [24, 48, 90], k2: 'poisonP', v2: [15, 30, 60] }, { n: 'Ashtide', k: 'boss', v: [10, 20, 36], k2: 'hpP', v2: [10, 20, 36] }, { n: 'Lord Below', k: 'atkP', v: [14, 28, 48], k2: 'boss', v2: [10, 20, 36] }
 ];
 const SETK = { hpP: 'HP', regen: 'max HP regen /s', crit: 'crit chance', dr: 'less damage taken', atkP: 'ATK', life: 'lifesteal', critDmg: 'crit damage', aspd: 'attack speed', boss: 'boss damage', cdr: 'cooldowns', burnP: 'Burn damage', poisonP: 'Poison damage', shockP: 'Shock damage', bleedP: 'Bleed damage', shieldP: 'stronger Shields' };
 const setCount = eq => { const n = {}; for (const sl in eq) { const it = eq[sl]; if (it && it.z != null) n[it.z] = (n[it.z] || 0) + 1; } return n; };
@@ -277,7 +375,7 @@ const riftMods = (w = riftWeek()) => ({ foe: wrap(RFOE, w * 3 + 1), boon: wrap(R
 const riftHpM = f => K.riftHp * Math.pow(K.riftGrow, f - 1);
 const riftAtkM = f => Math.pow(K.riftAtkGrow, f - 1);
 const riftBoss = f => f % 5 === 0;
-const riftFoe = f => { const z = ZONES[Math.floor((f - 1) / 5) % ZONES.length]; if (riftBoss(f)) return { k: z.boss, name: z.bossName, bg: z.bg }; const k = z.mons[f % z.mons.length]; return { k, name: MON[k].n, bg: z.bg }; };
+const riftFoe = f => { const z = ZONES[Math.floor((f - 1) / 5) % CZ]; if (riftBoss(f)) return { k: z.boss, name: z.bossName, bg: z.bg }; const k = z.mons[f % z.mons.length]; return { k, name: MON[k].n, bg: z.bg }; };
 const riftMile = f => ({ embers: K.riftEmb + Math.floor(f / 5) * K.riftEmbGrow, ce: K.riftCe, tix: f % 25 === 0 ? K.riftTix : 0 });
 const riftOpen = s => !!s.won;
 const enhCost = (s, L) => ({ gold: Math.round(g(Math.max(1, s.best)) * K.enhGold * Math.pow(K.enhGrow, L)), embers: Math.round(K.enhEmb * (L + 1)) });
@@ -337,7 +435,7 @@ const resTier = c => c >= 4 ? 2 : c >= 2 ? 1 : 0;
 const towerN = f => {
   const mid = K.towerBase + Math.round(Math.min(f, K.towerMid) * K.towerStep);
   if (f <= K.towerMid) return mid;
-  if (f > K.towerTop) return MAXSTAGE;
+  if (f > K.towerTop) return CLIMB;
   return Math.round(mid + (f - K.towerMid) * (K.towerTopN - mid) / Math.max(1, K.towerTop - K.towerMid));
 };
 const towerCurve = (cv, g) => f => {
@@ -457,7 +555,7 @@ const RPOW = {
 };
 const towerBoss = f => f % 5 === 0;
 const towerMod = f => towerBoss(f) ? null : TMODS[(f * 7 + 3) % TMODS.length];
-const towerFoe = f => { const z = f > K.towerTop ? ZONES[Math.floor((f - K.towerTop - 1) / 5) % ZONES.length] : ZONES[clamp(Math.floor((towerN(f) - 1) / 10), 0, ZONES.length - 1)]; if (towerBoss(f)) return { k: z.boss, name: z.bossName }; const k = z.mons[(f * 3 + 1) % z.mons.length]; return { k, name: MON[k].n }; };
+const towerFoe = f => { const z = f > K.towerTop ? ZONES[Math.floor((f - K.towerTop - 1) / 5) % CZ] : ZONES[clamp(Math.floor((towerN(f) - 1) / 10), 0, CZ - 1)]; if (towerBoss(f)) return { k: z.boss, name: z.bossName }; const k = z.mons[(f * 3 + 1) % z.mons.length]; return { k, name: MON[k].n }; };
 const towerReward = (f, best = 0) => ({ gold: Math.round(g(Math.max(towerN(f), best)) * K.towerGold * (towerBoss(f) ? 2 : 1)), sChests: K.towerSChests * (towerBoss(f) ? 2 : 1), eggs: towerBoss(f) ? K.towerEggs : 0 });
 const ODDS = { start: [72, 21, 5.8, 1.05, .14, .01], end: [24, 32, 25, 13, 5, 1] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -840,7 +938,7 @@ function create(save) {
   s.v = 2; s.tot = Object.assign({ kills: 0, chests: 0, play: 0, skills: 0 }, s.tot);
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
   s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, hskin: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
-  s.embers = s.embers || 0; s.snacks = s.snacks || 0; s.enh = s.enh || {}; s.won = s.won || (s.best >= MAXSTAGE ? 1 : 0); s.radQ = s.radQ || []; s.radN = s.radN || 0;
+  s.embers = s.embers || 0; s.snacks = s.snacks || 0; s.enh = s.enh || {}; s.won = s.won || (s.best >= CLIMB ? 1 : 0); s.radQ = s.radQ || []; s.radN = s.radN || 0;
   s.speed = Math.max(1, Math.min(K.maxSpeed, Math.round(s.speed) || 1));
   s.tix = s.tix || 0; s.ent = Object.assign({ sup: 0 }, s.ent); s.wheel = s.wheel || null; s.pass = s.pass || null;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
@@ -1484,7 +1582,7 @@ function create(save) {
       if (was < K.advStage && s.best >= K.advStage && s.cls !== 'novice' && !s.adv) emit('advReady', {});
       if (was < K.ascStage && s.best >= K.ascStage && s.adv && !s.asc) emit('ascReady', {});
       if (was < K.rascStage && s.best >= K.rascStage && ascOn(s) && !s.rasc) emit('rascReady', {});
-      if (n >= MAXSTAGE && b.chapter && !s.won) { s.won = 1; emit('riftReady', {}); }
+      if (n >= CLIMB && b.chapter && !s.won) { s.won = 1; emit('riftReady', {}); }
       if (n < MAXSTAGE) { s.stage = n + 1; s.farm = false; emit('stage', { stage: s.stage, newZone: isChapter(n) }); }
       else { s.farm = true; emit('stage', { stage: s.stage, end: true }); }
     } else {
@@ -2069,7 +2167,7 @@ function create(save) {
       B.boss = trialBoss(d.boss, z.bossName, t.n, K.dunHp, 1); B.timer = K.dunTime;
     } else {
       const f = riftNext(), foe = riftFoe(f), m = riftMods().foe.id, hpM = riftHpM(f) * (m === 'giant' ? 1.6 : 1), atkM = riftAtkM(f) * (m === 'vicious' ? 1.4 : 1);
-      Object.assign(t, { f, n: MAXSTAGE, bg: foe.bg, mod: m });
+      Object.assign(t, { f, n: CLIMB, bg: foe.bg, mod: m });
       if (riftBoss(f)) { B.boss = trialBoss(foe.k, foe.name, t.n, hpM * K.riftBossHp / BOSS[foe.k].hpM, atkM); B.timer = K.riftBossTime; }
       else {
         const e = mkMon(foe.k, t.n, { hp: K.riftElite * hpM, atk: K.eliteAtk * atkM, elite: 1, sc: 1.5 }, 430, 0);
@@ -2168,6 +2266,6 @@ function create(save) {
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
+return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
