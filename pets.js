@@ -610,5 +610,21 @@ const BASE = { glowbug, mossnail, emberpup, puffowl, tidepup, gemhopper, stormfe
 const rigs = Object.fromEntries(Object.entries(BASE).map(([id, f]) => [id, (evo = 0) => evo ? evolve(id, f(1)) : f()]));
 const EVONAME = { glowbug: 'Lumen Beetle', mossnail: 'Grovesnail', emberpup: 'Blazehound', puffowl: 'Stormowl', tidepup: 'Tidecaller', gemhopper: 'Prismhare', stormferret: 'Thunderferret', drake: 'Lantern Wyrm', thornback: 'Bladeback', bogtoad: 'Mire Baron', rootling: 'Elderling', shellguard: 'Bastion Tortoise', rimefox: 'Aurora Fox', nimbus: 'Thunderhead', lunacat: 'Eclipse Cat', krakling: 'Abyss Kraken' };
 
-return { rigs, evoName: EVONAME, evoScale: 1, anims, fx, egg, bgTower, ui };
+function hollowEgg() {
+  const id = 'hegg';
+  const shape = 'M32 6C46 6 54 26 54 40C54 52 44 60 32 60C20 60 10 52 10 40C10 26 18 6 32 6Z';
+  const cres = 'M36 18L32 23L35 27L30 32L34 36L29 41L33 45L30 51C41 50 48 42 48 34C48 26 43 20 36 18Z';
+  const cracks = 'M36 18L39 13L37 9M30 32L23 30L19 33M23 30L21 25M29 41L21 45L17 43M33 45L35 52L33 56';
+  const defs = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#523284"/><stop offset=".55" stop-color="#2c1a4c"/><stop offset="1" stop-color="#170e2a"/></linearGradient>` +
+    `<radialGradient id="${id}l" cx=".62" cy=".45" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fff6d0"/><stop offset="1" stop-color="#c8a0ff"/></radialGradient><clipPath id="${id}c"><path d="${shape}"/></clipPath></defs>`;
+  const body = `<path d="${shape}" fill="url(#${id}g)"/>` + `<g clip-path="url(#${id}c)">` +
+    [[18, 46, 2.4], [44, 15, 2], [16, 22, 1.6], [24, 54, 1.4]].map(([x, y, r]) => F(star(x, y, r * 1.6, r * .5, 4, 0), '#8a68c8', .7)).join('') +
+    `<path d="${shape}" fill="#000" opacity=".25" transform="translate(5 3)"/>` +
+    L(cracks, 5, '#c8a0ff', .4) + L(cracks, 2.8, '#1a1030') + L(cracks, 1.3, '#fff6d0') + aura(40, 34, 18, '#fff6d0', '#b88aff') + `</g>` +
+    `<path d="${cres}" fill="url(#${id}l)"/>` + L(cres, 2.2, '#1a1030') +
+    L('M20 16C16 22 14 30 15 36', 3.5, '#a880ff', .6) + `<path d="${shape}" fill="none" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${defs}${aura(32, 34, 32, '#b890ff', '#5a2ab8')}${body}${aura(40, 34, 14, '#ffffff', '#e0c8ff')}${sparkle(54, 12, 4.5, '#e8d4ff') + sparkle(9, 50, 3.5, '#fff6d0') + sparkle(50, 30, 3, '#fff') + F(E(55, 48, 1.6), '#e8d4ff') + F(E(9, 18, 1.4), '#e8d4ff')}</svg>`;
+}
+
+return { rigs, evoName: EVONAME, evoScale: 1, anims, fx, egg, hollowEgg, bgTower, ui };
 })();

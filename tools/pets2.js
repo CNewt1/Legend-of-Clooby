@@ -1,0 +1,43 @@
+const go = require('./nav');
+const path = require('path'), fs = require('fs');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out');
+fs.mkdirSync(OUT, { recursive: true });
+const { chromium } = require('playwright');
+const Core = require(ROOT + '/game.js');
+(async () => {
+  const b = await chromium.launch();
+  const s = Core.fresh(); s.lvl = 120; s.cls = 'warrior'; s.adv = 'paladin'; s.stage = 112; s.best = 115; s.farm = true; s.classAsk = s.advAsk = true;
+  const C = Core.CLASS.warrior; for (const id of [C.basic, C.core]) s.sk[id] = { lv: 5, c: 0 }; s.load = { basic: C.basic, core: C.core, flex: [null, null, null] };
+  s.train.atk = 4000; s.train.hp = 4000;
+  for (const sl of Core.SLOTS) s.eq[sl] = Core.rollItem(s, 112, sl, 5);
+  const top = Object.keys(Core.PETS).filter(id => Core.PETS[id].r >= 6);
+  top.forEach((id, i) => { if (i % 3) s.pets[id] = { lv: 10, c: 0, evo: i % 2 }; });
+  s.pets.soulshepherd = { lv: 10, c: 0 }; s.pets.solflare = { lv: 10, c: 0, evo: 1 };
+  s.petEq = ['soulshepherd', 'solflare']; s.heggs = 3; s.eggs = 0; s.saved = Date.now();
+  const ctx = await b.newContext({ viewport: { width: 480, height: 900 } });
+  await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(s));
+  const p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => { errs.push(e.message); console.log('pageerror:', e.message, (e.stack || '').split('\n')[1]); });
+  await p.goto('file://' + ROOT + '/index.html');
+  await p.waitForSelector('#load', { state: 'detached', timeout: 90000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
+  await p.evaluate(() => { while (document.querySelector('#modal.show')) closeModal(); });
+  let pow = 0;
+  for (let i = 0; i < 40 && pow < 2; i++) { await p.waitForTimeout(400); const f = await p.evaluate(() => [peek().G.B.flock.length, peek().R.flock.size]); if (f[1]) { pow++; await p.screenshot({ path: `${OUT}/pets2_battle${pow}.png`, clip: { x: 0, y: 0, width: 480, height: 400 } }); } }
+  const st = await p.evaluate(() => ({ pets: peek().R.pets.map(a => a && a.constructor.name), flock: peek().G.B.flock.length }));
+  console.log('battle', JSON.stringify(st));
+  if (st.pets.join() !== 'SprPet,SprPet') throw new Error('pets not drawn as sprites ' + st.pets);
+  if (!pow) throw new Error('Spirit Flock never fired');
+  await go(p, 'pet'); await p.waitForTimeout(500);
+  await p.screenshot({ path: OUT + '/pets2_pane.png', fullPage: true });
+  if (await p.locator('#heggp').isHidden()) throw new Error('Hollow Egg panel hidden');
+  await p.locator('#hhatch').click(); await p.waitForTimeout(1400);
+  await p.screenshot({ path: OUT + '/pets2_hatch.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
+  const h = await p.evaluate(() => peek().G.s.heggs);
+  if (h !== 2) throw new Error('hollow egg not spent ' + h);
+  await p.evaluate(() => closeModal());
+  await p.locator('#pgrid [data-p="solflare"]').click(); await p.waitForTimeout(400);
+  await p.screenshot({ path: OUT + '/pets2_detail.png', clip: { x: 0, y: 0, width: 480, height: 900 } });
+  await b.close();
+  if (errs.length) { console.error('page errors', errs); process.exit(1); }
+  console.log('pet sprite checks passed');
+})().catch(e => { console.error(e); process.exit(1); });

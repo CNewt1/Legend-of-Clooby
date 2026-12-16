@@ -18,6 +18,7 @@ jobs:
       - run: node tools/store-logic.js
       - run: node tools/grind-logic.js
       - run: node tools/hollow-logic.js
+      - run: node tools/pets-logic.js
       - run: node tools/browser-smoke.js
       - run: node tools/taps.js
       - run: node tools/cursekeep.js
@@ -29,5 +30,6 @@ jobs:
           SHOTS: 155,225,295
       - run: node tools/dark.js
       - run: node tools/hollow.js
+      - run: node tools/pets2.js
         env:
           FLOORS: 0,160

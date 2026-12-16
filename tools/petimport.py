@@ -24,16 +24,26 @@ def matte(c):
     dist = np.sqrt((d ** 2).sum(-1))
     ratio = c / np.maximum(bg, 1)
     flat = (np.abs(ratio[..., 0] - ratio[..., 2]) < .07) & (np.abs(ratio[..., 1] - ratio[..., 2]) < .07) & (ratio.mean(-1) > .55)
-    a = np.clip((dist - 16) / 46, 0, 1)
+    a = np.clip((dist - 22) / 40, 0, 1)
     a[flat] = 0
-    core = (dist > 42) & ~flat
-    lab, n = ndimage.label(ndimage.binary_dilation(core, iterations=3))
+    core = (dist > 48) & ~flat
+    lab, n = ndimage.label(ndimage.binary_dilation(core, iterations=2))
     if n:
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
-        keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 50])
-        a = a * ndimage.binary_dilation(keep, iterations=4)
-    a = ndimage.gaussian_filter(a, .5)
+        keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 80])
+        a = a * ndimage.binary_dilation(keep, iterations=3)
+    lab, n = ndimage.label(a > .08)
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if sl and sl[0].stop - sl[0].start <= 6 and sl[1].stop - sl[1].start > 12:
+            a[sl][lab[sl] == i + 1] = 0
+    a = ndimage.gaussian_filter(a, .45)
+    solid = a > .92
     f = np.clip(bg + d / np.maximum(a[..., None], .3), 0, 255)
+    if solid.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+        near = f[iy, ix]
+        k = np.clip((a - .35) / .57, 0, 1)[..., None]
+        f = f * k + near * (1 - k)
     return np.dstack([f, a * 255])
 
 
@@ -66,10 +76,17 @@ def main():
                 fr = Image.fromarray(f[y0:y1, x0:x1].astype(np.uint8), 'RGBA').resize((ow, H), Image.LANCZOS)
                 strip.paste(fr, (i * ow, 0))
             strip.save(os.path.join(OUT, pid + '.webp'), 'WEBP', quality=88, method=6)
+            for tag, i in (('i', 0), ('h', 5)):
+                fr = strip.crop((i * ow, 0, (i + 1) * ow, H))
+                k = min(118 / H, 132 / ow)
+                fr = fr.resize((max(1, round(ow * k)), round(H * k)), Image.LANCZOS)
+                th = Image.new('RGBA', (150, 150))
+                th.paste(fr, (75 - fr.width // 2, 142 - fr.height), fr)
+                th.save(os.path.join(OUT, f'{pid}_{tag}.webp'), 'WEBP', quality=90, method=6)
             meta[pid] = {'w': ow, 'h': H, 'gy': round((gy - y0) * k, 1), 'cx': round(((fw / 2) - x0) * k, 1)}
             print(pid, ow, H, meta[pid]['gy'])
-    with open(os.path.join(OUT, 'meta.json'), 'w') as fp:
-        json.dump(meta, fp, separators=(',', ':'))
+    with open(os.path.join(ROOT, 'petsprites.js'), 'w') as fp:
+        fp.write('const PetSprites = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
 
 
 if __name__ == '__main__':

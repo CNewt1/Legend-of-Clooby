@@ -268,9 +268,10 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .rnd { display: flex; align-items: center; gap: 6px; justify-content: center; }
 .rnd img { width: 28px; height: 28px; }
 .eggp { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 8px; margin-bottom: 8px; }
-#eggimg { width: 64px; height: 64px; }
+#eggimg, #heggimg { width: 64px; height: 64px; }
 .eggp button { min-height: 38px; padding: 3px 10px; font-size: 13px; }
 .eggp .note { margin: 2px 0; font-size: 12px; }
+.eggp.hegg { background: linear-gradient(135deg, #2c1a4c, #4a2a7a); box-shadow: inset 0 0 0 2px #b890ff; }
 .eggp h3 { margin: 0; }
 .eggp .row { margin-top: 6px; }
 .pslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -291,7 +292,10 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .hatchv img { position: absolute; left: 50%; top: 0; width: 150px; height: 150px; margin-left: -75px; }
 .hatchv .egg { animation: eggpop .7s forwards; }
 .hatchv .pet { animation: petin .5s .55s both; filter: drop-shadow(0 0 14px var(--rc)); }
+.hatchv.top::before { content: ''; position: absolute; left: 50%; top: 75px; width: 220px; height: 220px; margin: -110px; border-radius: 50%; background: repeating-conic-gradient(var(--rc) 0 10deg, transparent 10deg 30deg); opacity: .35; animation: spin 6s linear infinite, petin .5s .55s both; -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.hatchv.top .pet { filter: drop-shadow(0 0 20px var(--rc)) drop-shadow(0 0 6px #fff); }
 @keyframes eggpop { 0%, 60% { transform: rotate(0); } 15% { transform: rotate(-12deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-8deg); } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes petin { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .towh { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; }
 .towh img { width: 56px; height: 56px; }
@@ -456,6 +460,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <div class="pane" id="p-train" hidden><div id="trains"></div><p class="note">Training is paid in gold and never runs out. When a boss won't go down, this is where spare gold goes. Hold a button to keep buying levels while your gold lasts. The same works on chest upgrades and buying skill chests.</p></div>
 <div class="pane" id="p-pet" hidden>
 <div class="eggp"><img id="eggimg" alt=""><div><h3 id="eggn"></h3><p class="note" id="eggodds"></p><div class="row"><button id="hatch">Hatch</button><button id="hatchall" class="alt">Hatch all</button></div><div class="row"><button id="eggbuy"></button></div></div></div>
+<div class="eggp hegg" id="heggp" hidden><img id="heggimg" alt=""><div><h3 id="heggn"></h3><p class="note" id="heggodds"></p><div class="row"><button id="hhatch">Hatch</button><button id="hhatchall" class="alt">Hatch all</button></div></div></div>
 <h3>With you</h3>
 <div class="pslots" id="pslots"></div>
 <p class="note" id="pset"></p>
@@ -557,6 +562,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="darkart_hk.js"></script>
 <script src="darkart_nc.js"></script>
 <script src="pets.js"></script>
+<script src="petsprites.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -676,10 +682,25 @@ const W = 400, H = 300, BS = 300 / 420, GY = 384 * BS;
 const cv = $('cv'); let ctx, DPR = 1;
 function sizeCanvas() { DPR = Math.min(window.devicePixelRatio || 1, 2); const w = cv.clientWidth || 400; cv.width = Math.round(w * DPR); cv.height = Math.round(w * .75 * DPR); ctx = cv.getContext('2d'); }
 const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
-const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(PetArt.egg(r)));
+const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(r >= 6 ? PetArt.hollowEgg() : PetArt.egg(r)));
+const PT = r => T[r >= 7 ? 7 : r - 1];
 const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath', thornback: 'thornShot', bogtoad: 'bogShot', rootling: 'rootShot', shellguard: 'shellShot', rimefox: 'frostShot', nimbus: 'rainShot', lunacat: 'moonShot', krakling: 'inkShot' };
-const PETX = [56, 20];
-const R = { pets: [], dying: [], tm: [], sums: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
+const PETX = [56, 20], SPRSC = .36;
+const PSHOT2 = { cinderwolf: 'emberShot', solflare: 'emberShot', rimewyrm: 'frostShot', polaris: 'frostShot', voltcub: 'sparkShot', tempest: 'sparkShot', razorwing: 'thornShot', crimsonreaper: 'thornShot', venomoth: 'bogShot', hydrabell: 'bogShot', oculynx: 'gemShot', starfall: 'moonShot', pebblegard: 'shellShot', aegisseraph: 'glowShot', gloomhorn: 'inkShot', cerbie: 'inkShot', ossling: 'glowShot', soulshepherd: 'glowShot' };
+const PPOWC = { sunfall: '#ffb02e', polarnight: '#9fe6ff', thunderhead: '#ffe84a', cuts: '#ff3a4a', nova: '#7aff5a', stars: '#ffe680', sanctuary: '#fff3c8', hellgate: '#b04aff', flock: '#c8fff0' };
+function petPowFx(d) {
+  const c = PPOWC[d.k], pw = Core.PETPOW[d.k], px = PETX[d.i];
+  num(px, GY - 70, pw.n + '!', c, 1); ring(px, GY - 24, c, 6, 70, .5, 6); burst(px, GY - 24, c, 10, 150, 4);
+  if (!P.reduce) flash(c, .25);
+  const t = d.targets.slice(0, 6);
+  if (d.k === 'sunfall') t.forEach((m, j) => { const [x, y] = mpos(m); later(j * .06, () => proj('p_emberShot', x - 40, y - 140, x, y, .3, 0, .9, 6, () => { ring(x, y, c, 6, 40, .35, 5); burst(x, y, c, 8, 120, 4); })); });
+  else if (d.k === 'thunderhead') t.forEach((m, j) => { const [x, y] = mpos(m); later(.3 + j * .05, () => bolt([[x, y - 130], [x, y]], .3)); });
+  else if (d.k === 'cuts') for (let j = 0; j < 6; j++) later(.5 + j * .08, () => { const m = t[j % Math.max(1, t.length)]; if (!m) return; const [x, y] = mpos(m); addFx(.25, u => spr('slash', x, y, (j % 2 ? 1 : -1) * .8, .6, 1 - u)); });
+  else if (d.k === 'stars') t.forEach((m, j) => { const [x, y] = mpos(m); later(.35 + j * .06, () => proj('p_moonShot', x, y - 150, x, y, .25, 0, .8, 10, () => burst(x, y, c, 8, 120, 4))); });
+  else if (d.k === 'sanctuary') ring(Core.HX, GY - 40, c, 20, 90, .7, 8);
+  else t.forEach((m, j) => { const [x, y] = mpos(m); later(.4 + j * .05, () => { ring(x, y, c, 6, 46, .4, 5); burst(x, y, c, 8, 120, 4); }); });
+}
+const R = { pets: [], dying: [], tm: [], sums: new Map(), flock: new Map(), after: [], heroKey: '', hero: null, heroRigTier: -1, mons: new Map(), boss: null, fx: [], nums: [], drops: [], shake: 0, scroll: 0, banner: null, warn: 0, warnD: 1, bgKey: '', bgFade: 0, prevBg: null, enter: 0, heroFade: 1, stop: 0, punch: 0, punchX: 200, dim: null, calls: [], parts: [] };
 const monScale = k => .62, heroScale = .55;
 const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5, ArtZ6, ArtZ7, ArtZ8, ArtZ9, ArtZ10, ArtZ11, ArtZ12, ArtZ13, ArtZ14, ArtZ15, ArtZ16, ArtZ17, ArtZ18, ArtZ19, ArtZ20, ArtZ21, ArtZ22, ArtZ23, ArtZ24, ArtZ25, ArtZ26, ArtZ27, ArtZ28, ArtZ29, ArtZ30];
 const HELL = Core.CLIMB / 10, artDone = {};
@@ -732,6 +753,7 @@ async function loadAssets() {
   for (const k in SkillFx.FX) fxImg['k_' + k] = await Rig.bake(SkillFx.FX[k], 1.5);
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
+  await Promise.all(Object.keys(PetSprites).map(k => loadPet(k, 0)));
   for (const k in G.s.pets) if (G.s.pets[k].evo) await loadPet(k, 1);
   for (const c of Object.keys(Core.CLASS)) {
     const rig = await Rig.load(Art.hero(c, 2), 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
@@ -755,8 +777,33 @@ async function loadAssets() {
   await heroRig();
 }
 const petLoading = {};
+const sprImg = {};
+const sprLoad = k => new Promise(res => { if (sprImg[k]) return res(sprImg[k]); const im = new Image(); im.onload = () => res(sprImg[k] = im); im.onerror = () => res(null); im.src = 'img/pets/' + k + '.webp'; });
+function drawSpr(x, k, f, px, gy, sc, evo, filt) {
+  const M = PetSprites[k], im = sprImg[k]; if (!M || !im) return;
+  if (evo) sc *= 1.12;
+  const h = M.h * sc, c = PT(Core.PETS[k].r).c;
+  x.save();
+  if (evo) {
+    const cy = gy - h * .45, r = h * (.62 + Math.sin(tAll * 3) * .04), g = x.createRadialGradient(px, cy, 0, px, cy, r);
+    g.addColorStop(0, c + '99'); g.addColorStop(.6, c + '33'); g.addColorStop(1, c + '00');
+    x.fillStyle = g; x.beginPath(); x.arc(px, cy, r, 0, 7); x.fill();
+    x.shadowColor = c; x.shadowBlur = 12 * sc * 3;
+  }
+  if (filt) x.filter = filt;
+  x.drawImage(im, f * M.w, 0, M.w, M.h, px - M.cx * sc, gy - M.gy * sc, M.w * sc, h);
+  x.restore();
+}
+class SprPet {
+  constructor(id, ek, evo, sk) { this.id = id; this.ek = ek; this.evo = evo; this.filt = sk ? SKINF[sk] : null; this.rig = { fly: false }; this.flash = 0; this.name = 'idle'; this.t = Math.random(); }
+  play(n) { this.name = n; this.t = 0; }
+  update(dt) { this.t += dt; if (this.flash > 0) this.flash -= dt; if (this.name !== 'idle' && this.t > (this.name === 'attack' ? .55 : .9)) this.play('idle'); }
+  frame() { return this.name === 'attack' ? (this.t < .22 ? 3 : 4) : this.name === 'happy' ? 5 : [0, 1, 2, 1][Math.floor(this.t / .24) % 4]; }
+  draw(x, px, gy, sc) { drawSpr(x, this.id, this.frame(), px, gy, sc, this.evo, this.filt); }
+}
 function loadPet(k, evo) {
   const key = k + (evo ? '_e' : '');
+  if (typeof PetSprites !== 'undefined' && PetSprites[k]) return petLoading[key] || (petLoading[key] = sprLoad(k).then(() => { petPics[key] = `img/pets/${k}_i.webp`; petPics[k + '_h'] = `img/pets/${k}_h.webp`; }));
   return petLoading[key] || (petLoading[key] = (async () => {
     const rig = rigs['pet_' + key] = await Rig.load(PetArt.rigs[k](evo), 1.6), cc = document.createElement('canvas'); cc.width = 150; cc.height = 150;
     const x = cc.getContext('2d'); Rig.shadow(x, 75, 140, 26, rig.fly ? .12 : .22); Rig.draw(x, rig, new Rig.Actor(rig, PetArt.anims[k]()).pose(), 75, rig.fly ? 128 : 140, .75);
@@ -1103,12 +1150,17 @@ function onEvent(t, d) {
       a.play('attack', 'idle');
       const px = PETX[d.i] + 12, py = GY - (a.rig.fly ? 46 : 26), k = 'p_' + PSHOT[d.id];
       if (SkillFx.PET && SkillFx.PET[d.id]) { SkillFx.PET[d.id](AX(), d, px, py); break; }
+      if (PSHOT2[d.id]) { const kk = 'p_' + PSHOT2[d.id]; d.targets.slice(0, 4).forEach((m, j) => { const [tx, ty] = mpos(m); later(.2 + j * .05, () => proj(kk, px, py - 6, tx, ty, .18, 10, .55, 8)); }); break; }
       if (d.id === 'drake') later(.25, () => addFx(.5, u => spr(k, px, py, 0, .35 + u * .1, u < .2 ? u * 5 : 1 - (u - .2) / .8)));
       else if (d.id === 'stormferret') later(.2, () => { const pts = [[px, py], ...d.targets.map(mpos)]; for (let j = 1; j < pts.length; j++) later((j - 1) * .08, () => bolt([pts[j - 1], pts[j]], .25)); });
       else { const [tx, ty] = mpos(d.m); later(.2, () => proj(k, px, py, tx, ty, .18, d.id === 'mossnail' || d.id === 'gemhopper' ? 18 : 0, .5, d.id === 'gemhopper' ? 12 : 0)); }
       break;
     }
     case 'pets': petSig = ''; break;
+    case 'petPow': petPowFx(d); break;
+    case 'flock': R.flock.set(d.uid, { t: 0, a: Math.random() * 6, out: 0 }); addFx(.5, u => spr('s_poof', Core.HX - 20, GY - 40, 0, .3 + u * .4, 1 - u)); break;
+    case 'flockSwing': { const x = R.flock.get(d.uid), m = G.B.mons[0]; if (x && m) { const [fx, fy] = flockPos(x), [tx, ty] = mpos(m); proj('p_glowShot', fx, fy, tx, ty, .2, 6, .45); } break; }
+    case 'flockLeave': { const x = R.flock.get(d.uid); if (x) x.out = .001; break; }
     case 'eggBuy': petSig = ''; break;
     case 'hatch': petSig = ''; break;
     case 'pay': toast('Purchases are coming soon'); break;
@@ -1119,7 +1171,7 @@ function onEvent(t, d) {
     case 'dunFail': { const D = Core.DUNS.find(x => x.id === d.id); trialDown(); banner('Not this time', `${D.n} level ${d.L} held. Your attempt was not used`, '#ff7a8a', 2.6); towSig = ''; break; }
     case 'holStart': loadHol(d.z); setTimeout(() => card('zone', d.zone.n, `The Hollow, floor ${d.f}`, d.zone.c, 2.6), 300); if (!$('hos').hidden) closeHollow(); break;
     case 'holBoss': later(2.8, () => banner(d.afx.map(a => Core.HAFX.find(x => x.id === a).n).join(' · '), d.afx.map(a => Core.HAFX.find(x => x.id === a).d()).join('. '), '#d8b8ff', 3.2)); break;
-    case 'holWin': { trialDown(); Snd.win(); R.shake = .4; const best = d.drops.reduce((a, b) => b.it.t > a.it.t ? b : a), T = Core.HTIER[best.it.t]; if (best.it.t >= 3) { Snd.fanfare(best.it.t >= 4); flash(T.c, .5); buzz([40, 40, 90]); } banner(`Floor ${d.f} cleared!`, `+${d.shards} Hollow Shards, ${d.drops.map(x => `${Core.HTIER[x.it.t].n} ${x.it.slot}${x.salv ? ' (salvaged)' : ''}`).join(', ')}${d.ms.length ? `. Milestone: +${d.ms.reduce((a, m) => a + m.keys, 0)} key` : ''}`, T.c, 3); break; }
+    case 'holWin': { trialDown(); Snd.win(); R.shake = .4; const best = d.drops.reduce((a, b) => b.it.t > a.it.t ? b : a), T = Core.HTIER[best.it.t]; if (best.it.t >= 3) { Snd.fanfare(best.it.t >= 4); flash(T.c, .5); buzz([40, 40, 90]); } banner(`Floor ${d.f} cleared!`, `+${d.shards} Hollow Shards, ${d.drops.map(x => `${Core.HTIER[x.it.t].n} ${x.it.slot}${x.salv ? ' (salvaged)' : ''}`).join(', ')}${d.ms.length ? `. Milestone: +${d.ms.reduce((a, m) => a + m.keys, 0)} key` : ''}${d.hegg ? `. +${d.hegg} Hollow Egg${d.hegg > 1 ? 's' : ''}!` : ''}`, T.c, 3); petSig = ''; break; }
     case 'holFail': trialDown(); if (!d.quit) banner('The Hollow holds', `Floor ${d.f} was too much. No key was used`, '#ff7a8a', 2.6); break;
     case 'holPulse': addFx(.7, u => spr('o_pulse', Core.HX + 40, GY - 4, 0, .5 + u * 1.1, 1 - u)); break;
     case 'holVoid': flash('#5a1a9a', .35); addFx(d.t, u => spr('z_hVoidWave', Core.HX + 30, GY - 60, 0, .3 + u * .3, u)); break;
@@ -1180,15 +1232,31 @@ function petActor(i) {
   const s = G.s, id = s.petEq[i];
   if (!id || !s.pets[id] || (i === 1 && s.best < Core.K.pet2Stage)) { R.pets[i] = null; return null; }
   const base = s.pets[id].evo && rigs['pet_' + id + '_e'] ? id + '_e' : id, sk = petSkin(id), ek = sk ? base + '|' + sk : base;
+  if (PetSprites[id]) { const ek2 = id + (s.pets[id].evo ? '_e' : '') + (sk || ''); if (!R.pets[i] || R.pets[i].ek !== ek2) { const a = new SprPet(id, ek2, !!s.pets[id].evo, sk); R.pets[i] = a; } return R.pets[i]; }
   if (!R.pets[i] || R.pets[i].ek !== ek) { const a = new Rig.Actor(rigs['pet_' + ek] || (rigs['pet_' + ek] = tintRig(rigs['pet_' + base], SKINF[sk])), PetArt.anims[id]()); a.id = id; a.ek = ek; a.play('idle'); R.pets[i] = a; }
   return R.pets[i];
 }
+const flockPos = x => [Core.HX - 18 + Math.cos(x.a) * 26, GY - 70 + Math.sin(x.a * 1.3) * 10];
+function drawFlock(dt) {
+  for (const [id, x] of R.flock) {
+    x.t += dt; x.a += dt * 1.6;
+    if (x.out) { x.out += dt; if (x.out > .5) { R.flock.delete(id); continue; } }
+    const [px, py] = flockPos(x), al = Math.min(1, x.t * 3) * (x.out ? 1 - x.out * 2 : 1);
+    ctx.save(); ctx.globalAlpha = Math.max(0, al);
+    const g = ctx.createRadialGradient(px, py, 0, px, py, 14); g.addColorStop(0, '#ffffffee'); g.addColorStop(.4, '#c8fff0aa'); g.addColorStop(1, '#5affc800');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.ellipse(px, py, 6, 4.5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(px + 5, py - 2, 2.6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+}
 function drawPets(dt, walking) {
+  drawFlock(dt);
   for (let i = 1; i >= 0; i--) {
     const a = petActor(i); if (!a) continue;
     a.update(dt);
     const fly = a.rig.fly, bob = walking && !fly ? -Math.abs(Math.sin(tAll * 11 + i)) * 4 : 0;
     Rig.shadow(ctx, PETX[i], GY, fly ? 8 : 12, fly ? .12 : .2);
+    if (a instanceof SprPet) { a.draw(ctx, PETX[i], GY + bob, SPRSC); continue; }
     Rig.draw(ctx, a.rig, a.pose(), PETX[i], GY + bob, .45, { flash: a.flash > 0 ? a.flash : 0 });
   }
 }
@@ -1400,7 +1468,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['chup', 'eggbuy', 'eggodds', 'heggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1682,29 +1750,31 @@ function offlineCheck() {
   G.s.saved = Date.now();
   queue(() => dialog(`<h2>Welcome back</h2><p>Your hero kept farming stage ${G.s.stage} for ${dur(o.sec)}${o.sec >= KC.offHours * 3600 ? ` (the ${KC.offHours} hour cap)` : ''}.</p><div class="offl"><span><img src="${UI.coin}" alt="">${fmt(o.gold)}</span><span>${fmt(o.xp)} XP</span><span><img src="${chestImg(G.s.chestLv, 0)}" alt="">${o.chests}</span>${o.sChests ? `<span><img src="${skChestImg(G.s.sChestLv, 0)}" alt="">${o.sChests}</span>` : ''}${o.eggs ? `<span><img src="${eggUrl(1)}" alt="">${o.eggs}</span>` : ''}</div>`, [{ t: 'Claim', f: () => G.claimOffline(o) }]));
 }
-const RN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Mythic'];
+const RN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Radiant'];
 let petSig = '', towSig = '';
 function petPane() {
   const s = G.s, c = Core.eggCost(s);
-  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.best, s.gold >= c, Object.keys(petPics).length, s.cos.pet, s.snacks]);
+  const sig = JSON.stringify([s.pets, s.petEq, s.eggs, s.heggs, s.hpity, s.best, s.gold >= c, Object.keys(petPics).length, s.cos.pet, s.snacks]);
   if (sig === petSig) return; petSig = sig;
   const tot = Core.EGGODDS.reduce((a, b) => a + b, 0);
   $('eggimg').src = eggUrl(s.eggs ? 3 : 1);
   $('eggn').textContent = s.eggs === 1 ? '1 egg' : s.eggs + ' eggs';
   $('eggodds').html = Core.EGGODDS.map((o, r) => o ? `<span style="color:${T[r - 1].c}">${RN[r]} ${+(o / tot * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ');
   $('hatch').disabled = $('hatchall').disabled = !s.eggs;
+  { const ht = Core.HEGGODDS.reduce((a, b) => a + b, 0), show = s.heggs > 0 || s.best >= KC.holStage; $('heggp').hidden = !show;
+    if (show) { $('heggimg').src = eggUrl(6); $('heggn').textContent = s.heggs === 1 ? '1 Hollow Egg' : s.heggs + ' Hollow Eggs'; $('heggodds').html = Core.HEGGODDS.map((o, r) => o ? `<span style="color:${PT(r).c}">${RN[r]} ${+(o / ht * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ') + `<br>Won in the Hollow. A Mythic is guaranteed within ${KC.hEggPity - s.hpity} more.`; $('hhatch').disabled = $('hhatchall').disabled = !s.heggs; } }
   $('psnk').html = s.snacks || s.best >= Core.DUNS[0].stage ? `<img class="cei" src="${SNK}" alt=""><b>${fmt(s.snacks)} pet snacks.</b> Win them in the Hatchery dungeon. Open a pet and feed it ${KC.snackCost} snacks for a copy.` : '';
   $('eggbuy').html = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
   $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
   { const f = Core.petSet(s), el = $('pset'); el.html = f ? `${Core.petSetDesc(f)}` : 'Bring two pets from the same family for a pair bonus'; el.classList.toggle('on', !!f); }
-  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${T[P.r - 1].c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${T[P.r - 1].c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small><span class="pfam">${Core.PETSET[Core.PETFAM[id]].n}</span>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
+  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="border-color:${PT(P.r).c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${PT(P.r).c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small><span class="pfam">${Core.PETSET[Core.PETFAM[id]].n}</span>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
 }
 function petDetail(id) {
   const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
   const btns = at >= 0 ? [{ t: 'Send home', alt: 1, f: () => G.unequipPet(at) }] : [{ t: two ? 'Slot 1' : 'Bring along', f: () => G.equipPet(id, 0) }, ...(two ? [{ t: 'Slot 2', f: () => G.equipPet(id, 1) }] : [])];
   const maxed = o.lv >= KC.petMaxLv, canEvo = maxed && !o.evo && o.c >= KC.evoCopies;
   const evoTxt = maxed && !o.evo ? `<p class="nx">Evolution: ${o.c}/${KC.evoCopies} copies. Evolving turns it into ${P.en}: passives x${KC.evoBonus}, attack x${KC.evoAtk}.</p>` : '';
-  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${T[P.r - 1].c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p><p class="note">Family: ${Core.PETSET[Core.PETFAM[id]].n}. ${Core.petSetDesc(Core.PETFAM[id])} when both pets are from this family.</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...(s.snacks >= KC.snackCost && !(o.evo && maxed) ? [{ t: `Feed (${fmt(s.snacks)} snacks)`, f: () => feedOne(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
+  dialog(`<img src="${petPic(id)}" alt="" style="width:150px;height:150px;${petSkin(id) ? 'filter:' + SKINF[petSkin(id)] : ''}"><h2 style="color:${PT(P.r).c}">${Core.petName(id, o.evo)}</h2><p class="note">${RN[P.r]} · Lv ${o.lv}${o.evo ? ' · Evolved' : ''}${!maxed ? ` · ${o.c}/${Core.petNeed(o.lv)} copies to next level` : ' (max)'}</p><p>${Core.petDesc(id, o.lv, o.evo)}</p><p class="note">Family: ${Core.PETSET[Core.PETFAM[id]].n}. ${Core.petSetDesc(Core.PETFAM[id])} when both pets are from this family.</p>${!maxed ? `<p class="nx">Next level: ${Core.petDesc(id, o.lv + 1).replace(P.f + ' ', '')}</p>` : ''}${evoTxt}`, [...(canEvo ? [{ t: 'Evolve!', f: () => evolve(id) }] : []), ...(s.snacks >= KC.snackCost && !(o.evo && maxed) ? [{ t: `Feed (${fmt(s.snacks)} snacks)`, f: () => feedOne(id) }] : []), ...btns, { t: 'Close', alt: 1 }]);
 }
 function feedOne(id) {
   const r = G.feedPet(id); if (!r) return;
@@ -1715,19 +1785,21 @@ async function evolve(id) {
   if (!G.evolvePet(id)) return;
   await loadPet(id, 1); R.pets = []; petSig = '';
   const P = Core.PETS[id];
-  dialog(`<div class="hatchv" style="--rc:${T[P.r - 1].c}"><img class="egg" src="${petPics[id]}" alt=""><img class="pet" src="${petPics[id + '_e']}" alt=""></div><h2 style="color:${T[P.r - 1].c}">${P.en}</h2><p>${P.n} evolved!</p><p class="note">${Core.petDesc(id, G.s.pets[id].lv, 1)}</p>`, [{ t: 'Amazing' }]);
+  dialog(`<div class="hatchv" style="--rc:${PT(P.r).c}"><img class="egg" src="${petPics[id]}" alt=""><img class="pet" src="${petPics[id + '_e']}" alt=""></div><h2 style="color:${PT(P.r).c}">${P.en}</h2><p>${P.n} evolved!</p><p class="note">${Core.petDesc(id, G.s.pets[id].lv, 1)}</p>`, [{ t: 'Amazing' }]);
   Snd.fanfare(true); flash('#fff3c8', .6); buzz([40, 40, 100]);
 }
 function hatchReveal(list) {
   if (list.length === 1) {
-    const r = list[0], P = Core.PETS[r.id];
-    dialog(`<div class="hatchv" style="--rc:${T[P.r - 1].c}"><img class="egg" src="${eggUrl(P.r)}" alt=""><img class="pet" src="${petPics[r.id]}" alt=""></div><h2 style="color:${T[P.r - 1].c}">${P.n}</h2><p>${r.isNew ? 'New pet!' + (G.s.petEq.includes(r.id) ? ' It came along with you.' : '') : r.max ? `Fully evolved, so it turned into ${fmt(r.gold)} gold.` : r.evoC ? `+1 copy toward evolution (${r.evoC}/${KC.evoCopies}).` : r.up ? `Level up! Now Lv ${r.lv}.` : '+1 copy toward the next level.'}</p><p class="note">${Core.petDesc(r.id, r.lv)}</p>`, [{ t: G.s.eggs ? `Hatch another (${G.s.eggs})` : 'Nice', f: () => { if (G.s.eggs) setTimeout(hatchOne, 130); } }, { t: 'Close', alt: 1 }]);
-  } else dialog(`<h2>${list.length} eggs hatched</h2><p class="note">${list.filter(r => r.isNew).length} new, ${list.filter(r => r.up).length} level ups</p><div class="res">${list.map(r => { const P = Core.PETS[r.id]; return `<div style="border-color:${T[P.r - 1].c}"><img src="${petPics[r.id]}" alt="">${r.isNew ? '<span style="color:#7dff7a">New!</span>' : r.up ? `<span style="color:var(--gold)">Lv ${r.lv}</span>` : r.max ? 'Gold' : '+1'}</div>`; }).join('')}</div>`, [{ t: 'Nice' }]);
-  Snd.chest(); const top = Math.max(...list.map(r => Core.PETS[r.id].r)); if (top >= 4) setTimeout(() => Snd.fanfare(top >= 5), 200);
+    const r = list[0], P = Core.PETS[r.id], hol = r.hol, left = hol ? G.s.heggs : G.s.eggs;
+    dialog(`<div class="hatchv${P.r >= 6 ? ' top' : ''}" style="--rc:${PT(P.r).c}"><img class="egg" src="${eggUrl(hol ? 6 : P.r)}" alt=""><img class="pet" src="${petPics[r.id + '_h'] || petPics[r.id]}" alt=""></div><h2 style="color:${PT(P.r).c}">${P.n}</h2><p>${r.isNew ? 'New pet!' + (G.s.petEq.includes(r.id) ? ' It came along with you.' : '') : r.max ? `Fully evolved, so it turned into ${fmt(r.gold)} gold.` : r.evoC ? `+1 copy toward evolution (${r.evoC}/${KC.evoCopies}).` : r.up ? `Level up! Now Lv ${r.lv}.` : '+1 copy toward the next level.'}</p><p class="note">${Core.petDesc(r.id, r.lv)}</p>`, [{ t: left ? `Hatch another (${left})` : 'Nice', f: () => { if (left) setTimeout(() => hatchOne(hol), 130); } }, { t: 'Close', alt: 1 }]);
+  } else dialog(`<h2>${list.length} eggs hatched</h2><p class="note">${list.filter(r => r.isNew).length} new, ${list.filter(r => r.up).length} level ups</p><div class="res">${list.map(r => { const P = Core.PETS[r.id]; return `<div style="border-color:${PT(P.r).c}"><img src="${petPics[r.id]}" alt="">${r.isNew ? '<span style="color:#7dff7a">New!</span>' : r.up ? `<span style="color:var(--gold)">Lv ${r.lv}</span>` : r.max ? 'Gold' : '+1'}</div>`; }).join('')}</div>`, [{ t: 'Nice' }]);
+  Snd.chest(); const top = Math.max(...list.map(r => Core.PETS[r.id].r)); if (top >= 4) setTimeout(() => Snd.fanfare(top >= 5), 200); if (top >= 6) { flash(PT(top).c, .7); buzz([40, 40, 120]); }
 }
-function hatchOne() { const r = G.hatch(); if (r) hatchReveal([r]); }
+function hatchOne(hol) { const r = G.hatch(hol === true); if (r) { r.hol = hol === true; hatchReveal([r]); } }
 $('hatch').onclick = hatchOne;
 $('hatchall').onclick = () => { const out = []; while (G.s.eggs > 0 && out.length < 200) out.push(G.hatch()); if (out.length) hatchReveal(out); };
+$('hhatch').onclick = () => hatchOne(true);
+$('hhatchall').onclick = () => { const out = []; while (G.s.heggs > 0 && out.length < 200) out.push(G.hatch(true)); if (out.length) hatchReveal(out); };
 $('pgrid').onclick = e => { const b = e.target.closest('[data-p]'); if (b) petDetail(b.dataset.p); };
 $('pslots').onclick = e => { const b = e.target.closest('[data-ps]'); if (!b) return; const id = G.s.petEq[+b.dataset.ps]; if (id) petDetail(id); };
 holdBtn($('eggbuy'), '#eggbuy', () => { if (!G.buyEgg()) return false; Snd.coin(); petPane(); return true; }, n => { if (n > 1) toast(`Bought ${n} eggs`); });
@@ -2560,7 +2632,7 @@ function rankDraw(c) {
 }
 $('rsub').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; Snd.click(); rTab = b.dataset.r; rankPane(); };
 $('rbody').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { Snd.click(); showTab(b.dataset.go); } };
-function restart(o) { G = Core.create(o); achSeen = new Set(achReady().map(a => a.id + (G.s.ach[a.id] || 0))); G.on(onEvent); R.mons.clear(); R.sums.clear(); R.tm = []; R.fx = []; R.boss = null; R.pets = []; R.heroKey = ''; R.hero = null; heroRig(); lastCp = 0; gearSig = trainSig = skSig = talSig = rowSig = petSig = towSig = ''; for (const k in iconCache) delete iconCache[k]; persist(); hud(); }
+function restart(o) { G = Core.create(o); achSeen = new Set(achReady().map(a => a.id + (G.s.ach[a.id] || 0))); G.on(onEvent); R.mons.clear(); R.sums.clear(); R.flock.clear(); R.tm = []; R.fx = []; R.boss = null; R.pets = []; R.heroKey = ''; R.hero = null; heroRig(); lastCp = 0; gearSig = trainSig = skSig = talSig = rowSig = petSig = towSig = ''; for (const k in iconCache) delete iconCache[k]; persist(); hud(); }
 let frozen = false;
 let bakT = Date.now();
 function persist() { if (frozen) return; try { const now = Date.now(); if (now - bakT > 60000) { const prev = localStorage.getItem(KEY); if (prev) localStorage.setItem(BKEY, prev); bakT = now; } G.s.saved = now; localStorage.setItem(KEY, JSON.stringify(G.s)); } catch (e) { } }

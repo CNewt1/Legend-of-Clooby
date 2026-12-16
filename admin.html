@@ -88,6 +88,7 @@ td input[type=number]{width:72px}
 const $ = id => document.getElementById(id);
 const KEY = 'clooby.save.v1', TKEY = 'clooby.tune.v1', AKEY = 'clooby.admin.rev';
 for (const k of ['save.v1', 'tune.v1']) if (localStorage.getItem('lanternkin.' + k) && !localStorage.getItem('clooby.' + k)) localStorage.setItem('clooby.' + k, localStorage.getItem('lanternkin.' + k));
+const PRN = ['', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Radiant'];
 const D = Core.DEFAULTS, T = Core.TUNABLE, SD = Core.SD, K = Core.K, fmt = Core.fmt, RN = Core.RNAME;
 let over = {};
 try { over = JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch (e) { over = {}; }
@@ -151,7 +152,7 @@ const KF = [
     ['sapMax', 'Sap cap', '% of max HP'], ['sapRate', 'Sap gained per overheal', '%'], ['bearDr', 'Bear form: less damage taken', '%'], ['bearDmg', 'Bear form: more damage', '%'], ['wraithDr', 'Wraith form: less damage taken', '%'], ['wraithDmg', 'Wraith form: more damage', '%'], ['wraithSum', 'Wraith form: more thrall damage', '%'], ['bloomHeal', 'Bloom form: heal per Basic', '% of max HP'], ['primal', 'Primal Strike bonus', '% more on the first Basic after a shift'], ['corrCap', 'Corruption: max stacks', ''], ['corrT', 'Corruption: fades after', 's'], ['corrAmp', 'Corruption: more damage taken per stack', '%'], ['corrErupt', 'Eruption damage per stack', '% ATK'], ['corrSplash', 'Eruption splash on other enemies', '%'], ['corrSpread', 'Eruption: stacks spread to each other enemy', ''], ['raise', 'Necromancer: chance a slain foe rises', '%'], ['thrallMax', 'Thralls at once', ''], ['thrallT', 'Thrall lifetime', 's'], ['thrallDmg', 'Thrall hit', '% ATK'], ['armyCap', 'Army of the Dead: extra thralls', '']]],
   ['pets', 'Pets', 'Eggs, hatching and pet attacks. Per-pet numbers are in the Pet table.', [
     ['petStage', 'Pets open after beating stage'], ['pet2Stage', 'Second pet slot opens after stage'], ['petMaxLv', 'Pet max level'], ['eggCost', 'Egg price', 'Times stage gold'], ['eggGrow', 'Egg price growth per purchase'],
-    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'], ['petRoot', 'Root time from a Rootling hit', 'Seconds'], ['petShield', 'Shield from a Shellguard hit', '% max HP'],
+    ['bossEggs', 'Eggs from a chapter boss'], ['eliteEggChance', 'Egg chance from a stage boss', '%'], ['petEvery', 'Seconds between pet attacks'], ['petRoot', 'Root time from a Rootling hit', 'Seconds'], ['petShield', 'Shield from a Shellguard hit', '% max HP'], ['petRadEvery', 'Pet attacks between Radiant powers'], ['petVuln', 'Extra damage taken after Polar Night', '%'], ['flockN', 'Spirit sheep from Spirit Flock'], ['flockT', 'Spirit sheep lifetime', 'Seconds'], ['flockDmg', 'Spirit sheep hit', '% ATK'], ['holEgg', 'Hollow Egg chance per Hollow win', '%', 'Every 10-floor milestone also gives one'], ['hEggPity', 'Hollow Eggs until a guaranteed Mythic'],
     ['evoCopies', 'Copies to evolve', 'At max level'], ['evoBonus', 'Evolved passive multiplier'], ['evoAtk', 'Evolved attack multiplier']]],
   ['tower', 'Lantern Tower', 'One foe per floor. A floor plays like a stage further along than your floor number.', [
     ['towerStage', 'Tower opens after beating stage'], ['towerMax', 'Floors'], ['towerBase', 'Floor strength offset'], ['towerStep', 'Stages per floor', 'Up to the middle floor, a floor plays like stage offset + floor × this'], ['towerHp', 'Tower foe HP multiplier'],
@@ -236,10 +237,11 @@ function build() {
   const bk = Object.keys(T.BOSS);
   h += sec('btab', 'Boss mechanics', 'Chapter boss patterns. HP fractions run from 1 (full) to 0.',
     `<div class="tw"><table><thead><tr><th></th>${bk.map(b => `<th>${esc([...Core.ZONES, ...Core.HZONES].find(z => z.boss === b).bossName)}</th>`).join('')}</tr></thead><tbody>${bf.map(([f, l]) => `<tr data-s="${esc(l.toLowerCase())}"><td class="n">${esc(l)}</td>${bk.map(b => `<td>${cell('BOSS.' + b + '.' + f)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
-  h += sec('ptab', 'Pet table', 'Rarity is 1 (common) to 5 (mythic). Attack is % ATK per pet hit, and Growth is what each level adds. Passive bonuses use the same keys as talents.',
+  h += sec('ptab', 'Pet table', 'Rarity is 1 (common) to 7 (radiant). 6 and 7 only come from Hollow Eggs. Attack is % ATK per pet hit, and Growth is what each level adds. Passive bonuses use the same keys as talents.',
     table(Object.keys(T.PETS).map(k => ({ n: T.PETS[k].n, s: k, p: 'PETS.' + k, x: 'pe:' + k })), [['r', 'Rarity'], ['atk', 'Attack %'], ['atkG', 'Attack growth'], ...[...new Set(Object.values(T.PETS).flatMap(P => Object.keys(P.k)))].flatMap(k => [['k.' + k, k], ['kG.' + k, k + ' growth']])], { extra: 'Level 1 text' }) +
     `<h3>Pet family pair bonus</h3>${table(Object.keys(T.PETSET).map(k => ({ n: `${esc(T.PETSET[k].n)}<small>${T.PETSET[k].k} + ${T.PETSET[k].k2}</small>`, s: k, p: 'PETSET.' + k })), [['v', 'Bonus 1'], ['v2', 'Bonus 2']])}` +
-    `<h3>Egg rarity odds (weights)</h3>${table([{ n: 'Egg', p: 'EGGODDS' }], [1, 2, 3, 4, 5].map(i => [i, RN[i - 1]]))}`);
+    `<h3>Egg rarity odds (weights)</h3>${table([{ n: 'Egg', p: 'EGGODDS' }], [1, 2, 3, 4, 5].map(i => [i, PRN[i]]))}` +
+    `<h3>Hollow Egg rarity odds (weights)</h3><p class="note">The only way to get Mythic and Radiant pets.</p>${table([{ n: 'Hollow Egg', p: 'HEGGODDS' }], [3, 4, 5, 6, 7].map(i => [i, PRN[i]]))}`);
   h += sec('stab', 'Store tables', 'Wheel weights are relative: a slice\'s odds are its weight over the total. Amount is the count given; gold is times stage gold. Prices: Energy is the cost while the store is free, Price is the real price once Paid store is on.',
     table(T.WHEEL.map((z, i) => ({ n: { grand: 'Grand prize', rare: 'Rare outfit', jackpot: 'Cursed jackpot', tix: 'Tickets', ce: 'Cursed energy', eggs: 'Eggs', dust: 'Rune dust', sChests: 'Skill chests', chests: 'Gear chests', gold: 'Gold' }[z.id] || z.id, s: z.id, p: 'WHEEL.' + i })), [['w', 'Weight'], ['n', 'Amount']]) +
     `<h3>Store items</h3>${table(Object.keys(T.STORE).map(k => ({ n: esc(T.STORE[k].n), s: k, p: 'STORE.' + k })), [['ce', 'Energy'], ['usd', 'Price (USD)'], ['tix', 'Tickets']])}`);
@@ -271,7 +273,7 @@ function build() {
 
 function sectionOf(p) {
   if (p.startsWith('K.')) { const k = p.slice(2); const s = KF.find(x => x[3].some(f => f[0] === k)); return s ? s[0] : null; }
-  const m = { RMULT: 'tables', RPV: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', WHEEL: 'stab', STORE: 'stab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', RASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
+  const m = { RMULT: 'tables', RPV: 'tables', MAIN: 'tables', SUBS: 'tables', CAP: 'tables', ODDS: 'tables', SCHEST: 'tables', COPIES: 'tables', MON: 'mtab', BOSS: 'btab', PETS: 'ptab', PETSET: 'ptab', EGGODDS: 'ptab', HEGGODDS: 'ptab', WHEEL: 'stab', STORE: 'stab', TRAIN: 'train', CLASS: 'cls', ADV: 'cls', ASC: 'cls', RASC: 'cls', TAL: 'tal', TIERNEED: 'tal', SKILLS: 'skills', SUMT: 'skills' };
   return m[p.split('.')[0]];
 }
 

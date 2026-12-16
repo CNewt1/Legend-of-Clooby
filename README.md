@@ -21,6 +21,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Gear in 8 slots and six rarities, with zone sets that give bonuses at 2, 4 and 6 pieces
 - Skill chests, runes that change how skills look and work, and rune dust for forging the ones you're missing
 - Fourteen pets that level up from duplicates and evolve at max level. Each belongs to a family, and bringing two from the same family gives a pair bonus
+- Mythic and Radiant pets, one of each for every keyword (Burn, Freeze, Shock, Bleed, Poison, Mark, Shield, Corruption, Summons). They only come from Hollow Eggs, which Hollow wins drop (and every 10-floor milestone gives one), with a guaranteed Mythic every 10 eggs. Radiant pets set off a unique power every 5 attacks. These pets are hand-painted sprites with idle, attack and happy frames, and evolved ones glow
 - Trials: the Lantern Tower (200 floors with auto-climb), three daily dungeons and the Rift
 - Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each piece has a power that fits your advanced class: the Pyromancer's set spreads and detonates Burns, the Berserker's feeds Bleeds and Fury, the Sharpshooter's chases crits on Marked foes, and so on, one power per slot for all ten advanced classes
 - Daily dungeons: the Hatchery (eggs and pet snacks), the Ember Forge (embers) and the Rune Vault (rune dust), with 2 attempts a day each, 20 levels, and sweeping for levels already cleared. A lost fight doesn't use an attempt
@@ -38,6 +39,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
 - `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `darkart_hk.js`, `darkart_nc.js`, `hollow1.js` to `hollow5.js`, `hollowart.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `img/pets/` holds the painted pet sprite strips and `petsprites.js` their sizes. `tools/petimport.py` cuts them out of the painted sheets in `art/pets_src/` (6 frames per pet, background removed); rerun it after updating a sheet.
 - `skillfx.js` is the effects registry. `fx_*.js` fill it with each class's skill visuals and icons, and `fx_pets.js` with every pet's attack.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
