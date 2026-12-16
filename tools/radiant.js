@@ -20,7 +20,7 @@ const Core = require(ROOT + '/game.js');
   const shot = n => p.screenshot({ path: `${OUT}/rd_${n}.png` });
   const shut = () => p.evaluate(() => { while (document.querySelector('#modal.show')) closeModal(); });
   await p.waitForTimeout(1500); await shut();
-  await p.locator('.tabs [data-h="adv"]').click(); await p.waitForTimeout(200);
+  await shut(); await p.locator('.tabs [data-h="adv"]').click(); await p.waitForTimeout(200);
   await p.locator('#hubsub [data-t="tow"]').click(); await p.waitForTimeout(300); await shot('tower');
   if (!/of 200/.test(await p.locator('#tow').innerText())) throw new Error('tower is not 200 floors');
   await p.locator('#climb').click();
@@ -33,7 +33,7 @@ const Core = require(ROOT + '/game.js');
   await p.locator('#mequip').click(); await p.waitForTimeout(400); await shut();
   await p.locator('.tabs [data-h="hero"]').click(); await p.waitForTimeout(400); await shot('gear');
   await p.locator('.slot[data-s="weapon"]').click(); await p.waitForTimeout(400); await shot('item'); await shut();
-  await p.locator('.tabs [data-h="adv"]').click(); await p.waitForTimeout(300); await shot('tower71');
+  await shut(); await p.locator('.tabs [data-h="adv"]').click(); await p.waitForTimeout(300); await shot('tower71');
   await b.close();
   if (errs.length) { console.error('page errors', errs); process.exit(1); }
   console.log('all radiant checks passed');
