@@ -10,7 +10,9 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 ## What's in it
 
-- 150 stages across fifteen zones, each with its own monsters, chapter boss, painted background and music
+- 300 stages across thirty zones, each with its own monsters, chapter boss, painted background and music. Zones 1 to 15 climb to the Dawnspire; zones 16 to 30 are the Descent, a mirror of the climb that ends in a burned Bramblebottom
+- The Descent adds hellfire hazards in every zone (strikes, burning vents, chains, ash storms and eruptions) and demonic monster traits: Undying foes rise once, Bloodthirsty ones heal as they hit, Brood ones burst into imps, Hellwarded ones start behind a dark-fire shield and Branding ones set you alight
+- Malgrath, the Lord Below, waits at stage 300 and rises once after you kill him. Beating him plays the ending and gives the Hellbound Conqueror skin and the Crown of Hellfire aura, which can't be bought
 - Warrior, Archer, Mage and Druid (Protector of the Forests, who shifts between Bear and Bloom forms), each with two advanced classes, their own skills and a talent tree with two build paths
 - Shared keywords (Burn, Bleed, Poison, Shock, Chill and Freeze, Mark, Root, Shield) that skills apply, consume and combine into combos
 - An ascension for every advanced class at stage 80, with a new look, three new skills and a new talent row
@@ -50,6 +52,7 @@ You need Node 18 or newer. `npm install` pulls in Playwright for the browser tes
 npm test                 # node smoke test and a headless browser pass
 node tools/sim.js 1440 3 # simulate 3 heroes for 24 hours of play
 node tools/zones.js      # tour every zone's bosses in the browser
+node tools/hell.js       # browser check of every Descent zone, hazards and the Malgrath finale
 node tools/balance.js    # compare every build path at stages 50, 100 and 150
 node tools/keywords.js   # keyword, combo and save migration checks
 node tools/store-logic.js # wheel, pity, season pass and store checks
