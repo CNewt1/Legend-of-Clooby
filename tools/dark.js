@@ -37,6 +37,13 @@ const LINES = [['warrior', 'hellknight'], ['druid', 'necromancer']];
     await p.evaluate(() => { while (document.querySelector('#modal.show')) closeModal(); window.__ev = {}; peek().G.on((t, d) => { const k = t === 'react' ? 'r_' + d.id : t === 'summon' ? 's_' + d.id : t === 'kw' ? 'k_' + d.k : t; window.__ev[k] = (window.__ev[k] || 0) + 1; }); });
     await p.waitForTimeout(14000);
     await p.screenshot({ path: `${OUT}/dark_fight_${adv}.png` });
+    if (adv === 'necromancer') {
+      await p.evaluate(() => { peek().G.B.form = 'wraith'; });
+      await p.evaluate(() => onEvent('form', { form: 'wraith' }));
+      await p.waitForTimeout(1200);
+      if (!await p.evaluate(() => peek().R.heroKey.endsWith('wraith'))) throw new Error('Wraith rig did not load');
+      await p.screenshot({ path: `${OUT}/dark_wraith.png` });
+    }
     const ev = await p.evaluate(() => ({ ev: window.__ev, corr: peek().G.B.mons.some(m => m.corr > 0) }));
     if (adv === 'hellknight' && !(ev.ev.r_erupt || ev.ev.k_corrupt || ev.corr)) throw new Error('no Corruption seen ' + JSON.stringify(ev));
     if (adv === 'necromancer' && !ev.ev.s_thrall) throw new Error('no thralls rose ' + JSON.stringify(ev));

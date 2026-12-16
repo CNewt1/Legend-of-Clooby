@@ -39,6 +39,86 @@ const guard = (w = 26) => S(`M${-w} -14C${-w * .6} -6 ${-w * .3} -10 0 -8C${w * 
   S(`M${-w} -14L${-w - 8} -22L${-w + 2} -10Z`, Ih, { w: 2.5, s: 1 }) + S(`M${w} -14L${w + 8} -22L${w - 2} -10Z`, Ih, { w: 2.5, s: 1 });
 const hilt = () => S('M-3.5 -4h7v18h-7Z', Cd, { w: 3, s: 2, in: L('M-3 0h6M-3 5h6M-3 10h6', 1.4, Cr) }) + S('M0 12L7 18L0 24L-7 18Z', Ir, { w: 3, s: 2, lc: Ih, in: F(E(0, 18, 2.2), Hf) });
 
+const talons = (x, y, c, lc, n = 3, l = 9) => Array.from({ length: n }, (_, i) => { const a = 20 + i * 28; return G(`translate(${n1(x + 5 * Math.cos(rad(a)))} ${n1(y + 5 * Math.sin(rad(a)))}) rotate(${a - 90})`, S(`M-2.6 0C-2 ${l * .5} 0 ${l * .9} 3 ${l}C2 ${l * .6} 2.4 ${l * .3} 2.6 0Z`, c, { w: 2.2, s: 1, lc })); }).join('');
+const claw = (x, y, b, c, gl, l = 9, tc = '#e8dcc8') => S(E(x, y, 8, 7.5), b ? dk(c, .2) : c, { s: 2.5, lc: Ih, in: L(`M${x - 4} ${y - 3}h8`, 1.6, gl, .85) + F(E(x - 2, y - 2, 2.4, 1.6), lt(c, .3), .7) }) +
+  talons(x, y + 2, tc, tc === '#e8dcc8' ? '#6a5a48' : gl, 3, l) + G(`translate(${x - 4} ${y - 6}) rotate(-40)`, S('M-2.5 0L0 -8L2.5 0Z', Ih, { w: 2, s: 1 }));
+const horn = (x, y, s, flip, c, tip) => G(`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`,
+  S('M0 6C-14 2 -24 -12 -22 -30C-20 -44 -6 -52 6 -48C-4 -44 -10 -36 -10 -26C-10 -14 -2 -6 10 -2Z', c, { w: 3.5, s: 3, lc: lt(c, .25), in: L('M-16 -6l6 -4M-20 -18l7 -1M-18 -32l7 3M-8 -44l4 6', 2, dk(c, .45), .9) }) +
+  glow(6, -48, 8, tip) + S('M2 -50C6 -50 10 -48 12 -44C8 -46 5 -46 2 -45Z', tip, { w: 2, s: 1 }));
+const tail = (c, tipC, gl, len = 1) => {
+  const d = `M0 0C-14 ${n1(10 * len)} -30 ${n1(20 * len)} ${n1(-46 * len)} ${n1(14 * len)}C${n1(-62 * len)} ${n1(8 * len)} ${n1(-66 * len)} ${n1(-12 * len)} ${n1(-56 * len)} ${n1(-26 * len)}`;
+  const [tx, ty] = [n1(-56 * len), n1(-26 * len)];
+  return L(d, 12, O) + L(d, 8, c) + L(d, 2.4, lt(c, .3), .6) + glow(tx, ty - 6, 12, gl) +
+    G(`translate(${tx} ${ty}) rotate(30)`, S('M0 4C-10 -2 -10 -14 0 -22C10 -14 10 -2 0 4Z', tipC, { w: 3, s: 2, lc: lt(tipC, .3), in: L('M0 0L0 -16', 1.6, gl, .9) }));
+};
+const batWing = (s, mem, edge, fire, rip) => {
+  const bones = [[-172, 104], [-146, 130], [-118, 126], [-92, 104]];
+  const tips = bones.map(([a, l]) => pt(0, 0, l, a));
+  const d = `M0 0L${tips[0]}` + tips.slice(1).map((p, i) => { const [a0] = bones[i], [a1, l1] = bones[i + 1]; return `Q${pt(0, 0, l1 * (rip ? .66 : .8), (a0 + a1) / 2)} ${p}`; }).join('') + 'Z';
+  return G(`scale(${s})`, S(d, mem, { s: 8, sc: dk(mem, .6), lc: edge }) + F(d, edge, .1) +
+    bones.map(([a, l]) => L(`M0 0L${pt(0, 0, l, a)}`, 6, O) + L(`M0 0L${pt(0, 0, l, a)}`, 3, '#2a1a26')).join('') +
+    tips.map(p => { const [x, y] = p.split(' ').map(Number); return fire ? hellFlame(x, y + 4, 22, 7) : G(`translate(${x} ${y})`, S('M-3 0L0 -9L3 0Z', '#e8dcc8', { w: 2, s: 1 })); }).join(''));
+};
+const chain = (pts, c, hl) => pts.map(([x, y, a], i) => G(`translate(${x} ${y}) rotate(${a + (i % 2 ? 90 : 0)})`, L(E(0, 0, 5, 3), 5, O) + L(E(0, 0, 5, 3), 2.6, i % 2 ? hl : c))).join('');
+const chainArc = (x0, y0, x1, y1, sag, n) => Array.from({ length: n }, (_, i) => { const u = i / (n - 1), x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag; return [n1(x), n1(y), n1(Math.atan2(y1 - y0 + Math.cos(u * Math.PI) * Math.PI * sag, x1 - x0) * 180 / Math.PI)]; });
+const hoof = (x, d) => S(`M${x - 9} 168L${x + 8} 168C${x + 12} 174 ${x + 14} 182 ${x + 16} 192L${x - 10} 192C${x - 12} 184 ${x - 11} 176 ${x - 9} 168Z`, d('#2a2230'), { s: 3, lc: d(Ih), in: L(`M${x + 3} 180L${x + 4} 192`, 2.4, O) + L(`M${x - 8} 172h15`, 2, d(Hf), .7) });
+
+function hellknight() {
+  const Sk = '#c43a36', Sd = '#7a1a22';
+  const leg = (x, b) => {
+    const d = v => b ? dk(v, .25) : v;
+    return S(`M${x - 8} 142L${x + 7} 142C${x + 12} 150 ${x + 10} 160 ${x + 4} 166L${x - 6} 168Z`, d(Sd), { w: 3.5, s: 2, in: L(`M${x - 3} 148C${x} 154 ${x + 2} 158 ${x} 164`, 1.8, d(dk(Sd, .4)), .8) }) +
+      S(E(x - 1, 150, 7, 6), d(Ir), { w: 3, s: 1.5, lc: d(Ih), in: F(E(x - 1, 150, 2.2), d(Hf)) }) + hoof(x, d);
+  };
+  const cape = 'M68 104C58 126 46 152 34 182L44 176L50 188L58 178L66 188L74 178L82 186L90 180L98 108Z';
+  const back = S(cape, '#3a0a12', { s: 6, sc: '#1a0408', lc: Cr, in: L('M62 124C54 144 48 162 44 176M78 120C76 142 74 162 72 180', 2, '#1a0408') + L('M44 176L50 188L58 178L66 188L74 178L82 186', 2.4, Hf, .7) }) +
+    spikes([[66, 106, -40], [60, 114, -70]], Ir, 12);
+  const torso = S('M64 110C70 102 100 102 106 110L109 150C100 158 70 158 60 150Z', '#2e2a36', { s: 6, lc: Ih, in: F(E(74, 116, 8, 4), Ih, .5) +
+      L('M72 114L78 128L74 140M98 112L92 126L96 142M84 106L86 120', 2.2, Hf, .9) + L('M72 114L78 128L74 140M98 112L92 126L96 142', 5, Hf, .18) }) +
+    glow(85, 128, 16, Hf) + S('M78 122L85 116L92 122L85 136Z', Cd, { w: 3, s: 1.5, lc: Hf, in: F(E(85, 124, 2.6, 4), Hy) }) +
+    S('M60 142C74 148 96 148 110 142L110 150C96 156 74 156 60 150Z', Ik, { w: 3.5, s: 2, in: G('translate(85 147)', S('M-6 -4C-6 -8 6 -8 6 -4C6 2 2 4 0 4C-2 4 -6 2 -6 -4Z', '#e8dcc8', { w: 2, s: 1, in: F(E(-2.4, -3, 1.4), O) + F(E(2.4, -3, 1.4), O) })) }) +
+    S('M74 150L96 150L98 176L90 170L85 180L80 170L72 176Z', Cr, { w: 3.5, s: 2, sc: Cd, in: L('M75 154L74 172M95 154L96 172', 2, Hf, .8) }) +
+    S('M64 104L70 96L76 106L82 96L88 106L94 96L100 106L106 98L106 112C94 119 76 119 64 112Z', Ir, { s: 2.5, w: 3.5, lc: Ih });
+  const pauldron = S('M80 124C74 104 120 100 122 120C112 134 92 136 80 124Z', Ir, { s: 4, lc: Ih, in: L('M84 118C96 109 110 109 119 117', 3, Hf) }) +
+    spikes([[90, 110, -30], [104, 106, -2], [116, 110, 24]], '#e8dcc8', 14) + hellFlame(104, 108, 12, 4);
+  const armF = L('M100 122L104 140', 13, O) + L('M100 122L104 140', 8, Sd) + claw(104, 147, 0, Ir, Hf) + pauldron;
+  const armB = L('M68 122L66 140', 13, O) + L('M68 122L66 140', 8, dk(Sd, .2)) + claw(66, 147, 1, Ir, Hf) + S('M52 119C52 102 80 100 82 117C74 125 58 126 52 119Z', dk(Ir, .2), { s: 4 }) + spikes([[60, 106, -30], [72, 102, -6]], '#c8bca8', 11);
+  const face = 'M54 86C52 60 68 44 90 44C112 44 126 60 126 82C126 104 112 118 90 118C70 118 56 106 54 86Z';
+  const head = horn(64, 56, 1.05, 0, '#2a2230', Hf) + horn(110, 50, .95, 1, '#2a2230', Hf) +
+    S(face, Sk, { s: 7, in: F(E(74, 62, 12, 7), lt(Sk, .3), .5) + L('M60 100C66 110 76 116 88 118', 3, Sd, .6) }) +
+    S('M50 84C46 56 64 36 90 36C116 36 132 54 128 74C120 68 106 65 92 67C78 69 66 76 58 88Z', Ir, { s: 5, lc: Ih, in: F(E(74, 48, 12, 5), Ih, .6) + L('M58 80C70 70 92 64 126 70', 3, Hf, .85) }) +
+    S('M88 44L84 26L94 40L100 24L104 42Z', Ir, { w: 3, s: 2, lc: Ih }) +
+    S('M94 100C104 105 116 104 124 97C121 109 108 114 96 109Z', '#2a0610', { w: 2.6, s: 1.5, in: F(E(108, 109, 7, 2.4), '#a8202e', .9) }) +
+    S('M99 102L102 112L105 103ZM116 101L119 110L121 99Z', '#fff4e0', { w: 2, s: .6 }) + S('M108 104L109.5 108L111 103.6Z', '#fff4e0', { w: 1.4, s: .3 });
+  const eyes = glow(106, 86, 14, Hy) + glow(122, 84, 11, Hy) +
+    S('M97 81C102 79 111 82 113 87C109 92 100 91 97 86Z', Hy, { w: 2.4, s: .5, lc: Hw, in: F(E(106, 86, 1.6, 3.4), '#3a0a12') + F(E(103, 83.4, 1.4), '#fff', .9) }) +
+    S('M116 84C118 80 125 79 128 81C127 87 121 89 117 88Z', Hy, { w: 2.4, s: .5, lc: Hw, in: F(E(122.4, 84.4, 1.3, 2.8), '#3a0a12') }) +
+    L('M94 78L113 83M115 81L130 75', 3.6, O);
+  const fire = G('translate(84 32)', hellFlame(-10, 8, 22, 8) + hellFlame(6, 4, 30, 9) + hellFlame(18, 10, 18, 6));
+  const motes = [[30, 70, 2.4], [136, 92, 2.2], [40, 140, 2.4], [130, 150, 2.6], [20, 110, 2]].map(([x, y, r]) => spark(x, y, r, Hf)).join('');
+  return {
+    back, torso, armF, armB, head, eyes,
+    legs: [leg(76, 1), leg(90, 0)],
+    headFx: [N('fire', [84, 32], fire, [], -1)],
+    rootFx: [N('wingB', [64, 110], G('translate(64 110)', batWing(.42, '#5a1420', Hf, 0)), [], -7), N('tail', [64, 148], G('translate(64 148)', tail(Sd, Ir, Hf, .9)), [], -6), N('motes', [84, 100], motes, [], 2)],
+    box: [-10, -20, 190, 220],
+    w: {
+      m: t => {
+        const len = 70 + t * 3, tip = -12 - len - 12;
+        return (t >= 4 ? hellFlame(0, tip + 18, 26 + t * 2, 10) : '') + glow(0, n1(tip / 2), 20 + t * 3, Hf) + darkBlade(Math.min(t, 2), len) + guard(24) + glow(0, -9, 9, Hf) + S(E(0, -9, 4.5), Hf, { w: 2.5, s: 1.5, lc: Hy }) + hilt();
+      }
+    },
+    idle: {
+      tail: [k(0, { r: -6 }), k(.8, { r: 9 }), k(1.6, { r: -6 })],
+      wingB: [k(0, { r: -3 }), k(.8, { r: 5 }), k(1.6, { r: -3 })],
+      fire: [k(0, { sy: .9, a: .8 }), k(.4, { sy: 1.12, a: 1 }), k(.8, { sy: .95, a: .85 }), k(1.2, { sy: 1.14, a: 1 }), k(1.6, { sy: .9, a: .8 })],
+      motes: [k(0, { y: 8, a: 0 }), k(.4, { a: 1 }), k(1.2, { a: .8 }), k(1.6, { y: -14, a: 0 })],
+      back: [k(0, { r: -2 }), k(.8, { r: 3 }), k(1.6, { r: -2 })],
+      eyes: [k(0, { a: 1 }), k(.5, { a: .7 }), k(.9, { a: 1 }), k(1.6, { a: .85 })]
+    }
+  };
+}
+
 function dreadknight() {
   const leg = (x, b) => {
     const d = v => b ? dk(v, .25) : v;
@@ -57,9 +137,9 @@ function dreadknight() {
   const gaunt = (x, y, b) => S(E(x, y, 7.5, 7), b ? dk(Ir, .2) : Ir, { s: 2.5, lc: Ih, in: L(`M${x - 4} ${y - 3}h8`, 1.6, Hf, .8) }) + G(`translate(${x - 4} ${y - 5}) rotate(-40)`, S('M-2.5 0L0 -7L2.5 0Z', Ih, { w: 2, s: 1 }));
   const pauldron = S('M80 124C74 104 120 100 122 120C112 134 92 136 80 124Z', Ir, { s: 4, lc: Ih, in: L('M84 118C96 109 110 109 119 117', 3, Cr) + F(E(96, 113, 7, 2.6), Ih, .7) }) +
     spikes([[90, 110, -30], [102, 106, -5], [114, 108, 20]], Ir, 16) + F(E(102, 121, 3), Hf);
-  const armF = L('M100 122L104 140', 13, O) + L('M100 122L104 140', 8, Ir) + gaunt(104, 147) + pauldron;
-  const armB = L('M68 122L66 140', 13, O) + L('M68 122L66 140', 8, dk(Ir, .2)) + gaunt(66, 147, 1) + S('M52 119C52 102 80 100 82 117C74 125 58 126 52 119Z', dk(Ir, .2), { s: 4 }) + spikes([[60, 106, -40]], dk(Ir, .2), 12);
-  const head = S('M66 50C50 42 42 22 48 0C54 20 62 30 80 38Z', '#2a2632', { w: 3.5, s: 3, lc: Ih, in: L('M52 18l7 3M56 28l7 2', 2, Hf, .8) }) +
+  const armF = L('M100 122L104 140', 13, O) + L('M100 122L104 140', 8, Ir) + claw(104, 147, 0, Ir, Hf, 10) + pauldron;
+  const armB = L('M68 122L66 140', 13, O) + L('M68 122L66 140', 8, dk(Ir, .2)) + claw(66, 147, 1, Ir, Hf, 10) + S('M52 119C52 102 80 100 82 117C74 125 58 126 52 119Z', dk(Ir, .2), { s: 4 }) + spikes([[60, 106, -40]], dk(Ir, .2), 12);
+  const head = horn(60, 54, 1.25, 0, '#2a2230', Hf) + horn(112, 48, 1.1, 1, '#2a2230', Hf) + S('M66 50C50 42 42 22 48 0C54 20 62 30 80 38Z', '#2a2632', { w: 3.5, s: 3, lc: Ih, in: L('M52 18l7 3M56 28l7 2', 2, Hf, .8) }) +
     S('M52 86C48 58 62 40 84 37C104 34 118 44 124 60L131 77L123 84L124 100C122 110 114 116 102 116L68 116C58 116 52 110 52 100Z', Ir, { s: 7, lc: Ih, in: F(E(70, 50, 12, 6), Ih, .7) + L('M52 96C60 104 70 108 84 108', 2.4, Ik) }) +
     S('M72 42L76 26L82 40L88 22L94 40L100 28L104 44C94 40 82 40 72 42Z', Ir, { w: 3, s: 2, lc: Ih }) +
     S('M104 44C118 32 122 16 118 0C112 16 104 26 94 36Z', '#2a2632', { w: 3.5, s: 3, lc: Ih }) +
@@ -77,7 +157,8 @@ function dreadknight() {
     back, torso, armF, armB, head, eyes,
     legs: [leg(76, 1), leg(90, 0)],
     headFx: [N('smoke', [84, 40], smoke, [], -1)],
-    rootFx: [N('motes', [84, 100], motes, [], 2)],
+    rootFx: [N('wingB', [64, 108], G('translate(64 108)', batWing(.7, '#4a0e1a', Hf, 0, 1)), [], -7), N('tail', [64, 148], G('translate(64 148)', tail('#4a0a16', Ir, Hf, 1.1)), [], -6),
+      N('chains', [84, 140], chain(chainArc(62, 128, 108, 148, 10, 9), Ih, '#9a96b0') + chain(chainArc(64, 150, 40, 178, 6, 5), Ih, '#9a96b0') + G('translate(40 180)', S('M-6 0L6 0L4 10L-4 10Z', Ir, { w: 2.5, s: 1, lc: Ih, in: F(E(0, 5, 2), Hf) })), [], 1), N('motes', [84, 100], motes, [], 2)],
     box: [-10, -30, 190, 230],
     w: {
       m: t => {
@@ -88,6 +169,7 @@ function dreadknight() {
     idle: {
       smoke: [k(0, { sy: .9, a: .8 }), k(.4, { sy: 1.1, a: 1 }), k(.8, { sy: .95, a: .85 }), k(1.2, { sy: 1.12, a: 1 }), k(1.6, { sy: .9, a: .8 })],
       motes: [k(0, { y: 8, a: 0 }), k(.4, { a: 1 }), k(1.2, { a: .8 }), k(1.6, { y: -14, a: 0 })],
+      tail: [k(0, { r: -6 }), k(.8, { r: 9 }), k(1.6, { r: -6 })], wingB: [k(0, { r: -4 }), k(.8, { r: 6 }), k(1.6, { r: -4 })],
       back: [k(0, { r: -2 }), k(.8, { r: 3 }), k(1.6, { r: -2 })],
       eyes: [k(0, { a: 1 }), k(.5, { a: .65 }), k(.9, { a: 1 }), k(1.6, { a: .8 })]
     }
@@ -121,9 +203,9 @@ function sovereign() {
   const gaunt = (x, y, b) => S(E(x, y, 7.5, 7), b ? dk(Ik, .1) : Ik, { s: 2.5, lc: Ir, in: L(`M${x - 4} ${y - 3}h8`, 1.6, Vi, .9) }) + G(`translate(${x - 4} ${y - 5}) rotate(-40)`, S('M-2.5 0L0 -8L2.5 0Z', Ih, { w: 2, s: 1 }));
   const pauldron = S('M78 126C70 102 122 98 124 120C114 136 92 138 78 126Z', Ik, { s: 4, lc: Ir, in: L('M84 118C96 109 110 109 119 117', 3, Hf) + F(E(96, 113, 7, 2.6), Ih, .5) }) +
     spikes([[86, 112, -40], [96, 106, -18], [108, 104, 2], [119, 108, 24]], Ik, 20) + glow(102, 121, 8, Vi) + F(E(102, 121, 3.2), Vl) + hellFlame(108, 104, 16, 5);
-  const armF = L('M100 122L104 140', 13, O) + L('M100 122L104 140', 8, Ik) + gaunt(104, 147) + pauldron;
-  const armB = L('M68 122L66 140', 13, O) + L('M68 122L66 140', 8, dk(Ik, .1)) + gaunt(66, 147, 1) + S('M50 119C50 100 80 98 82 117C74 125 58 126 50 119Z', Ik, { s: 4, lc: Ir }) + spikes([[58, 104, -40], [70, 100, -10]], Ik, 14);
-  const head = S('M66 50C48 42 38 20 44 -6C52 16 62 28 80 38Z', '#1e1a26', { w: 3.5, s: 3, lc: Ir, in: L('M48 10l7 3M52 22l7 2', 2, Vi, .8) }) +
+  const armF = L('M100 122L104 140', 13, O) + L('M100 122L104 140', 8, Ik) + claw(104, 147, 0, Ik, Vi, 11, '#2a2234') + pauldron;
+  const armB = L('M68 122L66 140', 13, O) + L('M68 122L66 140', 8, dk(Ik, .1)) + claw(66, 147, 1, Ik, Vi, 11, '#2a2234') + S('M50 119C50 100 80 98 82 117C74 125 58 126 50 119Z', Ik, { s: 4, lc: Ir }) + spikes([[58, 104, -40], [70, 100, -10]], Ik, 14);
+  const head = horn(58, 52, 1.45, 0, '#16121e', Vi) + horn(114, 46, 1.3, 1, '#16121e', Vi) + S('M66 50C48 42 38 20 44 -6C52 16 62 28 80 38Z', '#1e1a26', { w: 3.5, s: 3, lc: Ir, in: L('M48 10l7 3M52 22l7 2', 2, Vi, .8) }) +
     S('M52 86C48 58 62 40 84 37C104 34 118 44 124 60L131 77L123 84L124 100C122 110 114 116 102 116L68 116C58 116 52 110 52 100Z', Ik, { s: 7, lc: Ir, in: F(E(70, 50, 12, 6), Ih, .5) + L('M52 96C60 104 70 108 84 108', 2.4, Vd) }) +
     S('M104 44C120 30 126 10 120 -8C114 12 104 24 94 34Z', '#1e1a26', { w: 3.5, s: 3, lc: Ir }) +
     S('M82 70C96 62 114 58 126 60L131 77L123 84C110 82 96 84 84 88C80 82 80 76 82 70Z', Ir, { w: 4, s: 2, lc: Ih }) +
@@ -146,7 +228,7 @@ function sovereign() {
     back, torso, armF, armB, head, eyes,
     legs: [leg(76, 1), leg(90, 0)],
     headFx: [N('halo', [84, 52], halo, [], -2), N('crown', [84, 34], crown, [], 1)],
-    rootFx: [N('wingB', [64, 108], G('translate(64 108)', wingB), [], -6), N('wingF', [70, 112], G('translate(70 112)', wingF), [], -5), N('motes', [84, 100], motes, [], 2)],
+    rootFx: [N('tail', [64, 148], G('translate(64 148)', tail('#2a0a1e', Ik, Vi, 1.3)), [], -7), N('chains', [84, 140], chain(chainArc(62, 128, 108, 148, 10, 9), Ir, '#7a5a9a'), [], 1), N('wingB', [64, 108], G('translate(64 108)', wingB), [], -6), N('wingF', [70, 112], G('translate(70 112)', wingF), [], -5), N('motes', [84, 100], motes, [], 2)],
     box: [-30, -60, 210, 260],
     w: {
       m: t => {
@@ -161,12 +243,14 @@ function sovereign() {
       wingB: [k(0, { r: -4 }), k(.8, { r: 6, sy: 1.04 }), k(1.6, { r: -4 })],
       wingF: [k(0, { r: 4 }), k(.8, { r: -6 }), k(1.6, { r: 4 })],
       motes: [k(0, { y: 10, a: 0 }), k(.4, { a: 1 }), k(1.2, { a: .9 }), k(1.6, { y: -18, a: 0 })],
+      tail: [k(0, { r: -5 }), k(.8, { r: 8 }), k(1.6, { r: -5 })],
       back: [k(0, { r: -2 }), k(.8, { r: 3 }), k(1.6, { r: -2 })],
       eyes: [k(0, { a: 1 }), k(.8, { a: .7 }), k(1.6, { a: 1 })]
     }
   };
 }
 
+AscLook.DEF.hellknight = hellknight;
 AscLook.DEF.dreadknight = dreadknight;
 RadLook.DEF.sovereign = sovereign;
 

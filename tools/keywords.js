@@ -253,6 +253,13 @@ function arena(o = {}) {
   ok(B.hero.hp < h0, 'With no thralls, Corpse Explosion costs HP');
   G.T.raise(2); run(K.thrallT + 1);
   ok(th() === 0, 'Thralls crumble after a while');
+  ok(B.form === 'bloom', 'Two Core casts leave Wraith form again');
+  G.T.doCore('corpseburst', m);
+  ok(B.form === 'wraith', 'Necromancer Core skills shift into Wraith, never Bear');
+  still();
+  const a = G.T.strike(m, 100, { noCrit: 1 });
+  B.form = 'bloom'; const b = G.T.strike(m, 100, { noCrit: 1 }); B.form = 'wraith';
+  ok(Math.abs(a / b - (1 + K.wraithDmg / 100)) < .02, 'Wraith form hits harder');
   Math.random = rand;
 }
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

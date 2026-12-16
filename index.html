@@ -804,7 +804,7 @@ function drawAura(k, x, y) {
   ctx.restore();
 }
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
-const lookOf = (cls, t, adv, gt, o, asc, sk, form, rasc) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t, rasc), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : rasc && RadLook.has(rasc) ? [RadLook.rig(rasc, cls, t), RadLook.anims(rasc, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
+const lookOf = (cls, t, adv, gt, o, asc, sk, form, rasc) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t, rasc), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : rasc && RadLook.has(rasc) ? [RadLook.rig(rasc, cls, t), RadLook.anims(rasc, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : adv === 'hellknight' && AscLook.has(adv) ? [AscLook.rig(adv, cls, t), AscLook.anims(adv, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
 async function portrait(c, adv, asc, rasc) {
   const [svg, an] = lookOf(c, 2, adv, null, null, asc, null, null, rasc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, an).pose(), 84, 176, .9);
@@ -816,7 +816,7 @@ async function heroRig() {
   R.heroKey = key;
   const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin, cls === 'druid' ? G.B.form : null, rasc), rig = await Rig.load(svg, 1.6);
   if (key !== R.heroKey) return;
-  const a = new Rig.Actor(rig, an);
+  const a = new Rig.Actor(G.B.form === 'wraith' ? Rig.tint(rig, '#7affb0', .42) : rig, an);
   if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
@@ -1010,7 +1010,7 @@ function onEvent(t, d) {
     case 'root': { const x = d.m.x; decal(x, '#8a5a2a', Math.min(2.5, d.t), 30 * (d.m.chapter ? 1.8 : d.m.sc || 1)); break; }
     case 'spread': { const [a0, a1] = mpos(d.from), [b0, b1] = mpos(d.m), c = SD.KW[d.k].c; addFx(.35, u => { ctx.save(); ctx.fillStyle = c; ctx.strokeStyle = '#2b1d2f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(a0 + (b0 - a0) * u, a1 + (b1 - a1) * u - Math.sin(u * Math.PI) * 30, 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }); break; }
     case 'markMana': { const [x, y] = mpos(d.m); addFx(.5, u => spr('s_spark', x + (Core.HX - x) * u, y + (GY - 95 - y) * u, u * 4, .3, 1 - u * .5), 0, 1); break; }
-    case 'form': if (!d.quiet) { addFx(.6, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .9, 1 - u)); burst(Core.HX, GY - 40, d.form === 'bear' ? '#c98a4a' : '#8ae04a', 12, 160, 4); ring(Core.HX, GY - 40, d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 10, 70, .4, 6); punch(.05, Core.HX); num(Core.HX, GY - 132, d.form === 'bear' ? 'Bear!' : 'Bloom!', d.form === 'bear' ? '#ffb05a' : '#b8ff8a', 1); } R.heroKey = ''; heroRig(); break;
+    case 'form': if (!d.quiet) { addFx(.6, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .9, 1 - u)); burst(Core.HX, GY - 40, d.form === 'bear' ? '#c98a4a' : d.form === 'wraith' ? '#5aff9a' : '#8ae04a', 12, 160, 4); ring(Core.HX, GY - 40, d.form === 'bear' ? '#ffb05a' : d.form === 'wraith' ? '#c8ffd8' : '#b8ff8a', 10, 70, .4, 6); punch(.05, Core.HX); num(Core.HX, GY - 132, d.form === 'bear' ? 'Bear!' : d.form === 'wraith' ? 'Wraith!' : G.s.adv === 'necromancer' ? 'Flesh' : 'Bloom!', d.form === 'bear' ? '#ffb05a' : d.form === 'wraith' ? '#c8ffd8' : G.s.adv === 'necromancer' ? '#efe6cf' : '#b8ff8a', 1); } R.heroKey = ''; heroRig(); break;
     case 'core': fxCore(d); break;
     case 'cast': fxCast(d); break;
     case 'arrowDrop': { if (own(d.big ? 'volley' : 'rain')) break; const [mx, my] = mpos(d.m), k = d.big ? 'a_deadeyeArrow' : 's_arrow', ox = (Math.random() - .5) * 30; addFx(.18, u => spr(k, mx - 60 + ox + u * 60, -20 + (my + 20) * u, Math.atan2(my + 20, 60), FS)); break; }
@@ -1236,7 +1236,9 @@ function render(dt) {
     if (G.s.cos.aura && AURAC[G.s.cos.aura]) drawAura(G.s.cos.aura, Core.HX, GY);
     if (B.hpow) spr('o_aura', Core.HX, GY + 2, 0, .55 + Math.sin(tAll * 2) * .02, .55 + Math.sin(tAll * 3) * .12);
     if (bf.rage) spr('a_rageAura', Core.HX, GY + 2, 0, .52 + Math.sin(tAll * 10) * .02, .55 + Math.sin(tAll * 7) * .15);
-    Rig.draw(ctx, h.rig, h.pose(), Core.HX, GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade });
+    const wr = G.B.form === 'wraith';
+    if (wr) { const g = ctx.createRadialGradient(Core.HX, GY - 40, 4, Core.HX, GY - 40, 70); g.addColorStop(0, 'rgba(90,255,154,.28)'); g.addColorStop(1, 'rgba(90,255,154,0)'); ctx.fillStyle = g; ctx.fillRect(Core.HX - 70, GY - 110, 140, 140); }
+    Rig.draw(ctx, h.rig, h.pose(), Core.HX, wr ? GY - 8 + Math.sin(tAll * 2.4) * 4 : GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade * (wr ? .78 : 1) });
     if (h.flash <= 0) h.flashColor = null;
     if (froze) spr((B.boss && B.boss.def && B.boss.def.freezeFx || [0, 'z_frozen'])[1], Core.HX + 2, GY + 2, 0, .62, Math.min(1, B.hero.stun * 4));
     if (B.hero.ward > 0) { if (B.hero.wardRef) { spr('s_wardFill', Core.HX, GY - 50, 0, .55); spr('s_ward', Core.HX, GY - 50, Math.sin(tAll * 2) * .05, .55); } else spr('a_holyWard', Core.HX, GY - 50, Math.sin(tAll * 2) * .04, .55, .85 + Math.sin(tAll * 5) * .1); }
@@ -1303,7 +1305,7 @@ function render(dt) {
     txt(n.txt, 0, 0, n.big > 0 && n.txt.endsWith('!') ? 19 : 17, n.col); ctx.restore();
   }
   ctx.restore();
-  if (h) { drawBar(Core.HX - 24, GY - 104, 48, 6, G.B.hero.hp / G.st.hp, '#7dff7a', '#2b1d40', B.hero.ward > 0 ? B.hero.ward / G.st.hp : 0, '#b8f08a'); drawBar(Core.HX - 24, GY - 95, 48, 4, B.hero.mana / KC.mana, '#4aa3ff'); if (B.hero.sap > 0) drawBar(Core.HX - 24, GY - 88, 48, 3, B.hero.sap / (G.st.hp * KC.sapMax / 100), '#ffd36a'); if (s.cls === 'druid') txt(B.form === 'bear' ? 'Bear' : 'Bloom', Core.HX, GY - 110, 10, B.form === 'bear' ? '#ffb05a' : '#b8ff8a', 'center', 3); }
+  if (h) { drawBar(Core.HX - 24, GY - 104, 48, 6, G.B.hero.hp / G.st.hp, '#7dff7a', '#2b1d40', B.hero.ward > 0 ? B.hero.ward / G.st.hp : 0, '#b8f08a'); drawBar(Core.HX - 24, GY - 95, 48, 4, B.hero.mana / KC.mana, '#4aa3ff'); if (B.hero.sap > 0) drawBar(Core.HX - 24, GY - 88, 48, 3, B.hero.sap / (G.st.hp * KC.sapMax / 100), '#ffd36a'); if (s.cls === 'druid') txt(B.form === 'bear' ? 'Bear' : B.form === 'wraith' ? 'Wraith' : G.s.adv === 'necromancer' ? 'Flesh' : 'Bloom', Core.HX, GY - 110, 10, B.form === 'bear' ? '#ffb05a' : B.form === 'wraith' ? '#c8ffd8' : G.s.adv === 'necromancer' ? '#efe6cf' : '#b8ff8a', 'center', 3); }
   for (const [, a] of R.mons) { const m = a.m; if (m.dead || m.x > W) continue; const sc = m.sc || 1, by = GY - 82 * sc - (a.rig.fly ? 4 : 0); drawBar(m.x - 18 * sc, by, 36 * sc, 5, m.hp / m.max, '#ff6a5a'); pips(m, m.x, by - 9); }
   if (b) {
     drawBar(70, 42, 260, 11, b.hp / b.max, '#ff5a4a', '#2b1d40', b.shield > 0 ? b.shield / b.max : 0);

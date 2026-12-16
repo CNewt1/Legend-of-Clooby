@@ -238,7 +238,7 @@ const K = {
   cpOff: 5, cpDef: .5,
   burnT: 4, bleedT: 4, poisonT: 6, burnCap: 5, bleedCap: 8, poisonCap: 10, bleedAmp: 3, poisonRamp: 6, shockCap: 5, shockT: 4, shockArc: 8, shockArcDmg: 40, overload: 120,
   chillCap: 5, chillSlow: 8, chillT: 4, freezeT: 1.5, freezeImm: 3, kwHp: 1.45, markAmp: 15, markMana: 4, markT: 6, rootDot: 25, rootImm: 2, shatter: 60, thaw: 30, wildfire: 2, plague: 50,
-  sapMax: 50, sapRate: 200, bearDr: 20, bearDmg: 15, bloomHeal: 1, primal: 100,
+  sapMax: 50, sapRate: 200, bearDr: 20, bearDmg: 15, wraithDr: 20, wraithDmg: 15, wraithSum: 10, bloomHeal: 1, primal: 100,
   corrCap: 8, corrT: 6, corrAmp: 3, corrErupt: 38, corrSplash: 50, corrSpread: 3, raise: 30, thrallMax: 5, thrallT: 14, thrallDmg: 55, armyCap: 3
 };
 const SUMT = { squire: 15, fox: 14, golem: 16, treant: 15, eldertreant: 16, bonecolossus: 16 };
@@ -741,7 +741,7 @@ const ADV = {
   moonfang: { n: 'Moonfang', of: 'druid', atk: 1.09, hp: 1.05, aspd: 5, k: { bleedP: 15, formP: 5 }, f: 'A moon-touched beast who lives in Bear form, Bleeding everything in reach.' },
   grovecaller: { n: 'Grovecaller', of: 'druid', atk: 1.04, hp: 1.1, aspd: 0, k: { sumDmg: 30, poisonP: 20, sapP: 30 }, f: 'A voice of the old woods. Treants, Roots, and healing that turns into Sap.' },
   hellknight: { n: 'Hell Knight', of: 'warrior', atk: 1.07, hp: 1.08, aspd: 0, k: { corrP: 25, life: 2 }, f: 'A knight who went down into the dark and came back wrong. Corruption builds on every foe until it Erupts in black fire.' },
-  necromancer: { n: 'Necromancer', of: 'druid', atk: 1.06, hp: 1.04, aspd: 0, k: { sumDmg: 25, poisonP: 15, raise: 15 }, f: 'A druid who stopped protecting life and started using it. Slain foes rise as thralls, and thralls are made to be spent.' }
+  necromancer: { n: 'Necromancer', of: 'druid', atk: 1.06, hp: 1.04, aspd: 0, k: { sumDmg: 25, poisonP: 15, raise: 15 }, f: 'A druid who stopped protecting life and started using it. Slain foes rise as thralls, and thralls are made to be spent. Core skills draw him into Wraith form, where blows pass through him, and he and his thralls hit harder.' }
 };
 const ASC = {
   dawnguard: { n: 'Dawnguard', of: 'paladin', atk: 1.06, hp: 1.15, aspd: 0, k: { dr: 5, regen: .4 }, f: 'A sun-blessed guardian whose light burns foes and mends wounds.' },
@@ -1132,8 +1132,9 @@ function create(save) {
   const rsM = () => 1 + (st.radDmg + SLOTS.filter(rad).length * K.rsSyn) / 100;
   const sapOn = () => isDruid() && s.adv === 'grovecaller';
   const necro = () => isDruid() && s.adv === 'necromancer';
+  const wraith = () => necro() && B.form === 'wraith';
   const thralls = () => B.sums.filter(x => x.id === 'thrall');
-  const thrallM = () => (1 + (st.sumDmg + buf('huntSum') + buf('thrallP')) / 100) * (is('amulet', 'necromancer') ? 1 + pv('amulet') / 100 : 1);
+  const thrallM = () => (1 + (st.sumDmg + buf('huntSum') + buf('thrallP') + (wraith() ? K.wraithSum : 0)) / 100) * (is('amulet', 'necromancer') ? 1 + pv('amulet') / 100 : 1);
   const capOf = k => K[k + 'Cap'] + Math.floor(st[k + 'Cap'] || 0);
   const stacks = (m, k) => k === 'corrupt' ? m.corr || 0 : k === 'shock' ? m.shock || 0 : k === 'chill' ? m.chill || 0 : m.dots ? m.dots.reduce((a, d) => a + (d.kind === k), 0) : 0;
   const nearest = m => foes().filter(x => x !== m).sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0];
@@ -1200,6 +1201,7 @@ function create(save) {
     const bl = stacks(m, 'bleed'); if (bl) d *= 1 + bl * K.bleedAmp / 100;
     if (H.ward > 0 && st.shieldAmp) d *= 1 + st.shieldAmp / 100;
     if (bear()) d *= 1 + (K.bearDmg + st.formP) / 100;
+    else if (wraith()) d *= 1 + (K.wraithDmg + st.formP) / 100;
     if (m === B.boss || m.elite) d *= 1 + st.boss / 100;
     d *= radM(m);
     if (o.shieldX && m.shield > 0) d *= K.shieldBreakMult;
@@ -1236,7 +1238,7 @@ function create(save) {
   }
   function dot(m, kind, pct, n = 1) {
     if (!alive(m) || !(pct > 0)) return;
-    const boost = 1 + (st.dotP + st[kind + 'P'] + (kind === 'poison' && isDruid() && !bear() ? st.formP : 0)) / 100;
+    const boost = 1 + (st.dotP + st[kind + 'P'] + (kind === 'poison' && isDruid() && !bear() && !wraith() ? st.formP : 0)) / 100;
     for (let i = 0; i < n; i++) pushDot(m, kind, st.atk * pct / 100 / K[kind + 'T'] * boost);
     emit('kw', { m, k: kind });
     if (kind === 'burn' && m.chill > 0) thaw(m);
@@ -1343,7 +1345,7 @@ function create(save) {
     later(.2, () => a.forEach(m => { if (!alive(m)) return; const d = dmgTo(m, v * pct / 100 * (1 + st.reactP / 100) * markM(m) * (is('ring', 'grovecaller') ? 1 + pv('ring') / 100 : 1)); emit('heroHit', { m, d, src: 'sap', big: 1 }); if (m.hp <= 0) kill(m); }));
   }
   function shiftForm() {
-    const to = buf('bmoon') ? 'bear' : B.form === 'bear' ? 'bloom' : 'bear';
+    const alt = necro() ? 'wraith' : 'bear', to = buf('bmoon') ? 'bear' : B.form === alt ? 'bloom' : alt;
     B.form = to; B.primal = 1; emit('form', { form: to });
     return to;
   }
@@ -1461,7 +1463,7 @@ function create(save) {
       case 'soulreap': { const R = rsM(), a = foes().filter(inReach); if (!a.includes(m)) a.unshift(m); emit('advFx', { id: 'soulreap', targets: a }); a.forEach((x, i) => { if (i) strike(x, v[0], { src: id, life: 1 }); else one(x); dot(x, 'poison', v[1] * R, 2); }); break; }
       default: one(m);
     }
-    if (isDruid() && !bf) healHero(st.hp * K.bloomHeal / 100 * (1 + st.formP / 100));
+    if (isDruid() && !bf && !wraith()) healHero(st.hp * K.bloomHeal / 100 * (1 + st.formP / 100));
     switch (pw('weapon')) {
       case 'paladin': case 'pyromancer': dot(m, 'burn', pv('weapon')); break;
       case 'berserker': dot(m, 'bleed', pv('weapon')); break;
@@ -1894,7 +1896,7 @@ function create(save) {
     if (!big && Math.random() * 100 < st.dodge) { emit('dodge', { m }); return; }
     const gol = B.sums.find(x => x.id === 'golem' || x.id === 'treant' || x.id === 'bonecolossus');
     if (gol && !big && Math.random() * 100 < K.golemBlock) { emit('block', { m, by: gol }); return; }
-    let d = m.atk * mult * rnd(.9, 1.1) * (1 - st.dr / 100) * (1 - buf('dr') / 100) * (bear() ? 1 - K.bearDr / 100 : 1);
+    let d = m.atk * mult * rnd(.9, 1.1) * (1 - st.dr / 100) * (1 - buf('dr') / 100) * (bear() ? 1 - K.bearDr / 100 : wraith() ? 1 - K.wraithDr / 100 : 1);
     if (B.sums.some(x => x.id === 'squire')) d *= 1 - V('squire')[1] / 100;
     if (H.ward > 0) {
       const ab = Math.min(H.ward, d); H.ward -= ab; d -= ab;
