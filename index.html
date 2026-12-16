@@ -1033,7 +1033,7 @@ function onEvent(t, d) {
     case 'monHeal': { const t = d.t, sc = t.sc || 1; num(t.x, GY - 84 * sc, '+' + fmt(d.v), '#7dff7a', -1); addFx(.6, u => spr('s_plus', t.x, GY - 50 * sc - u * 30, 0, .45, 1 - u)); const a = actorOf(t); if (a) { a.flash = .5; a.flashColor = '#7dff7a'; } break; }
     case 'monShield': { const t = d.t; addFx(.35, u => spr('s_ward', t.x, GY - 40 * (t.sc || 1), 0, (.15 + u * .2) * (t.sc || 1), u)); break; }
     case 'bossSpores': { const cf = (d.b.def && d.b.def.dotFx) || 'z_sporeCloud'; addFx(d.dur, (u, tt) => spr(cf, Core.HX + Math.sin(tt * 2) * 4, GY - 56, 0, .55 + Math.sin(tt * 3) * .03, Math.min(1, tt * 4, (1 - u) * 6))); break; }
-    case 'heroDot': num(Core.HX + 14, GY - 100, '-' + fmt(d.d), '#d880ff', -1); break;
+    case 'heroDot': if (d.d >= 1) num(Core.HX + 14, GY - 100, '-' + fmt(d.d), '#d880ff', -1); break;
     case 'bossRain': { const [ball, pool, straight] = (d.b.def && d.b.def.rainFx) || ['z_fireball', 'z_lavaPool'], hx = Core.HX + 6, tot = (d.n - 1) * d.gap + d.fall; addFx(tot, (u, tt) => spr(pool, hx, GY - 2, 0, .45, Math.min(1, tt * 3, (1 - u) * 8))); for (let i = 0; i < d.n; i++) { const x0 = straight ? hx + (Math.random() - .5) * 20 : hx + 120 + Math.random() * 80; addFx(d.fall, u => spr(ball, x0 + (hx - x0) * u, -40 + (GY - 30) * u, straight ? 0 : Math.atan2(GY + 10, hx - x0), .6), i * d.gap); } break; }
     case 'rainHit': boomAt(Core.HX + 6, GY - 26, .8); R.shake = .4; break;
     case 'heroFreeze': if (h) { addFx(.4, u => spr('s_poof', Core.HX, GY - 40, 0, .4 + u * .5, 1 - u)); num(Core.HX, GY - 128, 'Frozen!', '#9fe0ff', 1); } break;

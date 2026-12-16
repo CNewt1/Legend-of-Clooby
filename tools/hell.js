@@ -23,8 +23,8 @@ const seed = (stage, o = {}) => {
     await ctx.addInitScript(v => { if (!sessionStorage.x) { localStorage.setItem('clooby.save.v1', v); sessionStorage.x = 1; } }, JSON.stringify(s));
     const p = await ctx.newPage();
     p.on('pageerror', e => { errs.push(tag + ': ' + e.message); console.log('pageerror:', tag, e.message, e.stack); });
-    await p.goto('file://' + ROOT + '/index.html');
-    await p.waitForSelector('#load', { state: 'detached', timeout: 120000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
+    await p.goto('file://' + ROOT + '/index.html', { timeout: 120000 });
+    await p.waitForSelector('#load', { state: 'detached', timeout: 120000 }); await p.waitForSelector('#tplay:not([hidden])', { timeout: 60000 }); await p.locator('#title').click(); await p.waitForSelector('#title', { state: 'detached' });
     await p.evaluate(() => { while (document.querySelector('#modal.show')) closeModal(); });
     return { ctx, p };
   };

@@ -23,3 +23,6 @@ jobs:
       - run: node tools/radiant.js
       - run: node tools/heroes.js
       - run: node tools/rasc.js
+      - run: node tools/hell.js
+        env:
+          SHOTS: 155,225,295
