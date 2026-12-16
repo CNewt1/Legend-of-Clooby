@@ -38,10 +38,9 @@ const LINES = [['warrior', 'hellknight'], ['druid', 'necromancer']];
     await p.waitForTimeout(14000);
     await p.screenshot({ path: `${OUT}/dark_fight_${adv}.png` });
     if (adv === 'necromancer') {
-      await p.evaluate(() => { peek().G.B.form = 'wraith'; });
-      await p.evaluate(() => onEvent('form', { form: 'wraith' }));
-      await p.waitForTimeout(1200);
-      if (!await p.evaluate(() => peek().R.heroKey.endsWith('wraith'))) throw new Error('Wraith rig did not load');
+      await p.evaluate(() => { const G = peek().G; G.B.hero.mana = 0; G.B.form = 'wraith'; onEvent('form', { form: 'wraith' }); });
+      await p.waitForFunction(() => { const { G, R } = peek(); if (G.B.form !== 'wraith') { G.B.hero.mana = 0; G.B.form = 'wraith'; onEvent('form', { form: 'wraith', quiet: 1 }); } return R.heroKey.endsWith('wraith') && R.hero && R.hero.rig; }, null, { timeout: 30000, polling: 250 }).catch(() => { throw new Error('Wraith rig did not load'); });
+      await p.waitForTimeout(300);
       await p.screenshot({ path: `${OUT}/dark_wraith.png` });
     }
     const ev = await p.evaluate(() => ({ ev: window.__ev, corr: peek().G.B.mons.some(m => m.corr > 0) }));
