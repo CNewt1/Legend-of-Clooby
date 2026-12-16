@@ -1,1 +1,1 @@
-const BgPaint = ["caves"];
+const BgPaint = ["caves", "shore", "woods"];
