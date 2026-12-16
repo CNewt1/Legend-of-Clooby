@@ -127,7 +127,7 @@ const K = {
   sumEvery: 1.1, golemEvery: 1.6, golemBlock: 50, wardTime: 8, roarTime: 8, hawkTime: 7, mothsTime: 3, moonTime: 5,
   classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30, ascStage: 80,
   runeDrop: 30,
-  petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, dunTries: 2, dunLvls: 20, dunStep: 7, dunGrow: 18, dunHp: 1.2, dunTime: 50, dunEmb: 30, dunDust: 25, dunSnack: 10, snackCost: 10, riftHp: .5, riftGrow: 1.07, riftAtkGrow: 1.05, riftElite: 1.5, riftBossHp: 1.6, riftTime: 45, riftBossTime: 60, riftKeep: 50, riftEmb: 40, riftEmbGrow: 8, riftCe: 30, riftTix: 3, enhMax: 15, enhStep: 8, enhGold: 6, enhGrow: 1.22, enhEmb: 12, rerollEmb: 15, lockCe: 40, craftEmb: 120, craftGold: 20, jourPts: 5, jourDays: 14, paid: 0, epoch: 1797206400000, evDays: 14, ssDays: 28, pity: 60, passNeed: 1000, spKill: 1, spBoss: 10, spChapter: 40, spDaily: 60, spTower: 20, tixChapter: 3, tixBoss: 10, tixDaily: 3, tixTower: 1, tixMulti: 9, grandCopies: 3, rareDupeCe: 60, supOffHours: 24, exDupeCe: 200, petRoot: 1.2, petShield: 3,
+  petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, dunTries: 2, dunLvls: 20, dunStep: 7, dunGrow: 18, dunHp: 1.2, dunTime: 50, dunEmb: 30, dunDust: 25, dunSnack: 10, snackCost: 10, riftHp: .5, riftGrow: 1.07, riftAtkGrow: 1.05, riftElite: 1.5, riftBossHp: 1.6, riftTime: 45, riftBossTime: 60, riftKeep: 50, riftEmb: 40, riftEmbGrow: 8, riftCe: 30, riftTix: 3, enhMax: 15, enhStep: 8, enhGold: 6, enhGrow: 1.22, enhEmb: 12, rerollEmb: 15, lockCe: 40, craftEmb: 120, craftGold: 20, jourPts: 5, jourDays: 14, gameSpeed: 1.2, maxSpeed: 3, paid: 0, epoch: 1797206400000, evDays: 14, ssDays: 28, pity: 60, passNeed: 1000, spKill: 1, spBoss: 10, spChapter: 40, spDaily: 60, spTower: 20, tixChapter: 3, tixBoss: 10, tixDaily: 3, tixTower: 1, tixMulti: 9, grandCopies: 3, rareDupeCe: 60, supOffHours: 24, exDupeCe: 200, petRoot: 1.2, petShield: 3,
   towerStage: 15, towerMax: 60, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
   curseStage: 10, ceBoss: 2, ceChapter: 20, cePerZone: 2, cursedChance: 1.2, cursedHp: 4, cursedAtk: 1.6, ceElite: 4, ceTower: 3, ceTowerBoss: 12, ceDaily: 6, ceDailyBonus: 20, ceAch: 15,
   cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150, hskinCost: 500,
@@ -657,6 +657,7 @@ function create(save) {
   s.runes = s.runes || {}; s.runeEq = s.runeEq || {}; s.pets = s.pets || {}; s.petEq = s.petEq || [null, null]; s.eggs = s.eggs || 0; s.tower = s.tower || 0;
   s.curse = s.curse || 0; s.cos = Object.assign({ own: {}, aura: null, outfit: null, hskin: null, pet: {} }, s.cos); if (s.best >= K.curseStage) s.curseOn = 1;
   s.embers = s.embers || 0; s.snacks = s.snacks || 0; s.enh = s.enh || {}; s.won = s.won || (s.best >= MAXSTAGE ? 1 : 0);
+  s.speed = Math.max(1, Math.min(K.maxSpeed, Math.round(s.speed) || 1));
   s.tix = s.tix || 0; s.ent = Object.assign({ sup: 0 }, s.ent); s.wheel = s.wheel || null; s.pass = s.pass || null;
   s.codex = s.codex || {}; s.ach = s.ach || {}; s.dust = s.dust || 0; s.lock = s.lock || {}; s.daily = s.daily || null;
   if (old) migrate(s); else s.kw = 1;

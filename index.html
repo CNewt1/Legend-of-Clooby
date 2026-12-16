@@ -2100,7 +2100,7 @@ $('below').onchange = e => { G.s.auto.below = +e.target.value; };
 holdBtn($('chup'), '#chup', () => { if (!paid(G.upChest)) return false; Snd.click(); hud(); return true; }, () => toast(`Chest level ${G.s.chestLv}: better rarity odds`));
 $('chal').onclick = () => { G.challenge(); hud(); };
 $('retry').onclick = () => { G.s.retry = !G.s.retry; hud(); };
-$('spd').onclick = () => { G.s.speed = G.s.speed >= 5 ? 1 : G.s.speed + 1; hud(); };
+$('spd').onclick = () => { G.s.speed = G.s.speed >= KC.maxSpeed ? 1 : G.s.speed + 1; hud(); };
 $('mute').onclick = () => { G.s.mute = !G.s.mute; Snd.unlock(); applyPrefs(); hud(); };
 $('gearb').onclick = () => showTab($('p-set').hidden ? 'set' : 'chest');
 for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => Snd.unlock(), { passive: true });
@@ -2263,7 +2263,7 @@ function frame(now) {
   if (P.fps30 && now - last < 30) { requestAnimationFrame(frame); return; }
   const raw = Math.min(.05, (now - last) / 1000); last = now;
   const hs = R.stop > 0 ? .12 : 1; R.stop = Math.max(0, R.stop - raw);
-  const dt = raw * G.s.speed * hs;
+  const dt = raw * KC.gameSpeed * G.s.speed * hs;
   tAll += dt;
   const n = Math.ceil(dt / .034);
   for (let i = 0; i < n; i++) G.step(dt / n);
