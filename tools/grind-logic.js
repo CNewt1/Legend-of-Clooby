@@ -4,7 +4,7 @@ const K = Core.K, DAY = 864e5;
 let bad = 0;
 const ok = (c, m) => { if (!c) { bad++; console.error('FAIL', m); } else console.log('ok  ', m); };
 const game = o => { const s = Core.fresh(); s.lvl = 40; s.stage = 30; s.best = 30; Object.assign(s, o); const G = Core.create(s), ev = []; G.on((t, d) => ev.push([t, d])); return { G, s: G.s, ev }; };
-const run = (G, ev, types, sec = 120) => { for (let i = 0; i < sec * 20; i++) { G.step(.05); if (ev.some(e => types.includes(e[0]))) return ev.find(e => types.includes(e[0])); } return null; };
+const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++) { if (ez && G.B.boss) { G.B.boss.hp = Math.min(G.B.boss.hp, 1); G.B.boss.shellT = 0; G.B.boss.shield = 0; G.B.boss.atk = 0; G.B.mons.forEach(m => { m.atk = 0; }); G.B.hero.hp = G.st.hp; } G.step(.05); if (ev.some(e => types.includes(e[0]))) return ev.find(e => types.includes(e[0])); } return null; };
 
 {
   const { G, s, ev } = game({});
@@ -97,6 +97,31 @@ const run = (G, ev, types, sec = 120) => { for (let i = 0; i < sec * 20; i++) { 
   s.cal.last -= 1; G.calState(); ok(s.cal.n === 2 && G.claimCal(), 'a new day unlocks the next reward');
   s.cal.last -= 5; G.calState(); ok(s.cal.n === 3, 'missed days do not skip ahead or reset');
   ok(Core.CAL.length === 28 && Core.CAL[27].tix >= 10, 'day 28 is the biggest reward');
+}
+{
+  ok(Core.K.towerMax === 200 && Core.towerN(60) === 94, 'tower has 200 floors and the first 60 are unchanged');
+  let smooth = true; for (let f = 61; f <= 200; f++) { const r = Core.towerHpM(f) * Core.curves.mhp(Core.towerN(f)) / (Core.towerHpM(f - 1) * Core.curves.mhp(Core.towerN(f - 1))); if (!(r > 1 && r < 1.6)) smooth = false; }
+  ok(smooth, 'tower foes grow smoothly every floor from 61 to 200');
+  ok([70, 80, 100, 200].every(Core.radFloor) && ![60, 65, 71].some(Core.radFloor), 'Radiant gear on every 10th floor from 70');
+  const { G, s, ev } = game({ best: 150, stage: 150, tower: 69 });
+  G.startTower(); for (let i = 0; i < 400 && !G.B.boss; i++) G.step(.05);
+  run(G, ev, ['towerWin', 'towerFail'], 120, 1);
+  const it = s.pending;
+  ok(s.tower === 70 && it && it.r === 7 && it.slot === 'weapon' && it.subs.length === 7, 'floor 70 gives a Radiant weapon with seven bonus stats');
+  G.equip(); const cp = G.st.cp;
+  const c = Core.rollItem(s, 150, 'weapon', 6); s.pending = c;
+  ok(Core.TUNABLE.RMULT[7] > Core.TUNABLE.RMULT[6], 'Radiant main stat beats Cursed');
+  G.sell();
+  Object.assign(s, { tower: 79 }); G.startTower(); for (let i = 0; i < 400 && !G.B.boss; i++) G.step(.05);
+  s.pending = Core.rollItem(s, 150, 'ring', 2); ev.length = 0;
+  run(G, ev, ['towerWin', 'towerFail'], 120, 1);
+  ok(s.radQ.length === 1 && s.radQ[0].slot === 'armor', 'a Radiant piece waits while another item is pending ' + JSON.stringify([s.tower, s.radQ.map(i => i.slot), ev.map(e => e[0]).filter(t => /tower|rad/.test(t))]));
+  G.sell(); G.step(.05); ok(s.pending && s.pending.r === 7, 'the waiting Radiant piece shows next');
+  G.equip();
+  const hp0 = G.st.hp; s.eq.belt = Object.assign(Core.rollItem(s, 150, 'belt', 7), { pow: 'belt' }); G.recalc();
+  G.challenge(); for (let i = 0; i < 400 && !G.B.boss; i++) G.step(.05);
+  if (G.B.boss) { G.B.boss.atk = G.st.hp * 50; G.B.hero.hp = 10; ev.length = 0; for (let i = 0; i < 200 && !ev.some(e => e[0] === 'radiant' && e[1].k === 'undying'); i++) G.step(.05); }
+  ok(ev.some(e => e[0] === 'radiant' && e[1].k === 'undying'), 'the Radiant belt saves the hero once');
 }
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

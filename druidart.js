@@ -83,9 +83,10 @@ function bear(adv, asc, wt = 0) {
   const T = Art.TIER[Math.max(0, Math.min(6, wt | 0))];
   const clawC = wt >= 4 ? lt(T.c, .55) : c.cl;
   const claws = s => [[0, -6, -8], [3, 0, 0], [0, 7, 10]].map(([dx, dy, a]) => G(`rotate(${a} ${136 + dx} ${152 + dy})`, S(`M${133 + dx} ${148 + dy}C${142 + dx} ${145 + dy} ${150 + dx} ${148 + dy} ${154 + dx} ${155 + dy}C${147 + dx} ${154 + dy} ${141 + dx} ${155 + dy} ${135 + dx} ${156 + dy}Z`, s, { w: 2.6, s: 1.4 }))).join('');
-  let wp = (wt >= 4 ? aura(142, 152, 24, wt === 6 ? '#9a6aff' : wt === 5 ? '#ff7a9a' : '#ffe27a', wt === 6 ? '#5effa8' : wt === 5 ? '#ff3d6e' : '#ffb02e') : glow(142, 152, 16, c.g)) + claws(clawC);
+  let wp = (wt >= 4 ? aura(142, 152, 24, wt === 7 ? '#fff6b8' : wt === 6 ? '#9a6aff' : wt === 5 ? '#ff7a9a' : '#ffe27a', wt === 7 ? '#ffc93d' : wt === 6 ? '#5effa8' : wt === 5 ? '#ff3d6e' : '#ffb02e') : glow(142, 152, 16, c.g)) + claws(clawC);
   if (wt === 5) wp += flame(150, 150, 20, 7, '#ff3d6e', '#ffb2c8');
   if (wt === 6) wp += flame(150, 150, 20, 7, '#7b3fe4', '#c9a8ff');
+  if (wt === 7) wp += flame(150, 150, 20, 7, '#ffc93d', '#fffbe0');
   const armBs = arm(1) + G('translate(16 -12)', claws(dk(clawC, .25)));
   const motes = [[20, 120], [160, 130], [40, 40], [150, 30], [14, 170]].map(([x, y], i) => glow(x, y, i % 2 ? 6 : 8, c.g) + sparkle(x, y, i % 2 ? 2.6 : 3.4, lt(c.g, .6))).join('');
   return {

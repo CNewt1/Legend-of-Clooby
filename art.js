@@ -46,7 +46,8 @@ const TIER = [
   { n: 'Epic', c: '#b46bff', m: '#c6a3ff', t: '#ffcc4d', g: '#c25cff', b: '#e6d2ff' },
   { n: 'Legendary', c: '#ffb02e', m: '#ffd86a', t: '#ff9a2e', g: '#ff4a4a', b: '#fff1b8' },
   { n: 'Mythic', c: '#ff4d7d', m: '#ff9fbf', t: '#ffd84d', g: '#4ff2ff', b: '#ffd6e4' },
-  { n: 'Cursed', c: '#7b3fe4', m: '#5a4a72', t: '#7dff9a', g: '#5effa8', b: '#d6c8ff' }
+  { n: 'Cursed', c: '#7b3fe4', m: '#5a4a72', t: '#7dff9a', g: '#5effa8', b: '#d6c8ff' },
+  { n: 'Radiant', c: '#ffd34d', m: '#fff3c4', t: '#ffffff', g: '#fff07a', b: '#fffbe6' }
 ];
 
 const gem = (x, y, r, c) => S(`M${x} ${y - r}L${n1(x + r * .9)} ${y}L${x} ${y + r}L${n1(x - r * .9)} ${y}Z`, c, { w: 2.5, s: r * .6, l: 1 }) + F(`M${x} ${y - r * .6}L${n1(x + r * .4)} ${y - r * .1}L${x} ${y}Z`, '#fff', .7);
@@ -60,12 +61,13 @@ const flame = (x, y, h, w, c1 = '#ff5a36', c2 = '#ffd24a') =>
 
 function sword(t) {
   const T = TIER[t], len = 50 + t * 3, w = 5 + (t > 2 ? 1.5 : 0);
-  const blade = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050'][t];
+  const blade = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050', '#fffbe6'][t];
   const guard = t === 0 ? '#9a6a3e' : t === 1 ? '#9aa8b8' : T.t;
   let s = '';
-  if (t >= 4) s += aura(0, -len * .55, len * .65, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t >= 4) s += aura(0, -len * .55, len * .65, t === 7 ? '#fff6b8' : t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 7 ? '#ffc93d' : t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
   if (t === 5) s += flame(-6, -12, len * .9, 12, '#ff3d6e', '#ffb2c8') + flame(7, -18, len * .8, 10, '#ff7a3d', '#ffd24a');
   if (t === 6) s += flame(-6, -12, len * .9, 12, '#7b3fe4', '#c9a8ff') + flame(7, -18, len * .8, 10, '#3fd47a', '#b8ffcf');
+  if (t === 7) s += flame(-6, -12, len * .9, 12, '#ffc93d', '#fffbe0') + flame(7, -18, len * .8, 10, '#ffffff', '#ffe680');
   const tip = t >= 3 ? `L${w + 4} ${-len + 8}L0 ${-len - 14}L${-w - 4} ${-len + 8}` : `L0 ${-len - 11}`;
   s += S(`M${-w} -10L${-w} ${-len}${tip}L${w} ${-len}L${w} -10Z`, blade, { s: 4, in: L(`M0 -14L0 ${-len - 2}`, 2, dk(blade, .3)) });
   if (t >= 2) s += L(`M${w - 2} -16L${w - 2} ${-len + 2}`, 1.6, '#fff', .8);
@@ -82,9 +84,9 @@ function sword(t) {
 }
 function bow(t) {
   const T = TIER[t];
-  const wood = ['#b0773f', '#b0773f', '#4a7fd8', '#8a4ad8', '#f2b53a', '#e8365d', '#3a2a52'][t];
+  const wood = ['#b0773f', '#b0773f', '#4a7fd8', '#8a4ad8', '#f2b53a', '#e8365d', '#3a2a52', '#f2c94a'][t];
   let s = '';
-  if (t >= 4) s += aura(4, 0, 52, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t >= 4) s += aura(4, 0, 52, t === 7 ? '#fff6b8' : t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 7 ? '#ffc93d' : t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
   s += L('M-9 -48L-9 48', 1.8, '#fff7e0') + L('M-9 -48L-9 48', 3.6, O, .25);
   const up = 'M2 -5C15 -18 15 -40 -2 -49C-6 -51 -10 -50 -11 -46';
   const dn = 'M2 5C15 18 15 40 -2 49C-6 51 -10 50 -11 46';
@@ -95,13 +97,14 @@ function bow(t) {
   if (t >= 2) s += gem(5, 0, 4, T.g);
   if (t === 5) s += flame(10, -34, 18, 7, '#ff3d6e', '#ffb2c8') + flame(10, 44, 18, 7, '#ff7a3d', '#ffd24a');
   if (t === 6) s += flame(10, -34, 18, 7, '#7b3fe4', '#c9a8ff') + flame(10, 44, 18, 7, '#3fd47a', '#b8ffcf');
+  if (t === 7) s += flame(10, -34, 18, 7, '#ffc93d', '#fffbe0') + flame(10, 44, 18, 7, '#ffffff', '#ffe680');
   if (t >= 4) s += sparkle(18, -20, 4.5) + sparkle(-18, 16, 3.5);
   return s;
 }
 function staff(t) {
   const T = TIER[t];
-  const wood = ['#9a6a3e', '#9a6a3e', '#6f5a9a', '#5a3a8a', '#c88a2a', '#7a1f3d', '#2a2038'][t];
-  const cr = ['#a9f0ff', '#8affb0', '#6ab8ff', '#d07bff', '#ff6a4a', '#5ff2ff', '#7dff9a'][t];
+  const wood = ['#9a6a3e', '#9a6a3e', '#6f5a9a', '#5a3a8a', '#c88a2a', '#7a1f3d', '#2a2038', '#c8a050'][t];
+  const cr = ['#a9f0ff', '#8affb0', '#6ab8ff', '#d07bff', '#ff6a4a', '#5ff2ff', '#7dff9a', '#fff6b0'][t];
   let s = aura(0, -70, t >= 4 ? 34 : 22, lt(cr, .5), cr);
   s += S('M-3.8 42L-3.8 -50L3.8 -50L3.8 42C3.8 46 -3.8 46 -3.8 42Z', wood, { w: 3.5, s: 3, in: L('M-4 -20l8 3M-4 -14l8 3', 1.6, '#000', .25) });
   if (t >= 1) s += S('M-6 -24h12v6h-12Z', T.t, { w: 2.5, s: 2 });
@@ -111,21 +114,23 @@ function staff(t) {
   if (t >= 4) s += L(E(0, -68, 18, 6), 2.5, T.t) + sparkle(18, -86, 5) + sparkle(-16, -52, 3.5);
   if (t === 5) s += flame(-10, -76, 20, 7, '#ff3d6e', '#ffb2c8') + flame(10, -80, 22, 8, '#4fd2ff', '#c8fbff');
   if (t === 6) s += flame(-10, -76, 20, 7, '#7b3fe4', '#c9a8ff') + flame(10, -80, 22, 8, '#3fd47a', '#b8ffcf');
+  if (t === 7) s += flame(-10, -76, 20, 7, '#ffc93d', '#fffbe0') + flame(10, -80, 22, 8, '#ffffff', '#ffe680');
   return s;
 }
 function totem(t) {
   const T = TIER[t];
-  const wood = ['#9a6a3e', '#9a6a3e', '#6a7a3a', '#5a4a7a', '#c88a2a', '#7a1f3d', '#2a2038'][t];
-  const bl = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050'][t];
-  const cr = ['#8ad66a', '#8affb0', '#6ab8ff', '#d07bff', '#ff8a3a', '#5ff2ff', '#7dff9a'][t];
+  const wood = ['#9a6a3e', '#9a6a3e', '#6a7a3a', '#5a4a7a', '#c88a2a', '#7a1f3d', '#2a2038', '#c8a050'][t];
+  const bl = ['#d7dde5', '#e6eef5', '#bfe0ff', '#dcc4ff', '#fff0b0', '#ffc4d6', '#3a3050', '#fffbe6'][t];
+  const cr = ['#8ad66a', '#8affb0', '#6ab8ff', '#d07bff', '#ff8a3a', '#5ff2ff', '#7dff9a', '#fff6b0'][t];
   const lf = (x, y, r, a, c) => G(`rotate(${a} ${x} ${y})`, S(`M${x} ${y}C${x + r * .5} ${y - r * .7} ${x + r * 1.5} ${y - r * .7} ${x + r * 2} ${y}C${x + r * 1.5} ${y + r * .7} ${x + r * .5} ${y + r * .7} ${x} ${y}Z`, c, { w: 2.5, s: 1.2, in: L(`M${x + 1} ${y}L${x + r * 1.8} ${y}`, 1.2, dk(c, .3)) }));
   let s = '';
-  if (t >= 4) s += aura(16, -70, 40, t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
+  if (t >= 4) s += aura(16, -70, 40, t === 7 ? '#fff6b8' : t === 6 ? '#9a6aff' : t === 5 ? '#ff7a9a' : '#ffe27a', t === 7 ? '#ffc93d' : t === 6 ? '#5effa8' : t === 5 ? '#ff3d6e' : '#ffb02e');
   if (t === 5) s += flame(30, -84, 24, 8, '#ff3d6e', '#ffb2c8') + flame(46, -70, 20, 7, '#ff7a3d', '#ffd24a');
   if (t === 6) s += flame(30, -84, 24, 8, '#7b3fe4', '#c9a8ff') + flame(46, -70, 20, 7, '#3fd47a', '#b8ffcf');
+  if (t === 7) s += flame(30, -84, 24, 8, '#ffc93d', '#fffbe0') + flame(46, -70, 20, 7, '#ffffff', '#ffe680');
   const tw = 'M-2 -62C-10 -70 -12 -80 -8 -90M-9 -74L-17 -78';
   s += L(tw, 9, O) + L(tw, 4.5, wood);
-  if (t >= 3) for (const [x, y, a] of [[-8, -90, -110], [-17, -78, 200]]) s += lf(x, y, 5, a, t >= 6 ? '#7dff9a' : '#6fc24a');
+  if (t >= 3) for (const [x, y, a] of [[-8, -90, -110], [-17, -78, 200]]) s += lf(x, y, 5, a, t === 7 ? '#ffe680' : t >= 6 ? '#7dff9a' : '#6fc24a');
   s += S('M-3.8 42C-5 22 -2.5 2 -4 -18C-5.5 -38 -3 -50 -4.5 -64L4.5 -64C3 -50 5.5 -36 4 -18C3 2 5 22 3.8 42Z', wood, { w: 3.5, s: 3, in: L('M-4 -8l8 3M-4 14l8 3', 1.6, '#000', .25) + F(E(0, -30, 1.6, 2.6), dk(wood, .4)) });
   if (t >= 1) s += S('M-6.5 -26h13v6h-13Z', T.t, { w: 2.5, s: 2 });
   const bd = 'M-3 -64C-2 -88 26 -98 46 -80C48 -76 46 -72 42 -73C32 -84 14 -82 5 -58Z';
@@ -526,6 +531,7 @@ function gnarlwood() {
 }
 
 function rarityMark(t) {
+  if (t === 7) return `<rect x="49" y="52" width="13" height="11" rx="5" fill="${O}" fill-opacity=".8"/>` + F(star(55.5, 57.5, 4.6, 2, 8, 0), '#ffe680') + F(E(55.5, 57.5, 1.7), '#fff');
   if (t >= 6) return `<rect x="49" y="52" width="13" height="11" rx="5" fill="${O}" fill-opacity=".8"/>` + F('M55.5 53.5C59 53.5 60.5 56 60 58.5L58.5 59.5V61.5H52.5V59.5L51 58.5C50.5 56 52 53.5 55.5 53.5Z', '#7dff9a') + F(E(53.6, 57.2, 1.2), O) + F(E(57.4, 57.2, 1.2), O);
   const n = t % 3 + 1, st = t >= 3, w = n * 7 + 3, x0 = 62 - w;
   let s = `<rect x="${x0}" y="53" width="${w}" height="9" rx="4.5" fill="${O}" fill-opacity=".72"/>`;
@@ -556,7 +562,7 @@ function zoneInner(slot, t, cls, z) {
   const T = TIER[t], Z = ZONE[z], tr = Z ? mix(T.t, Z.a, .35) : T.t, g = T.g, m = Z ? mix(T.m, Z.m, .5) : T.m;
   const bs = c0 => t === 0 ? (Z ? Z.m : c0) : m, wd = c0 => Z ? dk(Z.m, .4) : c0;
   let s = '';
-  const hiAura = t >= 4 ? aura(32, 34, 30, t === 5 ? '#ff9ab8' : '#ffe27a', t === 5 ? '#ff3d6e' : '#ffb02e') : '';
+  const hiAura = t >= 4 ? aura(32, 34, 30, t === 7 ? '#fffbe0' : t === 5 ? '#ff9ab8' : '#ffe27a', t === 7 ? '#ffd34d' : t === 5 ? '#ff3d6e' : '#ffb02e') + (t === 7 ? Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + .2; return L(`M${n1(32 + Math.cos(a) * 22)} ${n1(34 + Math.sin(a) * 22)}L${n1(32 + Math.cos(a) * 30)} ${n1(34 + Math.sin(a) * 30)}`, 2.2, '#fff6c8'); }).join('') : '') : '';
   const myth = t === 5 ? flame(10, 52, 22, 7, '#ff3d6e', '#ffb2c8') + flame(54, 50, 20, 6, '#ff7a3d', '#ffd24a') : '';
   const spk = t >= 4 ? sparkle(52, 12, 4.5) + sparkle(12, 18, 3.2) : t >= 2 ? sparkle(52, 12, 3) : '';
   if (slot === 'weapon') {

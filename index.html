@@ -337,6 +337,8 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 #evs .spinb button.on:disabled{opacity:1;filter:none;color:var(--line)}
 #evs .whw{width:min(86vw,360px,44dvh)}#evs .ptrack{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:reduce){.evb img{animation:none}}
+.rpow{margin:6px 0 0;padding:6px 8px;border-radius:10px;background:linear-gradient(160deg,#6a5420,#2a2140);border:2px solid #ffd34d;font-size:13px;font-weight:800}.rpow b{display:block;color:#ffe680;font:400 15px/1.1 'Lilita One',sans-serif}
+.fl.rad b{color:#ffe680}
 .trs button,#evsub button{position:relative}.trs .dot,#evsub .dot{position:absolute;top:-6px;right:-4px;font:400 11px/1 'Lilita One',sans-serif;font-style:normal;background:#ff4a5a;color:#fff;border:2px solid var(--line);border-radius:99px;padding:1px 5px}
 .tnext.dun,.tnext.rift{margin-bottom:10px}.tnext.rift{background:linear-gradient(160deg,#3a1d5e,var(--panel2) 75%)}
 .lvp{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center;margin:8px 0 0}.lvp button{min-height:40px;padding:0;font-size:22px;width:auto!important;margin:0!important}.lvp b{text-align:center;font:400 18px/1.1 'Lilita One',sans-serif;color:#fff3dc}.lvp small{display:block;font:800 11px Nunito;color:var(--mute)}
@@ -451,7 +453,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <p class="note">Tweak every balance number, skill, class and talent, or edit your save. Changes stay in this browser.</p>
 <div class="row"><a class="btn alt" id="admin" href="admin.html">Open admin settings</a></div>
 <h3>About this build</h3>
-<p class="note">Legend of Clooby: 150 stages across fifteen zones, with classes, advanced classes and ascensions, skills and runes, talents, pets and evolutions, the Lantern Tower, daily dungeons, the endless Rift, the Forge, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, events, and offline rewards (up to 12 hours).</p>
+<p class="note">Legend of Clooby: 150 stages across fifteen zones, with classes, advanced classes and ascensions, skills and runes, talents, pets and evolutions, the 200-floor Lantern Tower and its Radiant gear, daily dungeons, the endless Rift, the Forge, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, events, and offline rewards (up to 12 hours).</p>
 </div>
 </div>
 <div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
@@ -774,7 +776,7 @@ function bolt(pts, d) {
 function stunFx(m, dur) { const sc = m.chapter ? 1.6 : m.sc || 1; addFx(dur, (u, tt) => { for (let i = 0; i < 3; i++) { const an = tt * 5 + i * 2.1; spr('stun', m.x + Math.cos(an) * 16 * sc, GY - (m.chapter ? 175 : 92 * sc) + Math.sin(an) * 4, an, .8); } }); }
 const RANGED = { shot: 's_arrow', nock: 's_arrow', thorn: 's_thornArrow', spark: 's_bolt', frost: 's_frost', wisp: 's_wisp', snipe: 'a_deadeyeArrow', vine: 'a_vineArrow', scorch: 'a_firebolt', jolt: 'a_joltOrb' };
 const FSP = ['s_arrow', 's_thornArrow', 'a_deadeyeArrow', 'a_vineArrow'];
-const SRCCOL = { bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0', treant: '#ffe2b0', eldertreant: '#ffe2b0', shock: '#fff27a', overload: '#fff27a', thaw: '#ffd0a0', sap: '#ffd36a', sunhalo: '#ffe9a0' };
+const SRCCOL = { radiant: '#ffe680', bleed: '#ff8a9a', poison: '#a8f070', burn: '#ffb02e', ward: '#9be07a', fox: '#ffe2b0', squire: '#ffe2b0', golem: '#ffe2b0', treant: '#ffe2b0', eldertreant: '#ffe2b0', shock: '#fff27a', overload: '#fff27a', thaw: '#ffd0a0', sap: '#ffd36a', sunhalo: '#ffe9a0' };
 function fxCore(d) {
   const m = d.m, [mx, my] = mpos(m), HX = Core.HX;
   Snd.core();
@@ -878,6 +880,7 @@ function onEvent(t, d) {
       if (d.dot) { const k = d.src === 'bleed' ? 's_drop' : d.src === 'poison' ? 's_goo' : 's_burn'; addFx(.5, u => spr(k, mx + (Math.random() - .5) * 4, my - 8 + u * 22, 0, .55, 1 - u), 0, 1); }
       else if (d.crit) { hitStop(.035); shake(.12); impact(mx, my, '#ffe27a', m.chapter ? 1.4 : 1); if (SkillFx.CRIT[d.src]) SkillFx.CRIT[d.src](AX(), d); }
       else if (d.big) impact(mx, my, (SD.KW[d.src] || {}).c || '#fff3c8', .8);
+      else if (d.src === 'radiant') impact(mx, my, '#ffe680', .9);
       else if (SkillFx.HIT[d.src]) SkillFx.HIT[d.src](AX(), d);
       else if (AscArt.HIT[d.src]) AscArt.HIT[d.src](AX(), d);
       else if (d.src === 'smite') addFx(.25, u => spr('a_sunSlash', mx - 22, my - 4, 0, .5 + u * .2, 1 - u));
@@ -976,7 +979,8 @@ function onEvent(t, d) {
       break;
     }
     case 'bossFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('Defeated', 'Farming stage ' + d.stage + '. Upgrade and try again', '#ff7a8a', 2.6); R.warn = 0; break;
-    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}${d.ce ? `, +${d.ce} cursed` : ''}. Tower bonus +${G.s.tower}%`, '#c9a8ff', 2.6); towSig = ''; break;
+    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}${d.ce ? `, +${d.ce} cursed` : ''}${d.rad ? `, a Radiant ${d.rad.slot}!` : ''}. Tower bonus +${G.s.tower}%`, d.rad ? '#ffe680' : '#c9a8ff', 2.6); towSig = ''; break;
+    case 'radiant': radFx(d); break;
     case 'towerFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('The tower holds', `Floor ${d.f} was too much. Get stronger and climb again`, '#ff7a8a', 2.6); R.warn = 0; towSig = ''; break;
     case 'petSwing': {
       const a = R.pets[d.i]; if (!a) break;
@@ -1547,6 +1551,13 @@ const RNM = { gold: 'gold', embers: 'embers', snacks: 'pet snacks', dust: 'rune 
 const rnm = (k, n) => n === 1 ? RNM[k].replace(/s$/, '') : RNM[k];
 const rwTxt = r => Object.keys(RNM).filter(k => r[k]).map(k => `<img class="cei" src="${RIC[k]()}" alt="">${k === 'gold' ? 'Gold bag' : fmt(r[k]) + ' ' + rnm(k, r[k])}`).join(', ');
 const rwPlain = (...l) => { const t = {}; for (const o of l) for (const k in RNM) if (o[k]) t[k] = (t[k] || 0) + o[k]; const b = Object.keys(t).map(k => k === 'gold' ? `${fmt(t.gold)} gold` : `${fmt(t[k])} ${rnm(k, t[k])}`); for (const o of l) if (o.cos) b.push(cosName(o.cos[0], o.cos[1])); return b.join(', '); };
+function radFx(d) {
+  if (d.it) { Snd.fanfare(true); flash('#fff3c8', .7); buzz([40, 40, 120]); return; }
+  const k = d.k, P = Core.RPOW[{ echo: 'weapon', halo: 'helmet', thorns: 'armor', haste: 'boots', undying: 'belt', nova: 'amulet' }[k]];
+  if (k === 'nova') { addFx(.5, u => spr('ring', Core.HX, GY - 40, 0, .3 + u * 2.4, (1 - u) * .8)); for (const m of d.targets || []) { const [x, y] = mpos(m); impact(x, y, '#ffe680', .7); } }
+  else if (k === 'undying') { flash('#fff3c8', .5); addFx(.8, u => spr('ring', Core.HX, GY - 40, 0, .4 + u, 1 - u)); num(Core.HX, GY - 130, P.n + '!', '#ffe680', 1); }
+  else if (k === 'halo' || k === 'haste') num(Core.HX, GY - 128, P.n, '#ffe680', -1);
+}
 const trialName = t => t.mode === 'rift' ? `Rift floor ${t.f}` : `${Core.DUNS.find(x => x.id === t.id).n} level ${t.L}`;
 function trialDown() { const m = R.boss && R.boss.m; if (m) R.dying.push({ a: R.boss, x: m.x, sc: m.chapter ? .62 : .62 * (m.sc || 1), fade: 1 }); R.boss = null; const h = R.hero; if (h) { h.play('idle'); R.heroFade = 0; } R.warn = 0; }
 const trBusy = () => !!(G.B.boss || G.B.wantTrial || G.B.wantTower);
@@ -1562,15 +1573,17 @@ function towPane() {
   const sub = `<div class="sub trs">${[['tower', 'Tower'], ['dun', 'Dungeons'], ['rift', 'Rift']].map(([k, n]) => `<button data-tr="${k}" class="${k === trTab ? '' : 'alt'}">${n}${dots[k] ? '<i class="dot">!</i>' : ''}</button>`).join('')}</div>`;
   $('tow').html = sub + (trTab === 'dun' ? dunHtml() : trTab === 'rift' ? riftHtml() : towerHtml());
 }
+const radSlot = () => { const s = G.s; return Core.RSLOT.find(x => !(s.eq[x] && s.eq[x].r === 7) && !(s.radQ || []).some(i => i.slot === x) && !(s.pending && s.pending.r === 7 && s.pending.slot === x)) || Core.RSLOT[(s.radN || 0) % Core.RSLOT.length]; };
 function towerHtml() {
   const s = G.s, f = s.tower + 1, busy = trBusy();
   if (s.tower >= KC.towerMax) return `<div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h2>Lantern Tower</h2><p>You reached the top. Every floor gives +${KC.towerBonus}% ATK and HP, so you have +${s.tower * KC.towerBonus}%.</p></div></div>`;
-  const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f);
+  const foe = Core.towerFoe(f), mod = Core.towerMod(f), boss = Core.towerBoss(f), r = Core.towerReward(f, s.best), n = Core.towerN(f), rad = Core.radFloor(f), nextRad = Array.from({ length: KC.towerMax - s.tower }, (_, i) => f + i).find(Core.radFloor);
+  const like = f > KC.towerTop ? `Beyond stage ${Core.MAXSTAGE}, ${fmt(Math.round(Core.towerHpM(f) * 100))}% of a stage ${n} ${boss ? 'boss' : 'elite'}'s HP` : `Like a stage ${n} ${boss ? 'boss' : 'elite'}`;
   const floors = Array.from({ length: 7 }, (_, i) => f + 3 - i).filter(x => x >= 1 && x <= KC.towerMax);
-  return `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} Like a stage ${n} ${boss ? 'boss' : 'elite'}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP.</p>
+  return `<div class="tnext"><div class="towh"><img src="${svgUrl(PetArt.ui.tower)}" alt=""><div><h3>Floor ${f} of ${KC.towerMax}${boss ? ' <span class="tag" style="background:#ff7a5a">Boss</span>' : ''}</h3><p><b>${boss ? foe.name : mod.n + ' ' + foe.name}</b></p></div></div><p class="note">${boss ? 'A zone boss with all its tricks.' : mod.d + '.'} ${like}, ${boss ? KC.towerBossTime : KC.towerTime}s to win. Reward: <img src="${UI.coin}" width="14" height="14" alt="" style="vertical-align:-2px">${fmt(r.gold)}, ${r.sChests} skill chest${r.sChests > 1 ? 's' : ''}${r.eggs ? `, ${r.eggs} eggs` : ''}, +${KC.towerBonus}% ATK and HP${rad ? ', and a <b style="color:#ffe680">Radiant</b> piece of gear' : ''}.</p>
 <div class="row"><button id="climb" style="flex:1" ${busy ? 'disabled' : ''}>${busy ? busyTxt() : `Climb floor ${f}`}</button><button id="tauto" class="${s.towerAuto ? 'on' : 'alt'}">Auto-climb${s.towerAuto ? ': on' : ''}</button></div><p class="note" style="margin:6px 0 0">Auto-climb takes the next floor after every win and stops at the first loss.</p></div>
-<p class="note">Tower bonus now: +${s.tower * KC.towerBonus}% ATK and HP. Each floor cleared adds ${KC.towerBonus}% for good. Every 5th floor is a boss, and losing costs nothing.</p>
-<div class="floors">${floors.map(x => `<div class="fl${x === f ? ' cur' : x < f ? ' done' : ''}${Core.towerBoss(x) ? ' boss' : ''}"><span>Floor ${x}</span><b>${x < f ? 'Cleared' : x === f ? 'Next' : Core.towerBoss(x) ? 'Boss' : ''}</b></div>`).join('')}</div>`;
+${nextRad ? `<div class="q"><div class="fr" style="${frameBg(7)};width:48px;height:48px;flex:none;border-radius:10px"><img src="${itemIcon({ slot: radSlot(), r: 7, z: 14 })}" alt="" style="width:100%;height:100%"></div><div><h4 style="color:#ffe680">Radiant ${radSlot()} at floor ${nextRad}</h4><p>${Core.RPOW[radSlot()].n}: ${Core.RPOW[radSlot()].d()}. Every 10th floor from ${KC.radFrom} gives a Radiant piece.</p></div></div>` : ''}<p class="note">Tower bonus now: +${s.tower * KC.towerBonus}% ATK and HP. Each floor cleared adds ${KC.towerBonus}% for good. Every 5th floor is a boss, and losing costs nothing.</p>
+<div class="floors">${floors.map(x => `<div class="fl${x === f ? ' cur' : x < f ? ' done' : ''}${Core.towerBoss(x) ? ' boss' : ''}${Core.radFloor(x) ? ' rad' : ''}"><span>Floor ${x}</span><b>${x < f ? 'Cleared' : x === f ? 'Next' : Core.radFloor(x) ? 'Radiant' : Core.towerBoss(x) ? 'Boss' : ''}</b></div>`).join('')}</div>`;
 }
 function dunHtml() {
   const s = G.s, D = G.dunState(), busy = trBusy();
@@ -2039,7 +2052,7 @@ function cardHtml(it, tag, other) {
   const main = statLine(it.main.k, it.main.v);
   let cmp = '';
   if (other) { const dv = it.main.v - other.main.v; cmp = ` <span class="${dv >= 0 ? 'up' : 'dn'}">${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))}</span>`; }
-  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul>${it.r >= 6 ? '<p class="note" style="margin:4px 0 0">Grows with your best stage. Auto-equip never replaces it.</p>' : ''}</div>`;
+  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul>${it.r === 7 ? `<p class="rpow"><b>${Core.RPOW[it.pow || it.slot].n}</b> ${Core.RPOW[it.pow || it.slot].d()}</p>` : ''}${it.r >= 6 ? `<p class="note" style="margin:4px 0 0">Grows with your best stage. Auto-equip never replaces it${it.r === 7 ? ' with anything but Radiant' : ''}.</p>` : ''}</div>`;
 }
 let modalOpen = false;
 function openReveal(it, fromAuto) {
@@ -2063,7 +2076,7 @@ function openReveal(it, fromAuto) {
     $('mequip').focus();
   }, big ? 900 : 450);
   $('msell').onclick = () => { G.sell(); closeModal(); };
-  $('mequip').onclick = () => { if (old && old.r >= 6 && it.r < 6) { closeModal(true); dialog(`<h2>Replace your Cursed ${old.slot}?</h2><p>${it.name} is weaker and your Cursed piece would be sold. Cursed gear keeps growing with your best stage, so it stays your best ${old.slot}.</p>`, [{ t: 'Keep Cursed', alt: 1, f: () => { G.sell(); } }, { t: 'Replace it', f: () => G.equip() }]); return; } G.equip(); closeModal(); };
+  $('mequip').onclick = () => { if (old && old.r >= 6 && it.r < old.r) { const on = T[old.r].n; closeModal(true); dialog(`<h2>Replace your ${on} ${old.slot}?</h2><p>${it.name} is weaker and your ${on} piece would be sold. ${on} gear keeps growing with your best stage${old.r === 7 ? ' and has its own power' : ''}, so it stays your best ${old.slot}.</p>`, [{ t: 'Keep ' + on, alt: 1, f: () => { G.sell(); } }, { t: 'Replace it', f: () => G.equip() }]); return; } G.equip(); closeModal(); };
 }
 function showItem(it) {
   modalOpen = true;
