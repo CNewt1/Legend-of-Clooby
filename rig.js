@@ -145,5 +145,13 @@ class Actor {
   pose() { return sample(this.an, this.t); }
   done() { return !this.an.loop && this.t >= this.an.d; }
 }
-return { bake, load, draw, sample, shadow, Actor };
+function tint(rig, col, a) {
+  const cp = n => {
+    const o = { ...n, c: n.c.map(cp) };
+    if (n.img) { const cv = document.createElement('canvas'); cv.width = n.img.cv.width; cv.height = n.img.cv.height; const x = cv.getContext('2d'); x.drawImage(n.img.cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, cv.width, cv.height); o.img = { ...n.img, cv }; }
+    return o;
+  };
+  return { ...rig, root: cp(rig.root) };
+}
+return { bake, load, draw, sample, shadow, tint, Actor };
 })();

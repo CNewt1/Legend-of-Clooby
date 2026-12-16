@@ -344,6 +344,25 @@ textarea{width:100%;min-height:70px;font:13px monospace;background:#2b1d40;color
 .evb:not([hidden])~.evt{left:58px}
 #evs{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;max-width:max(480px,min(100vw,68dvh));margin:0 auto;background:radial-gradient(circle at 50% 0,#4a2f72,#1c1329 70%);padding:calc(8px + env(safe-area-inset-top)) 10px env(safe-area-inset-bottom)}
 #evs[hidden]{display:none}
+.hob{position:absolute;left:8px;top:calc(102px + env(safe-area-inset-top));width:42px;padding:2px 1px;display:flex;flex-direction:column;align-items:center;border-radius:11px;background:#1a1030;color:#e6d8ff;box-shadow:0 2px 0 var(--line),0 0 10px rgba(157,107,255,.6);border-width:2px}
+.hob[hidden]{display:none}.hob img{width:28px;height:28px}.hob small{font:400 9px/1.1 'Lilita One',sans-serif;white-space:nowrap}
+.hob.rdy::before{content:'';position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#ff4a5a;border:2px solid var(--line);z-index:1}
+.hob.on{box-shadow:0 2px 0 var(--line),0 0 14px #d04aff;animation:hobp 1.6s ease-in-out infinite}@keyframes hobp{50%{box-shadow:0 2px 0 var(--line),0 0 4px #d04aff}}
+#hos{position:fixed;inset:0;z-index:14;display:flex;flex-direction:column;max-width:max(480px,min(100vw,68dvh));margin:0 auto;background:radial-gradient(circle at 50% 0,#3a2260,#0c0716 70%);padding:calc(8px + env(safe-area-inset-top)) 10px env(safe-area-inset-bottom)}
+#hos[hidden]{display:none}#hos h3{color:#c8a8ff}#hosub{flex:none;margin-bottom:8px}
+#hobody{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;overscroll-behavior:contain}
+#hotx small{font-size:10px;opacity:.8}
+.hzone{border-radius:14px;padding:10px;border:2px solid var(--line);background:linear-gradient(160deg,var(--zc),#120a22 75%)}
+.hzh{display:flex;gap:10px;align-items:center}.hzh img{width:54px;height:54px;flex:none}.hzh b{display:block;font:400 20px/1.1 'Lilita One',sans-serif}.hzh small{font-size:12px;opacity:.85}
+.hfl{display:flex;align-items:center;gap:6px;justify-content:center;margin:10px 0 6px}.hfl b{font:400 24px/1 'Lilita One',sans-serif;min-width:104px;text-align:center;color:#fff}.hfl button{min-height:38px;min-width:40px;padding:2px 8px}
+.hodds{display:flex;gap:4px 8px;flex-wrap:wrap;justify-content:center;font-size:12px;font-weight:800}
+.hafx{display:flex;flex-wrap:wrap;gap:4px}.hafx span{font-size:12px;background:#0005;border:1px solid #6a4aa8;border-radius:8px;padding:3px 7px}.hafx b{color:#d8b8ff}
+.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.hgrid button{padding:0;min-height:0;background:none;box-shadow:none;border:0;color:#e6d8ff;font-size:11px}.hgrid button>div{position:relative}.hgrid img{width:100%;aspect-ratio:1;display:block}
+.hgrid em{position:absolute;bottom:2px;left:5px;font:400 12px 'Lilita One',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}.hgrid button:disabled{opacity:.6;filter:none}
+.hset{display:flex;gap:8px;align-items:flex-start;background:#0005;border-radius:10px;padding:6px;margin:4px 0}.hset img{width:40px;height:40px;flex:none}.hset p{margin:0;font-size:12px;line-height:1.35}.hset .on{color:#c8ffb0}.hset .off{opacity:.55}
+.hsalv{display:flex;flex-direction:column;gap:6px;margin:10px 0}.hsalv select{margin-left:4px}
+.hit{background:#0005;border:2px solid;border-radius:12px;padding:8px;margin:10px 0}.hit p{margin:4px 0;font-weight:800}
+.hrr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;font-weight:800;font-size:13px}.hrr button{min-height:34px;padding:2px 8px;font-size:13px}
 .evtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}.evtop b{flex:1;font:400 26px/1 'Lilita One',sans-serif;color:#ffcf4a;text-shadow:0 2px 0 var(--line)}.evtop button{min-height:40px;min-width:44px;padding:2px 10px;font-size:18px}
 #evsub{flex:none;margin-bottom:8px}#evsub button{position:relative}
 #evbody{flex:1;min-height:0;overflow-y:auto;padding-bottom:16px;overscroll-behavior:contain}
@@ -392,7 +411,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <div class="btl">
 <canvas id="cv"></canvas>
 <div class="ov"><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button></div>
-<button class="evb" id="evb" hidden aria-label="Events"><img id="evbi" alt=""><small id="evbt"></small></button>
+<button class="hob" id="hob" hidden aria-label="The Hollow"><img id="hobi" alt=""><small id="hobt"></small></button><button class="evb" id="evb" hidden aria-label="Events"><img id="evbi" alt=""><small id="evbt"></small></button>
 <button class="evt" id="evt" hidden></button>
 </div>
 <div class="hudrow"><div class="skrow" id="skrow"></div>
@@ -472,7 +491,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <p class="note">Legend of Clooby: 300 stages across thirty zones, from the climb to the Dawnspire down through the Descent, with classes, advanced classes, ascensions and Radiant ascensions, skills and runes, talents, pets and evolutions, the 200-floor Lantern Tower and its Radiant gear, daily dungeons, the endless Rift, the Forge, gear sets, daily goals, achievements, a monster codex, Cursed energy and its shop, events, and offline rewards (up to 12 hours).</p>
 </div>
 </div>
-<div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
+<div id="hos" hidden><div class="evtop"><b style="color:#c8a8ff">The Hollow</b><span class="tixn" id="hotx"></span><button id="hox" class="alt" aria-label="Close the Hollow">✕</button></div><div class="sub" id="hosub"></div><div id="hobody"></div></div><div id="evs" hidden><div class="evtop"><b>Events</b><span class="tixn" id="evtx"></span><button id="evx" class="alt" aria-label="Close events">✕</button></div><div class="sub" id="evsub"></div><div id="evbody"></div></div>
 <div id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="fin"><canvas id="fcv" width="440" height="440"></canvas><div id="ftx"></div></div>
 <div id="toasts"></div>
@@ -510,6 +529,12 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="zone28.js"></script>
 <script src="zone29.js"></script>
 <script src="zone30.js"></script>
+<script src="hollowart.js"></script>
+<script src="hollow1.js"></script>
+<script src="hollow2.js"></script>
+<script src="hollow3.js"></script>
+<script src="hollow4.js"></script>
+<script src="hollow5.js"></script>
 <script src="hellfx.js"></script>
 <script src="skilldata.js"></script>
 <script src="skills.js"></script>
@@ -674,12 +699,22 @@ async function loadHell() {
   for (let i = z; i < ARTS.length; i++) await loadArt(i);
   for (let i = HELL; i < z; i++) await loadArt(i);
 }
-const BGS = { fallen: () => ArtZ16.bg(), gate: () => ArtZ17.bg(), shatter: () => ArtZ18.bg(), boil: () => ArtZ19.bg(), furnace: () => ArtZ20.bg(), burnvoid: () => ArtZ21.bg(), ossuary: () => ArtZ22.bg(), stormfire: () => ArtZ23.bg(), glass: () => ArtZ24.bg(), bloodmire: () => ArtZ25.bg(), throat: () => ArtZ26.bg(), frozen: () => ArtZ27.bg(), writhe: () => ArtZ28.bg(), ashsea: () => ArtZ29.bg(), burnwoods: () => ArtZ30.bg(), woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
+const BGS = { dimwood: () => ArtH1.bg(), drowned: () => ArtH2.bg(), mirror: () => ArtH3.bg(), choir: () => ArtH4.bg(), heart: () => ArtH5.bg(), fallen: () => ArtZ16.bg(), gate: () => ArtZ17.bg(), shatter: () => ArtZ18.bg(), boil: () => ArtZ19.bg(), furnace: () => ArtZ20.bg(), burnvoid: () => ArtZ21.bg(), ossuary: () => ArtZ22.bg(), stormfire: () => ArtZ23.bg(), glass: () => ArtZ24.bg(), bloodmire: () => ArtZ25.bg(), throat: () => ArtZ26.bg(), frozen: () => ArtZ27.bg(), writhe: () => ArtZ28.bg(), ashsea: () => ArtZ29.bg(), burnwoods: () => ArtZ30.bg(), woods: () => Art.bgWoods(), shore: () => Art2.bgShore(), caves: () => ArtZ3.bg(), frost: () => ArtZ4.bg(), volcano: () => ArtZ5.bg(), mire: () => ArtZ6.bg(), dunes: () => ArtZ7.bg(), sky: () => ArtZ8.bg(), grave: () => ArtZ9.bg(), rift: () => ArtZ10.bg(), cogs: () => ArtZ11.bg(), deep: () => ArtZ12.bg(), prism: () => ArtZ13.bg(), carnival: () => ArtZ14.bg(), citadel: () => ArtZ15.bg(), tower: () => PetArt.bgTower() };
 const bgLoading = {};
 function loadBg(key) {
   return bgLoading[key] || (bgLoading[key] = (async () => { const bg = BGS[key](); bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) }; })());
 }
-const animOf = k => ARTS.find(A => A.anims[k]).anims[k]();
+const HARTS = [ArtH1, ArtH2, ArtH3, ArtH4, ArtH5], holDone = {};
+const animOf = k => [...ARTS, ...HARTS].find(A => A.anims[k]).anims[k]();
+async function loadHol(i) {
+  if (holDone[i]) return holDone[i];
+  return holDone[i] = (async () => {
+    const A = HARTS[i]; loadBg(Core.HZONES[i].bg);
+    for (const k in A.bosses) rigs[k] = await Rig.load(A.bosses[k](), 1.4);
+    for (const k in A.fx) fxImg['z_' + k] = await Rig.bake(A.fx[k], 1.5);
+    if (!fxImg.o_shade) for (const k in HollowArt.fx) fxImg['o_' + k] = await Rig.bake(HollowArt.fx[k], 1.5);
+  })();
+}
 const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt', boltbug: 'z_rivet', inkling: 'z_inkBlob', prismoth: 'z_prismBolt', puffloon: 'z_popShot', bellwing: 'z_chime' };
 async function loadAssets() {
   await loadBg(G.zone().bg);
@@ -925,10 +960,11 @@ function card(kind, title, sub, col, d = 2.6) { R.card = { kind, title, sub, col
 function banner(txt, sub, col = '#ffc94a', d = 2.2) { R.banner = { txt, sub, col, t: 0, d }; }
 function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; $('toasts').append(el); setTimeout(() => el.remove(), 1800); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); }
 const actorOf = m => m === G.B.boss ? R.boss : R.mons.get(m.id);
+const shades = {}, shadeRig = k => shades[k] || (shades[k] = Rig.tint(rigs[k], '#1c0a34', .55));
 const rigOf = k => { if (rigs[k]) return rigs[k]; loadArt(ARTS.findIndex(A => A.monsters[k] || (A.bosses || {})[k])); return rigs.snapjaw; };
 function ensureMon(m) {
   if (R.mons.has(m.id)) return R.mons.get(m.id);
-  const a = new Rig.Actor(rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
+  const a = new Rig.Actor(m.shade && rigs[m.k] ? shadeRig(m.k) : rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
   a.t = Math.random(); R.mons.set(m.id, a); a.m = m; return a;
 }
 function boomAt(x, y, s = 1) { addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
@@ -1022,7 +1058,7 @@ function onEvent(t, d) {
     case 'bossStart': {
       const b = d, a = new Rig.Actor(rigOf(b.k), animOf(rigs[b.k] ? b.k : 'gnarlwood'));
       R.boss = a; a.m = b;
-      if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.towerF ? `Tower floor ${b.towerF}` : b.trial ? trialName(b.trial) : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.towerF || b.trial ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
+      if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.hol ? `Hollow floor ${G.B.hol ? G.B.hol.f : ''}` : b.towerF ? `Tower floor ${b.towerF}` : b.trial ? trialName(b.trial) : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.hol ? '#d04aff' : b.towerF || b.trial ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
       else if (b.towerF) banner(b.name, `Tower floor ${b.towerF}: ${Core.TMODS.find(t => t.id === b.mod).d}`, '#c9a8ff', 2);
       else if (b.trial) banner(b.name, `${trialName(b.trial)}: ${Core.RFOE.find(x => x.id === b.trial.mod).n}`, '#c99aff', 2);
       else banner(b.name, 'Stage ' + G.s.stage + ' boss', '#ffb02e', 1.8);
@@ -1077,9 +1113,18 @@ function onEvent(t, d) {
     case 'hatch': petSig = ''; break;
     case 'pay': toast('Purchases are coming soon'); break;
     case 'petsReady': toast('Pets unlocked! You got an egg. Open the Pets tab to hatch it'); petSig = ''; break;
+    case 'holReady': setTimeout(() => banner('The Hollow opens', 'A shadow realm beneath the Spire. Tap the portal on the left', '#d04aff', 3.6), 2600); Snd.unlock(); break;
     case 'towerReady': toast('The Lantern Tower is open. Check the Trials tab'); towSig = ''; break;
     case 'dunWin': { const D = Core.DUNS.find(x => x.id === d.id); if (d.sweep) claimToast([d.o]); else { Snd.win(); R.shake = .4; banner(`${D.n} level ${d.L} cleared!`, '+' + rwPlain(d.o), '#ffb02e', 2.6); } towSig = ''; break; }
     case 'dunFail': { const D = Core.DUNS.find(x => x.id === d.id); trialDown(); banner('Not this time', `${D.n} level ${d.L} held. Your attempt was not used`, '#ff7a8a', 2.6); towSig = ''; break; }
+    case 'holStart': loadHol(d.z); setTimeout(() => card('zone', d.zone.n, `The Hollow, floor ${d.f}`, d.zone.c, 2.6), 300); if (!$('hos').hidden) closeHollow(); break;
+    case 'holBoss': later(2.8, () => banner(d.afx.map(a => Core.HAFX.find(x => x.id === a).n).join(' · '), d.afx.map(a => Core.HAFX.find(x => x.id === a).d()).join('. '), '#d8b8ff', 3.2)); break;
+    case 'holWin': { trialDown(); Snd.win(); R.shake = .4; const best = d.drops.reduce((a, b) => b.it.t > a.it.t ? b : a), T = Core.HTIER[best.it.t]; if (best.it.t >= 3) { Snd.fanfare(best.it.t >= 4); flash(T.c, .5); buzz([40, 40, 90]); } banner(`Floor ${d.f} cleared!`, `+${d.shards} Hollow Shards, ${d.drops.map(x => `${Core.HTIER[x.it.t].n} ${x.it.slot}${x.salv ? ' (salvaged)' : ''}`).join(', ')}${d.ms.length ? `. Milestone: +${d.ms.reduce((a, m) => a + m.keys, 0)} key` : ''}`, T.c, 3); break; }
+    case 'holFail': trialDown(); if (!d.quit) banner('The Hollow holds', `Floor ${d.f} was too much. No key was used`, '#ff7a8a', 2.6); break;
+    case 'holPulse': addFx(.7, u => spr('o_pulse', Core.HX + 40, GY - 4, 0, .5 + u * 1.1, 1 - u)); break;
+    case 'holVoid': flash('#5a1a9a', .35); addFx(d.t, u => spr('z_hVoidWave', Core.HX + 30, GY - 60, 0, .3 + u * .3, u)); break;
+    case 'holRise': R.shake = 1; flash('#9d6bff', .5); banner(d.b.name.split(',')[0] + ' will not stay down', 'Undying', '#d8b8ff', 2.4); Snd.boss(); break;
+    case 'holAuto': if (d.out) toast('Out of Hollow keys. Repeat stopped'); break;
     case 'riftWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Rift milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#c99aff', 3); } else banner(`Rift floor ${d.f} cleared!`, G.s.riftAuto ? 'On to the next floor' : 'Climb on from Trials', '#c99aff', 2); towSig = ''; break;
     case 'riftFail': trialDown(); banner('The Rift pushes back', `Floor ${d.f} was too much. Best this week: floor ${G.s.rift.best}`, '#ff7a8a', 2.6); towSig = ''; break;
     case 'riftAuto': towSig = ''; break;
@@ -1160,7 +1205,7 @@ function render(dt) {
   const walking = B.phase === 'walk';
   if (walking) R.scroll += dt * 95;
   const rift = B.boss && B.boss.trial && B.boss.trial.mode === 'rift';
-  let bgk = B.boss && B.boss.towerF ? 'tower' : B.boss && B.boss.trial ? B.boss.trial.bg : G.zone().bg;
+  let bgk = B.hol ? Core.HZONES[B.hol.z].bg : B.boss && B.boss.towerF ? 'tower' : B.boss && B.boss.trial ? B.boss.trial.bg : G.zone().bg;
   if (!bgs[bgk]) { loadBg(bgk); bgk = R.bgKey && bgs[R.bgKey] ? R.bgKey : Object.keys(bgs)[0]; }
   if (bgk !== R.bgKey) { R.prevBg = R.bgKey ? bgs[R.bgKey] : null; R.bgKey = bgk; R.bgFade = R.prevBg ? 1 : 0; }
   R.bgFade = Math.max(0, R.bgFade - dt * .8);
@@ -1189,6 +1234,7 @@ function render(dt) {
     Rig.shadow(ctx, Core.HX, GY, 24);
     const bf = B.buf, bc = bf.atk || bf.rage ? '#ff4a3d' : bf.aspd || bf.fury ? '#ffb02e' : bf.crit ? '#ffd84a' : null;
     if (G.s.cos.aura && AURAC[G.s.cos.aura]) drawAura(G.s.cos.aura, Core.HX, GY);
+    if (B.hpow) spr('o_aura', Core.HX, GY + 2, 0, .55 + Math.sin(tAll * 2) * .02, .55 + Math.sin(tAll * 3) * .12);
     if (bf.rage) spr('a_rageAura', Core.HX, GY + 2, 0, .52 + Math.sin(tAll * 10) * .02, .55 + Math.sin(tAll * 7) * .15);
     Rig.draw(ctx, h.rig, h.pose(), Core.HX, GY, heroScale, { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc, alpha: R.heroFade });
     if (h.flash <= 0) h.flashColor = null;
@@ -1212,6 +1258,7 @@ function render(dt) {
     if (m.dead && a.done()) { R.mons.delete(id); continue; }
     if (!m.dead && !G.B.mons.includes(m)) { m.dead = true; a.play('death', null); }
     const sc = monScale(m.k) * (m.sc || 1);
+    if (m.shade && !m.dead) spr('o_shade', m.x, GY + 2, 0, .42 * (m.sc || 1), .75 + Math.sin(tAll * 3 + m.x) * .15);
     const bob = m.x > m.tx && !m.dead ? Math.abs(Math.sin(tAll * 12)) * -4 : 0;
     Rig.shadow(ctx, m.x, GY, (a.rig.fly ? 16 : 22) * (m.sc || 1), a.rig.fly ? .14 : .22);
     if (m.cursed && !m.dead) { ctx.save(); const gx = m.x, gy = GY - 30 * (m.sc || 1), gr = ctx.createRadialGradient(gx, gy, 4, gx, gy, 52); gr.addColorStop(0, '#9a5aff99'); gr.addColorStop(1, '#9a5aff00'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, 52, 0, 7); ctx.fill(); ctx.fillStyle = '#5effa8'; for (let i = 0; i < 5; i++) { const ph = (tAll * .7 + i / 5) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.arc(gx + Math.sin(i * 3.1 + tAll * 2) * 22, GY - 4 - ph * 70, 2.4, 0, 7); ctx.fill(); } ctx.restore(); }
@@ -1265,14 +1312,14 @@ function render(dt) {
     const tl = Math.max(0, B.timer);
     txt(Math.ceil(tl) + 's', 352, 53, 15, tl < 10 ? '#ff7a8a' : '#fff', 'left', 4);
   }
-  const z = G.zone(), tf = b && b.towerF, tr = b && b.trial, tl1 = tf ? `Floor ${tf}` : tr ? (tr.mode === 'rift' ? `Floor ${tr.f}` : `Level ${tr.L}`) : `Stage ${s.stage}`;
+  const z = G.zone(), ho = B.hol, tf = b && b.towerF, tr = b && b.trial, tl1 = ho ? `Floor ${ho.f}` : tf ? `Floor ${tf}` : tr ? (tr.mode === 'rift' ? `Floor ${tr.f}` : `Level ${tr.L}`) : `Stage ${s.stage}`;
   txt(tl1, 10, 22, 19, '#fff', 'left');
   ctx.font = "19px 'Lilita One'"; const sw = ctx.measureText(tl1).width;
-  txt(tf ? 'Lantern Tower' : tr ? (tr.mode === 'rift' ? 'The Rift' : Core.DUNS.find(x => x.id === tr.id).n) : z.name, 16 + sw, 21, 12, tf || tr ? '#e6d8ff' : '#e6f4ff', 'left', 4);
+  txt(ho ? Core.HZONES[ho.z].n : tf ? 'Lantern Tower' : tr ? (tr.mode === 'rift' ? 'The Rift' : Core.DUNS.find(x => x.id === tr.id).n) : z.name, 16 + sw, 21, 12, ho ? '#d8b8ff' : tf || tr ? '#e6d8ff' : '#e6f4ff', 'left', 4);
   if (!b) {
     const ws = Math.min(18, 94 / G.WAVES), dw = Math.max(3, ws - 4);
     for (let i = 0; i < G.WAVES; i++) { const done = i < B.wave - (B.phase === 'fight' ? 1 : 0), cur = i === B.wave - 1 && B.phase === 'fight'; ctx.fillStyle = '#2b1d2f'; rr(10 + i * ws, 28, dw, 8, Math.min(4, dw / 2)); ctx.fill(); ctx.fillStyle = done ? '#7dff7a' : cur ? '#ffc94a' : '#6a5a8a'; rr(10 + i * ws + Math.min(2, dw / 4), 30, Math.max(1, dw - 2 * Math.min(2, dw / 4)), 4, 2); ctx.fill(); }
-    txt(s.farm ? 'Farming' : G.isChapter(s.stage) ? 'Chapter boss next' : `Boss after wave ${G.WAVES}`, 108, 37, 11, s.farm ? '#ffb0a0' : '#fff', 'left', 3);
+    if (ho) txt(`Boss after wave ${G.WAVES} · ${Math.ceil(Math.max(0, ho.t))}s`, 108, 37, 11, ho.t < 15 ? '#ff7a8a' : '#d8b8ff', 'left', 3); else txt(s.farm ? 'Farming' : G.isChapter(s.stage) ? 'Chapter boss next' : `Boss after wave ${G.WAVES}`, 108, 37, 11, s.farm ? '#ffb0a0' : '#fff', 'left', 3);
   }
   if (R.banner) {
     const bn = R.banner; bn.t += dt;
@@ -1351,7 +1398,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['chup', 'eggbuy', 'eggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'slots', 'ssub', 'stats', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1388,6 +1435,8 @@ function hud() {
   evtPill();
   if (!$('p-shop').hidden) shopPane();
   if (!$('evs').hidden) evPane();
+  if (!$('hos').hidden) holPane();
+  holBtn();
   badges();
   if (!$('p-quest').hidden) questPane();
   if (!$('p-gear').hidden) gearPane();
@@ -1865,6 +1914,7 @@ function badges() {
   const want = { tow: dunReady(), skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
   PAGEDOT = want;
   $('evb').classList.toggle('rdy', $('evs').hidden && storeReady());
+  $('hob').classList.toggle('rdy', $('hos').hidden && holReady());
   for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
   $('hubsub').querySelectorAll('[data-t]').forEach(b => { const d = b.querySelector('.dot'); if (d) d.hidden = !(want[b.dataset.t] && curPage !== b.dataset.t); });
   updHubIcons();
@@ -2147,6 +2197,100 @@ function claimToast(list) {
   for (const [type, id] of cos) bits.push(cosName(type, id.split('.').pop()));
   toast('+' + bits.join(', '));
 }
+const HTC = HollowArt.TC, HN = { atkP: 'ATK', hpP: 'HP', crit: 'Crit chance', critDmg: 'Crit damage', aspd: 'Attack speed', boss: 'Boss damage', cdr: 'Faster cooldowns', dr: 'Less damage taken', life: 'Lifesteal', dotP: 'Damage over time', sumDmg: 'Summon damage', burnP: 'Burn damage', bleedP: 'Bleed damage', poisonP: 'Poison damage', shockP: 'Shock damage', corrP: 'Corruption damage', shieldP: 'Shield strength', regen: 'HP regen /s', coreDmg: 'Core damage', formP: 'Form strength', sapP: 'Sap gained' };
+const holTxt = (k, v) => `+${+(+v).toFixed(1)}${k === 'regen' ? '%/s' : '%'} ${HN[k] || k}`;
+const holIcons = {};
+const holIcon = it => { const k = it.slot + it.t + (it.set || ''); return holIcons[k] || (holIcons[k] = svgUrl(HollowArt.icon(it.slot, it.t, it.set))); };
+const hoUi = k => holIcons['ui' + k] || (holIcons['ui' + k] = svgUrl(HollowArt.ui[k]));
+const hoSet = k => holIcons['set' + k] || (holIcons['set' + k] = svgUrl(HollowArt.sets[k]));
+const hfr = t => `border:2px solid ${HTC[t]};border-radius:10px;background:radial-gradient(circle at 50% 40%,${Art.dk(HTC[t], .45)},#120a22 72%)`;
+const hTier = t => `<b style="color:${HTC[t]}">${Core.HTIER[t].n}</b>`;
+let hoTab = 'realm', hoHtml = '', hoFs = 'weapon';
+const holReady = () => Core.holOpen(G.s) && G.holState().keys >= KC.holKeys && !G.B.hol;
+function holSetsHtml() {
+  const s = G.s, cnt = Core.holSets(s), mine = Core.HCLS[s.cls], ids = [...new Set([mine, ...Object.keys(cnt)])].filter(x => Core.HSETS[x]);
+  return ids.map(id => {
+    const S = Core.HSETS[id], n = cnt[id] || 0, pw = S.cls ? (S.cls === s.cls && s.adv && Core.HPOW[s.adv] ? Core.HPOW[s.adv] : null) : Core.HPOW[id];
+    const b = (o, need) => `<span class="${n >= need ? 'on' : 'off'}">${need}: ${Object.entries(o).map(([k, v]) => holTxt(k, v)).join(', ')}</span>`;
+    return `<div class="hset"><img src="${hoSet(id)}" alt=""><p><b>${S.n}</b> ${Math.min(n, 6)}/6${S.cls ? ` · ${Core.CLASS[S.cls].n} set` : ''}<br>${b(S.b2, 2)}<br>${b(S.b4, 4)}<br><span class="${n >= 6 ? 'on' : 'off'}">6: ${pw ? Core.hpowDesc(pw) : `Hollow Pulse for ${Core.CLASS[S.cls].n} classes`}</span></p></div>`;
+  }).join('');
+}
+function holRealmHtml() {
+  const s = G.s, Q = G.holState(), f = Math.min(Q.sel, Q.best + 1, KC.holMax), zi = Core.holZone(f), Z = Core.HZONES[zi], odds = Core.holOdds(f), run = G.B.hol || G.B.wantHol;
+  const nx = Core.HTIER.find(T => T.at > f), na = [KC.holAfx2, KC.holAfx3].find(x => x > f), mile = Math.floor(Q.best / 10) * 10 + 10;
+  let h = `<div class="hzone" style="--zc:${Art.dk(Z.c, .35)}"><div class="hzh"><img src="${hoUi('portal')}" alt=""><div><b style="color:${Z.c}">${Z.n}</b><small>Floors ${zi * KC.holZoneLen + 1} to ${(zi + 1) * KC.holZoneLen} · Boss: ${Z.bossName}</small></div></div>`;
+  h += `<div class="hfl"><button class="alt" data-hf="-10" ${f > 1 ? '' : 'disabled'}>−10</button><button class="alt" data-hf="-1" ${f > 1 ? '' : 'disabled'}>−</button><b>Floor ${f}</b><button class="alt" data-hf="1" ${f <= Q.best && f < KC.holMax ? '' : 'disabled'}>+</button><button class="alt" data-hf="max" ${f <= Q.best && f < KC.holMax ? '' : 'disabled'}>Max</button></div>`;
+  h += `<p class="note" style="text-align:center;margin:0 0 6px">Best floor ${Q.best} of ${KC.holMax}. Foes fight like ${Core.holOver(f) ? `stage ${KC.holCapN}, +${Math.round((Core.holHpM(f) - 1) * 100)}% HP` : `stage ${Core.holN(f)}`}. Boss has ${Core.holAfxN(f)} random affix${Core.holAfxN(f) > 1 ? 'es' : ''}.</p>`;
+  h += `<div class="hodds">${odds.map((p, i) => `<span style="color:${HTC[i]}">${Core.HTIER[i].n} ${p < 10 ? p.toFixed(1) : Math.round(p)}%</span>`).join('')}</div>`;
+  h += `<div class="spinb" style="margin-top:8px">${run ? '<button data-hgo="leave" class="alt">Leave the Hollow</button>' : `<button data-hgo="go" ${Q.keys > 0 ? '' : 'disabled'}>Enter floor ${f}<small>A key is used only if you win</small></button>`}<button data-hgo="auto" class="${Q.auto ? 'on' : 'alt'}">${Q.auto ? 'Repeat on' : 'Repeat off'}<small>Keep farming this floor</small></button></div></div>`;
+  h += `<p class="note">Clear ${KC.holWaves} waves in ${KC.holTime}s to summon the boss, then beat it in ${KC.holBossTime}s. The boss drops Hollow Shards and a random piece of Hollowgear. Your floor sets the best tier that can drop, and higher floors make good tiers likelier.${nx ? ` ${nx.n} gear starts dropping at floor ${nx.at}.` : ''}${na ? ` Bosses gain another affix from floor ${na}.` : ''} Every 10th floor you clear for the first time gives ${KC.holMileKey} key and Shards (next at ${mile}).</p>`;
+  h += `<h3>Boss affixes</h3><div class="hafx">${Core.HAFX.map(a => `<span><b>${a.n}</b> ${a.d()}</span>`).join('')}</div>`;
+  return h;
+}
+function holGearHtml() {
+  const s = G.s, Q = G.holState();
+  let h = `<div class="hgrid">${Core.SLOTS.map(sl => { const it = Q.eq[sl]; return `<button data-hq="${sl}" aria-label="${it ? it.name : 'Empty ' + sl}"><div style="${it ? hfr(it.t) : 'border:2px dashed #6a5a8a;border-radius:10px'}"><img src="${holIcon(it || { slot: sl, t: 0 })}" alt=""${it ? '' : ' style="opacity:.3"'}>${it && it.enh ? `<em>+${it.enh}</em>` : ''}</div><small>${sl}</small></button>`; }).join('')}</div>`;
+  h += `<h3>Sets</h3>${holSetsHtml()}`;
+  const bag = [...Q.bag].sort((a, b) => b.t - a.t || b.f - a.f);
+  h += `<h3>Stash ${Q.bag.length}/${KC.holBag}</h3>`;
+  h += bag.length ? `<div class="hgrid">${bag.map(it => `<button data-hb="${it.id}" aria-label="${it.name}"><div style="${hfr(it.t)}"><img src="${holIcon(it)}" alt=""><em>F${it.f}</em></div><small>${it.slot}</small></button>`).join('')}</div>` : '<p class="note">Hollowgear from bosses lands here.</p>';
+  h += `<div class="hsalv"><label>Auto-salvage drops at or below <select id="hosalv">${['Off', ...Core.HTIER.map(T => T.n)].map((n, i) => `<option value="${i - 1}"${Q.salv === i - 1 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>${Q.salv >= 0 ? `<button data-hsb="${Q.salv}" class="alt">Salvage stash at or below ${Core.HTIER[Q.salv].n}</button>` : ''}</div>`;
+  h += `<p class="note">Hollowgear is a second layer of gear. It never replaces your normal gear, and its ATK and HP bonuses multiply your total. Salvage pieces you don't need for Shards. A full stash salvages new drops.</p>`;
+  return h;
+}
+function holForgeHtml() {
+  const Q = G.holState(), sl = hoFs, it = Q.eq[sl];
+  let h = `<div class="hgrid">${Core.SLOTS.map(x => { const o = Q.eq[x]; return `<button data-hfs="${x}" class="${x === sl ? 'sel' : ''}" ${o ? '' : 'disabled'}><div style="${o ? hfr(o.t) : 'border:2px dashed #6a5a8a;border-radius:10px'}${x === sl ? ';box-shadow:0 0 0 3px #fff' : ''}"><img src="${holIcon(o || { slot: x, t: 0 })}" alt=""${o ? '' : ' style="opacity:.3"'}>${o && o.enh ? `<em>+${o.enh}</em>` : ''}</div><small>${x}</small></button>`; }).join('')}</div>`;
+  if (!it) return h + '<p class="note">Equip Hollowgear to enhance and reroll it here.</p>';
+  const max = it.enh >= KC.holEnhMax, ec = Core.holEnhCost(it), rc = Core.holRerollCost(it);
+  h += `<div class="hit" style="border-color:${HTC[it.t]}"><b style="color:${HTC[it.t]}">${it.name}</b> ${it.enh ? `+${it.enh}` : ''}<p>${holTxt(it.main.k, Core.holMainV(it))}${max ? '' : ` → ${holTxt(it.main.k, +(it.main.v * (1 + (it.enh + 1) * KC.holEnhP / 100)).toFixed(1))}`}</p>`;
+  h += `<div class="spinb"><button data-hen="1" ${!max && Q.shards >= ec ? '' : 'disabled'}>${max ? 'Fully enhanced' : `Enhance to +${it.enh + 1}`}<small>${max ? '' : `<img class="cei" src="${hoUi('shard')}" alt="">${fmt(ec)}`}</small></button></div>`;
+  h += `<h3>Reroll a bonus stat</h3>${it.subs.map((x, i) => `<div class="hrr"><span>${holTxt(x.k, x.v)}</span><button data-hrr="${i}" class="alt" ${Q.shards >= rc ? '' : 'disabled'}>Reroll <img class="cei" src="${hoUi('shard')}" alt="">${rc}</button></div>`).join('')}</div>`;
+  return h + `<p class="note">Each enhance adds ${KC.holEnhP}% to the main stat, up to +${KC.holEnhMax}. A reroll swaps one bonus stat for a new random one. Salvaging a piece refunds half the Shards you spent on it.</p>`;
+}
+function holPane() {
+  const Q = G.holState(), nk = G.holNextKey(), top = `<img class="cei" src="${hoUi('key')}" alt="">${Q.keys}/${KC.holKeys}${nk ? `<small> +1 in ${tLeft(nk)}</small>` : ''} <img class="cei" src="${hoUi('shard')}" alt="">${fmt(Q.shards)}`;
+  if ($('hotx').dataset.v !== top) { $('hotx').dataset.v = top; $('hotx').innerHTML = top; }
+  $('hosub').html = [['realm', 'Realm'], ['gear', 'Hollowgear'], ['forge', 'Forge']].map(([k, n]) => `<button data-ht="${k}" class="${k === hoTab ? '' : 'alt'}">${n}</button>`).join('');
+  const h = hoTab === 'gear' ? holGearHtml() : hoTab === 'forge' ? holForgeHtml() : holRealmHtml();
+  if (h !== hoHtml) $('hobody').html = hoHtml = h;
+}
+function holBtn() {
+  const on = Core.holOpen(G.s); $('hob').hidden = !on; if (!on) return;
+  if (!$('hobi').getAttribute('src')) $('hobi').src = hoUi('portal');
+  const t = G.B.hol ? 'F' + G.B.hol.f : G.holState().keys + '/' + KC.holKeys;
+  if ($('hobt').textContent !== t) $('hobt').textContent = t;
+  $('hob').classList.toggle('on', !!G.B.hol);
+}
+function openHollow(t) { if (!Core.holOpen(G.s)) return; if (t) hoTab = t; hoHtml = ''; $('hos').hidden = false; Snd.click(); loadHol(Core.holZone(G.holState().sel)); holPane(); $('hobody').scrollTop = 0; }
+function closeHollow() { $('hos').hidden = true; Snd.click(); hud(); badges(); }
+function holCard(it, eq) {
+  const S = it.set && Core.HSETS[it.set], Q = G.holState(), cur = Q.eq[it.slot];
+  modalOpen = true;
+  $('mbox').innerHTML = `<div class="card"><div class="tag">${eq ? 'Equipped' : 'Hollowgear'}</div><div class="hd"><div class="fr" style="${hfr(it.t)}"><img src="${holIcon(it)}" alt=""></div><div><h4 style="color:${HTC[it.t]}">${it.name}${it.enh ? ' +' + it.enh : ''}</h4><small>${Core.HTIER[it.t].n} ${it.slot}, floor ${it.f}${S ? ` · ${S.n} set` : ''}</small></div></div><ul><li><span>${HN[it.main.k]}</span><b>${holTxt(it.main.k, Core.holMainV(it)).split(' ')[0]}</b></li>${it.subs.map(x => `<li><span>${HN[x.k]}</span><b>${holTxt(x.k, x.v).split(' ')[0]}</b></li>`).join('')}</ul>${!eq && cur ? `<p class="note" style="margin:4px 0 0">Wearing: ${cur.name} (${holTxt(cur.main.k, Core.holMainV(cur))}${cur.set ? `, ${Core.HSETS[cur.set].n}` : ''})</p>` : ''}</div>
+  <div class="mbtn" style="margin-top:10px">${eq ? '<button id="hcu" class="alt">Unequip</button>' : `<button id="hce">Equip</button><button id="hcs" class="alt">Salvage<small><img class="cei" src="${hoUi('shard')}" alt="">${Core.holSalvVal(it)}</small></button>`}<button id="mclose" class="alt">Close</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => closeModal(); $('mclose').focus();
+  const done = () => { closeModal(); hoHtml = ''; holPane(); };
+  if (eq) $('hcu').onclick = () => { if (G.holUnequip(it.slot)) Snd.click(); else toast('Your stash is full'); done(); };
+  else { $('hce').onclick = () => { G.holEquip(it.id); Snd.ding(); done(); }; $('hcs').onclick = () => { const v = G.holSalvage(it.id); Snd.coin(); toast(`+${v} Hollow Shards`); done(); }; }
+}
+$('hob').onclick = () => openHollow();
+$('hox').onclick = closeHollow;
+$('hosub').onclick = e => { const b = e.target.closest('[data-ht]'); if (!b) return; hoTab = b.dataset.ht; Snd.click(); hoHtml = ''; holPane(); $('hobody').scrollTop = 0; };
+$('hobody').onclick = e => {
+  const Q = G.holState(), t = e.target;
+  const hf = t.closest('[data-hf]'); if (hf) { const v = hf.dataset.hf, top = Math.min(KC.holMax, Q.best + 1); G.holSel(v === 'max' ? top : Math.max(1, Math.min(top, Q.sel + +v))); Snd.click(); loadHol(Core.holZone(Q.sel)); holPane(); return; }
+  const go = t.closest('[data-hgo]');
+  if (go) { const k = go.dataset.hgo; if (k === 'go') { if (G.startHol(Q.sel)) { loadHol(Core.holZone(Q.sel)); closeHollow(); } else toast(G.B.boss ? 'Finish the current fight first' : 'No keys left'); } else if (k === 'leave') { G.leaveHol(); hoHtml = ''; holPane(); } else { G.setHolAuto(!Q.auto); Snd.click(); if (G.B.hol || G.B.wantHol) closeHollow(); else { hoHtml = ''; holPane(); } } return; }
+  const hq = t.closest('[data-hq]'); if (hq) { const it = Q.eq[hq.dataset.hq]; if (it) holCard(it, 1); else { hoTab = 'gear'; } return; }
+  const hb = t.closest('[data-hb]'); if (hb) { const it = Q.bag.find(x => x.id === +hb.dataset.hb); if (it) holCard(it, 0); return; }
+  const hsb = t.closest('[data-hsb]'); if (hsb) { const v = G.holSalvBelow(+hsb.dataset.hsb); if (v) { Snd.coin(); toast(`+${v} Hollow Shards`); } hoHtml = ''; holPane(); return; }
+  const fs = t.closest('[data-hfs]'); if (fs) { hoFs = fs.dataset.hfs; Snd.click(); hoHtml = ''; holPane(); return; }
+  if (t.closest('[data-hen]')) { if (G.holEnhance(hoFs)) { Snd.coin(); buzz(20); } hoHtml = ''; holPane(); return; }
+  const rr = t.closest('[data-hrr]'); if (rr) { if (G.holReroll(hoFs, +rr.dataset.hrr)) { Snd.coin(); buzz(20); } hoHtml = ''; holPane(); return; }
+};
+$('hobody').onchange = e => { if (e.target.id === 'hosalv') { G.holSetSalv(+e.target.value); hoHtml = ''; holPane(); } };
 $('evb').onclick = () => openEvents();
 $('evx').onclick = closeEvents;
 $('evsub').onclick = e => { const b = e.target.closest('[data-et]'); if (!b || spinning) return; evTab = b.dataset.et; Snd.click(); evHtml = ''; evPane(); $('evbody').scrollTop = 0; };
@@ -2267,7 +2411,7 @@ $('upd').onclick = async () => { persist(); try { const r = await navigator.serv
 $('exp').onclick = async () => { persist(); const c = Core.exportSave(account()); $('code').value = c; try { await navigator.clipboard.writeText(c); toast('Save code copied'); } catch (e) { $('code').select(); toast('Save code is in the box below. Copy it from there'); } };
 $('imp').onclick = () => { let o; try { o = Core.importSave($('code').value); } catch (e) { toast(e.message); return; } dialog(`<h2>Load this save?</h2><p>Your current progress here will be replaced by the ${o.heroes && o.heroes.length ? 'heroes' : 'hero'} in the code (level ${o.lvl}, stage ${o.stage}${o.heroes && o.heroes.length ? `, plus ${o.heroes.length} more` : ''}).</p>`, [{ t: 'Cancel', alt: 1 }, { t: 'Load it', f: () => loadAccount(o) }]); };
 $('reset').onclick = () => dialog('<h2>Start over?</h2><p>This wipes every hero, with their gear and gold, in this browser. Copy your save code first if you might want it back.</p>', [{ t: 'Keep playing', alt: 1 }, { t: 'Wipe and restart', f: () => { alts = []; saveAlts(); restart(null); } }]);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (modalOpen && !G.s.pending) closeModal(); else if (!$('evs').hidden) closeEvents(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (modalOpen && !G.s.pending) closeModal(); else if (!$('evs').hidden) closeEvents(); else if (!$('hos').hidden) closeHollow(); });
 const liveOn = x => { const n = Date.now(), a = Date.parse(x.from || '') || 0, b = x.to ? Date.parse(x.to) : Infinity; return n >= a && n < (isNaN(b) ? Infinity : b); };
 let LIVEJ = {}, liveEv = [], liveSales = [], liveSig = '';
 const BOOSTN = { gold: 'gold', xp: 'XP', curse: 'Cursed energy', luck: 'chest luck' };

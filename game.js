@@ -170,6 +170,11 @@ const BOSS = {
   tyrant: { hpM: 52, basic: ['swipe', .5, 2.2, 1], big: ['breath', 1.1, 10, 3, 2], freeze: 2, freezeFx: ['z_frostWave', 'z_iceChains'], shieldAt: .55, shieldPct: .24, shieldName: 'Lake of Ice', shieldAnim: 'roar', shieldFx: 'z_lakeShield', addsAt: .4, adds: 'gravepup', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
   broodqueen: { hpM: 53, basic: ['swat', .5, 2.2, 1], big: ['stomp', 1, 9, 3.3, 2], dot: [11, 'spawn', .6, 5, 2.4], dotFx: 'z_broodCloud', addsAt: .6, adds: 'bloodbat', shieldAt: .45, shieldPct: .22, shieldName: 'Chitin Wall', shieldAnim: 'roar', shieldFx: 'z_chitinShield', enrageAt: .22, enrageAnim: 'call', enter: 2.6 },
   ferryman: { hpM: 54, basic: ['oar', .5, 2.2, 1], big: ['toll', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_tollWave', 'z_soulChains'], rain: [12, 'ashfall', .7, 4, 1.3], rainFx: ['z_ashBolt', 'z_ashPool'], shieldAt: .55, shieldPct: .24, shieldName: 'Coin of Passage', shieldAnim: 'roar', shieldFx: 'z_coinShield', addsAt: .4, adds: 'ashpinchy', enrageAt: .2, enrageAnim: 'roar', enter: 2.6 },
+  thornshade: { hpM: 50, basic: ['gore', .5, 2.2, 1], big: ['impale', 1, 9, 3.3, 2], rain: [12, 'thornfall', .7, 4, 1.3], rainFx: ['z_hThorn', 'z_hBramble'], shieldAt: .55, shieldPct: .22, shieldName: 'Briar Shroud', shieldAnim: 'roar', shieldFx: 'z_hBriarShield', addsAt: .4, adds: 'glimmerbat', enrageAt: .25, enrageAnim: 'roar', enter: 2.6 },
+  mournjaw: { hpM: 50, basic: ['bite', .5, 2.2, 1], big: ['toll', 1.1, 10, 3.2, 2], freeze: 1.8, freezeFx: ['z_hTollWave', 'z_hDrownBind'], dot: [12, 'murk', .6, 5, 2.4], dotFx: 'z_hMurk', shieldAt: .55, shieldPct: .22, shieldName: 'Drowned Bell', shieldAnim: 'roar', shieldFx: 'z_hBellShield', addsAt: .4, adds: 'reefdart', enrageAt: .25, enrageAnim: 'roar', enter: 2.6 },
+  glasswidow: { hpM: 50, basic: ['stab', .5, 2.2, 1], big: ['shatter', 1, 9, 3.3, 2], shell: [14, 3.5, .85], rain: [12, 'shardrain', .7, 4, 1.3], rainFx: ['z_hShard', 'z_hGlassPool'], shieldAt: .55, shieldPct: .22, shieldName: 'Mirror Shell', shieldAnim: 'roar', shieldFx: 'z_hMirrorShield', addsAt: .4, adds: 'glintfox', enrageAt: .25, enrageAnim: 'roar', enter: 2.6 },
+  cantor: { hpM: 50, basic: ['chant', .5, 2.2, 1], big: ['hush', 1.1, 10, 3, 2], freeze: 2, freezeFx: ['z_hHushWave', 'z_hSilence'], dot: [11, 'dirge', .6, 5, 2.4], dotFx: 'z_hDirge', shieldAt: .55, shieldPct: .24, shieldName: 'Choir Ward', shieldAnim: 'roar', shieldFx: 'z_hChoirShield', addsAt: .4, adds: 'wraithling', enrageAt: .25, enrageAnim: 'roar', enter: 2.8 },
+  hollowmother: { hpM: 50, basic: ['grasp', .5, 2.2, 1], big: ['devour', 1.1, 10, 3.2, 2.1], freeze: 1.8, freezeFx: ['z_hVoidWave', 'z_hShadowBind'], rain: [12, 'eyefall', .7, 4, 1.3], rainFx: ['z_hEyeBolt', 'z_hShadowPool'], dot: [14, 'umbra', .6, 5, 2.4], dotFx: 'z_hUmbra', shieldAt: .6, shieldPct: .24, shieldName: 'Veil of the Hollow', shieldAnim: 'roar', shieldFx: 'z_hVeil', addsAt: .45, adds: 'voidling', enrageAt: .25, enrageAnim: 'roar', reborn: .5, enter: 3.2 },
   malgrath: { hpM: 50, basic: ['rake', .5, 2.2, 1], big: ['doom', 1.1, 10, 3.2, 2.1], freeze: 1.8, freezeFx: ['z_doomWave', 'z_rootChains'], rain: [11, 'hellfire', .7, 4, 1.3], rainFx: ['z_hellfireBolt', 'z_hellPool'], dot: [14, 'brimstone', .6, 5, 2.4], dotFx: 'z_brimCloud', shieldAt: .6, shieldPct: .24, shieldName: 'Crown of the Pit', shieldAnim: 'roar', shieldFx: 'z_pitShield', addsAt: .45, adds: 'charjaw', enrageAt: .25, enrageAnim: 'roar', reborn: .5, enter: 3.2 }
 };
 const ZPRE = {
@@ -224,6 +229,7 @@ const K = {
   classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30, ascStage: 80, rascStage: 110, rsSyn: 8, rsFloor: 100, rsCopy: 1, rsCopyBoss: 4,
   runeDrop: 30,
   petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, dunTries: 2, dunLvls: 20, dunStep: 7, dunGrow: 18, dunHp: 1.2, dunTime: 50, dunEmb: 30, dunDust: 25, dunSnack: 10, snackCost: 10, riftHp: .5, riftGrow: 1.07, riftAtkGrow: 1.05, riftElite: 1.5, riftBossHp: 1.6, riftTime: 45, riftBossTime: 60, riftKeep: 50, riftEmb: 40, riftEmbGrow: 8, riftCe: 30, riftTix: 3, enhMax: 15, enhStep: 8, enhGold: 6, enhGrow: 1.22, enhEmb: 12, rerollEmb: 15, lockCe: 40, craftEmb: 120, craftGold: 20, jourPts: 5, jourDays: 14, gameSpeed: 1.2, maxSpeed: 3, paid: 0, epoch: 1797206400000, evDays: 14, ssDays: 28, pity: 60, passNeed: 1000, spKill: 1, spBoss: 10, spChapter: 40, spDaily: 60, spTower: 20, tixChapter: 3, tixBoss: 10, tixDaily: 3, tixTower: 1, tixMulti: 9, grandCopies: 3, rareDupeCe: 60, supOffHours: 24, exDupeCe: 200, petRoot: 1.2, petShield: 3,
+  holStage: 110, holMax: 200, holBase: 100, holStep: 1.5, holZoneLen: 40, holWaves: 5, holMobs: 3, holMobHp: 1, holMobAtk: 1, holTime: 75, holBossTime: 60, holBossHp: 40, holBossAtk: 1, holCapN: 280, holGrow: 1.05, holAtkGrow: 1.03, holKeys: 5, holKeyH: 3, holShard: 20, holShardF: .6, holAfxShard: 15, holTwo: 12, holBag: 40, holLuck: 100, holOwnSet: 35, holMainF: .5, holSubF: .25, holEnhMax: 10, holEnhP: 10, holEnh: 30, holEnhGrow: 1.35, holReroll: 40, holSalv: 8, holMileKey: 1, holMileShard: 100, holAfx2: 60, holAfx3: 140, holSwift: 30, holArmor: 25, holGiantHp: 1.5, holGiantAtk: 1.2, holRegen: 1, holVamp: 30, holWard: 25, holSumEvery: 15, holBlight: 50, holUndy: 40, holVoidEvery: 8, holVoid: 2.2,
   towerStage: 15, towerMax: 200, towerMid: 60, towerTop: 100, towerTopN: 146, towerGrow: 1.035, towerAtkGrow: 1.03, radFrom: 70, radEvery: 10, radEcho: 3, radEchoP: 350, radWard: 15, radWardT: 10, radHalo: 13, radThorns: 120, radThornP: 30, radThornT: 3, radExec: 35, radExecAt: 50, radHaste: 40, radHasteT: 5, radHasteEvery: 8, radUndy: 30, radHigh: 17, radHighAt: 50, radCore: 50, radNova: 160, radNovaT: 5, radNovaP: 25, radNovaMark: 3, radCp: 15, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
   curseStage: 10, ceBoss: 2, ceChapter: 20, cePerZone: 2, cursedChance: 1.2, cursedHp: 4, cursedAtk: 1.6, ceElite: 4, ceTower: 3, ceTowerBoss: 12, ceDaily: 6, ceDailyBonus: 20, ceAch: 15,
   cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150, hskinCost: 500,
@@ -582,6 +588,104 @@ const towerBoss = f => f % 5 === 0;
 const towerMod = f => towerBoss(f) ? null : TMODS[(f * 7 + 3) % TMODS.length];
 const towerFoe = f => { const z = f > K.towerTop ? ZONES[Math.floor((f - K.towerTop - 1) / 5) % CZ] : ZONES[clamp(Math.floor((towerN(f) - 1) / 10), 0, CZ - 1)]; if (towerBoss(f)) return { k: z.boss, name: z.bossName }; const k = z.mons[(f * 3 + 1) % z.mons.length]; return { k, name: MON[k].n }; };
 const towerReward = (f, best = 0) => ({ gold: Math.round(g(Math.max(towerN(f), best)) * K.towerGold * (towerBoss(f) ? 2 : 1)), sChests: K.towerSChests * (towerBoss(f) ? 2 : 1), eggs: towerBoss(f) ? K.towerEggs : 0 });
+const HZONES = [
+  { n: 'The Dimming Wood', bg: 'dimwood', mons: ['glimmerbat', 'frostimp', 'gloomslime', 'mudhulk', 'bogwitch'], boss: 'thornshade', bossName: 'The Thornshade', c: '#9d6bff' },
+  { n: 'The Drowned Hollow', bg: 'drowned', mons: ['reefdart', 'inkling', 'bloomjelly', 'coralcrab', 'pearlsage'], boss: 'mournjaw', bossName: 'Mournjaw, the Drowned Bell', c: '#5ae0c8' },
+  { n: 'The Mirror Vault', bg: 'mirror', mons: ['glintfox', 'prismoth', 'geodling', 'shardshell', 'lumidryad'], boss: 'glasswidow', bossName: 'The Glass Widow', c: '#c8a8ff' },
+  { n: 'The Hushed Choir', bg: 'choir', mons: ['bonepup', 'wraithling', 'ectoslime', 'tombknight', 'candlewraith'], boss: 'cantor', bossName: 'The Hushed Cantor', c: '#eae0ff' },
+  { n: 'The Hollow Heart', bg: 'heart', mons: ['voidling', 'gazer', 'nebuslime', 'starmite', 'astralmage'], boss: 'hollowmother', bossName: 'The Hollow Mother', c: '#d04aff' }
+];
+const HAFX = [
+  { id: 'swift', n: 'Swift', d: () => `Acts ${K.holSwift}% faster` },
+  { id: 'armored', n: 'Armored', d: () => `Takes ${K.holArmor}% less damage` },
+  { id: 'giant', n: 'Giant', d: () => `${Math.round((K.holGiantHp - 1) * 100)}% more HP, hits ${Math.round((K.holGiantAtk - 1) * 100)}% harder` },
+  { id: 'regen', n: 'Regenerating', d: () => `Heals ${K.holRegen}% of its HP every second` },
+  { id: 'vamp', n: 'Vampiric', d: () => `Heals for ${K.holVamp}% of the damage it deals` },
+  { id: 'brand', n: 'Burning', d: () => 'Its hits set you on fire' },
+  { id: 'warded', n: 'Warded', d: () => `Starts behind a shield worth ${K.holWard}% of its HP` },
+  { id: 'summoner', n: 'Summoner', d: () => `Calls two shades every ${K.holSumEvery}s` },
+  { id: 'blight', n: 'Blighting', d: () => `Your healing is ${K.holBlight}% weaker` },
+  { id: 'wrath', n: 'Wrathful', d: () => 'Enrages at half HP' },
+  { id: 'undying', n: 'Undying', d: () => `Rises once with ${K.holUndy}% HP` },
+  { id: 'void', n: 'Voidtouched', d: () => `Every ${K.holVoidEvery}s a void blast hits you hard` }
+];
+const HTIER = [
+  { n: 'Dim', at: 1, m: 1, subs: 1, w: 50, c: '#9a9ab8' }, { n: 'Shaded', at: 6, m: 1.35, subs: 2, w: 30, c: '#6fb0ff' }, { n: 'Umbral', at: 20, m: 1.8, subs: 2, w: 20, c: '#9d6bff' },
+  { n: 'Hollow Set', at: 40, m: 2.4, subs: 3, w: 12, c: '#d04aff' }, { n: 'Ancient Set', at: 80, m: 3.2, subs: 3, w: 8, c: '#ff5a9a' }, { n: 'Primal Set', at: 140, m: 4.2, subs: 4, w: 5, c: '#ffe066' }
+];
+const HMAIN = { weapon: ['atkP', 5], helmet: ['hpP', 5], armor: ['hpP', 7], gloves: ['critDmg', 8], boots: ['aspd', 2.5], belt: ['dr', 1.5], ring: ['crit', 1.5], amulet: ['boss', 5] };
+const HSUBS = { atkP: [1.5, 3], hpP: [1.5, 3], crit: [.6, 1.4], critDmg: [3, 6], aspd: [1, 2], boss: [2, 4], cdr: [.4, 1], dr: [.4, 1], life: [.3, .7], dotP: [3, 6], sumDmg: [3, 6], burnP: [4, 8], bleedP: [4, 8], poisonP: [4, 8], shockP: [4, 8], corrP: [4, 8], shieldP: [4, 8] };
+const HSETS = {
+  ironshade: { n: 'Ironshade', cls: 'warrior', b2: { atkP: 8, hpP: 8 }, b4: { dr: 5, life: 2 } },
+  nightquill: { n: 'Nightquill', cls: 'archer', b2: { crit: 4, critDmg: 15 }, b4: { aspd: 8, atkP: 8 } },
+  duskweave: { n: 'Duskweave', cls: 'mage', b2: { atkP: 8, cdr: 3 }, b4: { dotP: 15, coreDmg: 20 } },
+  gravebloom: { n: 'Gravebloom', cls: 'druid', b2: { hpP: 10, regen: .3 }, b4: { sumDmg: 20, dotP: 15 } },
+  veil: { n: 'Veil of Dusk', b2: { hpP: 12 }, b4: { dr: 6, regen: .3 } },
+  eclipse: { n: 'Eclipse', b2: { critDmg: 20 }, b4: { crit: 5, atkP: 6 } },
+  gloom: { n: 'Gloomcrown', b2: { boss: 10 }, b4: { boss: 15, atkP: 6 } }
+};
+const HCLS = { warrior: 'ironshade', archer: 'nightquill', mage: 'duskweave', druid: 'gravebloom' };
+const HPOW = {
+  paladin: { t: 8, v: 12, k: { shieldP: 25 }, d: P => `gain a Shield worth ${P.v}% of max HP` },
+  berserker: { t: 6, v: 6, v2: 150, k: { bleedP: 30 }, d: P => `gain 3 Fury stacks (+${P.v}% attack speed each) and Bleed every foe for ${P.v2}% ATK` },
+  hellknight: { t: 6, v: 3, k: { corrP: 30 }, d: P => `put ${P.v} Corruption on every foe` },
+  sharpshooter: { t: 6, v: 250, k: { critDmg: 30 }, d: P => `Mark every foe and hit each for ${P.v}% ATK` },
+  warden: { t: 6, v: 200, k: { sumDmg: 25, poisonP: 25 }, d: P => `Poison every foe twice for ${P.v}% ATK` },
+  pyromancer: { t: 6, v: 200, k: { burnP: 30 }, d: P => `Burn every foe twice for ${P.v}% ATK` },
+  stormcaller: { t: 6, v: 2, k: { shockP: 30 }, d: P => `Shock every foe ${P.v} times` },
+  moonfang: { t: 6, v: 200, k: { bleedP: 30, formP: 5 }, d: P => `Bleed every foe twice for ${P.v}% ATK` },
+  grovecaller: { t: 8, v: 1.5, v2: 150, k: { sapP: 30 }, d: P => `Root every foe for ${P.v}s and Poison them for ${P.v2}% ATK` },
+  necromancer: { t: 10, v: 2, k: { sumDmg: 30 }, d: P => `raise ${P.v} thralls` },
+  veil: { t: 8, v: 15, k: { regen: .5 }, d: P => `gain a Shield worth ${P.v}% of max HP` },
+  eclipse: { t: 6, v: 500, k: { critDmg: 25 }, d: P => `strike the front foe for ${P.v}% ATK, always a crit` },
+  gloom: { t: 8, v: 800, k: { boss: 20 }, d: P => `strike the toughest foe for ${P.v}% ATK` }
+};
+const HPOWK = { shieldP: 'stronger Shields', bleedP: 'Bleed damage', corrP: 'Corruption damage', critDmg: 'crit damage', sumDmg: 'summon damage', poisonP: 'Poison damage', burnP: 'Burn damage', shockP: 'Shock damage', formP: 'form strength', sapP: 'Sap gained', regen: 'max HP regen /s', boss: 'boss damage' };
+const hpowDesc = P => `Every ${P.t}s a Hollow Pulse will ${P.d(P)}. Also ${Object.entries(P.k).map(([k, v]) => `+${v}% ${HPOWK[k]}`).join(', ')}.`;
+const holOpen = s => (s.best || 0) >= K.holStage;
+const holRaw = f => Math.round(K.holBase + f * K.holStep), holN = f => Math.min(K.holCapN, holRaw(f));
+const holOver = f => Math.max(0, f - Math.floor((K.holCapN - K.holBase) / K.holStep));
+const holHpM = f => Math.pow(K.holGrow, holOver(f)), holAtkM = f => Math.pow(K.holAtkGrow, holOver(f));
+const holZone = f => Math.min(HZONES.length - 1, Math.floor((f - 1) / K.holZoneLen));
+const holCap = f => HTIER.reduce((c, T, i) => f >= T.at ? i : c, 0);
+const holOdds = f => { const cap = holCap(f), w = HTIER.slice(0, cap + 1).map((T, i) => T.w * Math.pow(1 + f / K.holLuck, i)), t = w.reduce((a, b) => a + b); return w.map(x => x / t * 100); };
+const holAfxN = f => 1 + (f >= K.holAfx2 ? 1 : 0) + (f >= K.holAfx3 ? 1 : 0);
+const holShards = (f, n) => Math.round((K.holShard + f * K.holShardF) * (1 + n * K.holAfxShard / 100));
+const holSalvVal = it => Math.round(K.holSalv * Math.pow(it.t + 1, 1.6) * (1 + it.f / 100)) + Math.floor((it.spent || 0) / 2);
+const holEnhCost = it => Math.round(K.holEnh * Math.pow(K.holEnhGrow, it.enh) * (1 + it.t * .5));
+const holRerollCost = it => K.holReroll * (it.t + 1);
+const holMainV = it => +(it.main.v * (1 + it.enh * K.holEnhP / 100)).toFixed(1);
+const holSub = (k, t, f) => +(rnd(...HSUBS[k]) * (1 + t * .2) * (1 + f * K.holSubF / 100)).toFixed(1);
+function holSubs(t, f, n, skip) {
+  const keys = Object.keys(HSUBS).filter(k => !skip.includes(k)), out = [];
+  while (out.length < n) { const k = pick(keys); if (!out.some(x => x.k === k)) out.push({ k, v: holSub(k, t, f) }); }
+  return out;
+}
+const HPRE = ['Dim', 'Shaded', 'Umbral'];
+function rollHol(s, f, t, slot, set) {
+  slot = slot || pick(SLOTS);
+  const T = HTIER[t], [mk, mv] = HMAIN[slot];
+  if (t >= 3 && !HSETS[set]) set = Math.random() * 100 < K.holOwnSet && HCLS[s.cls] ? HCLS[s.cls] : pick(Object.keys(HSETS));
+  if (t < 3) set = null;
+  const name = (set ? (t === 4 ? 'Ancient ' : t === 5 ? 'Primal ' : '') + HSETS[set].n : HPRE[t]) + ' ' + pick(NOUN[slot]);
+  return { id: s.nid++, hol: 1, slot, t, f, set, name, enh: 0, main: { k: mk, v: +(mv * T.m * (1 + f * K.holMainF / 100) * rnd(.9, 1.1)).toFixed(1) }, subs: holSubs(t, f, T.subs, [mk]) };
+}
+const holSets = s => { const c = {}; if (s.hol) for (const sl of SLOTS) { const it = s.hol.eq[sl]; if (it && it.set) c[it.set] = (c[it.set] || 0) + 1; } return c; };
+function holPow(s, cnt = holSets(s)) {
+  const id = Object.keys(cnt).find(x => cnt[x] >= 6); if (!id) return null;
+  const S = HSETS[id];
+  if (!S.cls) return { id, ...HPOW[id] };
+  return S.cls === s.cls && s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls && HPOW[s.adv] ? { id: s.adv, set: id, ...HPOW[s.adv] } : null;
+}
+function holStats(s) {
+  const o = {}, add = (k, v) => { o[k] = (o[k] || 0) + v; };
+  if (!s.hol) return o;
+  for (const sl of SLOTS) { const it = s.hol.eq[sl]; if (!it) continue; add(it.main.k, holMainV(it)); for (const x of it.subs) add(x.k, x.v); }
+  const cnt = holSets(s);
+  for (const id in cnt) { const S = HSETS[id]; if (!S) continue; if (cnt[id] >= 2) for (const k in S.b2) add(k, S.b2[k]); if (cnt[id] >= 4) for (const k in S.b4) add(k, S.b4[k]); }
+  const p = holPow(s, cnt); if (p) for (const k in p.k) add(k, p.k[k]);
+  return o;
+}
 const ODDS = { start: [72, 21, 5.8, 1.05, .14, .01], end: [24, 32, 25, 13, 5, 1] };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -826,7 +930,7 @@ const flexWhy = () => [`Opens at hero level ${K.flex1Lv}`, 'Opens when you pick 
 const sChestCost = s => Math.round(g(Math.max(1, s.best) + 1) * K.sChestCost * Math.pow(K.sChestGrow, s.tot.bought || 0));
 const sChestUpCost = lv => Math.round(K.sChestUp * Math.pow(K.sChestUpGrow, lv - 1));
 const copies = lv => SD.COPIES[Math.min(lv - 1, SD.COPIES.length - 1)];
-const TUNABLE = { K, RPV, PETS, PETSET, WHEEL, STORE, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, RASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
+const TUNABLE = { K, RPV, HTIER, HMAIN, HSUBS, HSETS, HPOW, PETS, PETSET, WHEEL, STORE, ZSET, RUNEFX: SD.RUNEFX, EGGODDS, ODDS, MAIN, RMULT, SUBS, CAP, MON, BOSS, TRAIN, CLASS, ADV, ASC, RASC, TAL, TIERNEED, SUMT, SKILLS: SD.byId, SCHEST: SD.CHEST, COPIES: SD.COPIES };
 const leaves = (o, pre, out) => {
   for (const k in o) {
     const v = o[k], p = pre ? pre + '.' + k : k;
@@ -937,6 +1041,7 @@ function stats(s, eq = s.eq, bonus) {
   if (Z) for (const k in Z.k) o[k] += Z.k[k];
   if (Q) for (const k in Q.k) o[k] += Q.k[k];
   if (bonus) for (const k in bonus) o[k] += bonus[k];
+  const ho = holStats(s); for (const k in ho) if (k !== 'atkP' && k !== 'hpP' && k in o) o[k] += ho[k];
   for (const sl of SLOTS) {
     const it = eq[sl]; if (!it) continue;
     const em = enhMul(s, sl);
@@ -945,6 +1050,7 @@ function stats(s, eq = s.eq, bonus) {
   }
   atk *= (1 + o.atkP / 100) * (1 + s.train.atk * TRAIN.atk.v / 100);
   hp *= (1 + o.hpP / 100) * (1 + s.train.hp * TRAIN.hp.v / 100);
+  atk *= 1 + (ho.atkP || 0) / 100; hp *= 1 + (ho.hpP || 0) / 100;
   const rc = radCls(s), rq = sl => rc && eq[sl] && eq[sl].r === 7;
   if (rq('belt') && rc === 'grovecaller') o.sapP += RPV[rc].belt[0];
   for (const k in CAP) o[k] = Math.min(CAP[k], o[k]);
@@ -1000,6 +1106,7 @@ function create(save) {
   let st = stats(s);
   const B = { form: 'bloom', primal: 0, pets: [], phase: 'walk', t: 1, wave: 0, mons: [], hero: { hp: st.hp, atkT: .3, swing: -1, stun: 0, mana: 0, ward: 0, wardT: 0, hot: [], dots: [], healAcc: 0, sap: 0 }, boss: null, timer: 0, autoT: 0, fx: 0, cds: {}, sums: [], q: [], buf: {} };
   const H = B.hero;
+  B.hpow = holPow(s);
   if (s.adv && ADV[s.adv] && ADV[s.adv].of === s.cls && !s.advSk) { grantAdv(s.adv); st = stats(s); H.hp = st.hp; }
   if (ascOn(s) && !s.ascSk) { grantAsc(s.asc); st = stats(s); H.hp = st.hp; }
   if (rascOn(s) && !s.rascSk) { grantRasc(s.rasc); st = stats(s); H.hp = st.hp; }
@@ -1264,6 +1371,7 @@ function create(save) {
   function runeCast(id) { const v = rv(id, 'ward'); if (v) shieldHero(v, 6); }
   function healHero(v) {
     if (v <= 0 || H.hp <= 0) return;
+    if (B.boss && B.boss.blight) v *= 1 - K.holBlight / 100;
     const room = st.hp - H.hp;
     if (v > room && sapOn()) H.sap = Math.min(st.hp * K.sapMax / 100, (H.sap || 0) + (v - room) * K.sapRate / 100 * (1 + st.sapP / 100));
     H.hp = Math.min(st.hp, H.hp + v); H.healAcc += Math.max(0, Math.min(v, room));
@@ -1530,6 +1638,8 @@ function create(save) {
     if (buf('wtree') && (B.wtT -= dt) <= 0) { B.wtT = 1.5; const a = foes(), w = V('awaken'); if (a.length) { const R = rsM(); emit('advFx', { id: 'treeRoots', targets: a }); a.forEach(x => { strike(x, buf('wtree'), { src: 'awaken', noRune: 1 }); root(x, 1); dot(x, 'poison', w[1] * R, 2); }); } healHero(st.hp * w[2] / 100); }
     if (buf('dread') && (B.drT -= dt) <= 0) { B.drT = 1; const a = foes(); if (a.length) { emit('advFx', { id: 'dreadPulse', targets: a }); a.forEach(x => { strike(x, buf('dread'), { src: 'dreadaura', noRune: 1 }); corrupt(x); }); } }
     if (buf('throne') && (B.thT -= dt) <= 0) { B.thT = 1.5; const a = foes(), w = V('abyssthrone'); if (a.length) { emit('advFx', { id: 'throneFire', targets: a }); a.forEach(x => { strike(x, buf('throne'), { src: 'abyssthrone', noRune: 1 }); corrupt(x, w[1]); }); } }
+    if (B.hpow && foes().length && H.hp > 0 && (B.hpT = (B.hpT ?? 2) - dt) <= 0) { B.hpT = B.hpow.t; holPulse(); }
+    if (B.boss && B.boss.hol && B.phase === 'boss') holAfxTick(dt);
     if (buf('army') && (B.arT -= dt) <= 0) { B.arT = 1; if (foes().length) raise(1); }
     if (H.ward > 0) { H.wardT -= dt; if (H.wardT <= 0) { H.ward = 0; emit('wardBreak', {}); } }
     if (B.mkT > 0) B.mkT -= dt;
@@ -1563,13 +1673,14 @@ function create(save) {
   }
   const zoneOf = n => ZONES[Math.floor((n - 1) / 10)];
   const isChapter = n => n % 10 === 0;
-  function recalc() { const hpPct = B.hero.hp / st.hp; st = stats(s, s.eq, B.boss && B.boss.trial && B.boss.trial.mode === 'rift' ? riftMods().boon.k : null); B.hero.hp = Math.min(st.hp, Math.max(1, hpPct * st.hp)); emit('stats', st); }
+  function recalc() { B.hpow = holPow(s); const hpPct = B.hero.hp / st.hp; st = stats(s, s.eq, B.boss && B.boss.trial && B.boss.trial.mode === 'rift' ? riftMods().boon.k : null); B.hero.hp = Math.min(st.hp, Math.max(1, hpPct * st.hp)); emit('stats', st); }
   function mkMon(k, n, mult = {}, x = 440, slot = 0) {
     const d = MON[k];
     const hp = mhp(n) * d.hp * (mult.hp || 1);
     const m = { id: Math.random(), k, x, tx: SLOTX[slot] ?? SLOTX[2] + 50 * (slot - 2), hp, max: hp, atk: matk(n) * d.atk * (mult.atk || 1), spd: d.spd, hit: d.hit, atkT: rnd(.3, 1.2), swing: -1, stun: 0, elite: !!mult.elite, sc: mult.sc || 1, arrived: false, b: d.b || null, castT: rnd(1.5, 3) };
     if (d.b === 'armor') m.dr = K.armorDr / 100;
     if (d.dm) { m.dm = d.dm; if (d.dm === 'ward') m.shield = m.max * K.dmWard / 100; }
+    if (B.hol) m.shade = 1;
     return m;
   }
   function spawnWave() {
@@ -1613,7 +1724,7 @@ function create(save) {
       });
     }
   }
-  function bossN() { return B.boss && B.boss.trial ? B.boss.trial.n : B.boss && B.boss.towerF ? towerN(B.boss.towerF) : s.stage; }
+  function bossN() { return B.hol ? B.hol.n : B.boss && B.boss.trial ? B.boss.trial.n : B.boss && B.boss.towerF ? towerN(B.boss.towerF) : s.stage; }
   function giveRadiant() {
     const has = x => [s.eq[x], s.pending, ...s.radQ].some(i => i && i.r === 7 && i.slot === x);
     const sl = RSLOT.find(x => !has(x)) || RSLOT[(s.radN || 0) % RSLOT.length];
@@ -1624,7 +1735,7 @@ function create(save) {
   }
   function give(it) { if (s.pending) s.radQ.push(it); else s.pending = it; return it; }
   function startTower() {
-    if (B.boss || s.best < K.towerStage || s.tower >= K.towerMax) return false;
+    if (B.boss || B.hol || B.wantHol || s.best < K.towerStage || s.tower >= K.towerMax) return false;
     B.wantTower = true; B.wave = K.waves;
     if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; }
     emit('challenge', {}); return true;
@@ -1685,6 +1796,7 @@ function create(save) {
   }
   function endBoss(win) {
     const b = B.boss;
+    if (b && b.hol) { endHol(win); return; }
     if (b && b.towerF) { endTower(win); return; }
     if (b && b.trial) { endTrial(win); return; }
     if (win) {
@@ -1704,6 +1816,7 @@ function create(save) {
       if (curseUp(s)) recalc();
       if (was < K.petStage && s.best >= K.petStage) emit('petsReady', {});
       if (was < K.towerStage && s.best >= K.towerStage) emit('towerReady', {});
+      if (was < K.holStage && s.best >= K.holStage) emit('holReady', {});
       if (was < K.advStage && s.best >= K.advStage && s.cls !== 'novice' && !s.adv) emit('advReady', {});
       if (was < K.ascStage && s.best >= K.ascStage && s.adv && !s.asc) emit('ascReady', {});
       if (was < K.rascStage && s.best >= K.rascStage && ascOn(s) && !s.rasc) emit('rascReady', {});
@@ -1731,6 +1844,7 @@ function create(save) {
   }
   function dmgTo(m, amt, pierce) {
     if (m.dr && !pierce) amt *= 1 - m.dr;
+    if (m.adr) amt *= 1 - m.adr;
     if (m.shield > 0 && !pierce) { const ab = Math.min(m.shield, amt); m.shield -= ab; amt -= ab; if (m.shield <= 0) emit('shieldBreak', m); }
     m.hp -= amt;
     return amt;
@@ -1743,8 +1857,9 @@ function create(save) {
   function kill(m) {
     if (m.dm === 'rise' && !m.rose && m !== B.boss) { m.rose = 1; m.hp = m.max * K.dmRise / 100; m.stun = Math.max(m.stun || 0, .8); m.dots = []; emit('monRise', { m }); return; }
     if (m === B.boss && m.def && m.def.reborn && !m.reborn) { m.reborn = 1; m.hp = m.max * m.def.reborn; m.shield = 0; m.dr = 0; m.enraged = true; m.dots = []; m.act = 'wait'; m.actT = 2.4; B.timer += K.rebornTime; emit('bossReborn', { b: m }); emit('bossAct', { b: m, anim: 'reborn' }); return; }
+    if (m === B.boss && m.undying && !m.undid) { m.undid = 1; m.hp = m.max * K.holUndy / 100; m.shield = 0; m.enraged = true; m.dots = []; m.act = 'wait'; m.actT = 1.6; emit('holRise', { b: m }); emit('bossAct', { b: m, anim: 'roar' }); return; }
     m.dead = true;
-    if (!m.mini) s.codex[m.k] = (s.codex[m.k] || 0) + 1;
+    if (!m.mini && !(m === B.boss && m.hol)) s.codex[m.k] = (s.codex[m.k] || 0) + 1;
     if (m !== B.boss && m.dots && m.dots.length) spreadDots(m);
     if (m === B.boss) { emit('kill', { m, gold: 0, xp: 0 }); endBoss(true); return; }
     if (necro() && (m.raiseSure || Math.random() * 100 < K.raise + st.raise)) raise(1, m);
@@ -1789,8 +1904,8 @@ function create(save) {
     }
     B.hero.hp -= d;
     emit('heroHurt', { m, d, big });
-    if (m.dm === 'drain' && alive(m)) { const v = d * K.dmDrain / 100; m.hp = Math.min(m.max, m.hp + v); emit('monDrain', { m, v }); }
-    if (m.dm === 'brand' && d > 0) { H.dots.push({ dps: d * K.dmBrand / 100 / K.dmBrandT, t: K.dmBrandT }); emit('heroBrand', { m }); }
+    if ((m.dm === 'drain' || m.vamp) && alive(m)) { const v = d * (m.vamp ? K.holVamp : K.dmDrain) / 100; m.hp = Math.min(m.max, m.hp + v); emit('monDrain', { m, v }); }
+    if ((m.dm === 'brand' || m.brand) && d > 0) { H.dots.push({ dps: d * K.dmBrand / 100 / K.dmBrandT, t: K.dmBrandT }); emit('heroBrand', { m }); }
     const back = (p, f) => later(.08, () => { if (!alive(m)) return; emit('radiant', { k: 'thorns', m }); if (p) strike(m, p, { src: 'radiant', noRune: 1 }); if (f) f(); });
     switch (pw('armor')) {
       case 'paladin': if (hw) back(0, () => dot(m, 'burn', pv('armor'))); break;
@@ -1839,7 +1954,7 @@ function create(save) {
   function hazard(dt) {
     if (B.ashT > 0) B.ashT -= dt;
     const z = zoneOf(s.stage);
-    if (!z.hz || B.boss && (B.boss.towerF || B.boss.trial)) { B.hz = null; return; }
+    if (!z.hz || B.hol || B.boss && (B.boss.towerF || B.boss.trial)) { B.hz = null; return; }
     if (B.hz) { B.hz.t -= dt; if (B.hz.t <= 0) { const h = B.hz; B.hz = null; hazardHit(h); } return; }
     B.hzT = (B.hzT ?? K.hzEvery * .6) - dt;
     if (B.hzT > 0) return;
@@ -1870,6 +1985,7 @@ function create(save) {
     else { B.phase = 'dead'; B.t = 1.8; B.failBoss = false; }
   }
   function bossAI(b, dt) {
+    if (b.haste) dt *= b.haste;
     if (b.regen && b.hp < b.max) b.hp = Math.min(b.max, b.hp + b.max * b.regen * dt);
     if (b.stun > 0) { b.stun -= dt; return; }
     if (b.root > 0) return;
@@ -1877,8 +1993,8 @@ function create(save) {
     if (b.chapter) {
       const def = b.def, pct = b.hp / b.max;
       if (def.shieldAt && !b.shieldDone && pct <= def.shieldAt) { b.shieldDone = true; b.shield = b.shieldMax = b.max * def.shieldPct; emit('bossShield', { b, name: def.shieldName }); emit('bossAct', { b, anim: def.shieldAnim }); b.act = 'wait'; b.actT = 1.2; return; }
-      if (def.addsAt && !b.addsDone && pct <= def.addsAt) { b.addsDone = true; B.mons.push(mkMon(def.adds, bossN(), { hp: K.addsHp, atk: K.addsAtk }, 440, 0), mkMon(def.adds, bossN(), { hp: K.addsHp, atk: K.addsAtk }, 480, 1)); emit('bossAdds', { b, mons: B.mons }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.2; return; }
-      if (!b.enraged && (pct <= def.enrageAt || B.timer <= K.enrageTime)) { b.enraged = true; emit('bossEnrage', { b }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.4; return; }
+      if (def.addsAt && !b.addsDone && pct <= def.addsAt) { b.addsDone = true; B.mons.push(...[440, 480].map((x, i) => mkMon(def.adds, bossN(), { hp: K.addsHp * (B.hol ? holHpM(B.hol.f) : 1), atk: K.addsAtk * (B.hol ? holAtkM(B.hol.f) : 1) }, x, i))); emit('bossAdds', { b, mons: B.mons }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.2; return; }
+      if (!b.enraged && (pct <= (b.wrath ? .5 : def.enrageAt) || B.timer <= K.enrageTime)) { b.enraged = true; emit('bossEnrage', { b }); emit('bossAct', { b, anim: def.enrageAnim }); b.act = 'wait'; b.actT = 1.4; return; }
       if (def.dot) {
         b.dotT = (b.dotT ?? def.dot[0] * .5) - dt;
         if (b.act === 'dot') { b.actT -= dt; if (b.actT <= 0) { b.act = null; const [, , , dur, mult] = def.dot; H.dots.push({ dps: b.atk * mult / dur, t: dur }); emit('bossSpores', { b, dur }); } return; }
@@ -1945,9 +2061,10 @@ function create(save) {
     B.dayT = (B.dayT || 0) - dt; if (B.dayT <= 0) { B.dayT = 5; dayCheck(); }
     autoOpen(dt);
     const h = B.hero;
-    if (B.phase === 'walk') { B.t -= dt; if (B.t <= 0) { if (B.wantTower) { B.wantTower = false; spawnTower(); } else if (B.wantTrial) { const t = B.wantTrial; B.wantTrial = null; spawnTrial(t); } else if (B.wave >= K.waves && (!s.farm || s.retry || B.wantBoss)) { B.wantBoss = false; startBoss(); } else { if (B.wave >= K.waves) B.wave = 0; spawnWave(); } } return; }
+    if (B.hol && !B.boss && B.phase !== 'dead' && (B.hol.t -= dt) <= 0) { emit('timeout', { hol: 1 }); endHol(false); return; }
+    if (B.phase === 'walk') { B.t -= dt; if (B.t <= 0) { if (B.wantHol) { const f = B.wantHol; B.wantHol = 0; beginHol(f); } else if (B.hol) { if (B.hol.w >= K.holWaves) holBoss(); else holWave(); } else if (B.wantTower) { B.wantTower = false; spawnTower(); } else if (B.wantTrial) { const t = B.wantTrial; B.wantTrial = null; spawnTrial(t); } else if (B.wave >= K.waves && (!s.farm || s.retry || B.wantBoss)) { B.wantBoss = false; startBoss(); } else { if (B.wave >= K.waves) B.wave = 0; spawnWave(); } } return; }
     if (B.phase === 'bossIntro') { B.t -= dt; if (B.boss.x > B.boss.tx) B.boss.x = Math.max(B.boss.tx, B.boss.x - 200 * dt); if (B.t <= 0) B.phase = 'boss'; return; }
-    if (B.phase === 'dead') { B.t -= dt; if (B.t <= 0) { if (B.failBoss) endBoss(false); else { h.hp = st.hp; B.wave = Math.max(0, B.wave - 1); B.mons = []; B.phase = 'walk'; B.t = .6; resetForm(); emit('respawn', {}); } } return; }
+    if (B.phase === 'dead') { B.t -= dt; if (B.t <= 0) { if (B.failBoss) endBoss(false); else if (B.hol) endHol(false); else { h.hp = st.hp; B.wave = Math.max(0, B.wave - 1); B.mons = []; B.phase = 'walk'; B.t = .6; resetForm(); emit('respawn', {}); } } return; }
     runQ(dt);
     if (B.phase !== 'fight' && B.phase !== 'boss') return;
     tickDots(dt); if (B.phase !== 'fight' && B.phase !== 'boss') return;
@@ -2015,7 +2132,7 @@ function create(save) {
   }
   function upChest() { if (s.chestLv >= K.chestMax) return; const c = chestCost(s.chestLv); if (s.gold < c) return; s.gold -= c; s.chestLv++; emit('chestUp', { lv: s.chestLv }); }
   function doTrain(k) { const lv = s.train[k]; if (lv >= TRAIN[k].max) return; const c = trainCost(k, lv); if (s.gold < c) return; s.gold -= c; s.train[k]++; dly('train'); recalc(); emit('train', { k }); }
-  function challenge() { if (B.boss) return; B.wantBoss = true; B.wave = K.waves; if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; } emit('challenge', {}); }
+  function challenge() { if (B.boss || B.hol) return; B.wantBoss = true; B.wave = K.waves; if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; } emit('challenge', {}); }
   function addSkill(id) {
     const r = s.sk[id], sk = SD.byId[id];
     if (!r) {
@@ -2297,7 +2414,7 @@ function create(save) {
   function dunState() { const k = dayKey(); if (!s.dun || s.dun.day !== k) s.dun = { day: k, used: {}, best: (s.dun && s.dun.best) || {} }; return s.dun; }
   const dunLeft = id => K.dunTries - (dunState().used[id] || 0);
   function trialGo(t) {
-    if (B.boss || B.wantTower || B.wantTrial) return false;
+    if (B.boss || B.hol || B.wantHol || B.wantTower || B.wantTrial) return false;
     B.wantTrial = t; B.wave = K.waves;
     if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; }
     emit('challenge', {}); return true;
@@ -2370,6 +2487,135 @@ function create(save) {
       if (s.riftAuto) B.wantTrial = { mode: 'rift' };
     } else { s.riftAuto = false; emit('riftFail', { f: t.f }); }
   }
+  function holState(now = Date.now()) {
+    const Q = s.hol || (s.hol = { best: 0, keys: K.holKeys, keyT: now, eq: {}, bag: [], shards: 0, sel: 1, salv: -1, auto: false, mi: 0 });
+    const per = K.holKeyH * 36e5;
+    if (Q.keys >= K.holKeys) Q.keyT = now;
+    else { const n = Math.floor((now - Q.keyT) / per); if (n > 0) { Q.keys = Math.min(K.holKeys, Q.keys + n); Q.keyT = Q.keys >= K.holKeys ? now : Q.keyT + n * per; } }
+    return Q;
+  }
+  const holNextKey = (now = Date.now()) => { const Q = holState(now); return Q.keys >= K.holKeys ? 0 : Q.keyT + K.holKeyH * 36e5 - now; };
+  function startHol(f) {
+    const Q = holState(); f = f || Q.sel;
+    if (!holOpen(s) || B.boss || B.hol || B.wantHol || B.wantTower || B.wantTrial || !(f >= 1 && f <= Math.min(K.holMax, Q.best + 1)) || Q.keys < 1) return false;
+    Q.sel = f; B.wantHol = f; B.wave = K.waves;
+    if (B.phase === 'fight') { B.mons = []; B.q = []; B.phase = 'walk'; B.t = .3; }
+    emit('challenge', {}); return true;
+  }
+  function leaveHol() { if (!B.hol && !B.wantHol) return false; B.wantHol = 0; if (s.hol) s.hol.auto = false; if (B.hol) endHol(false, true); return true; }
+  function setHolAuto(v) { holState().auto = !!v; if (v && !B.hol && !B.wantHol) startHol(); emit('holAuto', {}); }
+  function holSel(f) { const Q = holState(); if (f >= 1 && f <= Math.min(K.holMax, Q.best + 1)) Q.sel = f; emit('hol', {}); }
+  function beginHol(f) {
+    const z = holZone(f);
+    B.hol = { f, n: holN(f), z, w: 0, t: K.holTime };
+    B.mons = []; B.hero.hp = st.hp; B.hero.swing = -1; B.undy = 0; resetForm();
+    emit('holStart', { f, z, zone: HZONES[z] });
+    holWave();
+  }
+  function holWave() {
+    const R = B.hol, z = HZONES[R.z];
+    B.mons = Array.from({ length: K.holMobs }, (_, i) => mkMon(pick(z.mons), R.n, { hp: K.holMobHp * holHpM(R.f), atk: K.holMobAtk * holAtkM(R.f) }, 430 + i * 60, i));
+    R.w++; B.wave = R.w; reslot(); B.phase = 'fight';
+    emit('wave', { wave: R.w, mons: B.mons, hol: 1 });
+  }
+  function holBoss() {
+    const R = B.hol, z = HZONES[R.z], ids = Object.keys(HAFX), afx = [];
+    while (afx.length < holAfxN(R.f)) { const a = pick(HAFX).id; if (!afx.includes(a)) afx.push(a); }
+    const on = a => afx.includes(a), b = trialBoss(z.boss, z.bossName, R.n, K.holBossHp / BOSS[z.boss].hpM * holHpM(R.f) * (on('giant') ? K.holGiantHp : 1), K.holBossAtk * holAtkM(R.f) * (on('giant') ? K.holGiantAtk : 1));
+    Object.assign(b, { hol: 1, afx });
+    if (on('swift')) b.haste = 1 + K.holSwift / 100;
+    if (on('armored')) b.adr = K.holArmor / 100;
+    if (on('regen')) b.regen = K.holRegen / 100;
+    if (on('vamp')) b.vamp = 1;
+    if (on('brand')) b.brand = 1;
+    if (on('warded')) b.shield = b.shieldMax = b.max * K.holWard / 100;
+    if (on('summoner')) b.sumT = K.holSumEvery;
+    if (on('blight')) b.blight = 1;
+    if (on('wrath')) b.wrath = 1;
+    if (on('undying')) b.undying = 1;
+    if (on('void')) b.voidT = K.holVoidEvery;
+    if (on('giant')) b.sc = 1.15;
+    B.boss = b; B.mons = []; B.hero.hp = st.hp; B.hero.swing = -1;
+    B.timer = K.holBossTime; B.phase = 'bossIntro'; B.t = b.def.enter || 1.4;
+    resetForm(); B.undy = 0; emit('bossStart', b); emit('holBoss', { b, afx });
+  }
+  function holAfxTick(dt) {
+    const b = B.boss, z = HZONES[B.hol.z];
+    if (b.sumT && (b.sumT -= dt) <= 0) { b.sumT = K.holSumEvery; const kids = [0, 1].map(i => mkMon(z.mons[0], B.hol.n, { hp: K.addsHp * holHpM(B.hol.f), atk: K.addsAtk * holAtkM(B.hol.f) }, 440 + i * 40, i)); B.mons.push(...kids); reslot(); emit('bossAdds', { b, mons: B.mons }); }
+    if (b.voidT && (b.voidT -= dt) <= 0) { b.voidT = K.holVoidEvery; emit('holVoid', { b, t: .9 }); later(.9, () => { if (B.boss === b && alive(b)) monStrike(b, K.holVoid, true); }); }
+  }
+  function holPulse() {
+    const P = B.hpow, a = foes(); if (!a.length) return;
+    emit('holPulse', { id: P.id, targets: a });
+    const o = { src: 'hollow', noRune: 1 };
+    switch (P.id) {
+      case 'paladin': case 'veil': shieldHero(P.v, 6); break;
+      case 'berserker': for (let i = 0; i < 3; i++) fury(P.v); a.forEach(x => dot(x, 'bleed', P.v2)); break;
+      case 'hellknight': a.forEach(x => corrupt(x, P.v)); break;
+      case 'sharpshooter': a.forEach(x => { mark(x); strike(x, P.v, o); }); break;
+      case 'warden': a.forEach(x => dot(x, 'poison', P.v, 2)); break;
+      case 'pyromancer': a.forEach(x => dot(x, 'burn', P.v, 2)); break;
+      case 'stormcaller': a.forEach(x => shock(x, P.v)); break;
+      case 'moonfang': a.forEach(x => dot(x, 'bleed', P.v, 2)); break;
+      case 'grovecaller': a.forEach(x => { root(x, P.v); dot(x, 'poison', P.v2); }); break;
+      case 'necromancer': raise(P.v); break;
+      case 'eclipse': strike(a[0], P.v, { ...o, alwaysCrit: 1 }); break;
+      case 'gloom': strike(toughest(a), P.v, o); break;
+    }
+  }
+  function holKeep(it) {
+    const Q = holState();
+    if (it.t <= Q.salv || Q.bag.length >= K.holBag) { const v = holSalvVal(it); Q.shards += v; return { it, salv: v }; }
+    Q.bag.push(it); return { it };
+  }
+  function holDrop(f) {
+    const o = holOdds(f); let x = Math.random() * 100, t = 0;
+    for (let i = 0; i < o.length; i++) { x -= o[i]; if (x <= 0) { t = i; break; } t = i; }
+    return holKeep(rollHol(s, f, t));
+  }
+  function endHol(win, quit) {
+    const R = B.hol, b = B.boss, Q = holState();
+    B.hol = null; B.boss = null; B.mons = []; B.wave = 0; B.q = [];
+    B.phase = 'walk'; B.t = 2; B.hero.stun = 0; B.hero.dots = []; B.hero.hp = st.hp;
+    if (!R) return;
+    if (!win) { if (!quit) Q.auto = false; emit('holFail', { f: R.f, quit: !!quit }); return; }
+    Q.keys--;
+    const first = R.f > Q.best; Q.best = Math.max(Q.best, R.f);
+    const shards = Math.round(holShards(R.f, (b && b.afx || []).length) * LIVE.curse); Q.shards += shards;
+    const drops = [holDrop(R.f)]; if (Math.random() * 100 < K.holTwo) drops.push(holDrop(R.f));
+    const ms = []; while (Q.mi + 10 <= Q.best) { Q.mi += 10; const sh = K.holMileShard * Q.mi / 10; Q.keys += K.holMileKey; Q.shards += sh; ms.push({ f: Q.mi, keys: K.holMileKey, shards: sh }); }
+    s.tot.hol = (s.tot.hol || 0) + 1;
+    emit('holWin', { f: R.f, shards, drops, ms, first });
+    if (Q.auto && Q.keys > 0) B.wantHol = R.f; else if (Q.auto) { Q.auto = false; emit('holAuto', { out: 1 }); }
+  }
+  const holFind = id => { const Q = holState(), i = Q.bag.findIndex(x => x.id === id); return i >= 0 ? [Q, i] : [Q, -1]; };
+  function holEquip(id) {
+    const [Q, i] = holFind(id); if (i < 0) return false;
+    const it = Q.bag[i], old = Q.eq[it.slot];
+    Q.bag.splice(i, 1); if (old) Q.bag.push(old); Q.eq[it.slot] = it;
+    recalc(); emit('holGear', { it, old }); return true;
+  }
+  function holUnequip(sl) { const Q = holState(), it = Q.eq[sl]; if (!it || Q.bag.length >= K.holBag) return false; delete Q.eq[sl]; Q.bag.push(it); recalc(); emit('holGear', {}); return true; }
+  function holSalvage(ids) {
+    const Q = holState(); let v = 0, n = 0;
+    for (const id of [].concat(ids)) { const i = Q.bag.findIndex(x => x.id === id); if (i < 0) continue; v += holSalvVal(Q.bag[i]); Q.bag.splice(i, 1); n++; }
+    Q.shards += v; if (n) emit('holSalv', { n, v }); return v;
+  }
+  function holSalvBelow(t) { return holSalvage(holState().bag.filter(x => x.t <= t).map(x => x.id)); }
+  function holSetSalv(t) { holState().salv = clamp(t, -1, HTIER.length - 1); emit('hol', {}); }
+  const holItem = ref => { const Q = holState(); return typeof ref === 'string' ? Q.eq[ref] : Q.bag.find(x => x.id === ref); };
+  function holEnhance(ref) {
+    const Q = holState(), it = holItem(ref); if (!it || it.enh >= K.holEnhMax) return false;
+    const c = holEnhCost(it); if (Q.shards < c) return false;
+    Q.shards -= c; it.spent = (it.spent || 0) + c; it.enh++; recalc(); emit('holForge', { it }); return true;
+  }
+  function holReroll(ref, i) {
+    const Q = holState(), it = holItem(ref); if (!it || !it.subs[i]) return null;
+    const c = holRerollCost(it); if (Q.shards < c) return null;
+    Q.shards -= c; it.spent = (it.spent || 0) + Math.floor(c / 2);
+    const [x] = holSubs(it.t, it.f, 1, [it.main.k, ...it.subs.map(y => y.k)]); it.subs[i] = x;
+    recalc(); emit('holForge', { it, reroll: i }); return it;
+  }
   function enhance(sl) {
     const L = s.enh[sl] || 0; if (!SLOTS.includes(sl) || L >= K.enhMax) return false;
     const c = enhCost(s, L); if (s.gold < c.gold || s.embers < c.embers) return false;
@@ -2426,13 +2672,13 @@ function create(save) {
   }
   return {
     s, B, get st() { return st; }, stacks, T: { strike, dot, burst, shock, chill, mark, root, healHero, shiftForm, doBasic, doCore, tryCast, mkMon, sapBurst, corrupt, erupt, raise, sacrifice, kill }, on: f => ls.push(f), step, openChest, equip, sell, upChest, train: doTrain, challenge, isUp, cpWith: it => cpWith(s, it), recalc,
-    pickRasc, rsCatch, equipRune, unequipRune, rune, forgeRune, evolvePet, claimAch, claimDaily, dayCheck, dailyGold, toggleLock, setTowerAuto, shopCheck, buyDeal, buyCursed, buyCos, wearCos, spin, wheelState, passState, claimPass, claimAllPass, buyStore, dunState, dunLeft, startDun, sweepDun, riftState, riftNext, startRift, setRiftAuto, enhance, reroll, craft, feedPet, jourState, claimJour, calState, claimCal, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, pickAsc, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,
+    pickRasc, rsCatch, equipRune, unequipRune, rune, forgeRune, evolvePet, claimAch, claimDaily, dayCheck, dailyGold, toggleLock, setTowerAuto, shopCheck, buyDeal, buyCursed, buyCos, wearCos, spin, wheelState, passState, claimPass, claimAllPass, buyStore, dunState, dunLeft, startDun, sweepDun, riftState, riftNext, startRift, setRiftAuto, holState, holNextKey, startHol, leaveHol, setHolAuto, holSel, holEquip, holUnequip, holSalvage, holSalvBelow, holSetSalv, holEnhance, holReroll, enhance, reroll, craft, feedPet, jourState, claimJour, calState, claimCal, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, pickAsc, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,
     zone: () => zoneOf(s.stage), isChapter, get WAVES() { return K.waves; }
   };
 }
 const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
-return { K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, FINALE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
+return { HZONES, HAFX, HTIER, HMAIN, HSUBS, HSETS, HCLS, HPOW, hpowDesc, holOpen, holN, holRaw, holOver, holHpM, holAtkM, holZone, holCap, holOdds, holAfxN, holShards, holSalvVal, holEnhCost, holRerollCost, holMainV, rollHol, holSets, holPow, holStats, K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, FINALE, petSet, petSetDesc, EGGODDS, petName, ZSET, SETK, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

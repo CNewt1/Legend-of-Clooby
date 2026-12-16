@@ -24,6 +24,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 - Trials: the Lantern Tower (200 floors with auto-climb), three daily dungeons and the Rift
 - Radiant gear, the rarity above Cursed, from every 10th tower floor starting at 70. Each piece has a power that fits your advanced class: the Pyromancer's set spreads and detonates Burns, the Berserker's feeds Bleeds and Fury, the Sharpshooter's chases crits on Marked foes, and so on, one power per slot for all ten advanced classes
 - Daily dungeons: the Hatchery (eggs and pet snacks), the Ember Forge (embers) and the Rune Vault (rune dust), with 2 attempts a day each, 20 levels, and sweeping for levels already cleared. A lost fight doesn't use an attempt
+- The Hollow, a shadow realm that opens after the stage 110 boss. 200 floors across five zones, each with its own boss. Clear five waves against the clock to summon the floor boss, which rolls random affixes (Swift, Vampiric, Undying, Voidtouched and more). Keys regenerate over time and are only spent when you win. Bosses drop Hollow Shards and random Hollowgear: a second gear layer of eight slots that never replaces your normal gear, in six tiers from Dim to Primal Set. Your floor caps the tier and higher floors make good tiers likelier. Each base class has its own set whose six-piece Hollow Pulse changes with your advanced class, plus three sets for everyone. Shards enhance, reroll and come back from salvage
 - The Rift, endless floors that open after the stage 150 boss. Every week brings a new foe curse and hero boon, milestones every 5 floors pay embers, Cursed energy and tickets, and the best floor of the week goes on a leaderboard that resets on Monday
 - The Forge: enhance each gear slot up to +15 (it stays with the slot), reroll a piece's bonus stats with one locked, and craft a piece from any zone set you've reached
 - A 7-day starter journey with daily tasks whose last reward is the First Light aura and a Mythic weapon, and a 28-day login calendar that never resets for missed days
@@ -36,7 +37,7 @@ Open `index.html` in a browser, or use the GitHub Pages site once it's deployed.
 
 - `game.js` is all of the game logic. It has no DOM code and runs in node.
 - `index.html` is the renderer and UI. `admin.html` lets you tune every balance number and edit a save.
-- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `darkart_hk.js`, `darkart_nc.js`, `pets.js` and `ui.js` draw everything as SVG.
+- `art.js`, `v1art.js`, `zone2.js` to `zone15.js`, `skills.js`, `advskills.js`, `ascskills.js`, `druidart.js`, `darkart_hk.js`, `darkart_nc.js`, `hollow1.js` to `hollow5.js`, `hollowart.js`, `pets.js` and `ui.js` draw everything as SVG.
 - `skillfx.js` is the effects registry. `fx_*.js` fill it with each class's skill visuals and icons, and `fx_pets.js` with every pet's attack.
 - `rig.js` bakes the SVG into canvas sprites and animates them.
 - `music.js` generates the soundtrack with Web Audio.
