@@ -46,7 +46,7 @@ const ICON = {
   golem: () => G('translate(-48 -14) scale(.95)', golemHead()),
   meteor: () => [[18, 14, .6], [44, 30, 1]].map(([x, y, s]) => G(`translate(${x} ${y}) scale(${s})`, FX.meteor)).join('') + L('M4 58C20 54 44 54 60 58', 3, '#7a4a2a')
 };
-const icon = id => { const s = LIST.find(x => x.id === id); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${badge(s.r, (ICON[id] || AdvArt.ICON[id] || AscArt.ICON[id] || (typeof SkillFx !== 'undefined' && SkillFx.ICON[id]) || (() => S(E(32, 32, 18), '#cfe8d0', { s: 4 })))())}</svg>`; };
+const icon = id => { const s = LIST.find(x => x.id === id); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${badge(s.r, (ICON[id] || AdvArt.ICON[id] || AscArt.ICON[id] || (typeof RadArt !== 'undefined' && RadArt.ICON[id]) || (typeof SkillFx !== 'undefined' && SkillFx.ICON[id]) || (() => S(E(32, 32, 18), '#cfe8d0', { s: 4 })))())}</svg>`; };
 
 function houndHead() {
   return S('M100 62C92 60 86 70 90 84C94 82 98 76 102 70Z', '#8a5a36', { w: 3.5, s: 3 }) +

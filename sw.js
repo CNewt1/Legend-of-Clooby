@@ -1,6 +1,6 @@
 const V = '__V__';
 const CACHE = 'clooby-' + V;
-const FILES = ['./', 'index.html', 'admin.html', 'manifest.webmanifest', 'art.js', 'rig.js', 'skins.js', 'asclooks.js', 'druidart.js', 'v1art.js', 'zone2.js', 'zone3.js', 'zone4.js', 'zone5.js', 'zone6.js', 'zone7.js', 'zone8.js', 'zone9.js', 'zone10.js', 'zone11.js', 'zone12.js', 'zone13.js', 'zone14.js', 'zone15.js', 'skilldata.js', 'skills.js', 'advskills.js', 'ascskills.js', 'skillfx.js', 'fx_common.js', 'fx_warrior.js', 'fx_archer.js', 'fx_mage.js', 'fx_druid.js', 'fx_grove.js', 'fx_pets.js', 'cloud.js', 'pets.js', 'ui.js', 'music.js', 'game.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
+const FILES = ['./', 'index.html', 'admin.html', 'manifest.webmanifest', 'art.js', 'rig.js', 'skins.js', 'asclooks.js', 'radart.js', 'radfx_a.js', 'radfx_b.js', 'radlooks_a.js', 'radlooks_b.js', 'druidart.js', 'v1art.js', 'zone2.js', 'zone3.js', 'zone4.js', 'zone5.js', 'zone6.js', 'zone7.js', 'zone8.js', 'zone9.js', 'zone10.js', 'zone11.js', 'zone12.js', 'zone13.js', 'zone14.js', 'zone15.js', 'skilldata.js', 'skills.js', 'advskills.js', 'ascskills.js', 'skillfx.js', 'fx_common.js', 'fx_warrior.js', 'fx_archer.js', 'fx_mage.js', 'fx_druid.js', 'fx_grove.js', 'fx_pets.js', 'cloud.js', 'pets.js', 'ui.js', 'music.js', 'game.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

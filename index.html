@@ -352,6 +352,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 .fslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.fslots .slot.sel .fr{outline:3px solid var(--gold);outline-offset:1px}.fslots .slot span{text-transform:capitalize}
 .rsubs{list-style:none;padding:0;margin:6px 0 8px}.rsubs li{display:grid;grid-template-columns:1fr auto 78px;gap:8px;align-items:center;padding:3px 0;border-bottom:2px solid #0003}.rsubs li.lk b{color:var(--gold)}.rsubs button{min-height:32px;padding:0 6px;font-size:13px;width:auto!important;margin:0!important}
 .zpick{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.zpick button{flex:1 1 30%;min-height:34px;font-size:12px;padding:2px 4px}
+.radb{background:linear-gradient(90deg,#fff3c4,#ffd34d,#fff3c4);color:#5a3a00;box-shadow:0 0 14px #ffe68099}.dlg.rasc h2{color:#ffd34d;text-shadow:0 0 12px #ffe680}
 .jm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.jm .pc{flex-direction:column;justify-content:center;padding:3px 1px;gap:1px;min-height:58px}.jm .pc img,.jm .pc .sw{width:28px;height:28px}.jm .pc.big{border-color:var(--e2)}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.cd{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:9px;padding:2px 1px 3px;text-align:center;display:flex;flex-direction:column;align-items:center}.cd small{font:400 10px/1 'Lilita One',sans-serif;color:var(--mute)}.cd img,.cd .sw{width:26px;height:26px;object-fit:contain}.cd b{font-size:10px;line-height:1}
 .cd.big{background:linear-gradient(160deg,#2f5a8a,var(--panel2));border-color:#9fe0ff}.cd.got{opacity:.45}.cd.got::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:400 22px 'Lilita One',sans-serif;color:#7dff7a;text-shadow:0 2px 0 var(--line)}.cd.ok{border-color:var(--gold);box-shadow:0 0 0 2px #ffcf4a88;animation:calp 1.2s ease-in-out infinite}@keyframes calp{50%{box-shadow:0 0 0 5px #ffcf4a44}}
@@ -486,6 +487,11 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="skills.js"></script>
 <script src="advskills.js"></script>
 <script src="ascskills.js"></script>
+<script src="radart.js"></script>
+<script src="radfx_a.js"></script>
+<script src="radfx_b.js"></script>
+<script src="radlooks_a.js"></script>
+<script src="radlooks_b.js"></script>
 <script src="skillfx.js"></script>
 <script src="fx_common.js"></script>
 <script src="fx_warrior.js"></script>
@@ -642,6 +648,7 @@ async function loadAssets() {
   for (const k in Skills.FX) fxImg['s_' + k] = await Rig.bake(Skills.FX[k], 1.5);
   for (const k in AdvArt.FX) fxImg['a_' + k] = await Rig.bake(AdvArt.FX[k], 1.5);
   for (const k in AscArt.FX) fxImg['x_' + k] = await Rig.bake(AscArt.FX[k], 1.5);
+  for (const k in RadArt.FX) fxImg['r_' + k] = await Rig.bake(RadArt.FX[k], 1.5);
   for (const k in SkillFx.FX) fxImg['k_' + k] = await Rig.bake(SkillFx.FX[k], 1.5);
   for (const k in PetArt.fx) fxImg['p_' + k] = await Rig.bake(PetArt.fx[k], 1.5);
   for (const k in PetArt.rigs) await loadPet(k, 0);
@@ -653,6 +660,7 @@ async function loadAssets() {
   }
   for (const a in Core.ADV) portraits[a] = await portrait(Core.ADV[a].of, a);
   for (const a in Core.ASC) portraits[a] = await portrait(Core.ADV[Core.ASC[a].of].of, Core.ASC[a].of, a);
+  for (const a in Core.RASC) if (RadLook.has(a)) { const z = Core.RASC[a].of, v = Core.ASC[z].of; portraits[a] = await portrait(Core.ADV[v].of, v, z, a); }
   const fx = {
     slash: '<path d="M-10 -46C26 -36 40 -4 26 36C30 0 18 -26 -10 -46Z" fill="#fff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M-4 -38C20 -28 30 -4 22 24" fill="none" stroke="#ffe27a" stroke-width="3" stroke-linecap="round"/>',
     coin: Art2.ui.coin, gem: Art2.ui.gem, warn: Art2.ui.warn, bark: Art2.ui.bark, shell: Art2.ui.shellShield,
@@ -708,17 +716,17 @@ function drawAura(k, x, y) {
   ctx.restore();
 }
 const gearTiers = () => { const e = G.s.eq, t = sl => e[sl] ? e[sl].r : 0; return { helmet: t('helmet'), armor: t('armor'), gloves: t('gloves'), boots: t('boots') }; };
-const lookOf = (cls, t, adv, gt, o, asc, sk, form) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
-async function portrait(c, adv, asc) {
-  const [svg, an] = lookOf(c, 2, adv, null, null, asc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
+const lookOf = (cls, t, adv, gt, o, asc, sk, form, rasc) => form === 'bear' && typeof DruidArt !== 'undefined' ? [DruidArt.bear(adv, asc, t, rasc), DruidArt.bearAnims()] : sk ? [HeroSkin.rig(sk, cls, t), HeroSkin.anims(sk, cls)] : rasc && RadLook.has(rasc) ? [RadLook.rig(rasc, cls, t), RadLook.anims(rasc, cls)] : asc && AscLook.has(asc) ? [AscLook.rig(asc, cls, t), AscLook.anims(asc, cls)] : [Art.hero(cls, t, adv, gt, o), Art.anims.hero(cls)];
+async function portrait(c, adv, asc, rasc) {
+  const [svg, an] = lookOf(c, 2, adv, null, null, asc, null, null, rasc), rig = await Rig.load(svg, 1.2), cc = document.createElement('canvas'); cc.width = 168; cc.height = 184;
   const x = cc.getContext('2d'); Rig.shadow(x, 84, 176, 40); Rig.draw(x, rig, new Rig.Actor(rig, an).pose(), 84, 176, .9);
   return cc.toDataURL();
 }
 async function heroRig() {
-  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '') + (cls === 'druid' ? G.B.form : '');
+  const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, rasc = Core.rascOn(G.s) ? G.s.rasc : null, gt = gearTiers(), key = cls + t + (adv || '') + (asc || '') + (rasc || '') + Object.values(gt).join('') + (G.s.cos.outfit || '') + (G.s.cos.hskin || '') + (cls === 'druid' ? G.B.form : '');
   if (key === R.heroKey && R.hero) return;
   R.heroKey = key;
-  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin, cls === 'druid' ? G.B.form : null), rig = await Rig.load(svg, 1.6);
+  const [svg, an] = lookOf(cls, t, adv, gt, G.s.cos.outfit, asc, G.s.cos.hskin, cls === 'druid' ? G.B.form : null, rasc), rig = await Rig.load(svg, 1.6);
   if (key !== R.heroKey) return;
   const a = new Rig.Actor(rig, an);
   if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
@@ -801,13 +809,13 @@ function fxCore(d) {
     case 'stag': addFx(1.1, u => spr('a_stag', HX + 10 + u * 420, GY + 2, 0, .5, u < .1 ? u * 10 : u > .85 ? (1 - u) / .15 : 1)); break;
     case 'pyre': later(.3, () => { for (const t of d.targets) { const [tx, ty] = mpos(t); addFx(.55, u => spr('a_pyreBurst', tx, ty, u, (.25 + u * .4) * (t.chapter ? 1.6 : 1), 1 - u * u)); } R.shake = .4; }); break;
     case 'tempest': addFx(1.9, (u, t) => spr('a_stormCloud', 290 + Math.sin(t * 2) * 8, 54, 0, .6, Math.min(1, t * 4, (1 - u) * 6))); break;
-    default: if (AscArt.CORE[d.id]) AscArt.CORE[d.id](AX(), d);
+    default: if (AscArt.CORE[d.id]) AscArt.CORE[d.id](AX(), d); else if (RadArt.CORE[d.id]) RadArt.CORE[d.id](AX(), d);
   }
 }
 function fxCast(d) {
   const HX = Core.HX, h = R.hero;
   const sk = SD.byId[d.id]; if (sk && sk.cat === 'Ultimate') cinematic(sk.n, SD.TYPEC.Ultimate);
-  if (h) h.play(SkillFx.CASTANIM[d.id] || AscArt.CASTANIM[d.id] || (d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast'));
+  if (h) h.play(SkillFx.CASTANIM[d.id] || AscArt.CASTANIM[d.id] || RadArt.CASTANIM[d.id] || (d.id === 'quake' || d.id === 'dawn' ? 'leap' : d.id === 'pierce' || d.id === 'volley' ? 'attack' : 'cast'));
   Snd.cast();
   const f0 = d.targets[0];
   if (SkillFx.CAST[d.id]) { SkillFx.CAST[d.id](AX(), d); return; }
@@ -821,7 +829,7 @@ function fxCast(d) {
     case 'pierce': { const x0 = HX + 30; addFx(.4, u => { const x = x0 + u * 420; ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, x - x0, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, 1 - u * .3); ctx.restore(); spr('s_bigArrow', x, GY - 44, 0, .6); }); later(.4, () => addFx(.4, u => { ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, 420, H); ctx.clip(); spr('s_beam', x0 + 240, GY - 44, 0, .6, .7 * (1 - u)); ctx.restore(); })); break; }
     case 'meteor': R.shake = .2; break;
     case 'rage': R.shake = .3; addFx(.5, u => spr('a_rageAura', HX, GY, 0, .4 + u * .4, 1 - u)); break;
-    default: if (AscArt.CAST[d.id]) AscArt.CAST[d.id](AX(), d);
+    default: if (AscArt.CAST[d.id]) AscArt.CAST[d.id](AX(), d); else if (RadArt.CAST[d.id]) RadArt.CAST[d.id](AX(), d);
   }
 }
 function bolts(xs, s = .5) { for (const x of xs) addFx(.35, u => spr('a_lightning', x, GY, 0, s, 1 - u * u)); }
@@ -836,7 +844,7 @@ function advFx(d) {
     case 'grove': for (const m of d.targets) { const x = m.x; addFx(1.6, (u, t) => spr('a_roots', x, GY + 4, 0, Math.min(1, t * 6) * (m.chapter ? .9 : .55), u > .8 ? (1 - u) * 5 : 1)); } R.shake = .4; break;
     case 'phoenix': addFx(1, u => spr('a_phoenix', HX - 60 + u * 520, GY - 110 + Math.sin(u * Math.PI) * 50, Math.cos(u * Math.PI) * .3, .55, u < .1 ? u * 10 : u > .9 ? (1 - u) * 10 : 1)); break;
     case 'eye': { addFx(1.1, (u, t) => spr('a_eyeStorm', 285, 58, t * .8, .65, Math.min(1, t * 5, (1 - u) * 5))); bolts(d.targets.map(m => mpos(m)[0]), .75); R.shake = .8; flash('#e8f4ff', .45); break; }
-    default: if (AscArt.ADV[d.id]) AscArt.ADV[d.id](AX(), d);
+    default: if (RadArt.ADV[d.id]) RadArt.ADV[d.id](AX(), d); else if (AscArt.ADV[d.id]) AscArt.ADV[d.id](AX(), d);
   }
 }
 let AXo;
@@ -877,7 +885,7 @@ function onEvent(t, d) {
       const cls = G.s.cls;
       h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
       if (SkillFx.WIND[d.id]) SkillFx.WIND[d.id](AX(), d);
-      const pn = !d.core && (SkillFx.RANGED[d.id] || RANGED[d.id] || AscArt.RANGED[d.id]) || (G.s.cls === 'druid' && !d.core && G.B.form !== 'bear' && 'k_seed');
+      const pn = !d.core && (SkillFx.RANGED[d.id] || RANGED[d.id] || AscArt.RANGED[d.id] || RadArt.RANGED[d.id]) || (G.s.cls === 'druid' && !d.core && G.B.form !== 'bear' && 'k_seed');
       if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
     } break;
     case 'heroHit': {
@@ -890,6 +898,7 @@ function onEvent(t, d) {
       else if (d.src === 'radiant') impact(mx, my, '#ffe680', .9);
       else if (SkillFx.HIT[d.src]) SkillFx.HIT[d.src](AX(), d);
       else if (AscArt.HIT[d.src]) AscArt.HIT[d.src](AX(), d);
+      else if (RadArt.HIT[d.src]) RadArt.HIT[d.src](AX(), d);
       else if (d.src === 'smite') addFx(.25, u => spr('a_sunSlash', mx - 22, my - 4, 0, .5 + u * .2, 1 - u));
       else if (!d.src || ['swing', 'hack', 'twin', 'rend', 'squire', 'hound', 'fox', 'maul', 'whirl'].includes(d.src)) { const fl = d.src === 'twin' && Math.random() < .5; addFx(.22, u => spr('slash', mx - 22, my - 4, fl ? .5 : 0, .5 + u * .2, 1 - u, fl ? -(.5 + u * .2) : undefined)); if (d.src === 'hack') addFx(.25, u => spr('s_smash', mx - 14, my, u, .25 + u * .2, 1 - u)); }
       else if (d.src === 'spark' || d.src === 'wisp' || d.src === 'chain' || d.src === 'jolt' || d.src === 'tempest' || d.src === 'eye') addFx(.25, u => spr('s_spark', mx, my, u * 3, .35 + u * .4, 1 - u));
@@ -970,6 +979,8 @@ function onEvent(t, d) {
     case 'heroFreeze': if (h) { addFx(.4, u => spr('s_poof', Core.HX, GY - 40, 0, .4 + u * .5, 1 - u)); num(Core.HX, GY - 128, 'Frozen!', '#9fe0ff', 1); } break;
     case 'advReady': if (!G.s.advAsk) { G.s.advAsk = true; queue(advPick); } talSig = ''; break;
     case 'ascReady': if (!G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } talSig = ''; break;
+    case 'rascReady': if (!G.s.rascAsk) { G.s.rascAsk = true; queue(rascPick); } talSig = ''; break;
+    case 'rasc': { R.heroKey = ''; heroRig(); const A = Core.RASC[d.rasc]; addFx(1.4, u => spr('s_poof', Core.HX, GY - 40, 0, .6 + u * 1.4, 1 - u)); flash('#fff6c0', .9); R.shake = .6; banner(A.n + '!', 'Radiant ascension: 3 Radiant skills and a Radiant talent branch', '#ffd34d', 4); Snd.fanfare(1); gearSig = skSig = talSig = ''; break; }
     case 'asc': { R.heroKey = ''; heroRig(); const A = Core.ASC[d.asc]; addFx(1, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u, 1 - u)); flash('#fff3c8', .6); banner('You ascended to ' + A.n + '!', '3 new skills equipped and a new talent branch', '#ffc94a', 3.4); Snd.fanfare(1); gearSig = skSig = talSig = ''; break; }
     case 'adv': { R.heroKey = ''; heroRig(); const A = Core.ADV[d.adv]; addFx(.8, u => spr('s_poof', Core.HX, GY - 40, 0, .5 + u * .8, 1 - u)); banner('You are now a ' + A.n + '!', '3 new skills equipped and a new talent branch', '#ffc94a', 3); Snd.level(); gearSig = skSig = talSig = ''; break; }
     case 'telegraph': R.warn = d.d; R.warnD = d.d; break;
@@ -986,7 +997,7 @@ function onEvent(t, d) {
       break;
     }
     case 'bossFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('Defeated', 'Farming stage ' + d.stage + '. Upgrade and try again', '#ff7a8a', 2.6); R.warn = 0; break;
-    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}${d.ce ? `, +${d.ce} cursed` : ''}${d.rad ? `, a Radiant ${d.rad.slot}!` : ''}. Tower bonus +${G.s.tower}%`, d.rad ? '#ffe680' : '#c9a8ff', 2.6); towSig = ''; break;
+    case 'towerWin': Snd.win(); R.shake = .4; banner(`Floor ${d.f} cleared!`, `+${fmt(d.gold)} gold, +${d.sChests} skill chest${d.sChests > 1 ? 's' : ''}${d.eggs ? `, +${d.eggs} eggs` : ''}${d.ce ? `, +${d.ce} cursed` : ''}${d.rad ? `, a Radiant ${d.rad.slot}!` : ''}${d.rs ? `, +${Object.values(d.rs).reduce((a, b) => a + b, 0)} Radiant skill cop${Object.values(d.rs).reduce((a, b) => a + b, 0) > 1 ? 'ies' : 'y'}` : ''}. Tower bonus +${G.s.tower}%`, d.rad ? '#ffe680' : '#c9a8ff', 2.6); towSig = ''; break;
     case 'radiant': radFx(d); break;
     case 'towerFail': if (R.boss && B.boss) R.dying.push({ a: R.boss, x: B.boss.x, sc: B.boss.chapter ? .62 : .62 * B.boss.sc, fade: 1 }); R.boss = null; if (h) { h.play('idle'); R.heroFade = 0; } banner('The tower holds', `Floor ${d.f} was too much. Get stronger and climb again`, '#ff7a8a', 2.6); R.warn = 0; towSig = ''; break;
     case 'petSwing': {
@@ -1377,11 +1388,11 @@ function skillDetail(id) {
   const s = G.s, k = SD.byId[id], o = s.sk[id] || { lv: 1, c: 0 }, use = Core.canUse(s, k), need = Core.copies(o.lv);
   const ids = slotList(), where = ids.indexOf(id), op = Core.flexOpen(s), flex = !['Basic', 'Core'].includes(k.cat);
   let btns = '';
-  if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : 'Only a ' + (k.asc ? Core.ASC[k.asc].n : k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
+  if (!use) btns = `<p class="note">${k.cls === 'novice' ? 'A Novice skill. Your class skills replaced it.' : (k.rasc ? 'Only the ' : 'Only a ') + (k.rasc ? Core.RASC[k.rasc].n : k.asc ? Core.ASC[k.asc].n : k.adv ? Core.ADV[k.adv].n : Core.CLASS[k.cls].n) + ' can use this.'}</p>`;
   else if (!flex) btns = `<div class="mbtn" style="grid-template-columns:1fr"><button id="seq" ${where >= 0 ? 'disabled' : ''}>${where >= 0 ? 'Equipped' : 'Equip as ' + k.cat}</button></div>`;
   else btns = `<div class="mbtn" style="grid-template-columns:repeat(3,1fr)">${[0, 1, 2].map(i => `<button data-slot="${i}" class="${ids[i + 2] === id ? 'on' : ''}" ${op[i] && ids[i + 2] !== id ? '' : 'disabled'}>Slot ${i + 1}<small>${!op[i] ? 'Locked' : ids[i + 2] === id ? 'Here' : ids[i + 2] ? 'Swap ' + skName(ids[i + 2]) : 'Empty'}</small></button>`).join('')}</div>${where >= 2 ? '<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="sun" class="alt">Remove from loadout</button></div>' : ''}`;
   $('mbox').innerHTML = `<div class="skd"><img class="big" src="${skUrl(id)}" alt=""><h2 style="color:${T[k.r].c}">${k.n}</h2><div class="tags"><span class="tag" style="background:${CATC[k.cat]}">${k.cat}</span><span class="tag" style="background:${T[k.r].c}">${T[k.r].n}</span><span class="tag" style="background:#cbb8e6">${k.cls === 'any' ? 'Shared' : Core.CLASS[k.cls].n}</span><span class="tag" style="background:#fff3dc">${SD.cost(k)}</span>${k.role ? `<span class="tag" style="background:#e8e0f4">${SD.ROLES[k.role]}</span>` : ''}</div>
-  <p><b>Level ${o.lv}</b>${o.lv < SD.MAXLV ? ` <span class="nx">(${o.c} / ${need} copies to level ${o.lv + 1})</span>` : ' <span class="nx">(max)</span>'}</p><p>${SD.desc(k, o.lv)}</p>${o.lv < SD.MAXLV ? `<p class="nx">Next level: ${SD.desc(k, o.lv + 1)}</p>` : ''}${kwBox(k)}</div>${btns}${use && s.sk[id] ? runeBox(id) : ''}<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Close</button></div>`;
+  <p><b>Level ${o.lv}</b>${o.lv < SD.MAXLV ? ` <span class="nx">(${o.c} / ${need} copies to level ${o.lv + 1})</span>` : ' <span class="nx">(max)</span>'}</p>${k.r === 7 ? `<p class="nx">Radiant skill. Copies drop from Lantern Tower floors past ${KC.rsFloor}, ${KC.rsCopyBoss} on boss floors. Hits ${KC.rsSyn}% harder per Radiant gear piece worn (you have ${Core.SLOTS.filter(sl => s.eq[sl] && s.eq[sl].r === 7).length}).</p>` : ''}<p>${SD.desc(k, o.lv)}</p>${o.lv < SD.MAXLV ? `<p class="nx">Next level: ${SD.desc(k, o.lv + 1)}</p>` : ''}${kwBox(k)}</div>${btns}${use && s.sk[id] ? runeBox(id) : ''}<div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Close</button></div>`;
   $('modal').classList.add('show');
   $('mclose').onclick = closeModal;
   const se = $('seq'); if (se) se.onclick = () => { G.equipSkill(id); Snd.click(); closeModal(); toast(`${k.n} equipped`); };
@@ -1438,9 +1449,9 @@ function talPane() {
     $('tal').html = `<h3>Talents</h3><p class="note">Each class has its own talent tree. It opens when you pick a class at level ${KC.classLv}, and you earn talent points every level from then on.</p>${s.lvl >= KC.classLv ? '<button id="tpick">Choose your class</button>' : `<p class="note">You're level ${s.lvl}. ${KC.classLv - s.lvl} more to go.</p>`}`;
     const b = $('tpick'); if (b) b.onclick = classPick; return;
   }
-  const advOpen = !s.adv && s.best >= KC.advStage, ascOpen = s.adv && !s.asc && s.best >= KC.ascStage;
+  const advOpen = !s.adv && s.best >= KC.advStage, ascOpen = s.adv && !s.asc && s.best >= KC.ascStage, rascOpen = Core.ascOn(s) && !s.rasc && s.best >= KC.rascStage;
   const C = Core.CLASS[s.cls], pts = Core.talPts(s), sp = Core.talSpent(s), free = pts - sp, tl = Core.TAL[s.cls];
-  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${Core.className(s)} talents</h3><button id="tres" class="alt" ${sp ? '' : 'disabled'}>Reset</button></div>${advOpen ? '<button id="apick" style="width:100%;margin:6px 0">Choose your advanced class</button>' : ascOpen ? `<button id="zpick" style="width:100%;margin:6px 0">Ascend to ${Core.ASC[Core.ascOf(s.adv)].n}</button>` : s.asc ? '' : s.adv ? `<p class="note">Beat stage ${KC.ascStage} to ascend.</p>` : `<p class="note">Beat stage ${KC.advStage} to pick an advanced class.</p>`}<p class="note"><b style="color:var(--gold)">${free} point${free === 1 ? '' : 's'} to spend.</b> ${KC.talPerLv === 1 ? 'One point' : KC.talPerLv + ' points'} per level from level ${KC.classLv}. Resetting is free and gives every point back.</p>`;
+  let h = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${Core.className(s)} talents</h3><button id="tres" class="alt" ${sp ? '' : 'disabled'}>Reset</button></div>${advOpen ? '<button id="apick" style="width:100%;margin:6px 0">Choose your advanced class</button>' : ascOpen ? `<button id="zpick" style="width:100%;margin:6px 0">Ascend to ${Core.ASC[Core.ascOf(s.adv)].n}</button>` : rascOpen ? `<button id="rpick" class="radb" style="width:100%;margin:6px 0">Radiant ascension: ${Core.RASC[Core.rascOf(s.asc)].n}</button>` : s.rasc ? '' : s.asc ? `<p class="note">Beat stage ${KC.rascStage} for the Radiant ascension.</p>` : s.adv ? `<p class="note">Beat stage ${KC.ascStage} to ascend.</p>` : `<p class="note">Beat stage ${KC.advStage} to pick an advanced class.</p>`}<p class="note"><b style="color:var(--gold)">${free} point${free === 1 ? '' : 's'} to spend.</b> ${KC.talPerLv === 1 ? 'One point' : KC.talPerLv + ' points'} per level from level ${KC.classLv}. Resetting is free and gives every point back.</p>`;
   for (let t = 0; t < 4; t++) {
     const locked = sp < Core.TIERNEED[t];
     h += `<div class="tier">${t === 3 ? 'Capstone' : 'Tier ' + (t + 1)}${t ? ` · ${locked ? 'needs' : 'opened at'} ${Core.TIERNEED[t]} points spent` : ''}</div><div class="tal">` + tl.filter(n => n.t === t).map(n => { const r = s.tal[n.id] || 0, can = !locked && free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)}${n.max > 1 ? ' per rank' : ''}</span></button>`; }).join('') + '</div>';
@@ -1449,10 +1460,13 @@ function talPane() {
   if (at) h += `<div class="tier">${Core.ADV[s.adv].n} branch · open from the start</div><div class="tal">` + at.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
   const zt = Core.ascOn(s) && Core.TAL[s.asc];
   if (zt) h += `<div class="tier">${Core.ASC[s.asc].n} branch · open from the start</div><div class="tal">` + zt.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
+  const rt = Core.rascOn(s) && Core.TAL[s.rasc];
+  if (rt) h += `<div class="tier" style="color:#ffd34d">${Core.RASC[s.rasc].n} branch · open from the start</div><div class="tal">` + rt.map(n => { const r = s.tal[n.id] || 0, can = free > 0 && r < n.max; return `<button data-tal="${n.id}" class="${r >= n.max ? 'full' : can ? 'can' : ''}" ${can ? '' : 'disabled'}><b>${n.n}<em>${r}/${n.max}</em></b><span>${Core.talDesc(n)} per rank</span></button>`; }).join('') + '</div>';
   $('tal').html = h;
   $('tres').onclick = () => { G.resetTal(); talSig = ''; talPane(); };
   if (advOpen) $('apick').onclick = advPick;
   if (ascOpen) $('zpick').onclick = ascPick;
+  if (rascOpen) $('rpick').onclick = rascPick;
 }
 $('tal').addEventListener('click', e => { const b = e.target.closest('[data-tal]'); if (!b || b.disabled) return; G.addTal(b.dataset.tal); Snd.click(); talSig = ''; talPane(); });
 function classPick() {
@@ -1482,9 +1496,18 @@ function ascPick() {
   $('mclose').onclick = () => { closeModal(); toast('You can ascend any time from the Talents tab'); };
   $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickAsc(a); };
 }
+function rascPick() {
+  const s = G.s; if (!Core.ascOn(s) || s.rasc || s.best < KC.rascStage) return;
+  modalOpen = true;
+  const a = Core.rascOf(s.asc), A = Core.RASC[a];
+  $('mbox').innerHTML = `<div class="dlg rasc"><h2>Radiant ascension</h2><p class="note" style="margin-top:0">Your ${Core.ASC[s.asc].n} can ascend one last time. You get a radiant look, more stats, a Radiant talent branch and three Radiant skills, the only ones in the game, all equipped right away. Radiant skills hit ${KC.rsSyn}% harder for every piece of Radiant gear you wear. Their copies come from Lantern Tower floors past ${KC.rsFloor}, and floors you have already cleared count.</p></div><div class="cls"><div class="cl"><img class="p" src="${portraits[a] || portraits[s.asc]}" alt=""><div><h4 style="color:#ffd34d">${A.n}</h4><p>${Core.rascDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.rasc === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-z="${a}" class="radb" style="margin-top:6px;width:100%">Become ${A.n}</button></div></div></div><div class="mbtn"><button id="mclose" class="alt">Later</button></div>`;
+  $('modal').classList.add('show');
+  $('mclose').onclick = () => { closeModal(); toast('You can take the Radiant ascension any time from the Talents tab'); };
+  $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickRasc(a); };
+}
 function heroPane() {
   const all = [G.s, ...alts], n = Core.heroSlots(all), max = Object.keys(Core.ADV).length, open = Core.clsOpen(all);
-  const pic = s => portraits[Core.ascOn(s) ? s.asc : s.adv || s.cls] || portraits[s.cls] || '';
+  const pic = s => portraits[Core.rascOn(s) ? s.rasc : Core.ascOn(s) ? s.asc : s.adv || s.cls] || portraits[s.asc] || portraits[s.cls] || '';
   const row = (s, me) => `<div class="hr${me ? ' me' : ''}"><img src="${pic(s)}" alt=""><span>${Core.className(s)}<small>Level ${s.lvl}, best stage ${s.best}${s.tower ? `, floor ${s.tower}` : ''}</small></span>${me ? '<em>Playing</em>' : `<button data-hero="${s.cid}">Play</button>`}</div>`;
   const more = all.length < n && open.length;
   const why = n < max && all.length >= n ? `<p class="note">Get ${all.length > 1 ? 'another' : 'a'} hero to stage ${KC.heroUnlock} to open ${all.length > 1 ? 'one more slot' : 'a slot for a second hero'}.</p>` : '';
@@ -2382,7 +2405,7 @@ function titleWait() {
   await titleWait();
   if (fromBak) toast('Your save was damaged, so the last backup was loaded');
   if (!save) queue(welcome);
-  else { offlineCheck(); if (G.s.kwNote) queue(kwNote); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } if (G.s.adv && !G.s.asc && G.s.best >= KC.ascStage && !G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } }
+  else { offlineCheck(); if (G.s.kwNote) queue(kwNote); if (G.s.cls === 'novice' && G.s.lvl >= KC.classLv && !G.s.classAsk) { G.s.classAsk = true; queue(classPick); } if (G.s.cls !== 'novice' && !G.s.adv && G.s.best >= KC.advStage && !G.s.advAsk) { G.s.advAsk = true; queue(advPick); } if (G.s.adv && !G.s.asc && G.s.best >= KC.ascStage && !G.s.ascAsk) { G.s.ascAsk = true; queue(ascPick); } if (Core.ascOn(G.s) && !G.s.rasc && G.s.best >= KC.rascStage && !G.s.rascAsk) { G.s.rascAsk = true; queue(rascPick); } }
   requestAnimationFrame(frame);
   fetchLive(); setInterval(fetchLive, 600000);
   cloudStart();
