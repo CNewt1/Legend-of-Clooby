@@ -9,7 +9,7 @@ const rivets = (pts, c = '#ffb07a') => pts.map(([x, y, r = 2]) => F(E(x, y, r), 
 const glow = (pts, c = SLAG) => pts.map(([x, y, rx, ry = rx]) => F(E(x, y, rx * 1.8, ry * 1.8), c, .3) + F(E(x, y, rx, ry), HOT)).join('');
 const smoke = (x, y, r) => `<g opacity=".85">${S(fluff(x, y, r, r * .8, 7, .22), '#5a4a50', { w: 2.5, s: 2, sc: '#3a2e34', lc: '#7a6a70' })}</g>`;
 const horn = (x, y, h, rot, c = BONE) => G(`rotate(${rot} ${x} ${y})`, S(`M${x - h * .28} ${y}C${x - h * .3} ${y - h * .6} ${x - h * .05} ${y - h * .9} ${x + h * .2} ${y - h}C${x + h * .05} ${y - h * .6} ${x + h * .26} ${y - h * .3} ${x + h * .28} ${y}Z`, c, { w: 3, s: 2.5, in: L(`M${x - h * .2} ${y - h * .3}h${h * .4}M${x - h * .12} ${y - h * .6}h${h * .3}`, 1.6, dk(c, .3)) }));
-const chain = (d, w = 1) => L(d, 9 * w, O) + L(d, 5.5 * w, CHAIN) + L(d, 2.2 * w, '#a89aa2', .7, ) + `<path d="${d}" fill="none" stroke="${O}" stroke-width="${2 * w}" stroke-dasharray="${5 * w} ${5 * w}"/>`;
+const chain = (d, w = 1) => L(d, 9 * w, O) + L(d, 5.5 * w, CHAIN) + L(d, 2.2 * w, '#a89aa2', .7) + `<path d="${d}" fill="none" stroke="${O}" stroke-width="${2 * w}" stroke-dasharray="${5 * w} ${5 * w}"/>`;
 const hotEye = (x, y, r) => aura(x, y, r * 2.4, '#fff', SLAG) + F(E(x, y, r, r * .8), HOT) + F(E(x, y, r * .45, r * .35), '#fff');
 
 function slagcog() {
@@ -179,8 +179,8 @@ function bgFurnace() {
 }
 
 const fx = {
-  brandbotShot: aura(0, 0, 28, '#fff3c8', SLAG) + G('rotate(90 4 0)', flame(4, 0, 40, 13, BLOOD, SLAG)) + S('M-16 -12H8L14 0L8 12H-16L-11 0Z', IRON, { w: 3, s: 2, lc: IRONL, in: F('M-8 -5L4 -5L7 0L4 5L-8 5L-5 0Z', HOT) }) + F(E(30, -8, 2.6), SLAG) + F(E(38, 6, 2.2), HOT),
-  slagDrop: aura(0, 0, 32, '#fff3c8', SLAG) + S('M0 -26C10 -12 16 0 14 10C12 20 4 24 0 24C-4 24 -12 20 -14 10C-16 0 -10 -12 0 -26Z', SLAG, { w: 3.5, s: 4, sc: '#a8280a', lc: HOT, in: F(E(-4, 6, 5, 7), HOT, .9) + F(E(-5, 2, 2, 3), '#fff') }) + F(E(10, -18, 3), SLAG) + F(E(-12, -24, 2.4), HOT),
+  brandbotShot: aura(0, 0, 28, '#fff3c8', SLAG) + G('rotate(-90 -4 0)', flame(-4, 0, 40, 13, BLOOD, SLAG)) + S('M-16 -12H8L14 0L8 12H-16L-11 0Z', IRON, { w: 3, s: 2, lc: IRONL, in: F('M-8 -5L4 -5L7 0L4 5L-8 5L-5 0Z', HOT) }) + F(E(-34, -8, 2.6), SLAG) + F(E(-42, 6, 2.2), HOT),
+  slagDrop: aura(0, 0, 32, '#fff3c8', SLAG) + G('rotate(-90 0 0)', S('M0 -26C10 -12 16 0 14 10C12 20 4 24 0 24C-4 24 -12 20 -14 10C-16 0 -10 -12 0 -26Z', SLAG, { w: 3.5, s: 4, sc: '#a8280a', lc: HOT, in: F(E(-4, 6, 5, 7), HOT, .9) + F(E(-5, 2, 2, 3), '#fff') }) + F(E(10, -18, 3), SLAG) + F(E(-12, -24, 2.4), HOT)),
   slagPool: aura(0, 0, 84, '#fff3c8', SLAG) + S('M-70 4C-66 -10 -32 -14 0 -12C36 -14 66 -10 70 2C66 12 32 14 0 13C-34 14 -66 12 -70 4Z', SLAG, { w: 3.5, s: 4, lc: HOT, sc: '#a8280a', in: F(E(-20, 0, 18, 4), HOT, .8) + F(E(24, 2, 12, 3), HOT, .7) + F(E(-44, 2, 6, 2), '#fff', .6) }) +
     [[-30, -14, 4], [20, -16, 3], [44, -8, 2.6]].map(([x, y, r]) => L(E(x, y, r), 2, HOT) + F(E(x, y, r * .5), SLAG)).join('')
 };
