@@ -42,10 +42,10 @@ const seed = (best) => {
     await p.screenshot({ path: `${OUT}/hol_wave_${f + 1}.png` });
     await p.waitForFunction(() => window.hb || window.hfail, null, { timeout: 120000 });
     if (await p.evaluate(() => !!window.hfail)) throw new Error('failed waves on floor ' + (f + 1));
-    await p.evaluate(() => { const b = peek().G.B.boss; b.max *= 1e9; b.hp = b.max; b.atk = 0; b.shieldDone = b.addsDone = true; });
+    await p.evaluate(() => { const b = peek().G.B.boss; b.max *= 1e60; b.hp = b.max; b.atk = 0; b.shieldDone = b.addsDone = true; });
     await p.waitForTimeout(5500);
     await p.screenshot({ path: `${OUT}/hol_boss_${f + 1}.png` });
-    await p.evaluate(() => { const b = peek().G.B.boss; if (b) { b.hp = 1; b.shield = 0; b.undid = 1; b.reborn = 1; } });
+    await p.evaluate(() => { const b = peek().G.B.boss; if (b) { b.hp = 1; b.shield = 0; b.undid = 1; b.reborn = 1; b.regen = 0; } });
     await p.waitForFunction(() => window.hwin || window.hfail, null, { timeout: 120000 });
     const r = await p.evaluate(() => ({ win: !!window.hwin, keys: peek().G.s.hol.keys, bag: peek().G.s.hol.bag.length }));
     console.log('floor', f + 1, r);
