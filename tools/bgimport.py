@@ -6,6 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'art/bg_src'), os.path.join(ROOT, 'img/bg')
 LAYERS = ['1_sky', '2_far', '3_middle', '4_ground', '5_foreground']
 W, H, SEAM = 1600, 840, .08
+DROP = {('frost', 4): .1}
 
 
 def tile(a, wide):
@@ -35,6 +36,9 @@ def main():
             a = np.asarray(Image.open(os.path.join(SRC, k, n + '.png')).convert('RGBA')).astype(float)
             if i == 0:
                 a[..., 3] = 255
+            d = int(a.shape[0] * DROP.get((k, i), 0))
+            if d:
+                a = np.concatenate([np.zeros_like(a[:d]), a[:-d]])
             im = Image.fromarray(np.clip(tile(a, i != 2), 0, 255).astype(np.uint8), 'RGBA').resize((W, H), Image.LANCZOS)
             if i == 0:
                 im = im.convert('RGB')
