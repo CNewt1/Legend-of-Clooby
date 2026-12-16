@@ -128,7 +128,7 @@ const K = {
   classLv: 10, talPerLv: 1, flex1Lv: 3, flex3Stage: 20, advStage: 30, ascStage: 80,
   runeDrop: 30,
   petStage: 10, pet2Stage: 25, petMaxLv: 10, eggCost: 90, eggGrow: 1.06, bossEggs: 1, eliteEggChance: 8, petEvery: 1.8, dunTries: 2, dunLvls: 20, dunStep: 7, dunGrow: 18, dunHp: 1.2, dunTime: 50, dunEmb: 30, dunDust: 25, dunSnack: 10, snackCost: 10, riftHp: .5, riftGrow: 1.07, riftAtkGrow: 1.05, riftElite: 1.5, riftBossHp: 1.6, riftTime: 45, riftBossTime: 60, riftKeep: 50, riftEmb: 40, riftEmbGrow: 8, riftCe: 30, riftTix: 3, enhMax: 15, enhStep: 8, enhGold: 6, enhGrow: 1.22, enhEmb: 12, rerollEmb: 15, lockCe: 40, craftEmb: 120, craftGold: 20, jourPts: 5, jourDays: 14, gameSpeed: 1.2, maxSpeed: 3, paid: 0, epoch: 1797206400000, evDays: 14, ssDays: 28, pity: 60, passNeed: 1000, spKill: 1, spBoss: 10, spChapter: 40, spDaily: 60, spTower: 20, tixChapter: 3, tixBoss: 10, tixDaily: 3, tixTower: 1, tixMulti: 9, grandCopies: 3, rareDupeCe: 60, supOffHours: 24, exDupeCe: 200, petRoot: 1.2, petShield: 3,
-  towerStage: 15, towerMax: 200, towerMid: 60, towerTop: 100, towerTopN: 146, towerGrow: 1.035, towerAtkGrow: 1.03, radFrom: 70, radEvery: 10, radEcho: 3, radEchoP: 150, radWard: 15, radWardT: 10, radHalo: 22, radThorns: 120, radExec: 65, radExecAt: 50, radHaste: 60, radHasteT: 5, radHasteEvery: 8, radUndy: 30, radHigh: 22, radHighAt: 50, radCore: 65, radNova: 160, radNovaT: 5, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
+  towerStage: 15, towerMax: 200, towerMid: 60, towerTop: 100, towerTopN: 146, towerGrow: 1.035, towerAtkGrow: 1.03, radFrom: 70, radEvery: 10, radEcho: 3, radEchoP: 350, radWard: 15, radWardT: 10, radHalo: 13, radThorns: 120, radThornP: 30, radThornT: 3, radExec: 35, radExecAt: 50, radHaste: 40, radHasteT: 5, radHasteEvery: 8, radUndy: 30, radHigh: 17, radHighAt: 50, radCore: 50, radNova: 160, radNovaT: 5, radNovaP: 25, radNovaMark: 3, radCp: 15, towerBase: 4, towerStep: 1.5, towerHp: 1, towerTime: 45, towerBossTime: 60, towerBonus: 1, towerGold: 60, towerSChests: 1, towerEggs: 2,
   curseStage: 10, ceBoss: 2, ceChapter: 20, cePerZone: 2, cursedChance: 1.2, cursedHp: 4, cursedAtk: 1.6, ceElite: 4, ceTower: 3, ceTowerBoss: 12, ceDaily: 6, ceDailyBonus: 20, ceAch: 15,
   cgCost: 250, cgGrow: 1.12, cgCurse: 1, auraCost: 300, outfitCost: 250, skinCost: 150, hskinCost: 500,
   evoCopies: 5, evoBonus: 2, evoAtk: 1.5, forgeCost: 15, dustDupe: 1, dustMax: 5, codexKills: 100, codexBoss: 10, codexBonus: .25, achBonus: .5, offSChestEvery: 600, offSChestCap: 30, offEggEvery: 3600, offEggCap: 12,
@@ -352,12 +352,12 @@ const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', '
 const RPOW = {
   weapon: { n: 'Echo', d: () => `Every ${ord(K.radEcho)} basic attack strikes again for ${K.radEchoP}% damage` },
   helmet: { n: 'Halo', d: () => `Every ${K.radWardT}s, gain a shield worth ${K.radWard}% of max HP. +${K.radHalo}% damage while it holds` },
-  armor: { n: 'Thornlight', d: () => `When hit, strike back for ${K.radThorns}% ATK` },
+  armor: { n: 'Thornlight', d: () => `When hit, strike back for ${K.radThorns}% ATK and deal +${K.radThornP}% damage for ${K.radThornT}s` },
   gloves: { n: 'Judgement', d: () => `+${K.radExec}% damage to foes under ${K.radExecAt}% HP` },
   boots: { n: 'Swiftlight', d: () => `Every ${K.radHasteEvery}s, +${K.radHaste}% attack speed for ${K.radHasteT}s` },
   belt: { n: 'Undying', d: () => `+${K.radHigh}% damage above ${K.radHighAt}% HP. Once per fight, survive a killing blow and heal ${K.radUndy}% HP` },
   ring: { n: 'Surge', d: () => `Core skills deal +${K.radCore}% damage` },
-  amulet: { n: 'Nova', d: () => `Every ${K.radNovaT}s, a burst of light hits every foe for ${K.radNova}% ATK` }
+  amulet: { n: 'Nova', d: () => `Every ${K.radNovaT}s, a burst of light hits every foe for ${K.radNova}% ATK. Hit foes take +${K.radNovaP}% damage for ${K.radNovaMark}s` }
 };
 const towerBoss = f => f % 5 === 0;
 const towerMod = f => towerBoss(f) ? null : TMODS[(f * 7 + 3) % TMODS.length];
@@ -649,7 +649,8 @@ function stats(s, eq = s.eq, bonus) {
   o.sf = sf;
   const off = (1 + sf) * o.atk * o.as * (1 + o.crit / 100 * (o.critDmg / 100 - 1)) * (1 + o.combo / 100) * (1 + o.stun / 200) * (1 + o.boss / 400);
   const def = o.hp / (1 - o.dodge / 100) / (1 - o.dr / 100) * (1 + o.life / 70) * (1 + o.regen * .08) * (1 + o.counter / 400);
-  o.cp = Math.round(off * K.cpOff + def * K.cpDef);
+  const rp = Object.values(eq).filter(it => it && it.r === 7).length;
+  o.cp = Math.round(off * Math.pow(1 + K.radCp / 100, rp) * K.cpOff + def * K.cpDef);
   return o;
 }
 function curseUp(s) {
@@ -719,7 +720,7 @@ function create(save) {
   const toughest = f => f.reduce((a, b) => b.hp > a.hp ? b : a);
   const markM = m => m.mark > 0 ? 1 + (K.markAmp + st.markAmp) / 100 : 1;
   const react = (id, m, d) => emit('react', { id, m, d });
-  const radM = m => (rad('gloves') && m.hp / m.max < K.radExecAt / 100 ? 1 + K.radExec / 100 : 1) * (rad('helmet') && H.ward > 0 ? 1 + K.radHalo / 100 : 1) * (rad('belt') && H.hp >= st.hp * K.radHighAt / 100 ? 1 + K.radHigh / 100 : 1);
+  const radM = m => (rad('gloves') && m.hp / m.max < K.radExecAt / 100 ? 1 + K.radExec / 100 : 1) * (rad('helmet') && H.ward > 0 ? 1 + K.radHalo / 100 : 1) * (rad('belt') && H.hp >= st.hp * K.radHighAt / 100 ? 1 + K.radHigh / 100 : 1) * (rad('armor') && B.thornT > 0 ? 1 + K.radThornP / 100 : 1) * (m.radT > 0 ? 1 + K.radNovaP / 100 : 1);
   function strike(m, pct, o = {}) {
     if (!alive(m)) return 0;
     const ru = !o.noRune && o.src && rune(o.src);
@@ -876,6 +877,7 @@ function create(save) {
     const fast = buf('rage') || buf('bmoon') ? 2 : 1, lf = buf('rageLife');
     for (const m of foes()) {
       if (m.vulnT > 0) m.vulnT -= dt;
+      if (m.radT > 0) m.radT -= dt;
       if (m.mark > 0) m.mark -= dt;
       if (m.root > 0) { m.root -= dt; if (m.root <= 0 && m === B.boss) m.rootImm = K.rootImm; }
       if (m.rootImm > 0) m.rootImm -= dt;
@@ -1053,9 +1055,10 @@ function create(save) {
     if (H.ward > 0) { H.wardT -= dt; if (H.wardT <= 0) { H.ward = 0; emit('wardBreak', {}); } }
     if (B.mkT > 0) B.mkT -= dt;
     if (foes().length && H.hp > 0) {
+      if (B.thornT > 0) B.thornT -= dt;
       if (rad('helmet') && (B.rwT = (B.rwT ?? 2) - dt) <= 0) { B.rwT = K.radWardT; shieldHero(K.radWard, K.radWardT); emit('radiant', { k: 'halo' }); }
       if (rad('boots') && (B.rhT = (B.rhT ?? 1) - dt) <= 0) { B.rhT = K.radHasteEvery; B.buf.radHaste = { v: K.radHaste, t: K.radHasteT }; emit('radiant', { k: 'haste' }); }
-      if (rad('amulet') && (B.rnT = (B.rnT ?? 3) - dt) <= 0) { B.rnT = K.radNovaT; const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => strike(x, K.radNova, { src: 'radiant', noRune: 1, noCrit: 1 })); }
+      if (rad('amulet') && (B.rnT = (B.rnT ?? 3) - dt) <= 0) { B.rnT = K.radNovaT; const a = foes(); emit('radiant', { k: 'nova', targets: a }); a.forEach(x => { strike(x, K.radNova, { src: 'radiant', noRune: 1, noCrit: 1 }); x.radT = K.radNovaMark; }); }
     }
     if (buf('halo') && (B.haloT -= dt) <= 0) { B.haloT = 1; if (H.ward > 0) { const p = H.ward / st.atk * buf('halo'); emit('advFx', { id: 'haloPulse' }); foes().forEach(x => strike(x, p, { src: 'sunhalo', noCrit: 1, noRune: 1 })); } }
     let heal = 0;
@@ -1292,6 +1295,7 @@ function create(save) {
     }
     B.hero.hp -= d;
     emit('heroHurt', { m, d, big });
+    if (rad('armor')) B.thornT = K.radThornT;
     if (rad('armor') && alive(m)) later(.08, () => { if (alive(m)) { emit('radiant', { k: 'thorns', m }); strike(m, K.radThorns, { src: 'radiant', noRune: 1, noCrit: 1 }); } });
     if (B.hero.hp <= 0 && rad('belt') && !B.undy) { B.undy = 1; B.hero.hp = st.hp * K.radUndy / 100; emit('radiant', { k: 'undying' }); }
     if (st.counter && Math.random() * 100 < st.counter && alive(m)) {
