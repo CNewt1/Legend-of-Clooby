@@ -7,7 +7,7 @@ const Core = require(ROOT + '/game.js');
   const b = await chromium.launch();
   const s = Core.fresh(); s.lvl = 200; s.cls = 'warrior'; s.adv = 'berserker'; s.stage = 150; s.best = 150; s.farm = true; s.classAsk = s.advAsk = s.ascAsk = true; s.won = 1;
   const C = Core.CLASS.warrior; for (const id of [C.basic, C.core]) s.sk[id] = { lv: 5, c: 0 }; s.load = { basic: C.basic, core: C.core, flex: [null, null, null] };
-  s.train.atk = 30000; s.train.hp = 30000; s.gold = 1e30; s.tower = 69; s.curseOn = 1;
+  s.train.atk = 30000; s.train.hp = 30000; s.gold = 1e30; s.tower = 69; s.curseOn = 1; s.chests = 0; s.auto.on = true;
   for (const sl of Core.SLOTS) s.eq[sl] = Core.rollItem(s, 150, sl, 5);
   for (const sl of ['helmet', 'armor', 'boots', 'amulet', 'belt']) s.eq[sl] = Object.assign(Core.rollItem(s, 150, sl, 7), { pow: sl });
   s.saved = Date.now();

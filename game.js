@@ -1128,13 +1128,14 @@ function create(save) {
   }
   function bossN() { return B.boss && B.boss.trial ? B.boss.trial.n : B.boss && B.boss.towerF ? towerN(B.boss.towerF) : s.stage; }
   function giveRadiant() {
-    const sl = RSLOT.find(x => !(s.eq[x] && s.eq[x].r === 7)) || RSLOT[(s.radN || 0) % RSLOT.length];
+    const has = x => [s.eq[x], s.pending, ...s.radQ].some(i => i && i.r === 7 && i.slot === x);
+    const sl = RSLOT.find(x => !has(x)) || RSLOT[(s.radN || 0) % RSLOT.length];
     const it = rollItem(s, Math.max(1, s.best), sl, 7);
     it.name = 'Radiant ' + it.name.split(' ').slice(1).join(' '); it.pow = sl;
     s.radN = (s.radN || 0) + 1;
-    if (s.pending) (s.radQ = s.radQ || []).push(it); else s.pending = it;
-    emit('radiant', { it }); return it;
+    give(it); emit('radiant', { it }); return it;
   }
+  function give(it) { if (s.pending) s.radQ.push(it); else s.pending = it; return it; }
   function startTower() {
     if (B.boss || s.best < K.towerStage || s.tower >= K.towerMax) return false;
     B.wantTower = true; B.wave = K.waves;
@@ -1653,7 +1654,7 @@ function create(save) {
     if (r.cos) { const [type, id] = r.cos; if (own(type, id)) o.cos = [type, id]; else { s.curse += K.exDupeCe; o.ce = (o.ce || 0) + K.exDupeCe; } }
     if (r.pet) { const p = givePet(r.pet); o.pet = p; for (let i = 1; i < (r.copies || 1); i++) givePet(r.pet); }
     for (const k of ['embers', 'snacks']) if (r[k]) { s[k] += r[k]; o[k] = r[k]; }
-    if (r.item != null) o.it = s.pending = rollItem(s, Math.max(1, s.best), 'weapon', r.item);
+    if (r.item != null) o.it = give(rollItem(s, Math.max(1, s.best), 'weapon', r.item));
     return o;
   }
   function wheelState(now = Date.now()) {
@@ -1833,6 +1834,12 @@ function create(save) {
   }
   function unequipPet(slot) { s.petEq[slot] = null; B.pets = []; recalc(); emit('pets', {}); }
   function claimOffline(o) { s.gold += o.gold; s.chests += o.chests; s.sChests += o.sChests || 0; s.eggs += o.eggs || 0; s.tot.kills += o.kills; addXp(o.xp); s.saved = Date.now(); emit('offline', o); }
+  if (!s.radFix) {
+    s.radFix = 1;
+    const want = Array.from({ length: Math.max(0, s.tower - K.radFrom + 1) }, (_, i) => K.radFrom + i).filter(radFloor).length;
+    const have = [...Object.values(s.eq), s.pending, ...s.radQ].filter(i => i && i.r === 7).length;
+    for (let i = have; i < want; i++) giveRadiant();
+  }
   return {
     s, B, get st() { return st; }, stacks, T: { strike, dot, burst, shock, chill, mark, root, healHero, shiftForm, doBasic, doCore, tryCast, mkMon, sapBurst }, on: f => ls.push(f), step, openChest, equip, sell, upChest, train: doTrain, challenge, isUp, cpWith: it => cpWith(s, it), recalc,
     equipRune, unequipRune, rune, forgeRune, evolvePet, claimAch, claimDaily, dayCheck, dailyGold, toggleLock, setTowerAuto, shopCheck, buyDeal, buyCursed, buyCos, wearCos, spin, wheelState, passState, claimPass, claimAllPass, buyStore, dunState, dunLeft, startDun, sweepDun, riftState, riftNext, startRift, setRiftAuto, enhance, reroll, craft, feedPet, jourState, claimJour, calState, claimCal, buyEgg, hatch, equipPet, unequipPet, startTower, openSkillChest, buySkillChest, upSkillChest, equipSkill, unequipSkill, pickClass, pickAdv, pickAsc, addTal, resetTal, offline, claimOffline, coreCost, buf, CD,

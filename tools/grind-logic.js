@@ -122,6 +122,10 @@ const run = (G, ev, types, sec = 120, ez) => { for (let i = 0; i < sec * 20; i++
   G.challenge(); for (let i = 0; i < 400 && !G.B.boss; i++) G.step(.05);
   if (G.B.boss) { G.B.boss.atk = G.st.hp * 50; G.B.hero.hp = 10; ev.length = 0; for (let i = 0; i < 200 && !ev.some(e => e[0] === 'radiant' && e[1].k === 'undying'); i++) G.step(.05); }
   ok(ev.some(e => e[0] === 'radiant' && e[1].k === 'undying'), 'the Radiant belt saves the hero once');
+  const lost = game({ best: 150, stage: 150, tower: 84 });
+  ok(lost.s.pending && lost.s.pending.r === 7 && lost.s.radQ.length === 1 && lost.s.pending.slot !== lost.s.radQ[0].slot, 'a save past floor 80 without its Radiant pieces gets them back in different slots');
+  const again = Core.create(JSON.parse(JSON.stringify(lost.s)));
+  ok(again.s.radQ.length === 1, 'the Radiant repair only runs once');
 }
 if (bad) { console.error(bad + ' failed'); process.exit(1); }
 console.log('all passed');

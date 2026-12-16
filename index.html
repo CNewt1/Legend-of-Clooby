@@ -2013,7 +2013,7 @@ $('evbody').onclick = e => {
   if (by) { const id = by.dataset.buy; if (G.buyStore(id)) { Snd.fanfare(id !== 'tix10'); buzz([30, 30, 60]); toast(id === 'pass' ? 'Premium pass unlocked' : id === 'supporter' ? 'Thank you! Supporter pack unlocked' : `+${Core.STORE[id].tix} wheel tickets`); } }
   if (pc) { const o = G.claimPass(pc.dataset.pc, +pc.dataset.lv); if (o) { Snd.coin(); claimToast([o]); } }
   const jm = e.target.closest('[data-jm]');
-  if (jm) { const o = G.claimJour(+jm.dataset.jm); if (o) { if (o.cos || o.it) { Snd.fanfare(true); flash('#ffb35a', .5); buzz([40, 40, 90]); } else Snd.coin(); claimToast([o]); if (o.it) openReveal(o.it); } else if (G.s.pending) toast('Decide on the item waiting in your chest first'); }
+  if (jm) { const o = G.claimJour(+jm.dataset.jm); if (o) { if (o.cos || o.it) { Snd.fanfare(true); flash('#ffb35a', .5); buzz([40, 40, 90]); } else Snd.coin(); claimToast([o]); if (o.it) openReveal(G.s.pending); } else if (G.s.pending) toast('Decide on the item waiting in your chest first'); }
   if (e.target.closest('[data-cal]')) { const o = G.claimCal(); if (o) { Snd.coin(); buzz(20); claimToast([o]); } }
   if (e.target.closest('[data-claimall]')) { const o = G.claimAllPass(); if (o.length) { Snd.fanfare(false); claimToast(o); } }
   evHtml = ''; evPane(); hud();
@@ -2280,7 +2280,7 @@ function frame(now) {
   tAll += dt;
   const n = Math.ceil(dt / .034);
   for (let i = 0; i < n; i++) G.step(dt / n);
-  if (G.s.pending && !modalOpen && !G.s.auto.on) openReveal(G.s.pending);
+  if (G.s.pending && !modalOpen && (!G.s.auto.on || G.s.pending.r === 7)) openReveal(G.s.pending);
   render(dt);
   hudT -= raw; if (hudT <= 0) { hudT = .12; hud(); }
   updSkrow();
