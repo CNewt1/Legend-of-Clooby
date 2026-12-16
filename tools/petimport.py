@@ -1,0 +1,76 @@
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC, OUT = os.path.join(ROOT, 'art/pets_src'), os.path.join(ROOT, 'img/pets')
+SHEETS = [
+    ('sheet1_burn_freeze', ['cinderwolf', 'solflare', 'rimewyrm', 'polaris']),
+    ('sheet2_shock_bleed', ['voltcub', 'tempest', 'razorwing', 'crimsonreaper']),
+    ('sheet3_poison_mark', ['venomoth', 'hydrabell', 'oculynx', 'starfall']),
+    ('sheet4_shield_corruption', ['pebblegard', 'aegisseraph', 'gloomhorn', 'cerbie']),
+    ('sheet5_summons', ['ossling', 'soulshepherd']),
+]
+TW, C, GAP, LH, RP, LINE = 1828, 300, 4, 34, 338, 276
+H = 168
+
+
+def matte(c):
+    h, w = c.shape[:2]
+    rows = np.array([np.median(np.concatenate([c[y, :5], c[y, -5:]]), 0) for y in range(h)])
+    bg = ndimage.uniform_filter1d(rows, 21, axis=0)[:, None, :]
+    d = c - bg
+    dist = np.sqrt((d ** 2).sum(-1))
+    ratio = c / np.maximum(bg, 1)
+    flat = (np.abs(ratio[..., 0] - ratio[..., 2]) < .07) & (np.abs(ratio[..., 1] - ratio[..., 2]) < .07) & (ratio.mean(-1) > .55)
+    a = np.clip((dist - 16) / 46, 0, 1)
+    a[flat] = 0
+    core = (dist > 42) & ~flat
+    lab, n = ndimage.label(ndimage.binary_dilation(core, iterations=3))
+    if n:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 50])
+        a = a * ndimage.binary_dilation(keep, iterations=4)
+    a = ndimage.gaussian_filter(a, .5)
+    f = np.clip(bg + d / np.maximum(a[..., None], .3), 0, 255)
+    return np.dstack([f, a * 255])
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    meta = {}
+    for name, ids in SHEETS:
+        im = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGB')).astype(float)
+        s = im.shape[1] / TW
+        for r, pid in enumerate(ids):
+            frames = []
+            for i in range(6):
+                x0, y0 = (GAP + i * (C + GAP)) * s, (GAP + r * RP + LH) * s
+                cs = C * s
+                c = im[int(y0 + 3):int(y0 + cs - 3), int(x0 + 3):int(x0 + cs - 3)]
+                m = matte(c)
+                m[:int(28 * s), :int(170 * s), 3] = 0
+                frames.append(m)
+            fh, fw = min(f.shape[0] for f in frames), min(f.shape[1] for f in frames)
+            frames = [f[:fh, :fw] for f in frames]
+            al = np.max([f[..., 3] for f in frames], 0) > 20
+            ys, xs = np.where(al)
+            gy = (LINE - 3) * s
+            y0, y1 = max(0, ys.min() - 2), min(fh, max(ys.max() + 2, int(gy) + 1))
+            x0, x1 = max(0, xs.min() - 2), min(fw, xs.max() + 2)
+            k = H / (y1 - y0)
+            ow = int(round((x1 - x0) * k))
+            strip = Image.new('RGBA', (ow * 6, H))
+            for i, f in enumerate(frames):
+                fr = Image.fromarray(f[y0:y1, x0:x1].astype(np.uint8), 'RGBA').resize((ow, H), Image.LANCZOS)
+                strip.paste(fr, (i * ow, 0))
+            strip.save(os.path.join(OUT, pid + '.webp'), 'WEBP', quality=88, method=6)
+            meta[pid] = {'w': ow, 'h': H, 'gy': round((gy - y0) * k, 1), 'cx': round(((fw / 2) - x0) * k, 1)}
+            print(pid, ow, H, meta[pid]['gy'])
+    with open(os.path.join(OUT, 'meta.json'), 'w') as fp:
+        json.dump(meta, fp, separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    main()
