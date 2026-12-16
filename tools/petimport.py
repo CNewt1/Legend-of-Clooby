@@ -13,7 +13,7 @@ SHEETS = [
     ('sheet5_summons', ['ossling', 'soulshepherd']),
 ]
 TW, C, GAP, LH, RP, LINE = 1828, 300, 4, 34, 338, 276
-H = 168
+H = 192
 
 
 def matte(c):
@@ -47,11 +47,23 @@ def matte(c):
     return np.dstack([f, a * 255])
 
 
+def clean(c):
+    a = c[..., 3].copy()
+    lab, n = ndimage.label(a > 24)
+    if n:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 40])
+        a = a * ndimage.binary_dilation(keep, iterations=4)
+    return np.dstack([c[..., :3], a])
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = {}
     for name, ids in SHEETS:
-        im = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGB')).astype(float)
+        src = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGBA')).astype(float)
+        cut = (src[..., 3] < 10).mean() > .3
+        im = src if cut else src[..., :3]
         s = im.shape[1] / TW
         for r, pid in enumerate(ids):
             frames = []
@@ -59,7 +71,7 @@ def main():
                 x0, y0 = (GAP + i * (C + GAP)) * s, (GAP + r * RP + LH) * s
                 cs = C * s
                 c = im[int(y0 + 3):int(y0 + cs - 3), int(x0 + 3):int(x0 + cs - 3)]
-                m = matte(c)
+                m = clean(c) if cut else matte(c)
                 m[:int(28 * s), :int(170 * s), 3] = 0
                 frames.append(m)
             fh, fw = min(f.shape[0] for f in frames), min(f.shape[1] for f in frames)
@@ -67,6 +79,12 @@ def main():
             al = np.max([f[..., 3] for f in frames], 0) > 20
             ys, xs = np.where(al)
             gy = (LINE - 3) * s
+            if cut:
+                feet = []
+                for f in frames[:3]:
+                    rr = np.where((f[..., 3] > 150).sum(1) >= 3)[0]
+                    if len(rr): feet.append(rr.max())
+                gy = float(np.median(feet)) - 3 * s if feet else gy
             y0, y1 = max(0, ys.min() - 2), min(fh, max(ys.max() + 2, int(gy) + 1))
             x0, x1 = max(0, xs.min() - 2), min(fw, xs.max() + 2)
             k = H / (y1 - y0)
@@ -78,8 +96,8 @@ def main():
             strip.save(os.path.join(OUT, pid + '.webp'), 'WEBP', quality=88, method=6)
             for tag, i in (('i', 0), ('h', 5)):
                 fr = strip.crop((i * ow, 0, (i + 1) * ow, H))
-                k = min(118 / H, 132 / ow)
-                fr = fr.resize((max(1, round(ow * k)), round(H * k)), Image.LANCZOS)
+                tk = min(118 / H, 132 / ow)
+                fr = fr.resize((max(1, round(ow * tk)), round(H * tk)), Image.LANCZOS)
                 th = Image.new('RGBA', (150, 150))
                 th.paste(fr, (75 - fr.width // 2, 142 - fr.height), fr)
                 th.save(os.path.join(OUT, f'{pid}_{tag}.webp'), 'WEBP', quality=90, method=6)

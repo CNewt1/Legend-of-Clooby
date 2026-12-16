@@ -685,7 +685,7 @@ const bgs = {}, rigs = {}, fxImg = {}, petPics = {};
 const eggUrl = r => skCache['egg' + r] || (skCache['egg' + r] = svgUrl(r >= 6 ? PetArt.hollowEgg() : PetArt.egg(r)));
 const PT = r => T[r >= 7 ? 7 : r - 1];
 const PSHOT = { glowbug: 'glowShot', mossnail: 'slimeShot', emberpup: 'emberShot', puffowl: 'featherShot', tidepup: 'bubbleShot', gemhopper: 'gemShot', stormferret: 'sparkShot', drake: 'drakeBreath', thornback: 'thornShot', bogtoad: 'bogShot', rootling: 'rootShot', shellguard: 'shellShot', rimefox: 'frostShot', nimbus: 'rainShot', lunacat: 'moonShot', krakling: 'inkShot' };
-const PETX = [56, 20], SPRSC = .36;
+const PETX = [56, 20], SPRSC = .315;
 const PSHOT2 = { cinderwolf: 'emberShot', solflare: 'emberShot', rimewyrm: 'frostShot', polaris: 'frostShot', voltcub: 'sparkShot', tempest: 'sparkShot', razorwing: 'thornShot', crimsonreaper: 'thornShot', venomoth: 'bogShot', hydrabell: 'bogShot', oculynx: 'gemShot', starfall: 'moonShot', pebblegard: 'shellShot', aegisseraph: 'glowShot', gloomhorn: 'inkShot', cerbie: 'inkShot', ossling: 'glowShot', soulshepherd: 'glowShot' };
 const PPOWC = { sunfall: '#ffb02e', polarnight: '#9fe6ff', thunderhead: '#ffe84a', cuts: '#ff3a4a', nova: '#7aff5a', stars: '#ffe680', sanctuary: '#fff3c8', hellgate: '#b04aff', flock: '#c8fff0' };
 function petPowFx(d) {
