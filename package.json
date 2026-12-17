@@ -4,7 +4,7 @@
   "private": true,
   "description": "An idle RPG that runs in the browser",
   "scripts": {
-    "test": "node tools/smoke.js && node tools/keywords.js && node tools/browser-smoke.js",
+    "test": "node tools/facing.js && node tools/smoke.js && node tools/keywords.js && node tools/browser-smoke.js",
     "sim": "node tools/sim.js",
     "icons": "node tools/icons.js"
   },

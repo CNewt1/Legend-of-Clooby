@@ -1,0 +1,515 @@
+{
+ "face": {
+  "mons": "left",
+  "heroes": "right",
+  "pets": "right"
+ },
+ "mons": {
+  "snapjaw": {
+   "sheet": "art/mons_src/enemies1.png",
+   "sum": "cc47bd2bd300"
+  },
+  "bogblob": {
+   "sheet": "art/mons_src/enemies1.png",
+   "sum": "cc47bd2bd300",
+   "flip": [
+    3
+   ]
+  },
+  "boar": {
+   "sheet": "art/mons_src/enemies1.png",
+   "sum": "cc47bd2bd300"
+  },
+  "gobbin": {
+   "sheet": "art/mons_src/enemies1.png",
+   "sum": "cc47bd2bd300",
+   "flip": [
+    2,
+    3
+   ]
+  },
+  "duskwing": {
+   "sheet": "art/mons_src/enemies2.png",
+   "sum": "2dfcc085b5cc"
+  },
+  "pinchy": {
+   "sheet": "art/mons_src/enemies2.png",
+   "sum": "2dfcc085b5cc"
+  },
+  "jellypuff": {
+   "sheet": "art/mons_src/enemies2.png",
+   "sum": "2dfcc085b5cc"
+  },
+  "spikepuff": {
+   "sheet": "art/mons_src/enemies2.png",
+   "sum": "2dfcc085b5cc",
+   "flip": [
+    3
+   ]
+  },
+  "gull": {
+   "sheet": "art/mons_src/enemies3.png",
+   "sum": "d78060cd468a",
+   "flip": [
+    3
+   ]
+  },
+  "tideturtle": {
+   "sheet": "art/mons_src/enemies3.png",
+   "sum": "d78060cd468a"
+  },
+  "sporeling": {
+   "sheet": "art/mons_src/enemies3.png",
+   "sum": "d78060cd468a",
+   "flip": [
+    3,
+    4
+   ]
+  },
+  "glimmerbat": {
+   "sheet": "art/mons_src/enemies3.png",
+   "sum": "d78060cd468a"
+  },
+  "spitcap": {
+   "sheet": "art/mons_src/enemies4.png",
+   "sum": "9f26bd58b305",
+   "flip": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "rockmite": {
+   "sheet": "art/mons_src/enemies4.png",
+   "sum": "9f26bd58b305",
+   "flip": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "gloomslime": {
+   "sheet": "art/mons_src/enemies4.png",
+   "sum": "9f26bd58b305",
+   "flip": [
+    3
+   ]
+  },
+  "snowpup": {
+   "sheet": "art/mons_src/enemies4.png",
+   "sum": "9f26bd58b305",
+   "flip": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "flurry": {
+   "sheet": "art/mons_src/enemies5.png",
+   "sum": "e791b7b390ea"
+  },
+  "frostimp": {
+   "sheet": "art/mons_src/enemies5.png",
+   "sum": "e791b7b390ea",
+   "flip": [
+    3
+   ]
+  },
+  "yetling": {
+   "sheet": "art/mons_src/enemies5.png",
+   "sum": "e791b7b390ea",
+   "flip": [
+    3,
+    4
+   ]
+  },
+  "penguard": {
+   "sheet": "art/mons_src/enemies5.png",
+   "sum": "e791b7b390ea",
+   "flip": [
+    2,
+    3
+   ]
+  },
+  "cinderling": {
+   "sheet": "art/mons_src/enemies6.png",
+   "sum": "2f0cecad2f78"
+  },
+  "ashbat": {
+   "sheet": "art/mons_src/enemies6.png",
+   "sum": "2f0cecad2f78"
+  },
+  "lavaslug": {
+   "sheet": "art/mons_src/enemies6.png",
+   "sum": "2f0cecad2f78"
+  },
+  "basalt": {
+   "sheet": "art/mons_src/enemies6.png",
+   "sum": "2f0cecad2f78"
+  },
+  "pyreshaman": {
+   "sheet": "art/mons_src/enemies6.png",
+   "sum": "2f0cecad2f78",
+   "flip": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "gnarlwood": {
+   "sheet": "art/mons_src/bosses1.png",
+   "sum": "60c34d3d14e4",
+   "flip": [
+    4,
+    5
+   ]
+  },
+  "clamjaw": {
+   "sheet": "art/mons_src/bosses1.png",
+   "sum": "60c34d3d14e4"
+  },
+  "glowqueen": {
+   "sheet": "art/mons_src/bosses2.png",
+   "sum": "e0f81bc07fa5",
+   "flip": [
+    3
+   ]
+  },
+  "rimeclaw": {
+   "sheet": "art/mons_src/bosses2.png",
+   "sum": "e0f81bc07fa5",
+   "flip": [
+    3,
+    4
+   ]
+  },
+  "forgemaw": {
+   "sheet": "art/mons_src/bosses3.png",
+   "sum": "5d64b3db71d7"
+  }
+ },
+ "heroes": {
+  "warrior": {
+   "sheet": "art/heroes_src/heroes_01.png",
+   "sum": "c382ea8b198c"
+  },
+  "archer": {
+   "sheet": "art/heroes_src/heroes_01.png",
+   "sum": "c382ea8b198c"
+  },
+  "mage": {
+   "sheet": "art/heroes_src/heroes_01.png",
+   "sum": "c382ea8b198c"
+  },
+  "druid": {
+   "sheet": "art/heroes_src/heroes_01.png",
+   "sum": "c382ea8b198c"
+  },
+  "paladin": {
+   "sheet": "art/heroes_src/heroes_02.png",
+   "sum": "a770d93ea285"
+  },
+  "dawnguard": {
+   "sheet": "art/heroes_src/heroes_02.png",
+   "sum": "a770d93ea285"
+  },
+  "sunseraph": {
+   "sheet": "art/heroes_src/heroes_02.png",
+   "sum": "a770d93ea285"
+  },
+  "berserker": {
+   "sheet": "art/heroes_src/heroes_02.png",
+   "sum": "a770d93ea285"
+  },
+  "ravager": {
+   "sheet": "art/heroes_src/heroes_03.png",
+   "sum": "96537dc6fd46"
+  },
+  "worldrender": {
+   "sheet": "art/heroes_src/heroes_03.png",
+   "sum": "96537dc6fd46"
+  },
+  "hellknight": {
+   "sheet": "art/heroes_src/heroes_03.png",
+   "sum": "96537dc6fd46"
+  },
+  "dreadknight": {
+   "sheet": "art/heroes_src/heroes_03.png",
+   "sum": "96537dc6fd46"
+  },
+  "sovereign": {
+   "sheet": "art/heroes_src/heroes_04.png",
+   "sum": "6285ccf3ff6b"
+  },
+  "sharpshooter": {
+   "sheet": "art/heroes_src/heroes_04.png",
+   "sum": "6285ccf3ff6b"
+  },
+  "skyhunter": {
+   "sheet": "art/heroes_src/heroes_04.png",
+   "sum": "6285ccf3ff6b"
+  },
+  "astral": {
+   "sheet": "art/heroes_src/heroes_04.png",
+   "sum": "6285ccf3ff6b"
+  },
+  "warden": {
+   "sheet": "art/heroes_src/heroes_05.png",
+   "sum": "4dccd402222e"
+  },
+  "wildheart": {
+   "sheet": "art/heroes_src/heroes_05.png",
+   "sum": "4dccd402222e"
+  },
+  "primeval": {
+   "sheet": "art/heroes_src/heroes_05.png",
+   "sum": "4dccd402222e"
+  },
+  "pyromancer": {
+   "sheet": "art/heroes_src/heroes_05.png",
+   "sum": "4dccd402222e"
+  },
+  "emberlord": {
+   "sheet": "art/heroes_src/heroes_06.png",
+   "sum": "71c2c76533a9"
+  },
+  "phoenixking": {
+   "sheet": "art/heroes_src/heroes_06.png",
+   "sum": "71c2c76533a9"
+  },
+  "stormcaller": {
+   "sheet": "art/heroes_src/heroes_06.png",
+   "sum": "71c2c76533a9"
+  },
+  "skybreaker": {
+   "sheet": "art/heroes_src/heroes_06.png",
+   "sum": "71c2c76533a9"
+  },
+  "thunderking": {
+   "sheet": "art/heroes_src/heroes_07.png",
+   "sum": "0d4959d04f60"
+  },
+  "moonfang": {
+   "sheet": "art/heroes_src/heroes_07.png",
+   "sum": "0d4959d04f60"
+  },
+  "eclipsefang": {
+   "sheet": "art/heroes_src/heroes_07.png",
+   "sum": "0d4959d04f60"
+  },
+  "devourer": {
+   "sheet": "art/heroes_src/heroes_07.png",
+   "sum": "0d4959d04f60"
+  },
+  "grovecaller": {
+   "sheet": "art/heroes_src/heroes_08.png",
+   "sum": "342db84c142e"
+  },
+  "eldergrove": {
+   "sheet": "art/heroes_src/heroes_08.png",
+   "sum": "342db84c142e"
+  },
+  "worldtree": {
+   "sheet": "art/heroes_src/heroes_08.png",
+   "sum": "342db84c142e"
+  },
+  "necromancer": {
+   "sheet": "art/heroes_src/heroes_08.png",
+   "sum": "342db84c142e"
+  },
+  "lich": {
+   "sheet": "art/heroes_src/heroes_09.png",
+   "sum": "137a675cb2d1"
+  },
+  "boneemperor": {
+   "sheet": "art/heroes_src/heroes_09.png",
+   "sum": "137a675cb2d1"
+  },
+  "bear_druid": {
+   "sheet": "art/heroes_src/heroes_09.png",
+   "sum": "137a675cb2d1"
+  },
+  "bear_moonfang": {
+   "sheet": "art/heroes_src/heroes_09.png",
+   "sum": "137a675cb2d1"
+  },
+  "bear_eclipsefang": {
+   "sheet": "art/heroes_src/heroes_10.png",
+   "sum": "33e4f608e965"
+  },
+  "bear_grovecaller": {
+   "sheet": "art/heroes_src/heroes_10.png",
+   "sum": "33e4f608e965"
+  },
+  "bear_eldergrove": {
+   "sheet": "art/heroes_src/heroes_10.png",
+   "sum": "33e4f608e965"
+  },
+  "wraith_necromancer": {
+   "sheet": "art/heroes_src/heroes_10.png",
+   "sum": "33e4f608e965"
+  },
+  "wraith_lich": {
+   "sheet": "art/heroes_src/heroes_11.png",
+   "sum": "388207668c6c"
+  },
+  "wraith_boneemperor": {
+   "sheet": "art/heroes_src/heroes_11.png",
+   "sum": "388207668c6c"
+  },
+  "novice": {
+   "sheet": "art/heroes_src/heroes_12.png",
+   "sum": "39931091d024"
+  }
+ },
+ "pets": {
+  "cinderwolf": {
+   "sheet": "art/pets_src/sheet1_burn_freeze.png",
+   "sum": "05ebbc55ad8e"
+  },
+  "solflare": {
+   "sheet": "art/pets_src/sheet1_burn_freeze.png",
+   "sum": "05ebbc55ad8e"
+  },
+  "rimewyrm": {
+   "sheet": "art/pets_src/sheet1_burn_freeze.png",
+   "sum": "05ebbc55ad8e"
+  },
+  "polaris": {
+   "sheet": "art/pets_src/sheet1_burn_freeze.png",
+   "sum": "05ebbc55ad8e"
+  },
+  "voltcub": {
+   "sheet": "art/pets_src/sheet2_shock_bleed.png",
+   "sum": "7d5e2c23aefe"
+  },
+  "tempest": {
+   "sheet": "art/pets_src/sheet2_shock_bleed.png",
+   "sum": "7d5e2c23aefe"
+  },
+  "razorwing": {
+   "sheet": "art/pets_src/sheet2_shock_bleed.png",
+   "sum": "7d5e2c23aefe"
+  },
+  "crimsonreaper": {
+   "sheet": "art/pets_src/sheet2_shock_bleed.png",
+   "sum": "7d5e2c23aefe"
+  },
+  "venomoth": {
+   "sheet": "art/pets_src/sheet3_poison_mark.png",
+   "sum": "d3635a73c54d"
+  },
+  "hydrabell": {
+   "sheet": "art/pets_src/sheet3_poison_mark.png",
+   "sum": "d3635a73c54d"
+  },
+  "oculynx": {
+   "sheet": "art/pets_src/sheet3_poison_mark.png",
+   "sum": "d3635a73c54d"
+  },
+  "starfall": {
+   "sheet": "art/pets_src/sheet3_poison_mark.png",
+   "sum": "d3635a73c54d"
+  },
+  "pebblegard": {
+   "sheet": "art/pets_src/sheet4_shield_corruption.png",
+   "sum": "e8cf7e5b990f"
+  },
+  "aegisseraph": {
+   "sheet": "art/pets_src/sheet4_shield_corruption.png",
+   "sum": "e8cf7e5b990f"
+  },
+  "gloomhorn": {
+   "sheet": "art/pets_src/sheet4_shield_corruption.png",
+   "sum": "e8cf7e5b990f"
+  },
+  "cerbie": {
+   "sheet": "art/pets_src/sheet4_shield_corruption.png",
+   "sum": "e8cf7e5b990f"
+  },
+  "ossling": {
+   "sheet": "art/pets_src/sheet5_summons.png",
+   "sum": "4ce88b7e122c"
+  },
+  "soulshepherd": {
+   "sheet": "art/pets_src/sheet5_summons.png",
+   "sum": "4ce88b7e122c"
+  },
+  "glowbug": {
+   "sheet": "art/pets_src/sheet6_common_uncommon.png",
+   "sum": "ca9fe265593e"
+  },
+  "mossnail": {
+   "sheet": "art/pets_src/sheet6_common_uncommon.png",
+   "sum": "ca9fe265593e"
+  },
+  "emberpup": {
+   "sheet": "art/pets_src/sheet6_common_uncommon.png",
+   "sum": "ca9fe265593e"
+  },
+  "puffowl": {
+   "sheet": "art/pets_src/sheet6_common_uncommon.png",
+   "sum": "ca9fe265593e"
+  },
+  "tidepup": {
+   "sheet": "art/pets_src/sheet7_rare.png",
+   "sum": "feb06d110ce2"
+  },
+  "gemhopper": {
+   "sheet": "art/pets_src/sheet7_rare.png",
+   "sum": "feb06d110ce2"
+  },
+  "thornback": {
+   "sheet": "art/pets_src/sheet7_rare.png",
+   "sum": "feb06d110ce2"
+  },
+  "bogtoad": {
+   "sheet": "art/pets_src/sheet7_rare.png",
+   "sum": "feb06d110ce2"
+  },
+  "stormferret": {
+   "sheet": "art/pets_src/sheet8_epic.png",
+   "sum": "045b024c221b"
+  },
+  "rootling": {
+   "sheet": "art/pets_src/sheet8_epic.png",
+   "sum": "045b024c221b"
+  },
+  "shellguard": {
+   "sheet": "art/pets_src/sheet8_epic.png",
+   "sum": "045b024c221b"
+  },
+  "drake": {
+   "sheet": "art/pets_src/sheet8_epic.png",
+   "sum": "045b024c221b"
+  },
+  "rimefox": {
+   "sheet": "art/pets_src/sheet9_legendary.png",
+   "sum": "33994518a8c5"
+  },
+  "nimbus": {
+   "sheet": "art/pets_src/sheet9_legendary.png",
+   "sum": "33994518a8c5"
+  },
+  "lunacat": {
+   "sheet": "art/pets_src/sheet9_legendary.png",
+   "sum": "33994518a8c5"
+  },
+  "krakling": {
+   "sheet": "art/pets_src/sheet9_legendary.png",
+   "sum": "33994518a8c5"
+  }
+ }
+}

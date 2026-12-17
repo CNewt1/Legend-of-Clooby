@@ -13,6 +13,7 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: node --check game.js && for f in *.js; do node --check "$f"; done
+      - run: node tools/facing.js
       - run: node tools/smoke.js
       - run: node tools/keywords.js
       - run: node tools/store-logic.js

@@ -23,6 +23,7 @@ def clean(c, s, boss):
 def main():
     os.makedirs(OUT, exist_ok=True)
     A = json.load(open(os.path.join(SRC, 'anchors.json')))
+    flips = {k: v.get('flip', []) for k, v in json.load(open(os.path.join(ROOT, 'art/facing.json')))['mons'].items()}
     sheets = {}
     meta = {}
     for mid, R in A.items():
@@ -38,10 +39,13 @@ def main():
             cs = round(C * s)
             c = im[y0:y0 + cs, x0:x0 + cs].copy()
             c[:3], c[-3:], c[:, :3], c[:, -3:] = 0, 0, 0, 0
-            frames.append(clean(c, s, boss))
+            f = np.pad(clean(c, s, boss), ((0, 0), (cs, cs), (0, 0)))
+            if i in flips.get(mid, []):
+                f = np.roll(f[:, ::-1], round(2 * (R['x'] * s + cs) - (f.shape[1] - 1)), 1)
+            frames.append(f)
         al = np.max([f[..., 3] for f in frames], 0) > 16
         ys, xs = np.where(al)
-        ax, ay = R['x'] * s, R['y'] * s
+        ax, ay = R['x'] * s + round(C * s), R['y'] * s
         y0, y1 = ys.min(), max(ys.max() + 1, int(ay) + 1)
         x0, x1 = xs.min(), xs.max() + 1
         U = UB if boss else UM
