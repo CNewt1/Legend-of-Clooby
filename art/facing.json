@@ -136,14 +136,7 @@
   "pyreshaman": {
    "sheet": "art/mons_src/enemies6.png",
    "sum": "2f0cecad2f78",
-   "flip": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5
-   ]
+   "flip": [3]
   },
   "gnarlwood": {
    "sheet": "art/mons_src/bosses1.png",
