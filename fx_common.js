@@ -59,7 +59,8 @@
     swing: (A, d) => {
       const [x, y, s] = spot(A, d.m);
       slash(A, x - 14, y - 4, 34 * s, -1.8, 1.1, 12 * s, '#fffbe8', '#ffb02e', .24);
-      A.addFx(.26, u => A.spr('s_smash', x - 4, y - 2, u * 1.5, (.28 + u * .2) * s, 1 - u * u));
+      if (A.art('swing_3')) { const k = A.sk('swing_3'); A.addFx(k.life, u => A.flip('swing_3', x + k.dx * s, y + k.dy * s, u, s)); }
+      else A.addFx(.26, u => A.spr('s_smash', x - 4, y - 2, u * 1.5, (.28 + u * .2) * s, 1 - u * u));
       pop(A, x, y, 13 * s, '#ffe27a', .14);
       A.burst(x, y, '#ffd24a', 5, 130, 3, .4); A.shake(.05);
     }
@@ -72,16 +73,21 @@
       A.addFx(.3, (u, t) => {
         const px = hx + (x - hx) * u, py = hy + (y - hy) * u - Math.sin(u * PI) * 46, c = A.ctx();
         if (!A.reduce()) for (let i = 1; i <= 4; i++) { const v = Math.max(0, u - i * .05), qx = hx + (x - hx) * v, qy = hy + (y - hy) * v - Math.sin(v * PI) * 46; c.save(); c.globalAlpha = .8 - i * .16; blob(c, qx, qy, 6 - i, i % 2 ? '#ffd24a' : '#ff7a2e'); c.restore(); }
-        A.spr('s_ember', px, py, Math.atan2((y - hy) - Math.cos(u * PI) * PI * 46, x - hx), .8);
+        if (A.art('ember_0')) A.flip('ember_0', px, py, u);
+        else A.spr('s_ember', px, py, Math.atan2((y - hy) - Math.cos(u * PI) * PI * 46, x - hx), .8);
       });
       A.later(.3, () => {
         A.hitStop(.05); A.shake(.26);
-        A.addFx(.42, u => A.spr('boom', x, y, 0, (.5 + u * .7) * s, 1 - u * u));
+        const pb = A.art('ember_6'), ps = A.art('ember_3'), pf = A.art('ember_9'), b = A.sk('ember_6'), sm = A.sk('ember_3'), fl = A.sk('ember_9');
+        if (pb) A.addFx(b.life, u => A.flip('ember_6', x + b.dx * s, y + b.dy * s, u, s));
+        else A.addFx(.42, u => A.spr('boom', x, y, 0, (.5 + u * .7) * s, 1 - u * u));
         pop(A, x, y, 32 * s, '#ffb02e', .24, 10);
         A.ring(x, y, '#ff8a2e', 10, 90 * s, .4, 6);
         A.burst(x, y, '#ff7a2e', 10, 220, 4, .6); A.burst(x, y, '#ffe27a', 6, 180, 3, .5);
-        smoke(A, x, y - 10, 5); A.decal(x, '#3a2a2a', 1.4, 34 * s);
-        for (const o of A.foes()) { if (o === m) continue; const [ox, oy, os] = spot(A, o); if (Math.abs(ox - x) > 200) continue; A.addFx(.6, u => A.spr('s_burn', ox, oy - 6 - u * 16, 0, (.7 + u * .2) * os, 1 - u), Math.abs(ox - x) / 900); }
+        if (ps) A.addFx(sm.life, u => A.flip('ember_3', x + sm.dx * s, y + sm.dy * s, u, s));
+        else smoke(A, x, y - 10, 5);
+        A.decal(x, '#3a2a2a', 1.4, 34 * s);
+        for (const o of A.foes()) { if (o === m) continue; const [ox, oy, os] = spot(A, o); if (Math.abs(ox - x) > 200) continue; if (pf) A.addFx(fl.life, u => A.flip('ember_9', ox, oy + fl.dy * os, u, os), Math.abs(ox - x) / 900); else A.addFx(.6, u => A.spr('s_burn', ox, oy - 6 - u * 16, 0, (.7 + u * .2) * os, 1 - u), Math.abs(ox - x) / 900); }
       });
     }
   };

@@ -58,6 +58,7 @@ const ICON = {
   golem: () => G('translate(-48 -14) scale(.95)', golemHead()),
   meteor: () => [[18, 14, .6], [44, 30, 1]].map(([x, y, s]) => G(`translate(${x} ${y}) scale(${s})`, FX.meteor)).join('') + L('M4 58C20 54 44 54 60 58', 3, '#7a4a2a')
 };
+const paint = (id, href) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><path d="M32 1L59 15.5L59 48.5L32 63L5 48.5L5 15.5Z" fill="${TIER[LIST.find(x => x.id === id).r].c}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><image href="${href}" x="1" y="1.5" width="62" height="62"/></svg>`;
 const icon = id => { const s = LIST.find(x => x.id === id); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">${badge(s.r, (ICON[id] || AdvArt.ICON[id] || AscArt.ICON[id] || (typeof RadArt !== 'undefined' && RadArt.ICON[id]) || (typeof SkillFx !== 'undefined' && SkillFx.ICON[id]) || (() => S(E(32, 32, 18), '#cfe8d0', { s: 4 })))())}</svg>`; };
 
 function houndHead() {
@@ -210,5 +211,5 @@ Object.assign(FX, {
   bolt: '<path d="M-40 0C-30 -8 -14 -10 0 -8C-14 -4 -30 -2 -40 0Z" fill="#9ff3ff" opacity=".6"/><path d="M-40 0C-30 8 -14 10 0 8C-14 4 -30 2 -40 0Z" fill="#9ff3ff" opacity=".6"/><path d="M0 -14L14 0L0 14L-14 0Z" fill="#6ae2ff" stroke="#2b1d2f" stroke-width="3" stroke-linejoin="round"/><path d="M0 -8L5 0L0 3Z" fill="#fff"/>'
 });
 
-return { LIST, CATS, MANA, cost, MAXLV, COPIES, CHEST, TYPEC, vals, desc, icon, SUM, sumAnims, FX };
+return { LIST, CATS, MANA, cost, MAXLV, COPIES, CHEST, TYPEC, vals, desc, icon, paint, SUM, sumAnims, FX };
 })();

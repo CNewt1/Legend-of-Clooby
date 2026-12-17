@@ -567,6 +567,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="bgpaint.js"></script>
 <script src="herosprites.js"></script>
 <script src="monsprites.js"></script>
+<script src="skillsprites.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -616,7 +617,7 @@ function runeGem(id, x, y, r) {
   return `<g transform="translate(${x} ${y})"><path d="M0 ${-r}L${r * .87} ${-r / 2}L${r * .87} ${r / 2}L0 ${r}L${-r * .87} ${r / 2}L${-r * .87} ${-r / 2}Z" fill="#2b1d40" stroke="#2b1d2f" stroke-width="${r * .28}" stroke-linejoin="round"/><path d="M0 ${-r * .78}L${r * .68} ${-r * .39}L${r * .68} ${r * .39}L0 ${r * .78}L${-r * .68} ${r * .39}L${-r * .68} ${-r * .39}Z" fill="${c}" opacity=".35"/><g transform="scale(${sc})"><path d="${GLYPH[R.e]}" fill="${fillG[R.e] ? c : 'none'}" stroke="${c}" stroke-width="${fillG[R.e] ? 1 : 2.4}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
 }
 const runeUrl = id => skCache['r|' + id] || (skCache['r|' + id] = svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 28 28" width="64" height="64">${runeGem(id, 0, 0, 12)}</svg>`));
-const skUrl = id => { const r = G && G.s && Core.runeOn(G.s, id), k = id + '|' + (r || ''); return skCache[k] || (skCache[k] = svgUrl(r ? Skills.icon(id).replace(/<\/svg>$/, runeGem(r, 52, 52, 10) + '</svg>') : Skills.icon(id))); };
+const skUrl = id => { const r = G && G.s && Core.runeOn(G.s, id), k = id + '|' + (r || ''), v = skIco[id] ? Skills.paint(id, skIco[id]) : Skills.icon(id); return skCache[k] || (skCache[k] = svgUrl(r ? v.replace(/<\/svg>$/, runeGem(r, 52, 52, 10) + '</svg>') : v)); };
 const HEXE = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><path d="M32 4L56 17L56 47L32 60L8 47L8 17Z" fill="#2b1d40" stroke="#5a4a7a" stroke-width="3.5" stroke-linejoin="round"/></svg>');
 const HEXL = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128"><path d="M32 4L56 17L56 47L32 60L8 47L8 17Z" fill="#241a36" stroke="#4a3a6a" stroke-width="3.5" stroke-linejoin="round"/><g transform="translate(32 30) scale(.9)">' + Art3.lock + '</g></svg>');
 const skChestUrls = {};
@@ -746,7 +747,13 @@ async function loadHol(i) {
   })();
 }
 const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt', boltbug: 'z_rivet', inkling: 'z_inkBlob', prismoth: 'z_prismBolt', puffloon: 'z_popShot', bellwing: 'z_chime' };
+const skFx = {}, skIco = {};
+const skArtLoad = () => typeof SkillSprites === 'undefined' ? null : Promise.all([
+  ...Object.keys(SkillSprites.e).map(k => new Promise(res => { const im = new Image(); im.onload = () => res(skFx[k] = im); im.onerror = () => res(); im.src = 'img/skills/' + k + '.webp'; })),
+  ...SkillSprites.i.map(id => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); try { skIco[id] = c.toDataURL('image/webp', .92); } catch (e) { } res(); }; im.onerror = () => res(); im.src = 'img/skills/' + id + '_i.webp'; }))
+]);
 async function loadAssets() {
+  await skArtLoad();
   await loadBg(G.zone().bg);
   const zi = Core.ZONES.findIndex(z => z.bg === G.zone().bg), nb = Core.ZONES[zi + 1];
   setTimeout(() => { if (nb) loadBg(nb.bg); if (G.s.best >= KC.towerStage) loadBg('tower'); }, 1500);
@@ -953,6 +960,11 @@ async function heroRig() {
   if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
+function flip(k, x, y, u, s = 1, a = 1) {
+  const M = SkillSprites.e[k], im = skFx[k]; if (!im) return;
+  const i = M.loop ? Math.floor(u * M.n) % M.n : Math.min(M.n - 1, Math.floor(u * M.n)), w = M.w * s, h = M.h * s;
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a, M.loop ? 1 : (1 - u) / .15)); ctx.drawImage(im, i * M.fw, 0, M.fw, M.fh, x - w / 2, y - h / 2, w, h); ctx.restore();
+}
 function spr(name, x, y, r = 0, s = 1, a = 1, sx) {
   let f = fxImg[name]; if (!f) return;
   if (drawTint && !name.startsWith('z_')) f = tinted(name, drawTint);
@@ -1069,7 +1081,7 @@ function advFx(d) {
   }
 }
 let AXo;
-const AX = () => AXo || (AXo = { addFx, later, spr, proj, mpos, HAND, GY, HX: Core.HX, W, H, FS, boomAt, bolts, bolt, flash, foes, R, stunFx, hitStop, shake, punch, cinematic, burst, ring, decal, glow, impact, ctx: () => ctx, reduce: () => !!P.reduce, tAll: () => tAll });
+const AX = () => AXo || (AXo = { addFx, later, spr, flip, art: k => !!skFx[k], sk: k => SkillSprites.e[k], proj, mpos, HAND, GY, HX: Core.HX, W, H, FS, boomAt, bolts, bolt, flash, foes, R, stunFx, hitStop, shake, punch, cinematic, burst, ring, decal, glow, impact, ctx: () => ctx, reduce: () => !!P.reduce, tAll: () => tAll });
 function flash(col, d) { if (P.reduce) return; addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .45; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }); }
 const foes = () => { const B = G.B; const a = B.mons.filter(m => !m.dead && m.hp > 0); if (B.boss && B.boss.hp > 0) a.push(B.boss); return a; };
 function num(x, y, txt, col = '#fff', big = 0, v) {
