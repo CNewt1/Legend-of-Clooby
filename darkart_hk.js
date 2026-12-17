@@ -302,30 +302,30 @@ const ICON = {
 const RANGED = {};
 const CASTANIM = { hellgate: 'leap', dreadaura: 'cast', abyssthrone: 'cast' };
 
-const emb = (A, m, k = 'hkSpark', s = .3) => { const [x, y, z] = spot(A, m); A.addFx(.28, u => A.spr('r_' + k, x, y, u * 2, (s + u * .3) * z, 1 - u)); };
+const emb = (A, m, k = 'hkSpark', s = .3, a) => { const [x, y, z] = spot(A, m); if (a && A.art(a)) return A.addFx(.28, u => A.flip(a, x, y, u, z)); A.addFx(.28, u => A.spr('r_' + k, x, y, u * 2, (s + u * .3) * z, 1 - u)); };
 const HIT = {
-  hellslash: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_hkSlash', x - 18, y, -.3, (.38 + u * .22) * s, 1 - u)); },
-  dreadblade: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_hkSlashV', x - 18, y, -.2, (.42 + u * .22) * s, 1 - u)); emb(A, d.m, 'hkVSpark', .22); },
-  abyssblade: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.32, u => A.spr('r_hkSlashV', x - 18, y, -.4, (.5 + u * .25) * s, 1 - u)); A.addFx(.3, u => A.spr('r_hkSlash', x - 10, y + 4, .6, (.36 + u * .2) * s, (1 - u) * .8)); },
+  hellslash: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('hellslash_0')) A.addFx(.3, u => A.flip('hellslash_0', x - 18, y, u, s)); else A.addFx(.3, u => A.spr('r_hkSlash', x - 18, y, -.3, (.38 + u * .22) * s, 1 - u)); },
+  dreadblade: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('dreadblade_1')) A.addFx(.3, u => A.flip('dreadblade_1', x - 18, y, u, s)); else A.addFx(.3, u => A.spr('r_hkSlashV', x - 18, y, -.2, (.42 + u * .22) * s, 1 - u)); emb(A, d.m, 'hkVSpark', .22); },
+  abyssblade: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('abyssblade_1')) { A.addFx(.32, u => A.flip('abyssblade_1', x - 18, y, u, s)); A.addFx(.3, u => A.flip('abyssblade_0', x - 10, y + 4, u, s, .8)); return; } A.addFx(.32, u => A.spr('r_hkSlashV', x - 18, y, -.4, (.5 + u * .25) * s, 1 - u)); A.addFx(.3, u => A.spr('r_hkSlash', x - 10, y + 4, .6, (.36 + u * .2) * s, (1 - u) * .8)); },
   doomcleave: (A, d) => emb(A, d.m, 'hkVSpark', .26),
   soulrend: (A, d) => emb(A, d.m, 'hkVSpark', .3),
   abyssjudge: (A, d) => emb(A, d.m, 'hkVSpark', .3),
   hellgate: (A, d) => emb(A, d.m, 'hkSpark', .32),
   erupt: (A, d) => emb(A, d.m, 'hkVSpark', .22),
   dreadaura: (A, d) => emb(A, d.m, 'hkVSpark', .18),
-  abyssthrone: (A, d) => emb(A, d.m, 'hkSpark', .22)
+  abyssthrone: (A, d) => emb(A, d.m, 'hkSpark', .22, 'abyssthrone_3')
 };
 
 const CORE = {
-  doomcleave: (A, d) => { A.addFx(.42, u => A.spr('r_hkArc', A.HX + 40 + u * 320, A.GY - 48, 0, .55, fade(u, .1, .7))); A.addFx(.3, u => A.spr('r_hkVSpark', A.HX + 30, A.GY - 60, u, .3 + u * .3, 1 - u)); },
-  soulrend: (A, d) => { A.addFx(.35, u => A.spr('r_hkAura', A.HX, A.GY, 0, .28 + u * .1, .6 * (1 - u))); },
-  abyssjudge: (A, d) => { A.flash('#2a0a3a', .45); A.addFx(.5, u => A.spr('r_hkCrown', A.HX, A.GY - 160 - u * 10, 0, .5, fade(u, .2, .7))); }
+  doomcleave: (A, d) => { if (A.art('doomcleave_1')) { A.addFx(.42, u => A.flip('doomcleave_1', A.HX + 40 + u * 320, A.GY - 48, u, 1, fade(u, .1, .7))); A.addFx(.3, u => A.flip('doomcleave_0', A.HX + 30, A.GY - 60, u)); return; } A.addFx(.42, u => A.spr('r_hkArc', A.HX + 40 + u * 320, A.GY - 48, 0, .55, fade(u, .1, .7))); A.addFx(.3, u => A.spr('r_hkVSpark', A.HX + 30, A.GY - 60, u, .3 + u * .3, 1 - u)); },
+  soulrend: (A, d) => { if (A.art('soulrend_0')) A.addFx(.33, u => A.flip('soulrend_0', A.HX, A.GY - 20, u)); else A.addFx(.35, u => A.spr('r_hkAura', A.HX, A.GY, 0, .28 + u * .1, .6 * (1 - u))); },
+  abyssjudge: (A, d) => { A.flash('#2a0a3a', .45); if (A.art('abyssjudge_0')) A.addFx(.5, u => A.flip('abyssjudge_0', A.HX, A.GY - 160 - u * 10, u, 1, fade(u, .2, .7))); else A.addFx(.5, u => A.spr('r_hkCrown', A.HX, A.GY - 160 - u * 10, 0, .5, fade(u, .2, .7))); }
 };
 
 const CAST = {
   hellgate: (A, d) => { A.flash('#3a0a14', .45); shake(A, .3); },
-  dreadaura: (A, d) => { A.flash('#1a0420', .35); A.addFx(.6, u => A.spr('r_hkPulse', A.HX, A.GY - 4, 0, .2 + u * .7, 1 - u, .2 + u * .7)); },
-  abyssthrone: (A, d) => { A.flash('#2a0a3a', .55); shake(A, .4); A.addFx(.7, u => A.spr('r_hkNova', A.HX, A.GY - 70, u, .2 + u * .9, 1 - u)); }
+  dreadaura: (A, d) => { A.flash('#1a0420', .35); if (A.art('dreadaura_1')) A.addFx(.58, u => A.flip('dreadaura_1', A.HX, A.GY - 7, u)); else A.addFx(.6, u => A.spr('r_hkPulse', A.HX, A.GY - 4, 0, .2 + u * .7, 1 - u, .2 + u * .7)); },
+  abyssthrone: (A, d) => { A.flash('#2a0a3a', .55); shake(A, .4); if (A.art('abyssthrone_2')) A.addFx(.68, u => A.flip('abyssthrone_2', A.HX, A.GY - 70, u)); else A.addFx(.7, u => A.spr('r_hkNova', A.HX, A.GY - 70, u, .2 + u * .9, 1 - u)); }
 };
 
 const ADV = {
@@ -341,24 +341,30 @@ const ADV = {
   soulrend: (A, d) => {
     if (!d.m) return;
     const [x, y, s] = spot(A, d.m);
-    A.later(.3, () => { A.addFx(.35, u => A.spr('r_hkRend', x, y, 0, (.4 + u * .2) * s, 1 - u)); shake(A, .35); A.hitStop(.05); });
-    A.later(.4, () => A.addFx(.7, u => A.spr('r_hkSoul', x + (A.HX - x) * u * .6, y - 20 - u * 60, Math.sin(u * 8) * .2, .4 * s, fade(u, .1, .6))));
+    const art = A.art('soulrend_1');
+    A.later(.3, () => { if (art) A.addFx(.35, u => A.flip('soulrend_1', x, y, u, s)); else A.addFx(.35, u => A.spr('r_hkRend', x, y, 0, (.4 + u * .2) * s, 1 - u)); shake(A, .35); A.hitStop(.05); });
+    if (art) A.later(.4, () => A.addFx(.7, u => A.flip('soulrend_3', x + (A.HX - x) * u * .6, y - 20 - u * 60, u, s, fade(u, .1, .6))));
+    else A.later(.4, () => A.addFx(.7, u => A.spr('r_hkSoul', x + (A.HX - x) * u * .6, y - 20 - u * 60, Math.sin(u * 8) * .2, .4 * s, fade(u, .1, .6))));
   },
   abyssjudge: (A, d) => {
     shake(A, .7); A.hitStop(.06); A.flash('#3a0a4a', .35);
     for (const m of d.targets || []) {
       const [x, , s] = spot(A, m);
-      A.addFx(.7, u => A.spr('r_hkPillar', x, A.GY, 0, .42 * s, fade(u, .1, .6), (.3 + u * .3) * s));
+      if (A.art('abyssjudge_2')) A.addFx(.7, u => A.flip('abyssjudge_2', x, A.GY - 73 * s, u, s));
+      else A.addFx(.7, u => A.spr('r_hkPillar', x, A.GY, 0, .42 * s, fade(u, .1, .6), (.3 + u * .3) * s));
       A.later(.1, () => A.impact(x, A.GY - 40 * s, Vi, 1.2 * s));
     }
   },
   hellgate: (A, d) => {
     const xs = (d.targets || []).map(m => A.mpos(m)[0]), cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : A.HX + 200;
-    A.addFx(1.3, u => A.spr('r_hkGate', cx, A.GY - 110, Math.sin(u * 6) * .03, .7 * Math.min(1, u * 5), fade(u, .1, .8), .7 * Math.min(1, u * 5) * .9));
-    A.later(.5, () => { shake(A, .8); A.hitStop(.07); A.flash('#ff5a2e', .3); for (const m of d.targets || []) { const [x, , s] = spot(A, m); A.addFx(.7, u => A.spr('r_hkFlame', x, A.GY, 0, .6 * s, fade(u, .1, .6), (.4 + u * .4) * s)); A.impact(x, A.GY - 40 * s, Hf, 1.3 * s); } });
+    const art = A.art('hellgate_0');
+    if (art) A.addFx(1.3, u => A.flip('hellgate_0', cx, A.GY - 110, u));
+    else A.addFx(1.3, u => A.spr('r_hkGate', cx, A.GY - 110, Math.sin(u * 6) * .03, .7 * Math.min(1, u * 5), fade(u, .1, .8), .7 * Math.min(1, u * 5) * .9));
+    A.later(.5, () => { shake(A, .8); A.hitStop(.07); A.flash('#ff5a2e', .3); for (const m of d.targets || []) { const [x, , s] = spot(A, m); if (art) A.addFx(.7, u => A.flip('hellgate_3', x, A.GY - 32 * s, u, s)); else A.addFx(.7, u => A.spr('r_hkFlame', x, A.GY, 0, .6 * s, fade(u, .1, .6), (.4 + u * .4) * s)); A.impact(x, A.GY - 40 * s, Hf, 1.3 * s); } });
   },
   dreadaura: (A, d) => {
     const dur = d.d || 10;
+    if (A.art('dreadaura_0')) return A.addFx(dur, (u, t) => A.flip('dreadaura_0', A.HX, A.GY - 19, u, 1, .9 * fade(u, .05, .92), t / .5), 0, 1);
     A.addFx(dur, (u, t) => { const f = 1 + Math.sin(t * 5) * .05; A.spr('r_hkAura', A.HX, A.GY + 2, 0, .34 * f, .55 * fade(u, .05, .92), .34); }, 0, 1);
   },
   dreadPulse: (A, d) => {
@@ -367,11 +373,16 @@ const ADV = {
   },
   abyssthrone: (A, d) => {
     const dur = d.d || 12;
+    if (A.art('abyssthrone_1')) {
+      A.addFx(dur, (u, t) => A.flip('abyssthrone_1', A.HX - 30, A.GY - 42, u, 1, .9 * fade(u, .04, .94), t / .8), 0, 1);
+      A.addFx(dur, (u, t) => A.flip('abyssthrone_0', A.HX + 2, A.GY - 168 + Math.sin(t * 2.4) * 3, u, 1, fade(u, .04, .94), t / .8), 0, 1);
+      return;
+    }
     A.addFx(dur, (u, t) => A.spr('r_hkThrone', A.HX - 30, A.GY + 4, 0, .42 + Math.sin(t * 2) * .01, .8 * fade(u, .04, .94)), 0, 1);
     A.addFx(dur, (u, t) => A.spr('r_hkCrown', A.HX + 2, A.GY - 168 + Math.sin(t * 2.4) * 3, 0, .3, fade(u, .04, .94)), 0, 1);
   },
   throneFire: (A, d) => {
-    for (const m of (d.targets || []).slice(0, 6)) { const [x, , s] = spot(A, m); A.addFx(.5, u => A.spr('r_hkPillar', x, A.GY, 0, .34 * s, fade(u, .15, .5), .3 * s)); A.later(.1, () => A.impact(x, A.GY - 30, Hf, .8 * s)); }
+    for (const m of (d.targets || []).slice(0, 6)) { const [x, , s] = spot(A, m); if (A.art('abyssjudge_2')) A.addFx(.5, u => A.flip('abyssjudge_2', x, A.GY - 60 * s, u, .82 * s)); else A.addFx(.5, u => A.spr('r_hkPillar', x, A.GY, 0, .34 * s, fade(u, .15, .5), .3 * s)); A.later(.1, () => A.impact(x, A.GY - 30, Hf, .8 * s)); }
   }
 };
 

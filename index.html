@@ -748,10 +748,9 @@ async function loadHol(i) {
 }
 const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt', boltbug: 'z_rivet', inkling: 'z_inkBlob', prismoth: 'z_prismBolt', puffloon: 'z_popShot', bellwing: 'z_chime' };
 const skFx = {}, skIco = {};
-const skArtLoad = () => typeof SkillSprites === 'undefined' ? null : Promise.all([
-  ...Object.keys(SkillSprites.e).map(k => new Promise(res => { const im = new Image(); im.onload = () => res(skFx[k] = im); im.onerror = () => res(); im.src = 'img/skills/' + k + '.webp'; })),
+const skArtLoad = () => typeof SkillSprites === 'undefined' ? null : (Object.keys(SkillSprites.e).forEach(k => { const im = new Image(); im.onload = () => { skFx[k] = im; }; im.src = 'img/skills/' + k + '.webp'; }), Promise.all([
   ...SkillSprites.i.map(id => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); try { skIco[id] = c.toDataURL('image/webp', .92); } catch (e) { } res(); }; im.onerror = () => res(); im.src = 'img/skills/' + id + '_i.webp'; }))
-]);
+]));
 async function loadAssets() {
   await skArtLoad();
   await loadBg(G.zone().bg);

@@ -107,20 +107,30 @@ const RANGED = { starshot: 'r_starArrow', spiritfang: 'r_spiritThorn' };
 const CASTANIM = { seraphim: 'leap', avatarwar: 'cast', heavensarrow: 'attack', primalstag: 'cast' };
 
 const HIT = {
-  dawnblade: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_dawnSlash', x - 20, y, -.3, .4 + u * .25, 1 - u)); A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .3 + u * .3, 1 - u)); },
+  dawnblade: (A, d) => {
+    const [x, y] = A.mpos(d.m);
+    if (A.art('dawnblade_1')) { A.addFx(.3, u => A.flip('dawnblade_1', x - 20, y, u)); A.addFx(.3, u => A.flip('dawnblade_0', x, y, u)); return; }
+    A.addFx(.3, u => A.spr('r_dawnSlash', x - 20, y, -.3, .4 + u * .25, 1 - u)); A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .3 + u * .3, 1 - u));
+  },
   ruincleave: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_gash', x - 14, y - 2, .2, .55 + u * .25, 1 - u)); },
   avatarwar: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.28, u => A.spr('r_gash', x - 10, y, -.5, .45 + u * .2, (1 - u) * .9)); },
   starshot: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_starBurst', x, y, u, .2 + u * .25, 1 - u)); },
   heavensarrow: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_starBurst', x, y, u, .25 + u * .3, 1 - u)); },
   spiritfang: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .3 + u * .3, 1 - u)); },
   primalstag: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .35 + u * .35, 1 - u)); },
-  seraphim: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .25 + u * .3, 1 - u)); }
+  seraphim: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('seraphim_0')) A.addFx(.3, u => A.flip('seraphim_0', x, y, u)); else A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .25 + u * .3, 1 - u)); }
 };
 
 const CORE = {
   judgment: (A, d) => {
-    for (const m of d.targets || []) { const [x, , s] = spot(A, m), j = (Math.random() - .5) * .3; A.addFx(.36, u => A.spr('r_sunSword', x, -60 + (A.GY - 40 * s + 60) * u * u, j * (1 - u), .55 * s, Math.min(1, u * 5))); }
-    A.addFx(.36, u => A.spr('r_halo', A.HX, A.GY - 150, 0, .5 + u * .2, u));
+    const art = A.art('judgment_1');
+    for (const m of d.targets || []) {
+      const [x, , s] = spot(A, m), j = (Math.random() - .5) * .3;
+      if (art) A.addFx(.36, u => A.flip('judgment_1', x, -60 + (A.GY - 40 * s + 60) * u * u, u, s, Math.min(1, u * 5), u, j * (1 - u)));
+      else A.addFx(.36, u => A.spr('r_sunSword', x, -60 + (A.GY - 40 * s + 60) * u * u, j * (1 - u), .55 * s, Math.min(1, u * 5)));
+    }
+    if (A.art('judgment_0')) A.addFx(.36, u => A.flip('judgment_0', A.HX, A.GY - 150, u, 1, 1, u));
+    else A.addFx(.36, u => A.spr('r_halo', A.HX, A.GY - 150, 0, .5 + u * .2, u));
   },
   bloodquake: (A, d) => { A.addFx(.45, u => A.spr('r_titanAura', A.HX, A.GY, 0, .35 + u * .2, .5 * (1 - u))); },
   constellation: (A, d) => { A.addFx(.4, u => A.spr('r_starField', A.HX + 230, A.GY - 110, 0, .9, .7 * fade(u, .3, .7))); },
@@ -128,7 +138,7 @@ const CORE = {
 };
 
 const CAST = {
-  seraphim: (A, d) => { A.flash('#fff6c0', .45); A.addFx(.6, u => A.spr('r_sunColumn', A.HX, A.GY, 0, .5, fade(u, .1, .6), .5 + u * .4)); },
+  seraphim: (A, d) => { A.flash('#fff6c0', .45); if (A.art('seraphim_3')) A.addFx(.6, u => A.flip('seraphim_3', A.HX, 199, u)); else A.addFx(.6, u => A.spr('r_sunColumn', A.HX, A.GY, 0, .5, fade(u, .1, .6), .5 + u * .4)); },
   avatarwar: (A, d) => { shake(A, .5); A.flash('#ff8a6a', .35); A.addFx(.7, u => A.spr('r_roar', A.HX + 10, A.GY - 70, 0, .25 + u * .9, 1 - u)); },
   heavensarrow: (A, d) => { A.addFx(.7, u => A.spr('r_starField', A.HX + 230, A.GY - 160, 0, 1.2, .8 * fade(u, .2, .9))); },
   primalstag: (A, d) => { for (let i = 0; i < 3; i++) A.addFx(.7, u => A.spr('r_spiritBloom', A.HX + 70 + i * 40, A.GY - 20 - u * 60, u * 3, .25 + u * .2, 1 - u), i * .1); }
@@ -139,25 +149,37 @@ const ADV = {
   dawnblade: (A, d) => {
     const xs = (d.targets || []).map(m => A.mpos(m)[0]); if (!xs.length) return;
     const x0 = Math.min(...xs) - 50, x1 = Math.max(...xs) + 40;
-    A.addFx(.4, u => A.spr('r_dawnWave', x0 + (x1 - x0) * u, A.GY - 50, 0, .55, fade(u, .1, .75)));
+    if (A.art('dawnblade_2')) A.addFx(.4, u => A.flip('dawnblade_2', x0 + (x1 - x0) * u, A.GY - 50, u, 1, fade(u, .1, .75)));
+    else A.addFx(.4, u => A.spr('r_dawnWave', x0 + (x1 - x0) * u, A.GY - 50, 0, .55, fade(u, .1, .75)));
   },
   judgment: (A, d) => {
     shake(A, .7); A.flash('#fff6c0', .4); A.hitStop(.06);
     for (const m of d.targets || []) {
       const [x, , s] = spot(A, m);
-      A.addFx(1, u => A.spr('r_sunSword', x, A.GY - 40 * s, 0, .55 * s, 1 - u * u));
-      A.addFx(.8, u => A.spr('r_sunRing', x, A.GY - 2, 0, (.2 + u * .35) * s, 1 - u));
-      A.addFx(.5, u => A.spr('r_sunSpark', x, A.GY - 50 * s, u, .5 * s, 1 - u));
+      if (A.art('judgment_4')) {
+        A.addFx(1, u => A.flip('judgment_4', x, A.GY - 40 * s, u, s));
+        A.addFx(.8, u => A.flip('judgment_3', x, A.GY - 2, u, s));
+        A.addFx(.5, u => A.flip('judgment_2', x, A.GY - 50 * s, u, s));
+      } else {
+        A.addFx(1, u => A.spr('r_sunSword', x, A.GY - 40 * s, 0, .55 * s, 1 - u * u));
+        A.addFx(.8, u => A.spr('r_sunRing', x, A.GY - 2, 0, (.2 + u * .35) * s, 1 - u));
+        A.addFx(.5, u => A.spr('r_sunSpark', x, A.GY - 50 * s, u, .5 * s, 1 - u));
+      }
       A.later(.25, () => A.impact(x, A.GY - 40 * s, '#ffcf4a', 1.2 * s));
     }
   },
   seraphim: (A, d) => {
     const dur = d.d || 10;
+    if (A.art('seraphim_2')) {
+      A.addFx(dur, (u, t) => A.flip('seraphim_2', A.HX - 4, A.GY - 104, u, 1, fade(u, .04, .94), t / .8), 0, 1);
+      A.addFx(dur, (u, t) => A.flip('seraphim_1', A.HX + 2, A.GY - 150 + Math.sin(t * 2.4) * 3, u, 1, fade(u, .04, .94), t / .8), 0, 1);
+      return;
+    }
     A.addFx(dur, (u, t) => { const f = 1 + Math.sin(t * 4) * .06; A.spr('r_wings', A.HX - 4, A.GY - 104, 0, .42 * f, .6 * fade(u, .04, .94), .42); }, 0, 1);
     A.addFx(dur, (u, t) => A.spr('r_halo', A.HX + 2, A.GY - 150 + Math.sin(t * 2.4) * 3, 0, .32, fade(u, .04, .94)), 0, 1);
   },
   seraphBeam: (A, d) => {
-    for (const m of (d.targets || []).slice(0, 6)) { const [x, , s] = spot(A, m); A.addFx(.5, u => A.spr('r_sunColumn', x, A.GY, 0, .4 * s, fade(u, .15, .5), .35 * s)); A.later(.1, () => A.impact(x, A.GY - 30, '#fff3a0', .7 * s)); }
+    for (const m of (d.targets || []).slice(0, 6)) { const [x, , s] = spot(A, m); if (A.art('seraphim_3')) A.addFx(.5, u => A.flip('seraphim_3', x, A.GY - 75 * s, u, .7 * s)); else A.addFx(.5, u => A.spr('r_sunColumn', x, A.GY, 0, .4 * s, fade(u, .15, .5), .35 * s)); A.later(.1, () => A.impact(x, A.GY - 30, '#fff3a0', .7 * s)); }
   },
   seraphEnd: (A, d) => {
     shake(A, .8); A.flash('#fffbe0', .55); A.hitStop(.08);

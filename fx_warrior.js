@@ -118,7 +118,7 @@
     smite: (A, d) => { glint(A, A.HX + 10, A.GY - 94, GOLD, d.dur * .9, 1.3); gather(A, A.HX + 10, A.GY - 94, PALE, 4, d.dur * .9, 32); A.glow(A.HX + 10, A.GY - 94, '#ffe27acc', 26, d.dur); },
     maul: (A, d) => { glint(A, A.HX + 8, A.GY - 96, '#ffb0a0', d.dur * .8, 1.1 + fury() * .08); gather(A, A.HX + 8, A.GY - 96, RED, 2 + Math.min(3, fury()), d.dur * .9, 28); },
     sunlance: (A, d) => A.addFx(d.dur, u => { const c = A.ctx(), [hx, hy] = A.HAND, len = 10 + u * 50; if (A.art('sunlance_6')) return A.flip('sunlance_6', hx + 33, hy, u); jag(c, [[hx - 4, hy], [hx + len, hy]], 4 + u * 3, GOLD, .9); spike(c, hx + len, hy, 9 + u * 6, 2.5, 4, u * 3, PALE, '#fff', 1); }),
-    cleaver: (A, d) => { glint(A, A.HX + 8, A.GY - 92, '#ffb0a0', d.dur * .8, 1.2); A.addFx(d.dur, u => { const c = A.ctx(); c.save(); c.globalAlpha = .7 * (1 - u); c.strokeStyle = RED; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 3; i++) { const y = A.GY - 30 - i * 18, x = A.HX - 20 - u * 30; c.moveTo(x, y); c.lineTo(x - 26, y); } c.stroke(); c.restore(); }); }
+    cleaver: (A, d) => { glint(A, A.HX + 8, A.GY - 92, '#ffb0a0', d.dur * .8, 1.2); if (A.art('cleaver_0')) A.addFx(d.dur, u => A.flip('cleaver_0', A.HX - 30 - u * 30, A.GY - 48, u)); else A.addFx(d.dur, u => { const c = A.ctx(); c.save(); c.globalAlpha = .7 * (1 - u); c.strokeStyle = RED; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < 3; i++) { const y = A.GY - 30 - i * 18, x = A.HX - 20 - u * 30; c.moveTo(x, y); c.lineTo(x - 26, y); } c.stroke(); c.restore(); }); }
   };
 
   const HIT = {
@@ -170,10 +170,15 @@
       if (f >= 5) { slash(A, x - 42 * s, y + 30 * s, 64 * s, -1.7, -.35, 12 * s, '#ffd8d0', '#e8321e', .24, .04); drops(A, x + 4, y, 6, 180); A.decal(x, DRED, .9, 20 * s); }
       pop(A, x, y, (14 + f * 1.5) * s, '#ffc0b0', .16);
       drops(A, x, y, 4 + f, 150);
-      if (f) A.addFx(.35, u => { for (let i = 0; i < Math.min(5, f); i++) A.spr('s_burn', A.HX - 18 + i * 9, A.GY - 52 - Math.sin(i * 1.3) * 10 - u * 10, 0, .5, 1 - u); }, 0, 1);
+      if (f && A.art('maul_2')) A.addFx(.35, u => { for (let i = 0; i < Math.min(5, f); i++) A.flip('maul_2', A.HX - 18 + i * 9, A.GY - 52 - Math.sin(i * 1.3) * 10 - u * 10, u, 1.4); }, 0, 1);
+      else if (f) A.addFx(.35, u => { for (let i = 0; i < Math.min(5, f); i++) A.spr('s_burn', A.HX - 18 + i * 9, A.GY - 52 - Math.sin(i * 1.3) * 10 - u * 10, 0, .5, 1 - u); }, 0, 1);
       A.shake(.05 + f * .012);
     },
-    whirl: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.4, u => A.spr('x_gash', x, y, rnd(-1, 1), .45 * s, 1 - u * u)); drops(A, x, y, 4, 160); },
+    whirl: (A, d) => {
+      const [x, y, s] = spot(A, d.m);
+      if (A.art('whirl_4')) A.addFx(.4, u => A.flip('whirl_4', x, y, u, s)); else A.addFx(.4, u => A.spr('x_gash', x, y, rnd(-1, 1), .45 * s, 1 - u * u));
+      drops(A, x, y, 4, 160);
+    },
     sunlance: (A, d) => {
       const [x, y, s] = spot(A, d.m), [hx, hy] = A.HAND;
       const ax = hx + 10, ay = hy + (y - hy) * .2;
@@ -189,7 +194,8 @@
     cleaver: (A, d) => {
       const [x, y, s] = spot(A, d.m);
       slash(A, x - 20, y - 8, 42 * s, -2, 1.1, 16 * s, '#ffcfc8', '#e8321e', .28);
-      A.addFx(.5, u => A.spr('x_gash', x - 8, y, .2, .6 * s, 1 - u * u), .04);
+      if (A.art('cleaver_6')) A.addFx(.5, u => A.flip('cleaver_6', x - 8, y, u, s), .04);
+      else A.addFx(.5, u => A.spr('x_gash', x - 8, y, .2, .6 * s, 1 - u * u), .04);
       pop(A, x, y, 18 * s, '#ffb0a0', .16);
       drops(A, x, y, 7, 180); A.burst(x, y, '#7a1018', 3, 120, 4.5, .5); A.decal(x, DRED, .9, 18 * s); A.shake(.09);
     },
@@ -237,8 +243,9 @@
       });
     },
     whirl: (A, d) => {
-      const cx = A.HX + 120, cy = A.GY - 40;
-      A.addFx(.8, (u, t) => {
+      const cx = A.HX + 120, cy = A.GY - 40, art = A.art('whirl_0');
+      if (art) A.addFx(.8, u => A.flip('whirl_0', cx, cy, u, 1, fade(u, .1, .82)), .06);
+      else A.addFx(.8, (u, t) => {
         const c = A.ctx(), al = fade(u, .1, .82);
         c.save(); c.translate(cx, cy); c.scale(1, .34);
         for (let i = 0; i < 3; i++) { const a = -t * 15 + i * TAU / 3; cres(c, 0, 0, 150, a, a + 1.5, 26, '#ffd8d0', '#e8321e', al); }
@@ -248,6 +255,7 @@
       }, .06);
       for (let i = 0; i < 3; i++) A.later(.1 + i * .22, () => {
         A.shake(.22); if (!i) A.hitStop(.045);
+        if (art) { A.addFx(.3, u => A.flip('whirl_2', cx, cy + 20, u)); A.addFx(.33, u => A.flip('whirl_1', cx, A.GY, u)); return; }
         A.addFx(.3, u => ellRing(A.ctx(), cx, cy + 20, 60 + u * 110, 12 + u * 20, 3 * (1 - u) + 1, '#ffd8d0', (1 - u) * .8));
         A.addFx(.35, u => { const c = A.ctx(); c.save(); c.globalAlpha = .45 * (1 - u); c.fillStyle = '#e8d6b0'; c.beginPath(); c.ellipse(cx, A.GY, 90 + u * 70, 10, 0, 0, TAU); c.fill(); c.restore(); });
       });
@@ -305,22 +313,38 @@
     },
     rage: (A, d) => {
       A.hitStop(.08); A.punch(.12, A.HX); A.shake(.55); A.flash('#ff3a2e', .3);
-      A.addFx(1.1, u => A.spr('k_wRage', A.HX + 4, A.GY - 120 - u * 16, Math.sin(u * 30) * .04 * (1 - u), .32 + Math.min(1, u * 5) * .26, fade(u, .08, .6)));
-      A.addFx(.7, u => A.spr('a_rageAura', A.HX, A.GY, 0, .45 + u * .45, 1 - u));
-      A.addFx(.6, (u, t) => rays(A.ctx(), A.HX, A.GY - 50, 30 + u * 20, 60 + u * 90, 12, t * 2, RED, 4, 1 - u));
+      const art = A.art('rage_5');
+      if (art) {
+        A.addFx(1.1, u => A.flip('rage_5', A.HX + 4, A.GY - 120 - u * 16, u));
+        A.addFx(.68, u => A.flip('rage_4', A.HX + 2, A.GY - 56, u));
+        A.addFx(.6, u => A.flip('rage_3', A.HX, A.GY - 50, u));
+      } else {
+        A.addFx(1.1, u => A.spr('k_wRage', A.HX + 4, A.GY - 120 - u * 16, Math.sin(u * 30) * .04 * (1 - u), .32 + Math.min(1, u * 5) * .26, fade(u, .08, .6)));
+        A.addFx(.7, u => A.spr('a_rageAura', A.HX, A.GY, 0, .45 + u * .45, 1 - u));
+        A.addFx(.6, (u, t) => rays(A.ctx(), A.HX, A.GY - 50, 30 + u * 20, 60 + u * 90, 12, t * 2, RED, 4, 1 - u));
+      }
       A.ring(A.HX, A.GY - 50, RED, 16, 110, .5, 7); A.later(.12, () => A.ring(A.HX, A.GY - 50, '#ffb02e', 10, 80, .4, 5));
       A.burst(A.HX, A.GY - 50, RED, 12, 220, 4, .7); A.burst(A.HX, A.GY - 50, '#ffb02e', 6, 180, 3, .5);
-      A.addFx(8, (u, t) => { if (Math.floor(t * 6) % 2) return; A.spr('a_rageAura', A.HX, A.GY, 0, .3, .2 * fade(u, .05, .9)); }, 0, 1);
+      if (art) A.addFx(8, (u, t) => A.flip('rage_1', A.HX, A.GY - 20, u, 1, fade(u, .05, .9), t / .5), 0, 1);
+      else A.addFx(8, (u, t) => { if (Math.floor(t * 6) % 2) return; A.spr('a_rageAura', A.HX, A.GY, 0, .3, .2 * fade(u, .05, .9)); }, 0, 1);
       mist(A, RED, 8, .3);
     },
     rampage: (A, d) => {
       A.hitStop(.08); A.punch(.12, A.HX + 40); A.shake(.55); A.flash('#ff5a2e', .28);
-      A.addFx(.7, u => A.spr('x_rampAura', A.HX, A.GY, 0, .5 + u * .4, 1 - u));
+      const art = A.art('rampage_5');
+      if (art) A.addFx(.68, u => A.flip('rampage_5', A.HX, A.GY - 50, u));
+      else A.addFx(.7, u => A.spr('x_rampAura', A.HX, A.GY, 0, .5 + u * .4, 1 - u));
       const x = A.HX + 6, y = A.GY - 110;
       slash(A, x - 50, y - 40, 110, .15, 1.45, 24, '#ffd8d0', '#e8321e', .7);
       slash(A, x + 50, y - 40, 110, PI - .15, PI - 1.45, 24, '#ffd8d0', '#e8321e', .7, .08);
       A.later(.12, () => { pop(A, x, y + 10, 40, '#ffb0a0', .3, 10); A.burst(x, y + 10, RED, 10, 220, 4, .6); });
       A.ring(A.HX, A.GY - 50, '#ff6a2e', 16, 120, .5, 7);
+      if (art) {
+        A.addFx(.78, u => A.flip('rampage_2', A.HX + 1, A.GY - 10, u));
+        A.addFx(8, (u, t) => A.flip('rampage_1', A.HX, A.GY - 6, u, 1, .8 * fade(u, .04, .9), t / .5), 0, 1);
+        mist(A, '#ff6a2e', 8, .2);
+        return;
+      }
       A.addFx(.8, (u, t) => { for (let i = 0; i < 5; i++) A.spr('s_burn', A.HX - 30 + i * 15, A.GY - 2 - Math.abs(Math.sin(t * 9 + i)) * 10, 0, .9 + Math.sin(t * 13 + i) * .1, 1 - u); });
       A.addFx(8, (u, t) => { for (let i = 0; i < 3; i++) A.spr('s_burn', A.HX - 16 + i * 16, A.GY - 2 - Math.abs(Math.sin(t * 7 + i * 2)) * 6, 0, .55, .55 * fade(u, .04, .9)); }, 0, 1);
       mist(A, '#ff6a2e', 8, .2);
@@ -382,7 +406,11 @@
     },
     skullsplit: (A, d) => {
       const m = d.m, [x, y, s] = spot(A, m), [hx, hy] = A.HAND;
-      A.addFx(.4, (u, t) => { const px = hx + (x - hx) * u, py = hy - 20 + (y - 10 - hy + 20) * u - Math.sin(u * PI) * 90;
+      const art = A.art('skullsplit_0');
+      if (art) A.addFx(.4, u => { const px = hx + (x - hx) * u, py = hy - 20 + (y - 10 - hy + 20) * u - Math.sin(u * PI) * 90;
+        if (!A.reduce()) for (let i = 1; i <= 3; i++) { const v = Math.max(0, u - i * .05); A.flip('skullsplit_0', hx + (x - hx) * v, hy - 20 + (y - 10 - hy + 20) * v - Math.sin(v * PI) * 90, u, 1, .35 - i * .08, v); }
+        A.flip('skullsplit_0', px, py, u, 1 + u * .25, 1); });
+      else A.addFx(.4, (u, t) => { const px = hx + (x - hx) * u, py = hy - 20 + (y - 10 - hy + 20) * u - Math.sin(u * PI) * 90;
         if (!A.reduce()) for (let i = 1; i <= 3; i++) { const v = Math.max(0, u - i * .05), qx = hx + (x - hx) * v, qy = hy - 20 + (y - 10 - hy + 20) * v - Math.sin(v * PI) * 90; A.spr('x_axeSpin', qx, qy, (t - i * .02) * 16, .6, .35 - i * .08); }
         A.spr('x_axeSpin', px, py, t * 16, .6 + u * .15, 1); });
       A.later(.4, () => {
@@ -390,8 +418,11 @@
         slash(A, x - 50 * s, y - 10, 64 * s, -1.25, 1.25, 24 * s, '#ffd8d0', '#e8321e', .36);
         pop(A, x, y, 40 * s, '#ff8a9a', .26, 10);
         spray(A, x, y - 10, RED, 14); drops(A, x, y, 8, 220);
-        A.addFx(.8, u => A.spr('x_crater', x, A.GY + 2, 0, .55 + u * .1, 1 - u * u));
-        A.addFx(.5, u => ellRing(A.ctx(), x, A.GY - 2, 20 + u * 200, 6 + u * 20, 6 * (1 - u) + 1, RED, 1 - u));
+        if (art) { A.addFx(.8, u => A.flip('skullsplit_6', x, A.GY - 25, u)); A.addFx(.5, u => A.flip('skullsplit_5', x, A.GY - 2, u)); }
+        else {
+          A.addFx(.8, u => A.spr('x_crater', x, A.GY + 2, 0, .55 + u * .1, 1 - u * u));
+          A.addFx(.5, u => ellRing(A.ctx(), x, A.GY - 2, 20 + u * 200, 6 + u * 20, 6 * (1 - u) + 1, RED, 1 - u));
+        }
         A.decal(x, DRED, 1.5, 40 * s); A.burst(x, A.GY - 6, '#d8c4a0', 8, 200, 4.5, .6);
       });
     }
