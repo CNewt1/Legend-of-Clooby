@@ -112,12 +112,12 @@ const HIT = {
     if (A.art('dawnblade_1')) { A.addFx(.3, u => A.flip('dawnblade_1', x - 20, y, u)); A.addFx(.3, u => A.flip('dawnblade_0', x, y, u)); return; }
     A.addFx(.3, u => A.spr('r_dawnSlash', x - 20, y, -.3, .4 + u * .25, 1 - u)); A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .3 + u * .3, 1 - u));
   },
-  ruincleave: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_gash', x - 14, y - 2, .2, .55 + u * .25, 1 - u)); },
-  avatarwar: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.28, u => A.spr('r_gash', x - 10, y, -.5, .45 + u * .2, (1 - u) * .9)); },
-  starshot: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_starBurst', x, y, u, .2 + u * .25, 1 - u)); },
+  ruincleave: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('ruincleave_0')) A.addFx(.3, u => A.flip('ruincleave_0', x - 14, y - 2, u)); else A.addFx(.3, u => A.spr('r_gash', x - 14, y - 2, .2, .55 + u * .25, 1 - u)); },
+  avatarwar: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('avatarwar_3')) A.addFx(.28, u => A.flip('avatarwar_3', x - 10, y, u, .8, .9)); else A.addFx(.28, u => A.spr('r_gash', x - 10, y, -.5, .45 + u * .2, (1 - u) * .9)); },
+  starshot: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('starshot_0')) A.addFx(.35, u => A.flip('starshot_0', x, y, u, .7)); else A.addFx(.35, u => A.spr('r_starBurst', x, y, u, .2 + u * .25, 1 - u)); },
   heavensarrow: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_starBurst', x, y, u, .25 + u * .3, 1 - u)); },
-  spiritfang: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .3 + u * .3, 1 - u)); },
-  primalstag: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .35 + u * .35, 1 - u)); },
+  spiritfang: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('spiritfang_1')) A.addFx(.35, u => A.flip('spiritfang_1', x, y - 4, u)); else A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .3 + u * .3, 1 - u)); },
+  primalstag: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('primalstag_2')) A.addFx(.35, u => A.flip('primalstag_2', x, y - 4, u)); else A.addFx(.35, u => A.spr('r_spiritPuff', x, y - 4, 0, .35 + u * .35, 1 - u)); },
   seraphim: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('seraphim_0')) A.addFx(.3, u => A.flip('seraphim_0', x, y, u)); else A.addFx(.3, u => A.spr('r_sunSpark', x, y, u, .25 + u * .3, 1 - u)); }
 };
 
@@ -132,16 +132,16 @@ const CORE = {
     if (A.art('judgment_0')) A.addFx(.36, u => A.flip('judgment_0', A.HX, A.GY - 150, u, 1, 1, u));
     else A.addFx(.36, u => A.spr('r_halo', A.HX, A.GY - 150, 0, .5 + u * .2, u));
   },
-  bloodquake: (A, d) => { A.addFx(.45, u => A.spr('r_titanAura', A.HX, A.GY, 0, .35 + u * .2, .5 * (1 - u))); },
+  bloodquake: (A, d) => { if (A.art('bloodquake_0')) A.addFx(.45, u => A.flip('bloodquake_0', A.HX, A.GY - 47, u, 1, .9)); else A.addFx(.45, u => A.spr('r_titanAura', A.HX, A.GY, 0, .35 + u * .2, .5 * (1 - u))); },
   constellation: (A, d) => { A.addFx(.4, u => A.spr('r_starField', A.HX + 230, A.GY - 110, 0, .9, .7 * fade(u, .3, .7))); },
-  greathunt: (A, d) => { A.addFx(.5, u => A.spr('r_spiritBloom', A.HX, A.GY - 70, u * 2, .3 + u * .4, 1 - u)); }
+  greathunt: (A, d) => { if (A.art('greathunt_0')) A.addFx(.5, u => A.flip('greathunt_0', A.HX, A.GY - 70, u)); else A.addFx(.5, u => A.spr('r_spiritBloom', A.HX, A.GY - 70, u * 2, .3 + u * .4, 1 - u)); }
 };
 
 const CAST = {
   seraphim: (A, d) => { A.flash('#fff6c0', .45); if (A.art('seraphim_3')) A.addFx(.6, u => A.flip('seraphim_3', A.HX, 199, u)); else A.addFx(.6, u => A.spr('r_sunColumn', A.HX, A.GY, 0, .5, fade(u, .1, .6), .5 + u * .4)); },
-  avatarwar: (A, d) => { shake(A, .5); A.flash('#ff8a6a', .35); A.addFx(.7, u => A.spr('r_roar', A.HX + 10, A.GY - 70, 0, .25 + u * .9, 1 - u)); },
+  avatarwar: (A, d) => { shake(A, .5); A.flash('#ff8a6a', .35); if (A.art('avatarwar_2')) A.addFx(.68, u => A.flip('avatarwar_2', A.HX + 10, A.GY - 70, u)); else A.addFx(.7, u => A.spr('r_roar', A.HX + 10, A.GY - 70, 0, .25 + u * .9, 1 - u)); },
   heavensarrow: (A, d) => { A.addFx(.7, u => A.spr('r_starField', A.HX + 230, A.GY - 160, 0, 1.2, .8 * fade(u, .2, .9))); },
-  primalstag: (A, d) => { for (let i = 0; i < 3; i++) A.addFx(.7, u => A.spr('r_spiritBloom', A.HX + 70 + i * 40, A.GY - 20 - u * 60, u * 3, .25 + u * .2, 1 - u), i * .1); }
+  primalstag: (A, d) => { const art = A.art('primalstag_1'); for (let i = 0; i < 3; i++) if (art) A.addFx(.68, u => A.flip('primalstag_1', A.HX + 70 + i * 40, A.GY - 20 - u * 60, u), i * .1); else A.addFx(.7, u => A.spr('r_spiritBloom', A.HX + 70 + i * 40, A.GY - 20 - u * 60, u * 3, .25 + u * .2, 1 - u), i * .1); }
 };
 
 let stompReq = false;
@@ -194,28 +194,44 @@ const ADV = {
   bloodquake: (A, d) => {
     A.later(.42, () => {
       shake(A, 1); A.flash('#ff6a4a', .35); A.hitStop(.08);
-      A.addFx(1.4, u => A.spr('r_fissure', A.HX + 230, A.GY + 2, 0, .9, 1 - u * u, .9));
-      for (let i = 0; i < 8; i++) { const x = A.HX + 60 + Math.random() * 360, vx = (Math.random() - .5) * 120, vy = 140 + Math.random() * 120; A.addFx(.8, u => A.spr('r_rock', x + vx * u, A.GY - vy * u + 260 * u * u, u * 8, .6, 1 - u)); }
-      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.6, u => A.spr('r_bloodBurst', x, y, u, (.3 + u * .3) * s, 1 - u * u)); A.boomAt(x, A.GY - 20, .9 * s); }
+      const art = A.art('bloodquake_5');
+      if (art) A.addFx(1.4, (u, t) => A.flip('bloodquake_5', A.HX + 230, A.GY - 19, u, 1, 1 - u * u, t / .6));
+      else A.addFx(1.4, u => A.spr('r_fissure', A.HX + 230, A.GY + 2, 0, .9, 1 - u * u, .9));
+      for (let i = 0; i < 8; i++) { const x = A.HX + 60 + Math.random() * 360, vx = (Math.random() - .5) * 120, vy = 140 + Math.random() * 120; if (art) A.addFx(.8, u => A.flip('bloodquake_4', x + vx * u, A.GY - vy * u + 260 * u * u, u, 1, 1 - u)); else A.addFx(.8, u => A.spr('r_rock', x + vx * u, A.GY - vy * u + 260 * u * u, u * 8, .6, 1 - u)); }
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); if (art) A.addFx(.6, u => A.flip('bloodquake_3', x, y, u, s)); else A.addFx(.6, u => A.spr('r_bloodBurst', x, y, u, (.3 + u * .3) * s, 1 - u * u)); A.boomAt(x, A.GY - 20, .9 * s); }
     });
   },
   avatarwar: (A, d) => {
     const dur = d.d || 10;
+    if (A.art('avatarwar_1')) {
+      A.addFx(dur, (u, t) => A.flip('avatarwar_1', A.HX, A.GY - 35, u, 1, .6 * fade(u, .04, .92), t / .6), 0, 1);
+      A.addFx(dur, (u, t) => A.flip('avatarwar_0', A.HX, A.GY - 60, u, 1, .3 * fade(u, .05, .9), t / .6), 0, 1);
+      return;
+    }
     A.addFx(dur, (u, t) => A.spr('r_titanAura', A.HX, A.GY + 2, 0, .4 + Math.sin(t * 10) * .02, .3 * fade(u, .04, .92), .45), 0, 1);
     A.addFx(dur, (u, t) => { if (Math.floor(t * 6) % 3) return; A.spr('r_roar', A.HX, A.GY - 60, 0, .18, .14 * fade(u, .05, .9)); }, 0, 1);
   },
-  starshot: (A, d) => { const b = A.mpos(d.m), a = d.from ? A.mpos(d.from) : [b[0] - 80, b[1] - 40]; A.proj('r_starMote', a[0], a[1], b[0], b[1], .16, 40, .55, 0); },
+  starshot: (A, d) => {
+    const b = A.mpos(d.m), a = d.from ? A.mpos(d.from) : [b[0] - 80, b[1] - 40];
+    if (!A.art('starshot_1')) return A.proj('r_starMote', a[0], a[1], b[0], b[1], .16, 40, .55, 0);
+    A.addFx(.16, u => { const y = a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 40, dy = (b[1] - a[1]) - Math.cos(u * Math.PI) * Math.PI * 40; A.flip('starshot_1', a[0] + (b[0] - a[0]) * u, y, u, .8, 1, u, Math.atan2(dy, b[0] - a[0]) - Math.PI / 2); });
+  },
   constellation: (A, d) => {
     const ms = (d.targets || []).slice(0, 8); if (!ms.length) return;
     const pts = () => ms.map(m => A.mpos(m));
-    A.addFx(.9, (u, t) => {
+    if (A.art('constellation_0')) A.addFx(.9, u => {
+      const p = pts(), w = A.sk('constellation_0').w * .72;
+      if (p.length < 2) return A.flip('constellation_0', p[0][0], p[0][1] - 6, u, 1, fade(u, .05, .7));
+      for (let i = 0; i < p.length - 1; i++) { const [x0, y0] = p[i], [x1, y1] = p[i + 1]; A.flip('constellation_0', (x0 + x1) / 2, (y0 + y1) / 2 - 6, u, Math.max(.5, Math.min(3, Math.hypot(x1 - x0, y1 - y0) / w)), fade(u, .05, .7), u, Math.atan2(y1 - y0, x1 - x0)); }
+    });
+    else A.addFx(.9, (u, t) => {
       const ctx = A.ctx(), p = pts(), k = Math.min(1, u * 2.4);
       ctx.save(); ctx.globalAlpha = fade(u, .05, .7); ctx.lineCap = 'round';
       for (const [w, c] of [[7, '#2a2a7a'], [3.5, '#bfe4ff'], [1.4, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = 0; i < p.length - 1; i++) { const [x0, y0] = p[i], [x1, y1] = p[i + 1]; ctx.moveTo(x0, y0); ctx.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); } ctx.stroke(); }
       ctx.restore();
       for (const [x, y] of p) A.spr('r_starNode', x, y - 6, t * 2, .45, fade(u, .05, .7));
     });
-    A.later(.45, () => { A.flash('#dfe8ff', .25); shake(A, .4); for (const m of ms) { const [x, y, s] = spot(A, m); A.addFx(.5, u => A.spr('r_starBurst', x, y, u, (.3 + u * .4) * s, 1 - u)); } });
+    A.later(.45, () => { A.flash('#dfe8ff', .25); shake(A, .4); for (const m of ms) { const [x, y, s] = spot(A, m); if (A.art('starshot_0')) A.addFx(.5, u => A.flip('starshot_0', x, y, u, s)); else A.addFx(.5, u => A.spr('r_starBurst', x, y, u, (.3 + u * .4) * s, 1 - u)); } });
   },
   heavensarrow: (A, d) => {
     const tx = A.HX + 260, ty = A.GY - 30;
@@ -223,30 +239,48 @@ const ADV = {
     A.later(.7, () => {
       shake(A, 1); A.flash('#e8f0ff', .5); A.hitStop(.1);
       A.addFx(1.2, u => A.spr('r_heavenArrow', tx, ty, .86, .75, 1 - u * u));
-      A.addFx(.8, u => A.spr('r_starBurst', tx + 20, A.GY - 10, u, .6 + u * 1.2, 1 - u));
-      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.6, u => A.spr('r_starBurst', x, y, u, (.3 + u * .4) * s, 1 - u)); A.impact(x, y, '#bfe4ff', 1.2 * s); }
+      const art = A.art('heavensarrow_3');
+      if (art) A.addFx(.8, u => A.flip('heavensarrow_3', tx + 20, A.GY - 10, u));
+      else A.addFx(.8, u => A.spr('r_starBurst', tx + 20, A.GY - 10, u, .6 + u * 1.2, 1 - u));
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); if (art && A.art('starshot_0')) A.addFx(.6, u => A.flip('starshot_0', x, y, u, s)); else A.addFx(.6, u => A.spr('r_starBurst', x, y, u, (.3 + u * .4) * s, 1 - u)); A.impact(x, y, '#bfe4ff', 1.2 * s); }
     });
   },
   starFalcon: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_starFalcon', x - 150 + u * 150, y - 170 + u * 160, .75 - u * .4, .42, fade(u, .2, .9))); A.later(.15, () => A.addFx(.3, u => A.spr('r_starMote', x, y, u * 4, .5 + u * .5, 1 - u))); },
-  spiritfang: (A, d) => { const [x, y] = A.mpos(d.m); A.proj('r_spiritThorn', A.HAND[0], A.HAND[1] + (Math.random() - .5) * 20, x, y, .16, 0, .5); },
+  spiritfang: (A, d) => {
+    const [x, y] = A.mpos(d.m), [hx, hy] = A.HAND, y0 = hy + (Math.random() - .5) * 20;
+    if (A.art('spiritfang_0')) A.addFx(.16, u => A.flip('spiritfang_0', hx + (x - hx) * u, y0 + (y - y0) * u, u, .6, 1, u, Math.atan2(y - y0, x - hx)));
+    else A.proj('r_spiritThorn', hx, y0, x, y, .16, 0, .5);
+  },
   spiritBite: (A, d) => {
     const [x, y, s] = spot(A, d.m);
+    if (A.art('greathunt_1')) {
+      A.addFx(.4, (u, t) => A.flip('greathunt_1', x - 70 + u * 50, y - 6, u, .8 * s, fade(u, .2, .6), (t / .4) % 1));
+      A.later(.18, () => A.addFx(.3, u => A.flip('spiritfang_1', x, y, u, s)));
+      return;
+    }
     A.addFx(.4, u => A.spr('r_spiritWolf', x - 70 + u * 50, y - 6, 0, .38 * s, fade(u, .2, .6)));
     A.later(.18, () => A.addFx(.3, u => A.spr('r_spiritPuff', x, y, 0, (.3 + u * .3) * s, 1 - u)));
   },
   greathunt: (A, d) => {
     const p = d.p || 0, y0 = A.GY - 8 - p * 14, sp = p === 1 ? 'r_stagRun' : 'r_spiritWolf', sc = p === 1 ? .34 : .4;
-    A.addFx(.8, u => A.spr(sp, A.HX - 40 + u * 520, y0 - Math.abs(Math.sin(u * Math.PI * 5)) * 10, 0, sc, fade(u, .1, .85)));
-    A.addFx(.8, u => A.spr('r_spiritWolf', A.HX - 90 + u * 520, y0 + 10 - Math.abs(Math.sin(u * Math.PI * 5 + 1)) * 8, 0, .3, .6 * fade(u, .1, .85)), .08);
+    if (A.art('greathunt_1')) {
+      const k = p === 1 ? 'greathunt_3' : 'greathunt_1', dy = p === 1 ? 28 : 12;
+      A.addFx(.8, (u, t) => A.flip(k, A.HX - 40 + u * 520, y0 - dy - Math.abs(Math.sin(u * Math.PI * 5)) * 10, u, 1, fade(u, .1, .85), (t / .4) % 1));
+      A.addFx(.8, (u, t) => A.flip('greathunt_2', A.HX - 90 + u * 520, y0 - 2 - Math.abs(Math.sin(u * Math.PI * 5 + 1)) * 8, u, 1, .7 * fade(u, .1, .85), (t / .4 + .5) % 1), .08);
+    } else {
+      A.addFx(.8, u => A.spr(sp, A.HX - 40 + u * 520, y0 - Math.abs(Math.sin(u * Math.PI * 5)) * 10, 0, sc, fade(u, .1, .85)));
+      A.addFx(.8, u => A.spr('r_spiritWolf', A.HX - 90 + u * 520, y0 + 10 - Math.abs(Math.sin(u * Math.PI * 5 + 1)) * 8, 0, .3, .6 * fade(u, .1, .85)), .08);
+    }
     shake(A, .2);
   },
   primalstag: (A, d) => {
-    const dur = d.d || 12, sx = A.HX - 6; let at = -9;
+    const dur = d.d || 12, sx = A.HX - 6, art = A.art('primalstag_0'); let at = -9;
     stompReq = false;
     A.addFx(dur, (u, t) => {
       if (stompReq) { stompReq = false; at = t; }
       const k = (t - at) / .45, lift = k >= 0 && k < 1 ? Math.sin(k * Math.PI) * 28 : Math.sin(t * 2) * 3, tilt = k >= 0 && k < 1 ? -.12 * Math.sin(k * Math.PI) : 0;
-      A.spr('r_stag', sx, A.GY - 31 - lift, tilt, .44, .62 * fade(u, .05, .94));
+      if (art) A.flip('primalstag_0', sx, A.GY - 72 - lift, u, 1, .85 * fade(u, .05, .94), t / .8, tilt);
+      else A.spr('r_stag', sx, A.GY - 31 - lift, tilt, .44, .62 * fade(u, .05, .94));
     }, 0, 1);
     A.flash('#c8fff0', .3); shake(A, .4);
   },
@@ -255,7 +289,7 @@ const ADV = {
     A.later(.22, () => {
       shake(A, .5);
       A.addFx(.6, u => A.spr('r_stomp', sx + 90, A.GY, 0, .3 + u * 1.4, 1 - u, .3 + u * 1.4));
-      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.later(.12, () => A.addFx(.5, u => A.spr('r_spiritBloom', x, y, u, (.25 + u * .3) * s, 1 - u))); }
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.later(.12, () => A.art('greathunt_0') ? A.addFx(.5, u => A.flip('greathunt_0', x, y, u, .8 * s)) : A.addFx(.5, u => A.spr('r_spiritBloom', x, y, u, (.25 + u * .3) * s, 1 - u))); }
     });
   }
 };

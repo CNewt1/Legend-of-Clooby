@@ -85,13 +85,16 @@
   const noop = () => { };
   const HIT = {
     spark: (A, d) => { const [x, y, s] = pos(A, d.m); pop(A, x, y, 20 * s, '#fff27a', .14, 6); arcs(A, x, y, 3, 26 * s); A.burst(x, y, '#ffe23a', 5, 120, 3, .35); A.shake(.06); },
-    frost: (A, d) => { const m = d.m, [x, y, s] = pos(A, m); pop(A, x, y, 20 * s, '#e8fbff', .14, 6); shards(A, x, y, 7, ICE, 150, 5); A.ring(x, y, '#9fe8ff', 6, 32 * s, .3, 4); A.addFx(.9, u => A.spr('s_chill', m.x, A.GY - 6, 0, .45 * s, 1 - u), 0, 1); A.shake(.05); },
+    frost: (A, d) => { const m = d.m, [x, y, s] = pos(A, m); pop(A, x, y, 20 * s, '#e8fbff', .14, 6); shards(A, x, y, 7, ICE, 150, 5); A.ring(x, y, '#9fe8ff', 6, 32 * s, .3, 4); if (A.art('frost_3')) A.addFx(.88, u => A.flip('frost_3', m.x, A.GY - 14, u, s), 0, 1); else A.addFx(.9, u => A.spr('s_chill', m.x, A.GY - 6, 0, .45 * s, 1 - u), 0, 1); A.shake(.05); },
     wisp: (A, d) => { const k = coreKw(), cols = KWC[k], [x, y, s] = pos(A, d.m); pop(A, x, y, 18 * s, cols[1], .14, 5); A.ring(x, y, cols[2], 6, 30 * s, .28, 4); if (k === 'burn') embers(A, x, y, 5, 16); else if (k === 'chill') shards(A, x, y, 5, ICE, 130, 4); else arcs(A, x, y, 3, 22 * s); A.shake(.05); },
-    scorch: (A, d) => { const m = d.m, [x, y, s] = pos(A, m); pop(A, x, y, 22 * s, '#ffd24a', .14, 7); A.addFx(.3, u => A.spr('k_mFlare', x, y, 0, (.12 + u * .18) * s, 1 - u)); embers(A, x, y, 6, 20 * s, .7, 60); smoke(A, x, y - 8, 3, 16, .7); burnOn(A, m, 2, .7); A.shake(.07); },
+    scorch: (A, d) => { const m = d.m, [x, y, s] = pos(A, m); pop(A, x, y, 22 * s, '#ffd24a', .14, 7); if (A.art('scorch_8')) A.addFx(.3, u => A.flip('scorch_8', x, y, u, s)); else A.addFx(.3, u => A.spr('k_mFlare', x, y, 0, (.12 + u * .18) * s, 1 - u)); embers(A, x, y, 6, 20 * s, .7, 60); smoke(A, x, y - 8, 3, 16, .7); burnOn(A, m, 2, .7); A.shake(.07); },
     jolt: (A, d) => { const [x, y, s] = pos(A, d.m); pop(A, x, y, 22 * s, '#fff27a', .14, 6); arcs(A, x, y, 4, 28 * s); A.ring(x, y, '#8ae8ff', 6, 34 * s, .28, 4); A.burst(x, y, '#ffe23a', 4, 120, 3, .35); A.shake(.07); },
     magma: (A, d) => { const m = d.m, [x, y, s] = pos(A, m); pop(A, x, y, 24 * s, '#ffb02e', .14, 7); shards(A, x, y, 7, ['#ff8a2e', '#ffd24a', '#5a2a2e'], 150, 5, .6, 520); embers(A, x, y, 5, 18 * s, .7, 60); smoke(A, x, y - 6, 3, 18, .8); burnOn(A, m, 1, .7); A.shake(.08); },
     arclance: (A, d) => { const [x, y, s] = pos(A, d.m); pop(A, x, y, 24 * s, '#e8fbff', .14, 4); arcs(A, x, y, 3, 30 * s, .22, '#8ae8ff'); A.ring(x, y, '#ffe23a', 6, 34 * s, .28, 4); A.shake(.07); },
-    golem: (A, d) => { const [x, , s] = pos(A, d.m); A.addFx(.3, u => A.spr('s_smash', x - 8, A.GY - 20, u, (.25 + u * .25) * s, 1 - u)); shards(A, x, A.GY - 8, 5, ROCK, 120, 4, .5); A.addFx(.5, u => A.spr('dust', x + u * 20, A.GY - 4 - u * 14, 0, .5 + u * .4, 1 - u), 0, 1); A.shake(.1); },
+    golem: (A, d) => {
+      const [x, , s] = pos(A, d.m);
+      if (A.art('golem_9')) { A.addFx(.3, u => A.flip('golem_9', x - 8, A.GY - 20, u, s)); A.addFx(.5, u => A.flip('golem_7', x + 10 + u * 10, A.GY - 13, u, s), 0, 1); shards(A, x, A.GY - 8, 5, ROCK, 120, 4, .5); A.shake(.1); return; }
+      A.addFx(.3, u => A.spr('s_smash', x - 8, A.GY - 20, u, (.25 + u * .25) * s, 1 - u)); shards(A, x, A.GY - 8, 5, ROCK, 120, 4, .5); A.addFx(.5, u => A.spr('dust', x + u * 20, A.GY - 4 - u * 14, 0, .5 + u * .4, 1 - u), 0, 1); A.shake(.1); },
     chain: noop, tempest: noop, cinder: noop, glacier: noop, pyre: noop, firepillar: noop, thunderclap: noop
   };
 
@@ -108,7 +111,8 @@
     },
     cinder: (A, d) => {
       const x0 = A.HX + 40, T = []; for (let i = 0; i < 11; i++) T.push([-56 + i * 6 + rnd(-3, 3), rnd(40, 82) * (1 - Math.abs(i - 6) / 14), rnd(0, TAU), rnd(9, 13)]);
-      A.addFx(1.05, (u, t) => {
+      if (A.art('cinder_5')) A.addFx(1.05, u => { const c = A.ctx(), X = x0 + u * 380; c.save(); c.beginPath(); c.rect(x0 - 24, 0, A.W, A.H); c.clip(); A.flip('cinder_5', X - 171, A.GY + 2 - 47, u, 1, u > .85 ? (1 - u) / .15 : 1); c.restore(); });
+      else A.addFx(1.05, (u, t) => {
         const c = A.ctx(), X = x0 + u * 380, al = u > .85 ? (1 - u) / .15 : 1, gy = A.GY + 2;
         c.save(); c.globalAlpha = .35 * al; c.fillStyle = '#3a1a1e'; c.beginPath(); c.ellipse((x0 + X) / 2 - 20, gy, Math.max(4, (X - x0) / 2), 7, 0, 0, TAU); c.fill();
         c.globalAlpha = al; for (const [ox, h, ph, w] of T) fireT(c, X + ox, gy, h * (1 + Math.sin(t * 22 + ph) * .12) * Math.min(1, u * 8), w); c.restore();
@@ -123,10 +127,13 @@
     glacier: (A, d) => {
       (d.targets || []).forEach((m, i) => {
         const x = m.x, [, y, s] = pos(A, m), t0 = .15 + i * .06, fz = m.frz > 0, sp = [[0, 0, 1], [-16, -.38, .72], [15, .34, .78], [-7, -.14, .55], [8, .16, .6]].slice(0, fz ? 5 : 4);
-        A.addFx(t0 + .55, (u, t) => A.spr('k_mRune', x, A.GY + 2, 0, .55 * s * Math.min(1, .3 + t / t0 * .7), t < t0 ? .95 : .95 * (1 - (t - t0) / .55), .55 * s * Math.min(1, .3 + t / t0 * .7) * 1.3));
+        const art = A.art('glacier_4');
+        if (art) A.addFx(t0 + .55, (u, t) => A.flip('glacier_4', x, A.GY + 2, u, s * Math.min(1, .3 + t / t0 * .7) * 1.1, t < t0 ? .95 : .95 * (1 - (t - t0) / .55), Math.min(1, t / (t0 + .55))));
+        else A.addFx(t0 + .55, (u, t) => A.spr('k_mRune', x, A.GY + 2, 0, .55 * s * Math.min(1, .3 + t / t0 * .7), t < t0 ? .95 : .95 * (1 - (t - t0) / .55), .55 * s * Math.min(1, .3 + t / t0 * .7) * 1.3));
         A.later(t0, () => {
           const k = fz ? 1.25 : 1;
-          A.addFx(.7, u => { const g = u < .08 ? u / .08 * 1.2 : u < .16 ? 1.2 - (u - .08) / .08 * .2 : 1, al = u > .72 ? (1 - u) / .28 : 1; for (const [ox, r, h] of sp) A.spr('k_mSpike', x + ox * s, A.GY + 6, r, .62 * s * h * k * g, al, .62 * s * k * Math.min(1, g)); });
+          if (art) A.addFx(.7, u => A.flip('glacier_10', x, A.GY + 6 - 30 * s * k, u, s * k));
+          else A.addFx(.7, u => { const g = u < .08 ? u / .08 * 1.2 : u < .16 ? 1.2 - (u - .08) / .08 * .2 : 1, al = u > .72 ? (1 - u) / .28 : 1; for (const [ox, r, h] of sp) A.spr('k_mSpike', x + ox * s, A.GY + 6, r, .62 * s * h * k * g, al, .62 * s * k * Math.min(1, g)); });
           pop(A, x, A.GY - 34 * s, 30 * s * k, '#e8fbff', .16, 6); A.glow(x, A.GY - 30, '#bff4ffcc', 56 * s, .3); shards(A, x, A.GY - 30 * s, fz ? 12 : 8, ICE, 190, 5.5);
           A.ring(x, A.GY - 30 * s, '#9fe8ff', 10, 50 * s * k, .35, 5); A.decal(x, '#bff4ff', 1.2, 44 * s);
           if (!i) { A.hitStop(.055); A.shake(.28); }
@@ -138,13 +145,14 @@
     pyre: (A, d) => {
       const fm = d.m, [fx, fy, fs] = pos(A, fm), P = []; for (let i = 0; i < 9; i++) P.push([rnd(0, TAU), rnd(40, 70)]);
       A.glow(fx, fy, '#ff8a2ecc', 60 * fs, .32);
-      A.addFx(.3, (u, t) => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; for (const [a, r] of P) { const rr = r * (1 - u * .85) * fs, aa = a + u * 4; c.fillStyle = u > .5 ? '#ffd24a' : '#ff8a2e'; c.beginPath(); c.arc(fx + Math.cos(aa) * rr, fy + Math.sin(aa) * rr * .6, 3.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); });
+      if (A.art('pyre_4')) A.addFx(.3, u => A.flip('pyre_4', fx, fy, u, fs));
+      else A.addFx(.3, (u, t) => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; for (const [a, r] of P) { const rr = r * (1 - u * .85) * fs, aa = a + u * 4; c.fillStyle = u > .5 ? '#ffd24a' : '#ff8a2e'; c.beginPath(); c.arc(fx + Math.cos(aa) * rr, fy + Math.sin(aa) * rr * .6, 3.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); });
       const B = (d.targets || []).map(m => [m, hasBurn(m)]);
       A.later(.3, () => {
         let any = 0;
         for (const [m, b] of B) {
           if (m.dead) continue; const [x, y, s] = pos(A, m);
-          A.addFx(.5, u => A.spr('a_pyreBurst', x, y, u, (.22 + Math.sqrt(u) * .35) * s, 1 - u * u)); pop(A, x, y, 26 * s, '#ffd24a', .15, 7); embers(A, x, y, 5, 22 * s);
+          if (A.art('pyre_8')) A.addFx(.5, u => A.flip('pyre_8', x, y, u, s)); else A.addFx(.5, u => A.spr('a_pyreBurst', x, y, u, (.22 + Math.sqrt(u) * .35) * s, 1 - u * u)); pop(A, x, y, 26 * s, '#ffd24a', .15, 7); embers(A, x, y, 5, 22 * s);
           if (b) { any = 1; detonate(A, x, y - 4, s * 1.1); }
         }
         A.hitStop(any ? .07 : .05); A.shake(any ? .35 : .26); if (any) A.flash('#ffb02e', .2);
@@ -152,6 +160,11 @@
     },
     tempest: (A, d) => {
       dim(A, 1.9, '#1a1440', .28);
+      if (A.art('tempest_5')) {
+        A.addFx(1.9, (u, t) => A.flip('tempest_4', 280, 176, u, 1, .9 * fade(u, .15, .8), t / .4), 0, 1);
+        A.addFx(1.9, (u, t) => A.flip('tempest_5', 280 + Math.sin(t * 2) * 8, 40 - (1 - Math.min(1, t * 4)) * 40, u, 1, Math.min(1, t * 4, (1 - u) * 6), t / .8));
+        return;
+      }
       A.addFx(1.9, (u, t) => A.spr('a_stormCloud', 280 + Math.sin(t * 2) * 8, 50 - (1 - Math.min(1, t * 4)) * 40, 0, .72, Math.min(1, t * 4, (1 - u) * 6)));
       A.addFx(1.9, (u, t) => { if (A.reduce()) return; const c = A.ctx(); c.save(); c.globalAlpha = .45 * fade(u, .15, .8); c.strokeStyle = '#bfd8ff'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 18; i++) { const x = 200 + (i * 47) % 170, y = 70 + ((t * 420 + i * 61) % 200); c.moveTo(x, y); c.lineTo(x - 4, y + 12); } c.stroke(); c.restore(); }, 0, 1);
     },
@@ -191,7 +204,8 @@
     },
     phoenix: (A, d) => {
       const x0 = A.HX - 40, path = u => [x0 + 520 * u, A.GY - 120 + Math.sin(u * Math.PI) * 62];
-      A.addFx(1, (u, t) => {
+      if (A.art('phoenix_4')) A.addFx(1, u => { const [x, y] = path(u); A.flip('phoenix_4', x, y, u, 1, fade(u, .08, .9), u, Math.cos(u * Math.PI) * .35); });
+      else A.addFx(1, (u, t) => {
         const c = A.ctx(); c.save();
         for (let k = 9; k >= 1; k--) { const uu = u - k * .022; if (uu < 0) continue; const [x, y] = path(uu), r = (16 - k * 1.3); c.globalAlpha = (1 - k / 10) * fade(u, .05, .9); c.fillStyle = k > 5 ? '#ff5a2e' : k > 2 ? '#ff8a2e' : '#ffd24a'; c.strokeStyle = O; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y + Math.sin(t * 20 + k) * 3, r, 0, TAU); c.stroke(); c.fill(); }
         c.restore();
@@ -202,7 +216,7 @@
       let first = 1;
       for (const m of d.targets || A.foes()) A.later(Math.max(0, m.x - A.HX) / 500, () => {
         if (m.dead) return; const [x, y, s] = pos(A, m);
-        A.addFx(.35, u => A.spr('k_mFlare', x, y, u, (.2 + u * .3) * s, 1 - u)); pop(A, x, y, 30 * s, '#fffbe0', .15, 8); A.burst(x, y, '#ff8a2e', 8, 200, 4, .5); burnOn(A, m, 3, 1);
+        if (A.art('phoenix_7')) A.addFx(.35, u => A.flip('phoenix_7', x, y, u, s)); else A.addFx(.35, u => A.spr('k_mFlare', x, y, u, (.2 + u * .3) * s, 1 - u)); pop(A, x, y, 30 * s, '#fffbe0', .15, 8); A.burst(x, y, '#ff8a2e', 8, 200, 4, .5); burnOn(A, m, 3, 1);
         if (first) { first = 0; A.hitStop(.1); A.shake(.6); A.punch(.1, x); A.flash('#ffb02e', .25); }
       });
     },
@@ -215,7 +229,8 @@
         pop(A, x, y, 48 * s, '#fffbe0', .2, 8); quakeRing(A, x, '#ffe23a', 90 * s, .6, 9); A.ring(x, y, '#8ae8ff', 14, 80 * s, .45, 7); A.glow(x, y, '#fff27aee', 90 * s, .4); A.burst(x, y, '#ffe23a', 10, 240, 4.5, .6); A.decal(x, '#2e2a4a', 1.6, 50 * s);
         if (m.shock > 0) { A.ring(x, y, '#fff27a', 20, 110 * s, .5, 9); arcs(A, x, y, 6, 50 * s, .4); }
       });
-      A.addFx(.7, u => { const c = A.ctx(); c.save(); c.globalAlpha = 1 - u; c.strokeStyle = O; c.lineWidth = 2; c.fillStyle = '#8ae8ff'; for (let i = 0; i < 4; i++) { const v = Math.min(1, u * 1.4 + i * .05), x = ex + (A.HX - ex) * v, y = ey + 30 + (A.GY - 70 - ey - 30) * v - Math.sin(v * Math.PI) * 40 + i * 6; c.beginPath(); c.arc(x, y, 4, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .1);
+      if (A.art('eye_12')) A.addFx(.7, u => { const v = Math.min(1, u * 1.4); A.flip('eye_12', ex + (A.HX - ex) * v, ey + 30 + (A.GY - 70 - ey - 30) * v - Math.sin(v * Math.PI) * 40, u); }, .1);
+      else A.addFx(.7, u => { const c = A.ctx(); c.save(); c.globalAlpha = 1 - u; c.strokeStyle = O; c.lineWidth = 2; c.fillStyle = '#8ae8ff'; for (let i = 0; i < 4; i++) { const v = Math.min(1, u * 1.4 + i * .05), x = ex + (A.HX - ex) * v, y = ey + 30 + (A.GY - 70 - ey - 30) * v - Math.sin(v * Math.PI) * 40 + i * 6; c.beginPath(); c.arc(x, y, 4, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .1);
     },
     stormcrown: (A, d) => {
       const dur = d.d || 8, cx = A.HX + 4, cy = A.GY - 150;
@@ -242,12 +257,15 @@
   const CAST = {
     golem: (A, d) => {
       const x = A.HX + 52; A.later(.05, () => { shards(A, x, A.GY - 10, 10, ROCK, 220, 6, .75, 600); shards(A, x, A.GY - 16, 5, ['#6ac04a', '#8ae04a'], 140, 4, .9, 200); quakeRing(A, x, '#b08a6a', 70, .5, 7); A.decal(x, '#5a8a3a', 1.6, 40); pop(A, x, A.GY - 20, 30, '#f2dcb0', .16, 7); A.shake(.28); A.hitStop(.04); smoke(A, x, A.GY - 10, 4, 30, .8); });
-      A.addFx(.4, u => { const c = A.ctx(); c.save(); c.globalAlpha = .7 * (1 - u); c.strokeStyle = O; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 5; i++) { const a = Math.PI + i / 4 * Math.PI, r = 20 + u * 26; c.moveTo(x, A.GY); c.lineTo(x + Math.cos(a) * r * 1.4, A.GY - Math.sin(a) * r * .25); } c.stroke(); c.restore(); });
+      if (A.art('golem_1')) A.addFx(.38, u => A.flip('golem_1', x, A.GY + 4, u));
+      else A.addFx(.4, u => { const c = A.ctx(); c.save(); c.globalAlpha = .7 * (1 - u); c.strokeStyle = O; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < 5; i++) { const a = Math.PI + i / 4 * Math.PI, r = 20 + u * 26; c.moveTo(x, A.GY); c.lineTo(x + Math.cos(a) * r * 1.4, A.GY - Math.sin(a) * r * .25); } c.stroke(); c.restore(); });
     },
     moon: (A, d) => {
       const HX = A.HX, GY = A.GY;
       if (typeof Snd !== 'undefined' && Snd.heal) Snd.heal();
-      A.addFx(3.4, (u, t) => {
+      const art = A.art('moon_2');
+      if (art) A.addFx(3.4, (u, t) => A.flip('moon_2', HX, GY - 88, u, 1, Math.min(1, t * 3) * (u > .85 ? (1 - u) / .15 : 1), t / .6));
+      else A.addFx(3.4, (u, t) => {
         const c = A.ctx(), a = Math.min(1, t * 3) * (u > .85 ? (1 - u) / .15 : 1);
         c.save(); const g = c.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, 'rgba(216,200,255,0)'); g.addColorStop(1, 'rgba(216,200,255,.55)'); c.globalAlpha = a * (.75 + Math.sin(t * 4) * .1); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.moveTo(HX - 14, GY - 150); c.lineTo(HX + 22, GY - 150); c.lineTo(HX + 42, GY); c.lineTo(HX - 34, GY); c.closePath(); c.fill(); c.restore();
         A.spr('s_pool', HX, GY - 3, 0, .62, a, Math.min(1, t * 3) * .62);
@@ -257,16 +275,18 @@
         c.restore();
       });
       A.ring(HX, GY - 40, '#d8c8ff', 10, 70, .5, 6); A.glow(HX, GY - 50, '#d8c8ffcc', 70, .6);
-      A.addFx(.8, u => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; c.fillStyle = '#8ab8ff'; c.globalAlpha = 1 - u * u; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + u * 3, r = 50 * (1 - u); c.beginPath(); c.arc(HX + Math.cos(a) * r, GY - 50 + Math.sin(a) * r * .6, 3.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .3);
+      if (art) A.addFx(.8, u => A.flip('moon_3', HX, GY - 50, u), .3);
+      else A.addFx(.8, u => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; c.fillStyle = '#8ab8ff'; c.globalAlpha = 1 - u * u; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + u * 3, r = 50 * (1 - u); c.beginPath(); c.arc(HX + Math.cos(a) * r, GY - 50 + Math.sin(a) * r * .6, 3.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .3);
     },
     meteor: (A, d) => {
       const px = 290, py = 46;
       A.shake(.2); dim(A, 2.6, '#3a0a1a', .3);
-      A.addFx(2.6, (u, t) => A.spr('k_mPortal', px, py, Math.sin(t * 2) * .05, .7 * Math.min(1, t * 4) * (u > .85 ? (1 - u) / .15 : 1), Math.min(1, t * 4)));
+      if (A.art('meteor_1')) A.addFx(2.6, (u, t) => A.flip('meteor_1', px, py, u, Math.min(1, t * 4) * (u > .85 ? (1 - u) / .15 : 1), Math.min(1, t * 4), t / .5));
+      else A.addFx(2.6, (u, t) => A.spr('k_mPortal', px, py, Math.sin(t * 2) * .05, .7 * Math.min(1, t * 4) * (u > .85 ? (1 - u) / .15 : 1), Math.min(1, t * 4)));
       embers(A, px, py + 10, 10, 60, 2.2, -160);
       for (let i = 0; i < 10; i++) A.later(.72 + i * .18, () => {
         const m = fresh(A, 'burn'); if (!m) return; const [x, y, s] = pos(A, m), big = !i;
-        A.addFx(.4, u => A.spr('k_mFlare', x, y + 6, u, (.18 + u * .3) * s * (big ? 1.4 : 1), 1 - u)); pop(A, x, y, (28 + (big ? 14 : 0)) * s, '#fffbe0', .14, 8);
+        if (A.art('meteor_10')) A.addFx(.4, u => A.flip('meteor_10', x, y + 6, u, s * (big ? 1.4 : 1))); else A.addFx(.4, u => A.spr('k_mFlare', x, y + 6, u, (.18 + u * .3) * s * (big ? 1.4 : 1), 1 - u)); pop(A, x, y, (28 + (big ? 14 : 0)) * s, '#fffbe0', .14, 8);
         shards(A, x, A.GY - 10, 6, ROCK, 180, 5, .6, 560); smoke(A, x, A.GY - 20, 3, 20, .8); A.decal(x, '#3a1a1e', 1.6, 34 * s); quakeRing(A, x, '#ff8a2e', 50 * s, .35, 6);
         A.shake(big ? .5 : .3); A.hitStop(big ? .09 : .03); if (big) A.punch(.1, x);
       });
@@ -274,13 +294,17 @@
     phoenix: (A, d) => {
       const x = A.HX, y = A.GY - 50;
       A.punch(.06, x); A.glow(x, y, '#ffb02ecc', 80, .3); A.ring(x, y, '#ff8a2e', 10, 70, .35, 6); embers(A, x, A.GY - 10, 10, 30, .5, 110);
-      A.addFx(.25, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = 1 - u; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 14; fireT(c, x + Math.cos(a) * 26, A.GY - 6 - u * 40 + Math.sin(a) * 6, 22 + u * 10, 7); } c.restore(); });
+      if (A.art('phoenix_0')) A.addFx(.25, u => A.flip('phoenix_0', x, A.GY - 44, u));
+      else A.addFx(.25, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = 1 - u; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 14; fireT(c, x + Math.cos(a) * 26, A.GY - 6 - u * 40 + Math.sin(a) * 6, 22 + u * 10, 7); } c.restore(); });
     },
     eye: (A, d) => {
       const ex = 270, ey = 72;
       dim(A, 1.5, '#100c28', .4);
-      A.addFx(1.45, (u, t) => A.spr('a_eyeStorm', ex, ey, Math.sin(t * 3) * .12, .2 + Math.min(1, t / .6) * .38, Math.min(1, t * 4, (1 - u) * 5)));
-      A.addFx(.6, (u, t) => { const c = A.ctx(); if ((t * 24 | 0) % 2) return; const a = rnd(0, TAU), r = 30 + u * 40; line(c, [zig(ex, ey, ex + Math.cos(a) * r * 1.4, ey + Math.sin(a) * r * .6, 4, 8)], [[5, O], [2.6, '#ffe23a'], [1, '#fff']], .9); });
+      if (A.art('eye_2')) {
+        A.addFx(1.45, (u, t) => A.flip('eye_2', ex, ey, u, 1, Math.min(1, t * 4, (1 - u) * 5), Math.min(.99, t / .6), Math.sin(t * 3) * .12));
+        A.addFx(.6, (u, t) => { if ((t * 24 | 0) % 2) return; const a = (t * 17 | 0) * 2.4; A.flip('eye_1', ex + Math.cos(a) * (30 + u * 30), ey + Math.sin(a) * (14 + u * 14), u, .8, .9, (t * 17 | 0) % 8 / 8 + .01); });
+      } else A.addFx(1.45, (u, t) => A.spr('a_eyeStorm', ex, ey, Math.sin(t * 3) * .12, .2 + Math.min(1, t / .6) * .38, Math.min(1, t * 4, (1 - u) * 5)));
+      if (!A.art('eye_1')) A.addFx(.6, (u, t) => { const c = A.ctx(); if ((t * 24 | 0) % 2) return; const a = rnd(0, TAU), r = 30 + u * 40; line(c, [zig(ex, ey, ex + Math.cos(a) * r * 1.4, ey + Math.sin(a) * r * .6, 4, 8)], [[5, O], [2.6, '#ffe23a'], [1, '#fff']], .9); });
       gather(A, ex, ey, ZAP, .55, 8, 90);
       A.later(.5, () => A.glow(ex, ey, '#ffffffee', 120, .2));
     },

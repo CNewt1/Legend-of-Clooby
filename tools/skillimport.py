@@ -81,7 +81,9 @@ def main(sheets):
                 cells = []
                 for x0, y0, x1, y1 in r['r']:
                     c = np.zeros((mh, mw, 4), np.uint8)
-                    ox, oy = (mw - (x1 - x0)) // 2, (mh - (y1 - y0)) // 2
+                    al = r.get('al', '')
+                    ox = mw - (x1 - x0) if 'r' in al else (mw - (x1 - x0)) // 2
+                    oy = mh - (y1 - y0) if 'b' in al else (mh - (y1 - y0)) // 2
                     c[oy:oy + y1 - y0, ox:ox + x1 - x0] = a[y0:y1, x0:x1]
                     cells.append(c)
                 g = r['h'] / mh if 'h' in r else min(e['box'][0] / 2 / mw, e['box'][1] / 2 / mh)

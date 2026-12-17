@@ -1015,6 +1015,11 @@ function proj(name, x0, y0, x1, y1, d, arc = 0, s = FS, spin = 0, onEnd) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, spin ? t * spin : Math.atan2(dy, x1 - x0), s); });
   if (onEnd) later(d, onEnd);
 }
+const PROJART = { starshot: 'starshot_4', spiritfang: 'spiritfang_0', spark: 'spark_2', frost: 'frost_2', wisp: 'wisp_2', scorch: 'scorch_4', jolt: 'jolt_2', shot: 'shot_1', nock: 'nock_1', thorn: 'thorn_1', falcon: 'falcon_8', vine: 'vine_1', thornvolley: 'thornvolley_8' };
+const PROJTILT = { shot_1: .23, nock_1: .26, thorn_1: .23 };
+function projArt(k, x0, y0, x1, y1, d, arc = 0) {
+  addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; flip(k, x, y, u, 1, 1, (t * 6) % 1, Math.atan2(dy, x1 - x0) - (PROJTILT[k] || 0)); });
+}
 function bolt(pts, d) {
   const segs = [];
   for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], p = [a]; for (let j = 1; j < 6; j++) { const u = j / 6; p.push([a[0] + (b[0] - a[0]) * u + (Math.random() - .5) * 14, a[1] + (b[1] - a[1]) * u + (Math.random() - .5) * 14]); } p.push(b); segs.push(p); }
@@ -1128,7 +1133,9 @@ function onEvent(t, d) {
       h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
       if (SkillFx.WIND[d.id]) SkillFx.WIND[d.id](AX(), d);
       const pn = !d.core && (SkillFx.RANGED[d.id] || RANGED[d.id] || AscArt.RANGED[d.id] || RadArt.RANGED[d.id]) || (G.s.cls === 'druid' && !d.core && G.B.form !== 'bear' && 'k_seed');
-      if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
+      const pa = !d.core && skFx[PROJART[d.id]] && PROJART[d.id];
+      if (pa && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { projArt(pa, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0); if (d.id === 'nock') projArt(pa, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04); }); }
+      else if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
     } break;
     case 'heroHit': {
       if (d.el && !d.dot && Math.random() < .6) { const [ex, ey] = mpos(d.m), k = ELFX[d.el]; addFx(.45, u => spr(k, ex + (Math.random() - .5) * 10, ey - 10 - u * 16, u * 2, .4 + u * .2, 1 - u)); }
@@ -1166,7 +1173,7 @@ function onEvent(t, d) {
     case 'shards': { if (own('split')) break; const [fx0, fy0] = mpos(d.from); boomAt(fx0, fy0, .45); d.to.forEach((t, i) => { const [tx, ty] = mpos(t); proj('s_shard', fx0, fy0, tx, ty + (i - 1) * 6, .2, 16, .55); }); break; }
     case 'starFall': { if (own('star')) break; const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
     case 'quakeHit': { if (own('quake')) { Snd.big(); break; } R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
-    case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, () => { boomAt(x, my + 10, .55); R.shake = .15; }); break; }
+    case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; const end = () => { boomAt(x, my + 10, .55); R.shake = .15; }; if (skFx.meteor_2) { addFx(.4, u => flip('meteor_2', x - 100 + 100 * u, -40 + (my + 50) * u, u, 1, 1)); later(.4, end); } else proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, end); break; }
     case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = SUMX.findIndex((_, i) => !used.includes(i)), sl = slot < 0 ? 0 : slot; R.sums.set(d.uid, { a, k, slot: sl, x: Core.HX + SUMX[sl] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
     case 'sumSwing': { const x = R.sums.get(d.uid); if (x) x.a.play('attack'); break; }
     case 'sumLeave': { const x = R.sums.get(d.uid); if (x) { x.a.play('leave', null); x.leaving = 1; } break; }
