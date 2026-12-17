@@ -22,7 +22,8 @@ const ROWS = [
   { id: 'bear_eldergrove', cls: 'druid', adv: 'grovecaller', asc: 'eldergrove', form: 'bear' },
   { id: 'wraith_necromancer', cls: 'druid', adv: 'necromancer', form: 'wraith' },
   { id: 'wraith_lich', cls: 'druid', adv: 'necromancer', asc: 'lich', form: 'wraith' },
-  { id: 'wraith_boneemperor', cls: 'druid', adv: 'necromancer', asc: 'lich', rasc: 'boneemperor', form: 'wraith' }
+  { id: 'wraith_boneemperor', cls: 'druid', adv: 'necromancer', asc: 'lich', rasc: 'boneemperor', form: 'wraith' },
+  { id: 'novice', cls: 'novice' }
 ];
 const FR = [['idle', 0], ['idle', .8], ['walk', .25], ['attack', 'w'], ['attack', 'h'], ['hit', .07]];
 const C = 300, T = 1100, RY = 860, S = .9 * 3.2;

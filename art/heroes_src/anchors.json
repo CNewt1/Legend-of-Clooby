@@ -41,7 +41,8 @@
   "bear_eldergrove",
   "wraith_necromancer",
   "wraith_lich",
-  "wraith_boneemperor"
+  "wraith_boneemperor",
+  "novice"
  ],
  "rows": {
   "warrior": {
@@ -253,6 +254,11 @@
    "fit": 0.87681,
    "x": 128.69,
    "y": 247.38
+  },
+  "novice": {
+   "fit": 1.39701,
+   "x": 119.44,
+   "y": 270.18
   }
  }
 }
