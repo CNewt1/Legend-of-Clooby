@@ -199,6 +199,129 @@
   "forgemaw": {
    "sheet": "art/mons_src/bosses3.png",
    "sum": "5d64b3db71d7"
+  },
+  "mirefrog": {
+   "sheet": "art/mons_src/enemies7.png",
+   "sum": "8907cc85b851"
+  },
+  "reedling": {
+   "sheet": "art/mons_src/enemies7.png",
+   "sum": "8907cc85b851",
+   "flip": [
+    4
+   ]
+  },
+  "wisplet": {
+   "sheet": "art/mons_src/enemies7.png",
+   "sum": "8907cc85b851"
+  },
+  "mudhulk": {
+   "sheet": "art/mons_src/enemies7.png",
+   "sum": "8907cc85b851"
+  },
+  "bogwitch": {
+   "sheet": "art/mons_src/enemies8.png",
+   "sum": "98906a9c8a25"
+  },
+  "sandimp": {
+   "sheet": "art/mons_src/enemies8.png",
+   "sum": "98906a9c8a25"
+  },
+  "scorpling": {
+   "sheet": "art/mons_src/enemies8.png",
+   "sum": "98906a9c8a25"
+  },
+  "dustdevil": {
+   "sheet": "art/mons_src/enemies8.png",
+   "sum": "98906a9c8a25"
+  },
+  "dunebeetle": {
+   "sheet": "art/mons_src/enemies9.png",
+   "sum": "aa026a181dd0"
+  },
+  "cactoid": {
+   "sheet": "art/mons_src/enemies9.png",
+   "sum": "aa026a181dd0"
+  },
+  "puffcloud": {
+   "sheet": "art/mons_src/enemies9.png",
+   "sum": "aa026a181dd0"
+  },
+  "harpling": {
+   "sheet": "art/mons_src/enemies9.png",
+   "sum": "aa026a181dd0"
+  },
+  "windsprite": {
+   "sheet": "art/mons_src/enemies10.png",
+   "sum": "9c9d97eb4c35"
+  },
+  "stormram": {
+   "sheet": "art/mons_src/enemies10.png",
+   "sum": "9c9d97eb4c35"
+  },
+  "skymonk": {
+   "sheet": "art/mons_src/enemies10.png",
+   "sum": "9c9d97eb4c35"
+  },
+  "bonepup": {
+   "sheet": "art/mons_src/enemies10.png",
+   "sum": "9c9d97eb4c35"
+  },
+  "wraithling": {
+   "sheet": "art/mons_src/enemies11.png",
+   "sum": "857a2b6a73ec"
+  },
+  "ectoslime": {
+   "sheet": "art/mons_src/enemies11.png",
+   "sum": "857a2b6a73ec"
+  },
+  "tombknight": {
+   "sheet": "art/mons_src/enemies11.png",
+   "sum": "857a2b6a73ec"
+  },
+  "candlewraith": {
+   "sheet": "art/mons_src/enemies11.png",
+   "sum": "857a2b6a73ec"
+  },
+  "voidling": {
+   "sheet": "art/mons_src/enemies12.png",
+   "sum": "2c7ec2a6b644"
+  },
+  "gazer": {
+   "sheet": "art/mons_src/enemies12.png",
+   "sum": "2c7ec2a6b644"
+  },
+  "nebuslime": {
+   "sheet": "art/mons_src/enemies12.png",
+   "sum": "2c7ec2a6b644"
+  },
+  "starmite": {
+   "sheet": "art/mons_src/enemies12.png",
+   "sum": "2c7ec2a6b644"
+  },
+  "astralmage": {
+   "sheet": "art/mons_src/enemies12.png",
+   "sum": "2c7ec2a6b644"
+  },
+  "mirelurk": {
+   "sheet": "art/mons_src/bosses4.png",
+   "sum": "c789286da77b"
+  },
+  "colossus": {
+   "sheet": "art/mons_src/bosses4.png",
+   "sum": "c789286da77b"
+  },
+  "thunderwing": {
+   "sheet": "art/mons_src/bosses5.png",
+   "sum": "ef14e38df701"
+  },
+  "hollowking": {
+   "sheet": "art/mons_src/bosses5.png",
+   "sum": "ef14e38df701"
+  },
+  "unlit": {
+   "sheet": "art/mons_src/bosses6.png",
+   "sum": "6d67aa96bdf2"
   }
  },
  "heroes": {

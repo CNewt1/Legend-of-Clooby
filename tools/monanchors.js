@@ -2,19 +2,21 @@ const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
 const { chromium } = require('playwright');
 const Core = require(ROOT + '/game.js');
-const Z = Core.ZONES.slice(0, 5);
+const [Z0, Z1] = (process.argv[2] || '1-5').split('-').map(Number), Z = Core.ZONES.slice(Z0 - 1, Z1), B = (Z0 - 1) / 5;
+const AN = ['Art', 'Art2', ...Array.from({ length: 28 }, (_, i) => 'ArtZ' + (i + 3))].slice(Z0 - 1, Z1);
+const FILES = ['art.js', 'rig.js', ...Array.from({ length: Z1 - Z0 + 1 }, (_, i) => Z0 + i).filter(z => z > 1).map(z => `zone${z}.js`)];
 const mons = Z.flatMap((z, i) => z.mons.map(k => ({ id: k, a: i })));
 const MS = [0, 4, 8, 12, 16, 20].map((s, i) => mons.slice(s, i === 5 ? 25 : s + 4));
 const bosses = Z.map((z, i) => ({ id: z.boss, a: i }));
-const SHEETS = [...MS.map((r, i) => [`enemies${i + 1}`, r, 0]), ['bosses1', bosses.slice(0, 2), 1], ['bosses2', bosses.slice(2, 4), 1], ['bosses3', bosses.slice(4), 1]];
+const SHEETS = [...MS.map((r, i) => [`enemies${B * 6 + i + 1}`, r, 0]), [`bosses${B * 3 + 1}`, bosses.slice(0, 2), 1], [`bosses${B * 3 + 2}`, bosses.slice(2, 4), 1], [`bosses${B * 3 + 3}`, bosses.slice(4), 1]];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
   await p.setContent('<body></body>');
-  for (const f of ['art.js', 'rig.js', 'zone2.js', 'zone3.js', 'zone4.js', 'zone5.js']) await p.addScriptTag({ path: ROOT + '/' + f });
-  const out = {};
+  for (const f of FILES) await p.addScriptTag({ path: ROOT + '/' + f });
+  const AP = path.join(ROOT, 'art/mons_src/anchors.json'), out = fs.existsSync(AP) ? JSON.parse(fs.readFileSync(AP)) : {};
   for (const [sheet, rows, boss] of SHEETS) {
-    const res = await p.evaluate(async ([rows, boss]) => {
-      const ARTS = [Art, Art2, ArtZ3, ArtZ4, ArtZ5], C = boss ? 440 : 300, T = 1400, RY = 1000, S = .62 * 3, o = [];
+    const res = await p.evaluate(async ([rows, boss, AN]) => {
+      const ARTS = AN.map(n => new Function('return ' + n)()), C = boss ? 440 : 300, T = 1400, RY = 1000, S = .62 * 3, o = [];
       for (const R of rows) {
         const A = ARTS[R.a], mk = (boss ? A.bosses : A.monsters)[R.id], AN = A.anims[R.id]();
         const atk = Object.keys(AN).filter(k => !['idle', 'enter', 'hit', 'death', 'walk'].includes(k)), m = atk[0];
@@ -35,11 +37,11 @@ const SHEETS = [...MS.map((r, i) => [`enemies${i + 1}`, r, 0]), ['bosses1', boss
         o.push({ id: R.id, fit: +(fit * S).toFixed(5), x: +(C / 2 - ((bx0 + bx1) / 2 - T / 2) * fit).toFixed(2), y: C - 24, fly: !!rig.fly, atk: boss ? atk.slice(0, 3) : atk });
       }
       return o;
-    }, [rows, boss]);
+    }, [rows, boss, AN]);
     res.forEach((r, i) => { out[r.id] = { sheet, row: i, boss, ...r }; delete out[r.id].id; });
     console.log(sheet, res.map(r => r.id).join(' '));
   }
   fs.mkdirSync(path.join(ROOT, 'art/mons_src'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'art/mons_src/anchors.json'), JSON.stringify(out, null, 1) + '\n');
+  fs.writeFileSync(AP, JSON.stringify(out, null, 1) + '\n');
   await b.close();
 })();

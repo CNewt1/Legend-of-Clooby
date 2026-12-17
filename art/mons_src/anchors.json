@@ -370,5 +370,380 @@
    "slam",
    "erupt"
   ]
+ },
+ "mirefrog": {
+  "sheet": "enemies7",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.37967,
+  "x": 157.42,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "reedling": {
+  "sheet": "enemies7",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.31466,
+  "x": 142.23,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "wisplet": {
+  "sheet": "enemies7",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.29305,
+  "x": 152.78,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "mudhulk": {
+  "sheet": "enemies7",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.55963,
+  "x": 147.48,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "bogwitch": {
+  "sheet": "enemies8",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.05504,
+  "x": 163.61,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "sandimp": {
+  "sheet": "enemies8",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.24307,
+  "x": 140.64,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "scorpling": {
+  "sheet": "enemies8",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.28769,
+  "x": 132.69,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "dustdevil": {
+  "sheet": "enemies8",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.55,
+  "x": 176.67,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "dunebeetle": {
+  "sheet": "enemies9",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.45145,
+  "x": 164.83,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "cactoid": {
+  "sheet": "enemies9",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.51265,
+  "x": 151.63,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "puffcloud": {
+  "sheet": "enemies9",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.58924,
+  "x": 165.38,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "harpling": {
+  "sheet": "enemies9",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.24307,
+  "x": 170.05,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "windsprite": {
+  "sheet": "enemies10",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.86,
+  "x": 150,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "stormram": {
+  "sheet": "enemies10",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.4858,
+  "x": 155.59,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "skymonk": {
+  "sheet": "enemies10",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.60962,
+  "x": 177.69,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "bonepup": {
+  "sheet": "enemies10",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.2555,
+  "x": 151.35,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "wraithling": {
+  "sheet": "enemies11",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.8458,
+  "x": 155.95,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "ectoslime": {
+  "sheet": "enemies11",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.50359,
+  "x": 155.66,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "tombknight": {
+  "sheet": "enemies11",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.17887,
+  "x": 132.89,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "candlewraith": {
+  "sheet": "enemies11",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.60132,
+  "x": 157.75,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "voidling": {
+  "sheet": "enemies12",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.60962,
+  "x": 144.81,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "gazer": {
+  "sheet": "enemies12",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.81805,
+  "x": 145.11,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "nebuslime": {
+  "sheet": "enemies12",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.4858,
+  "x": 152.4,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "starmite": {
+  "sheet": "enemies12",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.36467,
+  "x": 145.6,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "astralmage": {
+  "sheet": "enemies12",
+  "row": 4,
+  "boss": 0,
+  "fit": 1.32158,
+  "x": 162.79,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "mirelurk": {
+  "sheet": "bosses4",
+  "row": 0,
+  "boss": 1,
+  "fit": 1.18785,
+  "x": 233.41,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "lash",
+   "slam",
+   "belch"
+  ]
+ },
+ "colossus": {
+  "sheet": "bosses4",
+  "row": 1,
+  "boss": 1,
+  "fit": 1.26678,
+  "x": 216.59,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "smash",
+   "quake",
+   "shell"
+  ]
+ },
+ "thunderwing": {
+  "sheet": "bosses5",
+  "row": 0,
+  "boss": 1,
+  "fit": 0.86267,
+  "x": 257.1,
+  "y": 416,
+  "fly": true,
+  "atk": [
+   "peck",
+   "dive",
+   "storm"
+  ]
+ },
+ "hollowking": {
+  "sheet": "bosses5",
+  "row": 1,
+  "boss": 1,
+  "fit": 0.99039,
+  "x": 237.57,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "slash",
+   "dread",
+   "roar"
+  ]
+ },
+ "unlit": {
+  "sheet": "bosses6",
+  "row": 0,
+  "boss": 1,
+  "fit": 1.14162,
+  "x": 280.15,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "grasp",
+   "crush",
+   "gloom"
+  ]
  }
 }

@@ -24,28 +24,40 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     A = json.load(open(os.path.join(SRC, 'anchors.json')))
     flips = {k: v.get('flip', []) for k, v in json.load(open(os.path.join(ROOT, 'art/facing.json')))['mons'].items()}
-    sheets = {}
+    sheets, specs = {}, {}
     meta = {}
     for mid, R in A.items():
         boss = R['boss']
         C, NF = (440, 8) if boss else (300, 6)
         if R['sheet'] not in sheets:
             sheets[R['sheet']] = np.asarray(Image.open(os.path.join(SRC, R['sheet'] + '.png')).convert('RGBA')).astype(float)
+            sp = os.path.join(SRC, R['sheet'] + '.json')
+            specs[R['sheet']] = json.load(open(sp)) if os.path.exists(sp) else {}
         im = sheets[R['sheet']]
         s = im.shape[1] / (GAP + NF * (C + GAP))
+        spec = specs[R['sheet']].get(mid)
+        top = round((GAP + R['row'] * (C + LH + GAP)) * s)
+        oy = round((GAP + R['row'] * (C + LH + GAP) + LH) * s) - top if spec else 0
         frames = []
         for i in range(NF):
             x0, y0 = round((GAP + i * (C + GAP)) * s), round((GAP + R['row'] * (C + LH + GAP) + LH) * s)
             cs = round(C * s)
-            c = im[y0:y0 + cs, x0:x0 + cs].copy()
-            c[:3], c[-3:], c[:, :3], c[:, -3:] = 0, 0, 0, 0
-            f = np.pad(clean(c, s, boss), ((0, 0), (cs, cs), (0, 0)))
+            if spec:
+                bot = round((GAP + (R['row'] + 1) * (C + LH + GAP)) * s)
+                lo, hi = max(spec[i][0], x0 - cs), min(spec[i][1], x0 + 2 * cs)
+                f = np.zeros((bot - top, 3 * cs, 4))
+                f[:, lo - x0 + cs:hi - x0 + cs] = im[top:bot, lo:hi]
+                f = clean(f, 0, boss)
+            else:
+                c = im[y0:y0 + cs, x0:x0 + cs].copy()
+                c[:3], c[-3:], c[:, :3], c[:, -3:] = 0, 0, 0, 0
+                f = np.pad(clean(c, s, boss), ((0, 0), (cs, cs), (0, 0)))
             if i in flips.get(mid, []):
                 f = np.roll(f[:, ::-1], round(2 * (R['x'] * s + cs) - (f.shape[1] - 1)), 1)
             frames.append(f)
         al = np.max([f[..., 3] for f in frames], 0) > 16
         ys, xs = np.where(al)
-        ax, ay = R['x'] * s + round(C * s), R['y'] * s
+        ax, ay = R['x'] * s + round(C * s), R['y'] * s + oy
         y0, y1 = ys.min(), max(ys.max() + 1, int(ay) + 1)
         x0, x1 = xs.min(), xs.max() + 1
         U = UB if boss else UM
