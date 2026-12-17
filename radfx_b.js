@@ -121,76 +121,96 @@ const shake = (A, v) => { A.R.shake = Math.max(A.R.shake, v); };
 const xsOf = (A, ts, k = 6) => [...new Set((ts || []).map(m => Math.round(A.mpos(m)[0])))].slice(0, k);
 
 Object.assign(RadArt.HIT, {
-  solarflare: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_b_sunburst', x - 6, y, u, .12 + u * .16, 1 - u)); },
-  supernova: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_b_sunburst', x, y, 0, .1 + u * .12, 1 - u)); },
-  rebirth: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.4, u => A.spr('r_b_ashes', x, y - u * 30, u, .6, 1 - u)); },
-  heavensarc: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.28, u => A.spr('r_b_overRing', x, y, 0, .15 + u * .25, 1 - u)); A.addFx(.22, u => A.spr('r_b_arcOrb', x, y, u * 4, .35 + u * .3, 1 - u)); },
-  skyshatter: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.22, u => A.spr('r_b_overRing', x, y, 0, .12 + u * .2, 1 - u)); },
-  godstorm: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.25, u => A.spr('r_b_overRing', x, y, 0, .2 + u * .25, 1 - u)); },
-  moonrend: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_b_claws', x - 10, y - 4, 0, .35 + u * .15, 1 - u * u)); },
-  twinmoons: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_b_claws', x - 6, y, .3, .25 + u * .15, 1 - u)); },
-  moonfall: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_b_claws', x, y, -.3, .3, 1 - u)); },
+  solarflare: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('solarflare_1')) A.addFx(.35, u => A.flip('solarflare_1', x - 6, y, u)); else A.addFx(.35, u => A.spr('r_b_sunburst', x - 6, y, u, .12 + u * .16, 1 - u)); },
+  supernova: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('supernova_6')) A.addFx(.3, u => A.flip('supernova_6', x, y, u)); else A.addFx(.3, u => A.spr('r_b_sunburst', x, y, 0, .1 + u * .12, 1 - u)); },
+  rebirth: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('rebirth_0')) A.addFx(.4, u => A.flip('rebirth_0', x, y - u * 30, u, .35, 1 - u, u)); else A.addFx(.4, u => A.spr('r_b_ashes', x, y - u * 30, u, .6, 1 - u)); },
+  heavensarc: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('heavensarc_1')) { A.addFx(.28, u => A.flip('heavensarc_1', x, y, u)); A.addFx(.22, u => A.flip('heavensarc_0', x, y, u)); return; } A.addFx(.28, u => A.spr('r_b_overRing', x, y, 0, .15 + u * .25, 1 - u)); A.addFx(.22, u => A.spr('r_b_arcOrb', x, y, u * 4, .35 + u * .3, 1 - u)); },
+  skyshatter: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('skyshatter_1')) A.addFx(.22, u => A.flip('skyshatter_1', x, y, u)); else A.addFx(.22, u => A.spr('r_b_overRing', x, y, 0, .12 + u * .2, 1 - u)); },
+  godstorm: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('skyshatter_1')) A.addFx(.25, u => A.flip('skyshatter_1', x, y, u, 1.3)); else A.addFx(.25, u => A.spr('r_b_overRing', x, y, 0, .2 + u * .25, 1 - u)); },
+  moonrend: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('moonrend_0')) return A.addFx(.3, u => A.flip('moonrend_0', x - 10, y - 4, u)); A.addFx(.3, u => A.spr('r_b_claws', x - 10, y - 4, 0, .35 + u * .15, 1 - u * u)); },
+  twinmoons: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('twinmoons_5')) return A.addFx(.3, u => A.flip('twinmoons_5', x - 6, y, u)); A.addFx(.3, u => A.spr('r_b_claws', x - 6, y, .3, .25 + u * .15, 1 - u)); },
+  moonfall: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('moonfall_3')) return A.addFx(.35, u => A.flip('moonfall_3', x, y, u)); A.addFx(.35, u => A.spr('r_b_claws', x, y, -.3, .3, 1 - u)); },
   amberlance: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_b_amberBurst', x, y, 0, .12 + u * .16, 1 - u)); },
   rootquake: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_b_spore', x, y - u * 16, 0, .5 + u * .4, 1 - u)); },
   awaken: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.4, u => A.spr('r_b_leaf', x + u * 14, y - 10 + u * 26, u * 5, .4, 1 - u)); }
 });
 
 Object.assign(RadArt.CORE, {
-  supernova: (A, d) => { A.addFx(.35, (u, t) => A.spr('r_b_sunDisc', A.HAND[0], A.HAND[1] - 20, t * 3, .15 + u * .25, Math.min(1, u * 4))); },
-  skyshatter: (A, d) => { A.addFx(1.2, u => A.spr('r_b_skyCrack', 260, 40, 0, .7 + u * .15, fade(u, .1, .75))); },
-  twinmoons: (A, d) => { A.addFx(1.1, u => { A.spr('r_b_silverMoon', 210, 50 + (1 - Math.min(1, u * 3)) * -60, 0, .32, fade(u, .15, .7)); A.spr('r_b_bloodMoon', 320, 46 + (1 - Math.min(1, u * 3)) * -60, 0, .26, fade(u, .15, .7)); }); },
+  supernova: (A, d) => { if (A.art('supernova_0')) return A.addFx(.35, u => A.flip('supernova_0', A.HAND[0], A.HAND[1] - 20, u, 1, Math.min(1, u * 4))); A.addFx(.35, (u, t) => A.spr('r_b_sunDisc', A.HAND[0], A.HAND[1] - 20, t * 3, .15 + u * .25, Math.min(1, u * 4))); },
+  skyshatter: (A, d) => { if (A.art('skyshatter_0')) return A.addFx(1.2, u => A.flip('skyshatter_0', 260, 40, u, 1, fade(u, .1, .75))); A.addFx(1.2, u => A.spr('r_b_skyCrack', 260, 40, 0, .7 + u * .15, fade(u, .1, .75))); },
+  twinmoons: (A, d) => { if (A.art('twinmoons_0')) return A.addFx(1.1, u => A.flip('twinmoons_0', 265, 48 + (1 - Math.min(1, u * 3)) * -60, u, 1, fade(u, .15, .7))); A.addFx(1.1, u => { A.spr('r_b_silverMoon', 210, 50 + (1 - Math.min(1, u * 3)) * -60, 0, .32, fade(u, .15, .7)); A.spr('r_b_bloodMoon', 320, 46 + (1 - Math.min(1, u * 3)) * -60, 0, .26, fade(u, .15, .7)); }); },
   rootquake: (A, d) => { shake(A, .25); }
 });
 
 Object.assign(RadArt.CAST, {
-  rebirth: (A, d) => { A.flash('#ffd8a0', .4); A.addFx(1.1, (u, t) => A.spr('r_b_sunDisc', A.HX, A.GY - 130 - u * 30, t * .5, .5 + u * .3, fade(u, .15, .7))); A.addFx(.8, u => A.spr('r_b_flameRing', A.HX, A.GY, 0, .4 + u * .6, 1 - u)); },
-  godstorm: (A, d) => { A.flash('#e8f0ff', .35); shake(A, .4); A.bolts([A.HX - 20, A.HX + 20], .7); },
-  moonfall: (A, d) => { A.addFx(.8, u => A.spr('r_b_eclipse', A.HX, A.GY - 60, 0, .2 + u * .4, 1 - u)); },
+  rebirth: (A, d) => { A.flash('#ffd8a0', .4); if (A.art('rebirth_2')) { A.addFx(1.1, u => A.flip('rebirth_2', A.HX, A.GY - 130 - u * 30, u, 1, fade(u, .15, .7))); A.addFx(.8, u => A.flip('rebirth_1', A.HX, A.GY - 38, u)); return; } A.addFx(1.1, (u, t) => A.spr('r_b_sunDisc', A.HX, A.GY - 130 - u * 30, t * .5, .5 + u * .3, fade(u, .15, .7))); A.addFx(.8, u => A.spr('r_b_flameRing', A.HX, A.GY, 0, .4 + u * .6, 1 - u)); },
+  godstorm: (A, d) => { A.flash('#e8f0ff', .35); shake(A, .4); if (A.art('godstorm_2')) for (const x of [A.HX - 20, A.HX + 20]) A.addFx(.35, u => A.flip('godstorm_2', x, A.GY - 119, u)); else A.bolts([A.HX - 20, A.HX + 20], .7); },
+  moonfall: (A, d) => { if (A.art('moonfall_2')) A.addFx(.78, u => A.flip('moonfall_2', A.HX, A.GY - 60, u, .7)); else A.addFx(.8, u => A.spr('r_b_eclipse', A.HX, A.GY - 60, 0, .2 + u * .4, 1 - u)); },
   awaken: (A, d) => { shake(A, .3); A.addFx(.6, u => A.spr('r_b_roots', A.HX - 50, A.GY + 4, 0, .4 + u * .6, 1 - u)); }
 });
 
 Object.assign(RadArt.ADV, {
   supernova: (A, d) => {
     shake(A, .7); A.flash('#ffe8b0', .45);
-    for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.55, u => A.spr('r_b_sunburst', x, y, u, (.2 + u * .35) * s, 1 - u * u)); A.boomAt(x, y, .9 * s); }
-    A.later(.3, () => { A.addFx(.7, u => A.spr('r_b_flameRing', A.HX + 40 + u * 300, A.GY, 0, .5 + u * .3, fade(u, .1, .6), .2 + u * .3)); A.addFx(.7, u => A.spr('r_b_sunburst', A.HX + 150, A.GY - 60, 0, .3 + u * 1.2, (1 - u) * .7)); });
+    const art = A.art('supernova_3');
+    for (const m of d.targets || []) { const [x, y, s] = spot(A, m); if (art) A.addFx(.55, u => A.flip('supernova_3', x, y, u, s)); else A.addFx(.55, u => A.spr('r_b_sunburst', x, y, u, (.2 + u * .35) * s, 1 - u * u)); A.boomAt(x, y, .9 * s); }
+    if (art) A.later(.3, () => { A.addFx(.7, u => A.flip('supernova_5', A.HX + 40 + u * 300, A.GY - 22, u, 1 + u * .4, fade(u, .1, .6))); A.addFx(.68, u => A.flip('supernova_4', A.HX + 150, A.GY - 60, u, 1, .8)); });
+    else A.later(.3, () => { A.addFx(.7, u => A.spr('r_b_flameRing', A.HX + 40 + u * 300, A.GY, 0, .5 + u * .3, fade(u, .1, .6), .2 + u * .3)); A.addFx(.7, u => A.spr('r_b_sunburst', A.HX + 150, A.GY - 60, 0, .3 + u * 1.2, (1 - u) * .7)); });
   },
-  rebirth: (A, d) => { A.addFx(2.2, (u, t) => A.spr('r_b_ashes', A.HX, A.GY - 60 - u * 40, t, .8 + u * .6, fade(u, .1, .7))); },
+  rebirth: (A, d) => { if (A.art('rebirth_0')) return A.addFx(2.2, (u, t) => A.flip('rebirth_0', A.HX, A.GY - 60 - u * 40, u, 1 + u * .3, fade(u, .1, .7), t / .6)); A.addFx(2.2, (u, t) => A.spr('r_b_ashes', A.HX, A.GY - 60 - u * 40, t, .8 + u * .6, fade(u, .1, .7))); },
   phoenixPass: (A, d) => {
     const dir = d.p % 2 ? -1 : 1, y = A.GY - 70 - d.p * 18, x0 = dir > 0 ? -60 : A.W + 60, x1 = dir > 0 ? A.W + 80 : -80;
     shake(A, .35);
     A.addFx(.55, u => { const x = x0 + (x1 - x0) * u; A.spr('r_b_phoenix', x, y + Math.sin(u * Math.PI * 2) * 12, 0, .42, fade(u, .08, .85), dir * .42); A.spr('r_b_ashes', x - dir * 60, y + 20, u * 3, .9, .7 * (1 - u)); });
-    for (const m of d.targets || []) { const [x, yy, s] = spot(A, m); const k = Math.abs(x - x0) / Math.abs(x1 - x0) * .55; A.later(k, () => { A.addFx(.5, u => A.spr('r_b_sunburst', x, yy, 0, (.16 + u * .22) * s, 1 - u)); A.addFx(.6, u => A.spr('r_b_flameRing', x, A.GY + 2, 0, (.15 + u * .1) * s, 1 - u)); }); }
+    for (const m of d.targets || []) { const [x, yy, s] = spot(A, m); const k = Math.abs(x - x0) / Math.abs(x1 - x0) * .55; if (A.art('supernova_6')) A.later(k, () => { A.addFx(.5, u => A.flip('supernova_6', x, yy, u, 1.3 * s)); A.addFx(.6, u => A.flip('rebirth_1', x, A.GY - 15 * s, u, .4 * s)); }); else A.later(k, () => { A.addFx(.5, u => A.spr('r_b_sunburst', x, yy, 0, (.16 + u * .22) * s, 1 - u)); A.addFx(.6, u => A.spr('r_b_flameRing', x, A.GY + 2, 0, (.15 + u * .1) * s, 1 - u)); }); }
   },
   reborn: (A, d) => {
     shake(A, .9); A.flash('#fff0c0', .6);
     A.addFx(1.4, u => A.spr('r_b_phoenix', A.HX, A.GY - 60 - u * 120, 0, .35 + u * .25, fade(u, .1, .6)));
-    A.addFx(.9, u => A.spr('r_b_flameRing', A.HX, A.GY, 0, .5 + u * 1.2, 1 - u));
-    A.addFx(.7, u => A.spr('r_b_sunburst', A.HX, A.GY - 50, 0, .3 + u * .7, 1 - u));
+    if (A.art('rebirth_1')) { A.addFx(.9, u => A.flip('rebirth_1', A.HX, A.GY - 38 * (1 + u), u, 1 + u)); A.addFx(.7, u => A.flip('supernova_3', A.HX, A.GY - 50, u, 1.2 + u * .6)); }
+    else { A.addFx(.9, u => A.spr('r_b_flameRing', A.HX, A.GY, 0, .5 + u * 1.2, 1 - u)); A.addFx(.7, u => A.spr('r_b_sunburst', A.HX, A.GY - 50, 0, .3 + u * .7, 1 - u)); }
     for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.later(.2, () => A.boomAt(x, y, s)); }
   },
   skyshatter: (A, d) => {
     const ts = d.targets || [], last = d.i === 2;
     shake(A, last ? .7 : .35); if (last) A.flash('#e8f0ff', .4);
-    for (const x of xsOf(A, ts)) A.addFx(.4, u => A.spr('r_b_thunderbolt', x + (Math.random() - .5) * 6, A.GY, 0, .42, (1 - u * u)), 0);
-    if (last) for (const m of ts) { const [x, y, s] = spot(A, m); A.addFx(.5, u => A.spr('r_b_overRing', x, y, 0, (.3 + u * .6) * s, 1 - u)); A.boomAt(x, y, .7 * s); }
+    const art = A.art('skyshatter_2');
+    for (const x of xsOf(A, ts)) if (art) A.addFx(.4, u => A.flip('skyshatter_2', x, A.GY - 80, u)); else A.addFx(.4, u => A.spr('r_b_thunderbolt', x + (Math.random() - .5) * 6, A.GY, 0, .42, (1 - u * u)), 0);
+    if (last) for (const m of ts) { const [x, y, s] = spot(A, m); if (art) A.addFx(.5, u => A.flip('skyshatter_5', x, y, u, s)); else A.addFx(.5, u => A.spr('r_b_overRing', x, y, 0, (.3 + u * .6) * s, 1 - u)); A.boomAt(x, y, .7 * s); }
   },
   godstorm: (A, d) => {
     const dur = d.d || 10;
+    if (A.art('godstorm_1')) {
+      A.addFx(dur, (u, t) => A.flip('godstorm_1', A.HX + 4, A.GY - 113 + Math.sin(t * 2.4) * 4, u, 1, fade(u, .04, .94), t / .8), 0, 1);
+      A.addFx(dur, (u, t) => A.flip('godstorm_0', 230, 26, u, 1, .55 * fade(u, .05, .9), t / .6));
+      return;
+    }
     A.addFx(dur, (u, t) => { const a = fade(u, .04, .94); A.spr('r_b_stormThrone', A.HX + 4, A.GY - 170 + Math.sin(t * 2.4) * 4, 0, .42, a); if (!A.reduce() && Math.floor(t * 6) % 5 === 0) A.spr('r_b_arcOrb', A.HX + (Math.random() - .5) * 40, A.GY - 50 + (Math.random() - .5) * 60, t * 9, .35, .6 * a); });
     A.addFx(dur, (u, t) => A.spr('r_b_skyCrack', 230, 26, 0, .8, .55 * fade(u, .05, .9)));
   },
-  godBolt: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_b_thunderbolt', x, A.GY, 0, .34, 1 - u * u)); A.addFx(.3, u => A.spr('r_b_overRing', x, y, 0, .2 + u * .3, 1 - u)); shake(A, .15); },
-  moonbeam: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.4, u => A.spr('r_b_moonbeam', x, A.GY, 0, .42, fade(u, .15, .5))); A.addFx(.3, u => A.spr('r_b_claws', x, y, .6, .18 + u * .1, 1 - u)); },
+  godBolt: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('godstorm_2')) { A.addFx(.35, u => A.flip('godstorm_2', x, A.GY - 95, u, .8)); A.addFx(.3, u => A.flip('heavensarc_1', x, y, u)); shake(A, .15); return; } A.addFx(.35, u => A.spr('r_b_thunderbolt', x, A.GY, 0, .34, 1 - u * u)); A.addFx(.3, u => A.spr('r_b_overRing', x, y, 0, .2 + u * .3, 1 - u)); shake(A, .15); },
+  moonbeam: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('twinmoons_1')) { A.addFx(.4, u => A.flip('twinmoons_1', x, A.GY - 70, u)); A.addFx(.3, u => A.flip('twinmoons_5', x, y, u, .7)); return; } A.addFx(.4, u => A.spr('r_b_moonbeam', x, A.GY, 0, .42, fade(u, .15, .5))); A.addFx(.3, u => A.spr('r_b_claws', x, y, .6, .18 + u * .1, 1 - u)); },
   twinmoons: (A, d) => {
     const m = d.m;
     A.later(.4, () => {
       shake(A, .6); A.flash('#ffd0e0', .3);
-      if (m) { const [x, y, s] = spot(A, m); A.addFx(.5, u => A.spr('r_b_claws', x - 8, y, 0, (.5 + u * .2) * s, 1 - u * u)); A.boomAt(x, y, .9 * s); }
-      for (const x of xsOf(A, d.targets)) A.addFx(.55, u => A.spr('r_b_moonbeam', x, A.GY, 0, .46, fade(u, .1, .5)));
+      const art = A.art('twinmoons_4');
+      if (m) { const [x, y, s] = spot(A, m); if (art) A.addFx(.5, u => A.flip('twinmoons_4', x - 8, y, u, s)); else A.addFx(.5, u => A.spr('r_b_claws', x - 8, y, 0, (.5 + u * .2) * s, 1 - u * u)); A.boomAt(x, y, .9 * s); }
+      for (const x of xsOf(A, d.targets)) if (art) A.addFx(.55, u => A.flip('twinmoons_1', x, A.GY - 74, u, 1.05)); else A.addFx(.55, u => A.spr('r_b_moonbeam', x, A.GY, 0, .46, fade(u, .1, .5)));
     });
   },
   moonfall: (A, d) => {
+    if (A.art('moonfall_1')) {
+      A.addFx(.85, u => A.flip('moonfall_1', A.HX + 210, -120 + u * (A.GY - 40 + 120), u, 1, Math.min(1, u * 4)));
+      A.later(.8, () => {
+        shake(A, 1); A.flash('#ff8090', .55);
+        A.addFx(.9, u => A.flip('moonfall_6', A.HX + 210, A.GY - 45, u));
+        A.addFx(.78, u => A.flip('moonfall_2', A.HX + 210, A.GY - 60, u, 1.4));
+        for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.boomAt(x, y, 1.1 * s); A.addFx(.5, u => A.flip('moonfall_3', x, y, u, s)); }
+      });
+      A.addFx(10.8, (u, t) => A.flip('moonfall_0', A.HX, A.GY - 170, u, 1, .6 * fade(u, .1, .93), t / .6));
+      return;
+    }
     A.addFx(.85, u => A.spr('r_b_bloodMoon', A.HX + 210, -120 + u * (A.GY - 40 + 120), u * .6, .5 + u * .3, Math.min(1, u * 4)));
     A.later(.8, () => {
       shake(A, 1); A.flash('#ff8090', .55);

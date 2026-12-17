@@ -102,9 +102,9 @@
   };
 
   const BASE = { c: '#8aef5a', b: '#ffb05a', claw: 'k_claw', head: 'k_bearHead', run: 'k_bearRun', paw: 'k_paw', mote: 'k_tuft', col: 'k_colBear', roar: 'k_roar', drop: '#ff4a5a' };
-  const MOON = { c: '#9ab4ff', b: '#dfe6ff', claw: 'k_moonClaw', head: 'k_moonHead', run: 'k_moonRun', paw: 'k_pawMoon', mote: 'k_moonMote', col: 'k_colMoon', roar: 'k_roarMoon', drop: '#ff4a5e' };
-  const BLOOD = { ...MOON, c: '#ff4a5e', b: '#ff4a5e', head: 'k_bloodHead', col: 'k_colEcl', roar: 'k_roarRed', mote: 'k_redMote' };
-  const ECL = { c: '#ff3a4a', b: '#ff3a4a', claw: 'k_eclipseClaw', head: 'k_eclHead', run: 'k_eclRun', paw: 'k_pawEcl', mote: 'k_redMote', col: 'k_colEcl', roar: 'k_roarRed', drop: '#e0283a' };
+  const MOON = { c: '#9ab4ff', b: '#dfe6ff', claw: 'k_moonClaw', head: 'k_moonHead', run: 'k_moonRun', paw: 'k_pawMoon', mote: 'k_moonMote', col: 'k_colMoon', roar: 'k_roarMoon', drop: '#ff4a5e', ph: 'feralleap_4', pc: 'feralleap_7', pm: 'feralleap_8', pw: 'feralleap_1' };
+  const BLOOD = { ...MOON, c: '#ff4a5e', b: '#ff4a5e', head: 'k_bloodHead', col: 'k_colEcl', roar: 'k_roarRed', mote: 'k_redMote', ph: 'bloodmoon_0', pc: 0, pm: 0, pw: 0 };
+  const ECL = { c: '#ff3a4a', b: '#ff3a4a', claw: 'k_eclipseClaw', head: 'k_eclHead', run: 'k_eclRun', paw: 'k_pawEcl', mote: 'k_redMote', col: 'k_colEcl', roar: 'k_roarRed', drop: '#e0283a', ph: 'lunarmaul_3', pw: 'lunarmaul_1' };
   const gs = () => { const g = typeof peek === 'function' ? peek().G : null; return g && g.s ? g : null; };
   const palOf = () => { const g = gs(); if (!g) return BASE; return g.s.asc === 'eclipsefang' && g.s.cls === 'druid' ? ECL : g.s.adv === 'moonfang' ? MOON : BASE; };
   const bearF = () => { const g = gs(); return !!(g && g.B && g.B.form === 'bear'); };
@@ -126,17 +126,21 @@
 
   const morph = (A, form, pal) => {
     const x = A.HX, y = A.GY - 50, bf = form === 'bear', c = bf ? pal.b : '#8aef5a', k = cnt(A, 10), ms = bf ? pal.mote : 'k_leaf', a0 = rnd(0, 6);
-    A.addFx(.5, (u, t) => { for (let i = 0; i < k; i++) { const a = a0 + i / k * Math.PI * 2 + t * 9, r = 70 * (1 - ease(u)) + 8; A.spr(i % 2 && !bf ? 'k_leaf2' : ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .5 - u * 20, a, .55, fade(u, .1, .85)); } }, 0, 1);
-    A.addFx(.55, u => A.spr(bf ? pal.col : 'k_colBloom', x, A.GY + 2, 0, .55 * Math.min(1, u * 5), fade(u, .05, .5), .6 * (1 - u * .5)));
+    if (bf && pal.pm && A.art(pal.pm)) A.addFx(.5, u => A.flip(pal.pm, x, y, u), 0, 1);
+    else A.addFx(.5, (u, t) => { for (let i = 0; i < k; i++) { const a = a0 + i / k * Math.PI * 2 + t * 9, r = 70 * (1 - ease(u)) + 8; A.spr(i % 2 && !bf ? 'k_leaf2' : ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .5 - u * 20, a, .55, fade(u, .1, .85)); } }, 0, 1);
+    if (bf && pal.pc && A.art(pal.pc)) A.addFx(.55, u => A.flip(pal.pc, x, A.GY + 2 - A.sk(pal.pc).h / 2, u));
+    else A.addFx(.55, u => A.spr(bf ? pal.col : 'k_colBloom', x, A.GY + 2, 0, .55 * Math.min(1, u * 5), fade(u, .05, .5), .6 * (1 - u * .5)));
     A.glow(x, y, c + 'cc', 80, .45); A.ring(x, y, c, 14, 96, .45, 7);
     A.burst(x, y, c, 10, 200, 4, .55);
-    if (bf) A.addFx(.6, u => A.spr(pal.head, x + 14 + u * 20, y - 40 - u * 26, -.1, .3 + ease(u) * .32, fade(u, .1, .55)));
+    if (bf && pal.ph && A.art(pal.ph)) A.addFx(.6, u => A.flip(pal.ph, x + 14 + u * 20, y - 40 - u * 26, u));
+    else if (bf) A.addFx(.6, u => A.spr(pal.head, x + 14 + u * 20, y - 40 - u * 26, -.1, .3 + ease(u) * .32, fade(u, .1, .55)));
     else A.addFx(.6, u => A.spr('k_flower', x, y - 46, u * 2, .1 + ease(u) * .42, fade(u, .1, .55)));
     A.flash(bf ? '#fff0d8' : '#f0ffe0', .18);
   };
   const windCore = (A, d, pal) => {
     const into = bearF() ? 'bloom' : 'bear', c = into === 'bear' ? pal.b : '#8aef5a', ms = into === 'bear' ? pal.mote : 'k_leaf', x = A.HX, y = A.GY - 50, k = cnt(A, 6), dur = Math.max(.15, d.dur);
-    A.addFx(dur, (u, t) => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 - t * 7, r = 60 * (1 - u) + 12; A.spr(ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .6, a, .5, u); } }, 0, 1);
+    if (into === 'bear' && pal.pw && A.art(pal.pw)) A.addFx(dur, u => A.flip(pal.pw, x, y, u, 1, 1, u * .999), 0, 1);
+    else A.addFx(dur, (u, t) => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 - t * 7, r = 60 * (1 - u) + 12; A.spr(ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .6, a, .5, u); } }, 0, 1);
     A.glow(x, y, c + '99', 50, dur);
   };
   const windBasic = (A, d, pal) => {
@@ -198,7 +202,8 @@
     rake: (A, d) => bearF() ? hitBear(A, d, palOf(), { flip: 1, s: .5, drops: 2 }) : (hitBloom(A, d, { s: .48, thorns: 3, goo: 1, leaf: 0 }), heals(A, 1)),
     briar: (A, d) => {
       const [x, y, s] = spot(A, d.m), bf = bearF();
-      A.addFx(.32, u => A.spr('k_whip', x - 18, y - 4, -.7 + ease(u) * 1.1, .5 * s, fade(u, .15, .6)));
+      if (A.art('briar_2')) A.addFx(.32, u => A.flip('briar_2', x - 17, y - 5, u, s));
+      else A.addFx(.32, u => A.spr('k_whip', x - 18, y - 4, -.7 + ease(u) * 1.1, .5 * s, fade(u, .15, .6)));
       spray(A, x, y, 'k_thorn', 5, { v: 180, s: .5, dir: 0, spread: 1.9, g: 200, d: .4, face: 1 });
       if (bf) { spray(A, x, A.GY - 4, 's_rock', 3, { v: 120, s: .5, d: .5 }); A.ring(x, y, '#8a5a32', 6, 30 * s, .25, 4); }
       else { pop(A, x - 8, y - 6, 'k_spore', .15 * s, .42 * s, .45); pop(A, x + 10, y + 6, 'k_spore', .15 * s, .36 * s, .45, 0, .06); }
@@ -215,12 +220,14 @@
     },
     treant: (A, d) => {
       const [x, y, s] = spot(A, d.m);
-      pop(A, x, A.GY - 6, 'k_rootGrab', .12 * s, .3 * s, .45);
+      const art = A.art('treant_12');
+      if (art) A.addFx(.45, u => A.flip('treant_12', x, A.GY - 14, u, s)); else pop(A, x, A.GY - 6, 'k_rootGrab', .12 * s, .3 * s, .45);
       spray(A, x, y + 6, 'k_chip', 5, { v: 170, s: .5, d: .55 }); spray(A, x, A.GY - 2, 'k_leaf', 2, { v: 120, s: .5, g: 120, d: .7 });
-      A.addFx(.4, u => A.spr('dust', x + 10, A.GY - 6, 0, .4 + u * .4, 1 - u), 0, 1);
+      if (art) A.addFx(.4, u => A.flip('treant_9', x + 10, A.GY - 6, u, s), 0, 1);
+      else A.addFx(.4, u => A.spr('dust', x + 10, A.GY - 6, 0, .4 + u * .4, 1 - u), 0, 1);
       A.ring(x, y + 10, '#c8925a', 8, 40 * s, .3, 5); A.decal(x, '#6a3f22', .8, 26 * s); A.shake(.1);
     },
-    bloodmoon: (A, d) => { const [x, y, s] = spot(A, d.m); swipe(A, x, y, 'k_bslash', .4 * s, .3); spray(A, x, y, 's_drop', 2, { v: 120, s: .4, dir: -.6, spread: 1 }); }
+    bloodmoon: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('bloodmoon_9')) A.addFx(.26, u => A.flip('bloodmoon_9', x, y, u, s)); else swipe(A, x, y, 'k_bslash', .4 * s, .3); spray(A, x, y, 's_drop', 2, { v: 120, s: .4, dir: -.6, spread: 1 }); }
   };
 
   const WIND = {
@@ -233,10 +240,14 @@
     shift: (A, d) => {
       const pal = palOf(), bf = d.form === 'bear', T = d.targets || [];
       morph(A, d.form, pal);
-      if (bf) {
+      if (bf && pal === BASE && A.art('shift_2')) {
+        A.addFx(.3, u => A.flip('shift_2', A.HX + 40 + ease(u) * 110, A.GY - 64, u));
+        for (let i = 0; i < 3; i++) A.addFx(.42, u => A.flip('shift_8', A.HX + 60 + u * 280, A.GY - 50, u), .04 + i * .06);
+      } else if (bf) {
         A.addFx(.3, u => A.spr(pal.head, A.HX + 40 + ease(u) * 110, A.GY - 64, 0, .26 + u * .22, fade(u, .2, .7)));
         for (let i = 0; i < 3; i++) A.addFx(.42, u => A.spr(pal.roar, A.HX + 60 + u * 280, A.GY - 50, 0, .5 + u * .9, 1 - u), .04 + i * .06);
-      } else {
+      } else if (A.art('shift_12')) A.addFx(.57, u => A.flip('shift_12', A.HX + 60 + u * 220, A.GY - 60, u));
+      else {
         const ps = Array.from({ length: cnt(A, 12) }, () => ({ y: rnd(-70, 10), o: rnd(0, .3), w: rnd(-6, 6) }));
         A.addFx(.6, (u, t) => { for (const p of ps) { const v = Math.max(0, u * 1.4 - p.o); if (v > 0 && v < 1) A.spr(p.w > 0 ? 'k_petal' : 'k_leaf', A.HX + 20 + v * 320, A.GY - 50 + p.y + Math.sin(v * 9 + p.w) * 8, t * p.w, .55, fade(v, .1, .8)); } }, 0, 1);
       }
@@ -247,7 +258,8 @@
           if (bf) { swipe(A, x, y, pal.claw, .55 * s); A.ring(x, y, pal.b, 8, 40 * s, .3, 5); }
           else { pop(A, x, y, 'k_spore', .2 * s, .55 * s, .5); spray(A, x, y, 'k_petal', 3, { v: 140, s: .55, g: 100, d: .6 }); A.ring(x, y, '#8aef5a', 8, 40 * s, .3, 5); }
         }
-        if (bf) A.addFx(.5, u => A.spr('k_barkRing', A.HX, A.GY - 50, 0, .32 + ease(u) * .24, 1 - u * u));
+        if (bf && A.art('shift_9')) A.addFx(.5, u => A.flip('shift_9', A.HX, A.GY - 50, u));
+        else if (bf) A.addFx(.5, u => A.spr('k_barkRing', A.HX, A.GY - 50, 0, .32 + ease(u) * .24, 1 - u * u));
         else heals(A, 3);
         A.hitStop(.05); A.shake(bf ? .32 : .25);
       });
@@ -257,8 +269,13 @@
       morph(A, d.form, pal);
       for (const m of T) {
         const [x, y, s] = spot(A, m);
-        A.addFx(.2, u => A.spr('s_crack', x, A.GY - 1, 0, .18 * s * u, u, .25 * s * u), 0, 1);
-        A.addFx(1.4, (u, t) => A.spr('k_rootGrab', x, A.GY + 4, 0, .62 * s * Math.min(1, t * 8), fade(u, .02, .8), .55 * s), .18);
+        if (A.art('thornroot_8')) {
+          A.addFx(.2, u => A.flip('thornroot_2', x, A.GY - 1, u, s, 1, u * .99), 0, 1);
+          A.addFx(1.4, (u, t) => A.flip('thornroot_8', x, A.GY + 6 - 38 * s, u, s, fade(u, .02, .8), Math.min(.99, t / .35)), .18);
+        } else {
+          A.addFx(.2, u => A.spr('s_crack', x, A.GY - 1, 0, .18 * s * u, u, .25 * s * u), 0, 1);
+          A.addFx(1.4, (u, t) => A.spr('k_rootGrab', x, A.GY + 4, 0, .62 * s * Math.min(1, t * 8), fade(u, .02, .8), .55 * s), .18);
+        }
         spray(A, x, A.GY - 6, 's_rock', 3, { v: 150, s: .5, d: .55, delay: .2 });
         if (!bf) A.later(.2, () => { if (gone(m)) return; pop(A, x, y, 'k_spore', .2 * s, .5 * s, .5); spray(A, x, y, 's_goo', 2, { v: 90, s: .5, d: .55 }); });
       }
@@ -275,8 +292,13 @@
       morph(A, d.form, MOON);
       if (d.form === 'bear') return;
       const T = d.targets || [];
-      A.addFx(.26, u => A.spr('k_crescent', A.HX + 30 + u * 330, A.GY - 50, 0, .6, fade(u, .1, .85)));
-      A.addFx(.9, u => A.spr('k_moon', A.W * .6, 70, 0, .42, fade(u, .2, .6)), 0, 1);
+      if (A.art('feralleap_16')) {
+        A.addFx(.26, u => A.flip('feralleap_16', A.HX + 30 + u * 330, A.GY - 50, u, 1, fade(u, .1, .85)));
+        A.addFx(.9, u => A.flip('feralleap_3', A.W * .6, 70, u, 1, fade(u, .2, .6)), 0, 1);
+      } else {
+        A.addFx(.26, u => A.spr('k_crescent', A.HX + 30 + u * 330, A.GY - 50, 0, .6, fade(u, .1, .85)));
+        A.addFx(.9, u => A.spr('k_moon', A.W * .6, 70, 0, .42, fade(u, .2, .6)), 0, 1);
+      }
       A.later(.2, () => {
         const bl = [];
         for (const m of T) { if (gone(m)) continue; const [x, y, s] = spot(A, m); A.ring(x, y, '#c8d4ff', 8, 44 * s, .3, 5); spray(A, x, y, 'k_moonMote', 3, { v: 130, s: .5, g: 60, d: .5 }); if (bleeding(m)) bl.push([x, y]); }
@@ -290,9 +312,12 @@
       if (d.form === 'bear') {
         const m = d.m; if (!m) return;
         const [x, y, s] = spot(A, m);
-        A.addFx(.25, u => A.spr('k_eclipseClaw', x - 10, y - 40 + u * 30, -.5 + u * .5, (.3 + u * .3) * s, u), 0, 1);
+        const art = A.art('lunarmaul_2');
+        if (art) A.addFx(.25, u => A.flip('lunarmaul_2', x - 10, y - 40 + u * 30, u, s, 1), 0, 1);
+        else A.addFx(.25, u => A.spr('k_eclipseClaw', x - 10, y - 40 + u * 30, -.5 + u * .5, (.3 + u * .3) * s, u), 0, 1);
         A.later(.25, () => {
-          swipe(A, x, y, 'k_eclipseClaw', .82 * s, 0, 0, .32); pop(A, x, y, 'k_rupture', .2 * s, .75 * s, .45, .6);
+          swipe(A, x, y, 'k_eclipseClaw', .82 * s, 0, 0, .32);
+          if (art) A.addFx(.45, u => A.flip('lunarmaul_9', x, y, u, s)); else pop(A, x, y, 'k_rupture', .2 * s, .75 * s, .45, .6);
           spray(A, x, y, 's_drop', 9, { v: 220, s: .55, spread: 2.2 }); A.ring(x, y, '#ff3a4a', 10, 70 * s, .4, 7); A.glow(x, y, '#ff3a4acc', 70, .35);
           A.flash('#ff3a4a', .2); A.hitStop(.07); A.shake(.36);
         });
@@ -301,6 +326,11 @@
           for (const m of T) {
             if (gone(m)) continue;
             const [x, y, s] = spot(A, m);
+            if (A.art('lunarmaul_15')) {
+              A.addFx(.5, u => A.flip('lunarmaul_15', x, A.GY - A.sk('lunarmaul_15').h * s / 2, u, s, fade(u, .1, .5)));
+              A.addFx(1, u => { if (gone(m)) return; const [mx, my] = A.mpos(m); A.flip('lunarmaul_16', mx, my - (m.chapter ? 30 : 0), u, s, fade(u, .1, .7)); }, .05, 1);
+              continue;
+            }
             A.addFx(.5, u => A.spr('k_eclBeam', x, A.GY, 0, .5, fade(u, .1, .5), .45 * s * (1 - u * .5)));
             A.addFx(1, (u, t) => { if (gone(m)) return; const [mx, my] = A.mpos(m); A.spr('a_markReticle', mx, my - (m.chapter ? 30 : 0), t * 2, .42 * s * (1.5 - ease(Math.min(1, u * 4)) * .5), fade(u, .1, .7)); }, .05, 1);
           }
@@ -314,16 +344,24 @@
     treant: (A, d) => {
       const x = A.HX + 52;
       A.decal(x, '#6a3f22', 1.4, 34);
-      A.addFx(.7, (u, t) => A.spr('k_rootGrab', x, A.GY + 4, 0, .42 * Math.min(1, t * 6), fade(u, .05, .6), .5));
-      A.addFx(.6, u => A.spr('k_colBloom', x, A.GY + 2, 0, .4 * Math.min(1, u * 5), fade(u, .05, .5), .5));
+      if (A.art('treant_5')) {
+        A.addFx(.7, u => A.flip('treant_5', x, A.GY - 20, u));
+        A.addFx(.6, u => A.flip('treant_4', x, A.GY - 37, u));
+      } else {
+        A.addFx(.7, (u, t) => A.spr('k_rootGrab', x, A.GY + 4, 0, .42 * Math.min(1, t * 6), fade(u, .05, .6), .5));
+        A.addFx(.6, u => A.spr('k_colBloom', x, A.GY + 2, 0, .4 * Math.min(1, u * 5), fade(u, .05, .5), .5));
+      }
       spray(A, x, A.GY - 10, 'k_leaf', 6, { v: 200, s: .55, g: 160, d: .9 }); spray(A, x, A.GY - 4, 's_rock', 4, { v: 160, s: .5, d: .55 });
       A.ring(x, A.GY - 10, '#8aef5a', 8, 54, .4, 5); A.shake(.18);
     },
     barkskin: (A, d) => {
       const bf = bearF(), sc = bf ? 1.15 : 1, k = cnt(A, 8), x = A.HX, y = A.GY - 50;
-      A.addFx(.32, u => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + u * 1.6, r = 100 * (1 - ease(u)) + 12; A.spr('k_bark', x + Math.cos(a) * r * .8, y + Math.sin(a) * r, a + u * 3, .6 * sc, Math.min(1, u * 5)); } });
+      const art = A.art('barkskin_0');
+      if (art) A.addFx(.32, u => A.flip('barkskin_0', x, y, u, sc, Math.min(1, u * 5)));
+      else A.addFx(.32, u => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 + u * 1.6, r = 100 * (1 - ease(u)) + 12; A.spr('k_bark', x + Math.cos(a) * r * .8, y + Math.sin(a) * r, a + u * 3, .6 * sc, Math.min(1, u * 5)); } });
       A.later(.32, () => {
-        A.addFx(.55, u => A.spr('k_barkRing', x, y, 0, (.4 + ease(u) * .2) * sc, 1 - u * u));
+        if (art) A.addFx(.55, u => A.flip('barkskin_6', x, y, u, sc));
+        else A.addFx(.55, u => A.spr('k_barkRing', x, y, 0, (.4 + ease(u) * .2) * sc, 1 - u * u));
         A.ring(x, y, '#c8925a', 20, 90 * sc, .4, 7); A.glow(x, y, '#9be07acc', 70, .4);
         spray(A, x, y, 'k_chip', 6, { v: 190, s: .55, d: .6 }); spray(A, x, y, 'k_leaf', 4, { v: 150, s: .55, g: 120, d: .8 });
         heals(A, 3); A.shake(.18); A.hitStop(.03);
@@ -331,28 +369,33 @@
     },
     stampede: (A, d) => {
       const pal = palOf(), bf = bearF(), x = A.HX;
-      for (let i = 0; i < 3; i++) A.addFx(.4, u => A.spr(bf ? pal.roar : 'k_roar', x + 40 + u * 120, A.GY - 50, 0, .5 + u * .8, 1 - u), i * .1);
+      const art = A.art('stampede_2');
+      for (let i = 0; i < 3; i++) A.addFx(.4, u => art && (!bf || pal === BASE) ? A.flip('stampede_2', x + 40 + u * 120, A.GY - 50, u) : A.spr(bf ? pal.roar : 'k_roar', x + 40 + u * 120, A.GY - 50, 0, .5 + u * .8, 1 - u), i * .1);
       if (bf) A.addFx(.5, u => A.spr(pal.head, x + 10, A.GY - 110 - u * 20, 0, .3 + ease(u) * .4, fade(u, .2, .6)));
+      else if (art) A.addFx(.55, u => A.flip('stampede_1', x + 190, A.GY - 150, u));
       else A.addFx(.55, (u, t) => A.spr('k_flower', x + 190, A.GY - 150, t * .8, .15 + ease(u) * .4, fade(u, .2, .7)));
-      A.addFx(.4, u => { for (let i = 0; i < 3; i++) A.spr('dust', x - 20 + i * 20, A.GY - 6, 0, .4 + u * .3, 1 - u); }, 0, 1);
+      if (art) A.addFx(.4, u => A.flip('stampede_0', x, A.GY - 6, u), 0, 1);
+      else A.addFx(.4, u => { for (let i = 0; i < 3; i++) A.spr('dust', x - 20 + i * 20, A.GY - 6, 0, .4 + u * .3, 1 - u); }, 0, 1);
       A.shake(.25);
     },
     bloodmoon: (A, d) => {
       const x = A.HX, mx = A.W * .66;
-      A.addFx(8, (u, t) => { const r = ease(Math.min(1, t / .6)); A.spr('k_bloodMoon', mx, A.GY - 40 - r * (A.GY - 120), Math.sin(t) * .05, .5, t < 1.4 ? Math.min(1, t * 3) : .4 * fade(u, 0, .9)); });
+      if (A.art('bloodmoon_5')) A.addFx(8, (u, t) => { const r = ease(Math.min(1, t / .6)); A.flip('bloodmoon_5', mx, A.GY - 40 - r * (A.GY - 120), u, 1, t < 1.4 ? Math.min(1, t * 3) : .4 * fade(u, 0, .9), t / .8, Math.sin(t) * .05); });
+      else A.addFx(8, (u, t) => { const r = ease(Math.min(1, t / .6)); A.spr('k_bloodMoon', mx, A.GY - 40 - r * (A.GY - 120), Math.sin(t) * .05, .5, t < 1.4 ? Math.min(1, t * 3) : .4 * fade(u, 0, .9)); });
       overlay(A, '#ff1a3a', .12, 8, 0, [.05, .9]);
       morph(A, 'bear', BLOOD);
       A.later(.35, () => {
         A.flash('#ff3a4a', .35); A.hitStop(.08); A.shake(.5); A.punch(.1, x);
         A.ring(x, A.GY - 50, '#ff3a4a', 20, 140, .5, 8);
-        for (let i = 0; i < 3; i++) A.addFx(.45, u => A.spr('k_roarRed', x + 40 + u * 300, A.GY - 50, 0, .5 + u * 1, 1 - u), i * .08);
+        for (let i = 0; i < 3; i++) A.addFx(.45, u => A.art('bloodmoon_7') ? A.flip('bloodmoon_7', x + 40 + u * 300, A.GY - 50, u, 1, 1 - u) : A.spr('k_roarRed', x + 40 + u * 300, A.GY - 50, 0, .5 + u * 1, 1 - u), i * .08);
         spray(A, x, A.GY - 60, 's_drop', 10, { v: 220, s: .5, spread: 2 });
       });
     },
     eclipse: (A, d) => {
       const cx = A.W * .62, cy = 84;
       overlay(A, '#0c0812', .35, 1.5, 0, [.33, .7]);
-      A.addFx(1.5, (u, t) => {
+      if (A.art('eclipse_0')) A.addFx(1.5, (u, t) => A.flip('eclipse_0', cx, cy, u, 1, fade(u, .05, .75), Math.min(.999, t / .75)));
+      else A.addFx(1.5, (u, t) => {
         const p = ease(Math.min(1, t / .5)), f = fade(u, .05, .75);
         A.spr('k_sun', cx, cy, 0, .5, (1 - p * .85) * f);
         if (p > .6) A.spr('k_corona', cx, cy, t * .4, .45 + (t > .5 ? Math.max(0, .2 - (t - .5) * .4) : 0), (p - .6) / .4 * f);
@@ -377,15 +420,22 @@
     feralleap: (A, d) => {
       const m = d.m; if (!m) return;
       const [x, y, s] = spot(A, m), x0 = A.HX + 20, y0 = A.GY - 40;
-      A.addFx(.9, u => A.spr('k_moon', x - 30, 64, 0, .4, fade(u, .15, .6)), 0, 1);
-      A.addFx(.35, u => {
+      const art = A.art('feralleap_2');
+      if (art) A.addFx(.9, u => A.flip('feralleap_15', x - 30, 64, u, 1, fade(u, .15, .6)), 0, 1);
+      else A.addFx(.9, u => A.spr('k_moon', x - 30, 64, 0, .4, fade(u, .15, .6)), 0, 1);
+      if (art) A.addFx(.35, u => {
+        for (let g = 2; g >= 0; g--) { const v = Math.max(0, u - g * .07), px = x0 + (x - 34 - x0) * v, py = y0 + (y - y0) * v - Math.sin(v * Math.PI) * 110; A.flip('feralleap_2', px, py, u, g ? .9 : 1, g ? .3 / g : 1, v, -.55 + v * 1.1); }
+      });
+      else A.addFx(.35, u => {
         for (let g = 2; g >= 0; g--) { const v = Math.max(0, u - g * .07), px = x0 + (x - 34 - x0) * v, py = y0 + (y - y0) * v - Math.sin(v * Math.PI) * 110; A.spr('k_moonRun', px, py, -.55 + v * 1.1, .5 * (g ? .9 : 1), g ? .3 / g : 1); }
       });
       A.later(.35, () => {
-        swipe(A, x, y, 'k_moonClaw', .72 * s, 0, 0, .32); swipe(A, x + 6, y, 'k_moonClaw', .62 * s, .3, 1, .32);
+        if (art) A.addFx(.32, u => A.flip('feralleap_13', x, y, u, s));
+        else { swipe(A, x, y, 'k_moonClaw', .72 * s, 0, 0, .32); swipe(A, x + 6, y, 'k_moonClaw', .62 * s, .3, 1, .32); }
         spray(A, x, y, 's_drop', 8, { v: 200, s: .5, dir: -.6, spread: 1.6 }); spray(A, x, y, 'k_moonMote', 4, { v: 150, s: .5, g: 60, d: .5 });
         A.ring(x, y, '#c8d4ff', 10, 70 * s, .4, 7); A.glow(x, y, '#c8d4ffcc', 70, .35); A.decal(x, '#3e3c86', 1, 40 * s);
-        A.addFx(.4, u => A.spr('dust', x - 16, A.GY - 6, 0, .5 + u * .5, 1 - u), 0, 1);
+        if (art) A.addFx(.4, u => A.flip('feralleap_9', x - 16, A.GY - 2 - A.sk('feralleap_9').h / 2, u), 0, 1);
+        else A.addFx(.4, u => A.spr('dust', x - 16, A.GY - 6, 0, .5 + u * .5, 1 - u), 0, 1);
         A.hitStop(.07); A.shake(.36);
       });
     },
@@ -397,7 +447,8 @@
         for (let i = 2; i >= 0; i--) A.addFx(1.1, (u, t) => { const x = HX - 70 - i * 46 + 600 * t, b = Math.abs(Math.sin(t * 16 + i * 1.3)) * 9; A.spr(pal.run, x, A.GY - 36 - i * 8 - b, Math.sin(t * 16 + i) * .06, .5 - i * .06, fade(u, .06, .8)); });
         A.addFx(1.1, (u, t) => { for (let j = 0; j < 4; j++) A.spr('dust', HX - 110 + 600 * t - j * 40, A.GY - 6, 0, .35 + j * .08, (1 - j * .22) * fade(u, .06, .8)); }, 0, 1);
       } else {
-        A.addFx(1.1, (u, t) => A.spr('k_flower', HX + 190, A.GY - 150, t * .6, .55, fade(u, 0, .5)));
+        if (A.art('stampede_6')) A.addFx(1.08, u => A.flip('stampede_6', HX + 190, A.GY - 150, u));
+        else A.addFx(1.1, (u, t) => A.spr('k_flower', HX + 190, A.GY - 150, t * .6, .55, fade(u, 0, .5)));
         A.glow(HX, A.GY - 50, '#9be07acc', 80, .6); heals(A, 4); A.ring(HX, A.GY - 50, '#8aef5a', 14, 90, .5, 7);
       }
       for (const m of T) {
@@ -405,21 +456,24 @@
         A.later(dl, () => {
           if (gone(m)) return; hit();
           if (bf) { swipe(A, x, y, pal.claw, .62 * s); spray(A, x, y, 's_drop', 5, { v: 200, s: .5, dir: -.6, spread: 1.4 }); A.addFx(.4, u => A.spr('dust', x, A.GY - 8, 0, .5 + u * .5, 1 - u), 0, 1); }
-          else { A.addFx(.8, u => A.spr('k_flower', x, y - 4, u * 1.5, (.15 + ease(Math.min(1, u * 3)) * .35) * s, fade(u, .05, .55))); pop(A, x, y, 'k_spore', .2 * s, .65 * s, .55); spray(A, x, y, 'k_petal', 4, { v: 170, s: .55, g: 120, d: .7, spread: 2.2 }); }
+          else { if (A.art('stampede_10')) A.addFx(.8, u => A.flip('stampede_10', x, y - 4, u, s)); else A.addFx(.8, u => A.spr('k_flower', x, y - 4, u * 1.5, (.15 + ease(Math.min(1, u * 3)) * .35) * s, fade(u, .05, .55))); pop(A, x, y, 'k_spore', .2 * s, .65 * s, .55); spray(A, x, y, 'k_petal', 4, { v: 170, s: .55, g: 120, d: .7, spread: 2.2 }); }
           A.decal(x, bf ? '#6a3f22' : '#4a8a2e', 1.2, 36 * s);
         });
       }
     },
     eclipse: (A, d) => {
       const cx = A.W * .62, cy = 84, T = d.targets || [];
-      A.addFx(.6, u => A.spr('k_corona', cx, cy, u, .5 + ease(u) * .35, 1 - u));
+      const art = A.art('eclipse_7');
+      if (art) A.addFx(.58, u => A.flip('eclipse_7', cx, cy, u));
+      else A.addFx(.6, u => A.spr('k_corona', cx, cy, u, .5 + ease(u) * .35, 1 - u));
       A.flash('#ff3a4a', .35); A.hitStop(.12); A.shake(.7); A.punch(.12, A.HX + 200);
       const pts = [];
       for (const m of T) {
         if (gone(m)) continue;
         const [x, y, s] = spot(A, m); pts.push([x, y]);
-        A.addFx(.55, u => A.spr('k_eclBeam', x, A.GY, 0, .55, fade(u, .08, .4), .8 * s * (1 - u * .4)));
-        A.addFx(.34, u => { const k = .7 * s * (.8 + ease(u) * .35), a = u < .15 ? u / .15 : 1 - (u - .15) / .85; A.spr('k_eclipseClaw', x - 8 + u * 12, y, .1, k, a); A.spr('k_eclipseClaw', x + 8 - u * 12, y, -.1, k, a, -k); });
+        if (art) { A.addFx(.55, u => A.flip('eclipse_6', x, A.GY - A.sk('eclipse_6').h * s / 2, u, s, fade(u, .08, .4))); A.addFx(.34, u => A.flip('eclipse_5', x, y, u, s)); }
+        else A.addFx(.55, u => A.spr('k_eclBeam', x, A.GY, 0, .55, fade(u, .08, .4), .8 * s * (1 - u * .4)));
+        if (!art) A.addFx(.34, u => { const k = .7 * s * (.8 + ease(u) * .35), a = u < .15 ? u / .15 : 1 - (u - .15) / .85; A.spr('k_eclipseClaw', x - 8 + u * 12, y, .1, k, a); A.spr('k_eclipseClaw', x + 8 - u * 12, y, -.1, k, a, -k); });
         spray(A, x, y, 's_drop', 6, { v: 210, s: .5, spread: 2 }); A.ring(x, y, '#ff3a4a', 10, 60 * s, .4, 6);
       }
       if (pts.length) { motes(A, pts, 'k_redMote', .7, .6, .3); A.later(1, () => { A.glow(A.HX, A.GY - 50, '#ff8a9acc', 70, .4); heals(A, 3); }); }

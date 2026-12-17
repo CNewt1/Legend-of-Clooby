@@ -1015,8 +1015,8 @@ function proj(name, x0, y0, x1, y1, d, arc = 0, s = FS, spin = 0, onEnd) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, spin ? t * spin : Math.atan2(dy, x1 - x0), s); });
   if (onEnd) later(d, onEnd);
 }
-const PROJART = { starshot: 'starshot_4', spiritfang: 'spiritfang_0', spark: 'spark_2', frost: 'frost_2', wisp: 'wisp_2', scorch: 'scorch_4', jolt: 'jolt_2', shot: 'shot_1', nock: 'nock_1', thorn: 'thorn_1', falcon: 'falcon_8', vine: 'vine_1', thornvolley: 'thornvolley_8' };
-const PROJTILT = { shot_1: .23, nock_1: .26, thorn_1: .23 };
+const PROJART = { starshot: 'starshot_4', spiritfang: 'spiritfang_0', spark: 'spark_2', frost: 'frost_2', wisp: 'wisp_2', scorch: 'scorch_4', jolt: 'jolt_2', shot: 'shot_1', nock: 'nock_1', thorn: 'thorn_1', falcon: 'falcon_8', vine: 'vine_1', thornvolley: 'thornvolley_8', arclance: 'arclance_7', solarflare: 'solarflare_0', heavensarc: 'heavensarc_2', sapbolt: 'sapbolt_8' };
+const PROJTILT = { shot_1: .23, nock_1: .26, thorn_1: .23, arclance_7: .23 };
 function projArt(k, x0, y0, x1, y1, d, arc = 0) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; flip(k, x, y, u, 1, 1, (t * 6) % 1, Math.atan2(dy, x1 - x0) - (PROJTILT[k] || 0)); });
 }

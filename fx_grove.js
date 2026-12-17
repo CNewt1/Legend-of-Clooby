@@ -104,6 +104,7 @@
     for (let i = 0; i < c; i++) ps.push([x + (Math.random() - .5) * w, top - Math.random() * 60, 50 + Math.random() * 50, Math.random() * 6, i % 3 ? 'gvPetal' : 'gvPetalW']);
     A.addFx(dur, (u, t) => { for (const [px, py, v, ph, nm] of ps) A.spr(K(nm), px + Math.sin(t * 2.4 + ph) * 16, py + v * t, t * 2 + ph, .55, fade(u, .1, .75)); }, delay, 1);
   };
+  const fly = (A, k, x0, y0, x1, y1, d, arc = 0, s = 1, delay = 0) => A.addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc, dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; A.flip(k, x, y, u, s, 1, (t * 6) % 1, Math.atan2(dy, x1 - x0)); }, delay);
   const toHero = (A, x, y, n = 1, delay = 0) => { for (let i = 0; i < n; i++) A.later(delay + i * .05, () => A.proj(K('gvSapDrop'), x, y - 10, A.HX, heroY(A), .42, 44 + i * 12, .55)); };
 
   const ICON = {
@@ -141,13 +142,16 @@
   const WIND = {
     seedburst: (A, d) => {
       const [hx, hy] = A.HAND;
-      A.addFx(.18, u => { for (let i = 0; i < 3; i++) { const a = i * 2.1 + u * 4, r = 20 * (1 - u); A.spr(K('gvSeed'), hx + Math.cos(a) * r, hy - 6 + Math.sin(a) * r, a, .6, Math.min(1, u * 3)); } A.spr(K('gvLeafA'), hx, hy - 10, u * 5, .4, u); }, 0, 1);
-      if (!bearNow() && d.m) { const [mx, my] = A.mpos(d.m), fl = Math.max(.14, d.dur * .8); A.later(d.dur * .2, () => A.proj(K('gvPod'), hx, hy, mx, my, fl, 0, .62)); }
+      if (A.art('seedburst_5')) A.addFx(.18, u => A.flip('seedburst_5', hx, hy - 6, u), 0, 1);
+      else A.addFx(.18, u => { for (let i = 0; i < 3; i++) { const a = i * 2.1 + u * 4, r = 20 * (1 - u); A.spr(K('gvSeed'), hx + Math.cos(a) * r, hy - 6 + Math.sin(a) * r, a, .6, Math.min(1, u * 3)); } A.spr(K('gvLeafA'), hx, hy - 10, u * 5, .4, u); }, 0, 1);
+      if (!bearNow() && d.m) { const [mx, my] = A.mpos(d.m), fl = Math.max(.14, d.dur * .8); A.later(d.dur * .2, () => A.art('seedburst_6') ? fly(A, 'seedburst_6', hx, hy, mx, my, fl) : A.proj(K('gvPod'), hx, hy, mx, my, fl, 0, .62)); }
     },
     sapbolt: (A, d) => {
       const [hx, hy] = A.HAND;
-      A.addFx(.2, u => { for (let i = 0; i < 4; i++) { const a = i * 1.57 + u * 2.5, r = 28 * (1 - u); A.spr(K('gvSapDrop'), hx + Math.cos(a) * r, hy + Math.sin(a) * r, 0, .5, Math.min(1, u * 3)); } A.spr(K('gvSapOrb'), hx, hy, 0, .12 + u * .16, u); }, 0, 1);
-      if (d.m) { const [mx, my] = A.mpos(d.m), fl = Math.max(.14, d.dur * .8); A.later(d.dur * .2, () => A.addFx(fl, u => { for (let i = 1; i <= 3; i++) { const v = Math.max(0, u - i * .08); A.spr(K('gvSapDrop'), hx + (mx - hx) * v, hy + (my - hy) * v + i * 4, 0, .52 - i * .08, .85 - i * .2); } }, 0, 1)); }
+      if (A.art('sapbolt_6')) A.addFx(.2, u => A.flip('sapbolt_6', hx, hy, u), 0, 1);
+      else A.addFx(.2, u => { for (let i = 0; i < 4; i++) { const a = i * 1.57 + u * 2.5, r = 28 * (1 - u); A.spr(K('gvSapDrop'), hx + Math.cos(a) * r, hy + Math.sin(a) * r, 0, .5, Math.min(1, u * 3)); } A.spr(K('gvSapOrb'), hx, hy, 0, .12 + u * .16, u); }, 0, 1);
+      if (d.m && A.art('sapbolt_7')) { const [mx, my] = A.mpos(d.m), fl = Math.max(.14, d.dur * .8), r = Math.atan2(my - hy, mx - hx); A.later(d.dur * .2, () => A.addFx(fl, (u, t) => { for (let i = 1; i <= 3; i++) { const v = Math.max(0, u - i * .08); A.flip('sapbolt_7', hx + (mx - hx) * v, hy + (my - hy) * v + i * 4, u, 1 - i * .15, .85 - i * .2, (t * 6) % 1, r); } }, 0, 1)); }
+      else if (d.m) { const [mx, my] = A.mpos(d.m), fl = Math.max(.14, d.dur * .8); A.later(d.dur * .2, () => A.addFx(fl, u => { for (let i = 1; i <= 3; i++) { const v = Math.max(0, u - i * .08); A.spr(K('gvSapDrop'), hx + (mx - hx) * v, hy + (my - hy) * v + i * 4, 0, .52 - i * .08, .85 - i * .2); } }, 0, 1)); }
     }
   };
 
@@ -155,24 +159,27 @@
     seedburst: (A, d) => {
       const m = d.m, [x, y] = A.mpos(m), s = Math.sqrt(scl(m)), bf = bearNow();
       if (bf) A.addFx(.26, u => A.spr(K('gvClaw'), x - 10, y - 2, 0, (.45 + u * .15) * s, 1 - u));
-      A.addFx(.32, u => A.spr(K('gvPodBurst'), x, y, u, (.3 + u * .4) * s, 1 - u * u));
-      toss(A, K('gvSeed'), x, y, 5, 180, .62, .55);
+      if (A.art('seedburst_3')) { A.addFx(.32, u => A.flip('seedburst_3', x, y, u, s)); A.addFx(.55, u => A.flip('seedburst_2', x, y, u, s)); }
+      else { A.addFx(.32, u => A.spr(K('gvPodBurst'), x, y, u, (.3 + u * .4) * s, 1 - u * u)); toss(A, K('gvSeed'), x, y, 5, 180, .62, .55); }
       toss(A, K(bf ? 'gvBark' : 'gvLeafA'), x, y, 2, 120, .6, .7, 220);
-      if (!bf) { A.addFx(.45, u => A.spr(K('gvGoo'), x + 4, y + 6, 0, (.18 + u * .22) * s, (1 - u) * .9), .05); toHero(A, x, y); }
+      if (!bf) { if (A.art('seedburst_4')) A.addFx(.45, u => A.flip('seedburst_4', x + 4, y + 6, u, s, .9), .05); else A.addFx(.45, u => A.spr(K('gvGoo'), x + 4, y + 6, 0, (.18 + u * .22) * s, (1 - u) * .9), .05); toHero(A, x, y); }
       A.later(.03, () => { if (m.root > 0) { grab(A, m, 1.5, .42); A.shake(.1); } });
     },
     sapbolt: (A, d) => {
       const m = d.m, [x, y] = A.mpos(m), s = Math.sqrt(scl(m));
-      A.addFx(.34, u => A.spr(K('gvSapSplash'), x - 4, y, u * .5, (.28 + u * .36) * s, 1 - u * u));
+      if (A.art('sapbolt_4')) A.addFx(.34, u => A.flip('sapbolt_4', x - 4, y, u, s));
+      else A.addFx(.34, u => A.spr(K('gvSapSplash'), x - 4, y, u * .5, (.28 + u * .36) * s, 1 - u * u));
       A.glow(x, y, '#ffd36acc', 36 * s, .25);
       toss(A, K('gvSapDrop'), x, y, 5, 160, .55, .6, 520);
       toss(A, K('gvBubble'), x, y - 4, 3, 50, .75, .8, -90);
-      A.addFx(1, (u, t) => { for (let i = 0; i < 2; i++) A.spr(K('gvGooDrop'), x - 8 + i * 16, y + 8 + ((t * 50 + i * 16) % 28), 0, .45, (1 - u) * .85); }, .1, 1);
+      if (A.art('sapbolt_5')) A.addFx(1, u => A.flip('sapbolt_5', x, y + 22, u, s, .85), .1, 1);
+      else A.addFx(1, (u, t) => { for (let i = 0; i < 2; i++) A.spr(K('gvGooDrop'), x - 8 + i * 16, y + 8 + ((t * 50 + i * 16) % 28), 0, .45, (1 - u) * .85); }, .1, 1);
       toHero(A, x, y);
     },
     eldertreant: (A, d) => {
       const m = d.m, x = m.x, s = Math.sqrt(scl(m));
-      A.addFx(.55, (u, t) => { const g = Math.min(1, t * 10), e = u > .7 ? (1 - u) / .3 : 1; A.spr(K('gvRootSpike'), x, A.GY + 4, 0, .6 * s * g * e, 1, .6 * s); });
+      if (A.art('eldertreant_12')) A.addFx(.55, u => A.flip('eldertreant_12', x, A.GY + 4 - A.sk('eldertreant_12').h / 2 * s, u, s));
+      else A.addFx(.55, (u, t) => { const g = Math.min(1, t * 10), e = u > .7 ? (1 - u) / .3 : 1; A.spr(K('gvRootSpike'), x, A.GY + 4, 0, .6 * s * g * e, 1, .6 * s); });
       A.ring(x, A.GY - 4, Sap, 6, 44 * s, .35, 5);
       toss(A, K('gvBark'), x, A.GY - 10, 3, 160, .6, .6);
       A.burst(x, A.GY - 6, '#c8a06a', 4, 110, 4);
@@ -184,7 +191,9 @@
     overgrowth: (A, d) => {
       const T = (d.targets || []).slice(0, 6), bf = d.form === 'bear', far = T.length ? Math.max(...T.map(m => m.x)) + 30 : A.HX + 320;
       A.ring(A.HX, A.GY - 8, Pz, 10, 64, .35, 6);
-      A.addFx(.3, (u, t) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 9, r = 20 + u * 40; A.spr(K(i % 2 ? 'gvLeafA' : 'gvLeafB'), A.HX + Math.cos(a) * r, A.GY - 40 + Math.sin(a) * r * .5, a, .6, 1 - u); } }, 0, 1);
+      const art = A.art('overgrowth_1');
+      if (art) A.addFx(.3, u => A.flip('overgrowth_1', A.HX, A.GY - 40, u), 0, 1);
+      else A.addFx(.3, (u, t) => { for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 9, r = 20 + u * 40; A.spr(K(i % 2 ? 'gvLeafA' : 'gvLeafB'), A.HX + Math.cos(a) * r, A.GY - 40 + Math.sin(a) * r * .5, a, .6, 1 - u); } }, 0, 1);
       creep(A, A.HX + 14, far, .25, 0, 1.4);
       creep(A, A.HX + 14, far - 20, .28, .03, 1.3, Ms, Lf);
       A.later(.25, () => {
@@ -192,22 +201,31 @@
         for (const m of T) {
           const [x, y] = A.mpos(m), s = Math.sqrt(scl(m));
           grab(A, m, 1.7, .66);
-          A.addFx(.35, u => A.spr(K('gvPodBurst'), x, y, 0, (.28 + u * .32) * s, 1 - u));
-          toss(A, K(bf ? 'gvBark' : 'gvPetal'), x, A.GY - 30, 4, 200, .6, .8);
+          if (art) A.addFx(.35, u => A.flip('overgrowth_5', x, y, u, s)); else A.addFx(.35, u => A.spr(K('gvPodBurst'), x, y, 0, (.28 + u * .32) * s, 1 - u));
+          if (bf || !art) toss(A, K(bf ? 'gvBark' : 'gvPetal'), x, A.GY - 30, 4, 200, .6, .8);
         }
+        if (art && !bf) A.addFx(.8, u => A.flip('overgrowth_7', (A.HX + far) / 2, A.GY - 34 - u * 24, u));
         toss(A, K('gvLeafA'), (A.HX + far) / 2, A.GY - 20, 6, 260, .6, 1, 300);
       });
     },
     worldroot: (A, d) => {
       const T = (d.targets || []).slice(0, 5), far = T.length ? Math.max(...T.map(m => m.x)) : A.HX + 320, cx = (A.HX + far) / 2, n = Math.max(1, Math.ceil((far - A.HX) / 110));
       A.shake(.15); A.glow(A.HX, A.GY - 40, '#ffd36acc', 80, .45);
-      A.addFx(.3, (u, t) => { for (let i = 0; i < 5; i++) { const a = i * 1.26 + t * 6, r = 50 * (1 - u); A.spr(K('gvSapDrop'), A.HX + Math.cos(a) * r, A.GY - 50 + Math.sin(a) * r * .6, 0, .55, Math.min(1, u * 3)); } }, 0, 1);
-      A.addFx(1.6, (u, t) => { for (let i = 0; i < n; i++) { const a = Math.min(1, (t - i * .05) * 8); if (a > 0) A.spr(K('gvCrack'), A.HX + 60 + i * 110, A.GY + 1, 0, .5, a * fade(u, .01, .7), .5); } });
+      const art = A.art('worldroot_0');
+      if (art) {
+        A.addFx(.3, u => A.flip('worldroot_1', A.HX, A.GY - 50, u), 0, 1);
+        const cs = 112 / A.sk('worldroot_0').w;
+        A.addFx(1.6, (u, t) => { for (let i = 0; i < n; i++) { const a = Math.min(1, (t - i * .05) * 8); if (a > 0) A.flip('worldroot_0', A.HX + 60 + i * 110, A.GY + 1, u, cs, a * fade(u, .01, .7), t / .4); } });
+      } else {
+        A.addFx(.3, (u, t) => { for (let i = 0; i < 5; i++) { const a = i * 1.26 + t * 6, r = 50 * (1 - u); A.spr(K('gvSapDrop'), A.HX + Math.cos(a) * r, A.GY - 50 + Math.sin(a) * r * .6, 0, .55, Math.min(1, u * 3)); } }, 0, 1);
+        A.addFx(1.6, (u, t) => { for (let i = 0; i < n; i++) { const a = Math.min(1, (t - i * .05) * 8); if (a > 0) A.spr(K('gvCrack'), A.HX + 60 + i * 110, A.GY + 1, 0, .5, a * fade(u, .01, .7), .5); } });
+      }
       A.later(.3, () => {
         A.hitStop(.07); A.shake(.35); A.punch(.05, cx); A.flash('#ffe9a0', .22);
         T.forEach((m, i) => {
           const [x, y] = A.mpos(m), s = Math.sqrt(scl(m));
-          rise(A, K('gvBigRoot'), x, .5 * s, 2.1, 0, i % 2 ? -1 : 1);
+          if (art) A.addFx(2.1, (u, t) => A.flip('worldroot_6', x, A.GY + 4 - A.sk('worldroot_6').h / 2 * s, u, s, u > .85 ? (1 - u) / .15 : 1, Math.min(.99, t / .5)));
+          else rise(A, K('gvBigRoot'), x, .5 * s, 2.1, 0, i % 2 ? -1 : 1);
           A.glow(x, y, '#ffd36acc', 50 * s, .35);
           A.ring(x, A.GY - 10, Sap, 10, 60 * s, .4, 6);
           toss(A, i % 2 ? 's_rock' : K('gvBark'), x, A.GY - 10, 4, 230, .6, .8);
@@ -222,7 +240,8 @@
   const CAST = {
     eldertreant: (A, d) => {
       const x0 = A.HX + 52, T = (d.targets || []).slice(0, 6);
-      A.addFx(1.1, u => A.spr(K('gvPillar'), x0, A.GY + 4, 0, .62, fade(u, .08, .5), .45 + u * .35));
+      if (A.art('eldertreant_2')) A.addFx(1.1, u => A.flip('eldertreant_2', x0, A.GY + 4 - A.sk('eldertreant_2').h / 2, u, 1, fade(u, .08, .7)));
+      else A.addFx(1.1, u => A.spr(K('gvPillar'), x0, A.GY + 4, 0, .62, fade(u, .08, .5), .45 + u * .35));
       A.glow(x0, A.GY - 70, '#ffd36acc', 100, .7);
       A.later(.12, () => {
         A.hitStop(.09); A.shake(.6); A.punch(.1, x0 + 60); A.flash('#fff0b0', .3);
@@ -235,11 +254,14 @@
     },
     verdant: (A, d) => {
       const cx = A.HX + 210;
-      A.addFx(.5, (u, t) => { for (let i = 0; i < 8; i++) { const a = i * .785 + t * 7, r = 100 * (1 - u); A.spr(K(i % 2 ? 'gvLeafA' : 'gvPetal'), A.HX + Math.cos(a) * r, A.GY - 60 + Math.sin(a) * r * .6, a, .6, fade(u, .2, .9)); } }, 0, 1);
+      const art = A.art('verdant_1');
+      if (art) A.addFx(.5, u => A.flip('verdant_4', A.HX, A.GY - 60, u, 1, fade(u, .2, .9)), 0, 1);
+      else A.addFx(.5, (u, t) => { for (let i = 0; i < 8; i++) { const a = i * .785 + t * 7, r = 100 * (1 - u); A.spr(K(i % 2 ? 'gvLeafA' : 'gvPetal'), A.HX + Math.cos(a) * r, A.GY - 60 + Math.sin(a) * r * .6, a, .6, fade(u, .2, .9)); } }, 0, 1);
       A.glow(A.HX, A.GY - 60, '#b8ff8acc', 70, .55);
       A.ring(A.HX, A.GY - 60, Pz, 90, 10, .5, 5);
       A.shake(.2);
-      A.addFx(2.1, (u, t) => { const g = Math.min(1, t / .45), e = 1 - (1 - g) ** 3; A.spr(K('gvTree'), cx, A.GY + 6, Math.sin(t * 1.5) * .01, .68 * (.45 + e * .55), fade(u, .08, .72) * .62, .68 * (.75 + e * .25)); });
+      if (art) A.addFx(2.1, (u, t) => { const g = Math.min(1, t / .45), e = 1 - (1 - g) ** 3, sc = .45 + e * .55; A.flip('verdant_1', cx, A.GY + 6 - A.sk('verdant_1').h / 2 * sc, u, sc, fade(u, .08, .72) * .85, t / .8); });
+      else A.addFx(2.1, (u, t) => { const g = Math.min(1, t / .45), e = 1 - (1 - g) ** 3; A.spr(K('gvTree'), cx, A.GY + 6, Math.sin(t * 1.5) * .01, .68 * (.45 + e * .55), fade(u, .08, .72) * .62, .68 * (.75 + e * .25)); });
       creep(A, A.HX + 14, cx + 180, .45, 0, 1.6);
     }
   };
@@ -251,12 +273,13 @@
       A.ring(cx, A.GY - 10, Pz, 20, 280, .6, 9);
       T.forEach((m, i) => {
         const [x, y] = A.mpos(m), s = Math.sqrt(scl(m));
-        rise(A, K('gvFlower'), x, .55 * s, 1.3, i * .04, i % 2 ? -1 : 1);
-        A.addFx(.5, u => A.spr(K('gvGoo'), x, y, u, (.35 + u * .45) * s, 1 - u * u), i * .04);
+        if (A.art('verdant_12')) { A.addFx(1.3, u => A.flip('verdant_12', x, A.GY + 4 - A.sk('verdant_12').h / 2 * s, u, s), i * .04); A.addFx(.5, u => A.flip('verdant_11', x, y, u, s), i * .04); }
+        else { rise(A, K('gvFlower'), x, .55 * s, 1.3, i * .04, i % 2 ? -1 : 1); A.addFx(.5, u => A.spr(K('gvGoo'), x, y, u, (.35 + u * .45) * s, 1 - u * u), i * .04); }
         A.glow(x, y, '#b8ff8acc', 50 * s, .4);
         toss(A, K('gvBubble'), x, y, 4, 120, .8, 1.1, -60, .1);
       });
-      toss(A, K('gvGooDrop'), cx, A.GY - 40, 8, 300, .7, 1, 560);
+      if (A.art('verdant_10')) A.addFx(.98, u => A.flip('verdant_10', cx, A.GY - 40, u));
+      else toss(A, K('gvGooDrop'), cx, A.GY - 40, 8, 300, .7, 1, 560);
       petals(A, cx, 360, 12, 2.2, -40);
       A.addFx(1.6, (u, t) => { for (let i = 0; i < 6; i++) { const ph = (t * .7 + i / 6) % 1; A.spr(K('gvBubble'), A.HX + 80 + i * 60 + Math.sin(t * 3 + i) * 8, A.GY - 10 - ph * 90, 0, .6, (1 - ph) * fade(u, .1, .7)); } }, .1, 1);
     },
@@ -268,9 +291,9 @@
       A.ring(hx, hy, Sap, 50, 8, .2, 5);
       T.forEach((m, i) => {
         const [x, y] = A.mpos(m), s = Math.sqrt(scl(m));
-        A.proj(K('gvSapGlob'), hx, hy, x, y, .2, 40 + i * 10, .7 * mx);
+        if (A.art('sapbolt_8')) fly(A, 'sapbolt_8', hx, hy, x, y, .2, 40 + i * 10, mx); else A.proj(K('gvSapGlob'), hx, hy, x, y, .2, 40 + i * 10, .7 * mx);
         A.later(.2, () => {
-          A.addFx(.42, u => A.spr(K('gvSapSplash'), x, y, u * .6, (.3 + u * .4) * s * mx, 1 - u * u));
+          if (A.art('sapbolt_4')) A.addFx(.42, u => A.flip('sapbolt_4', x, y, u, s * mx)); else A.addFx(.42, u => A.spr(K('gvSapSplash'), x, y, u * .6, (.3 + u * .4) * s * mx, 1 - u * u));
           A.glow(x, y, '#ffd36acc', 54 * s, .3);
           toss(A, K('gvSapDrop'), x, y, 5, 190, .6, .7, 520);
         });

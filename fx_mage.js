@@ -195,11 +195,14 @@
     thunderclap: (A, d) => {
       const ts = d.targets || [], hx = A.HX, hy = A.GY - 60;
       A.flash('#e8fbff', .22); A.hitStop(.07); A.shake(.38);
-      A.addFx(.5, u => A.spr('x_clap', A.HX + 200, A.GY - 10, 0, .4 + u * 1.2, 1 - u));
+      if (A.art('thunderclap_7')) A.addFx(.5, u => A.flip('thunderclap_7', A.HX + 200, A.GY - 10, u));
+      else A.addFx(.5, u => A.spr('x_clap', A.HX + 200, A.GY - 10, 0, .4 + u * 1.2, 1 - u));
+      const orbs = A.art('thunderclap_8');
       ts.forEach((m, i) => {
         const [x, y, s] = pos(A, m), n = Math.min(5, m.shock || 0);
         zapSky(A, x, y, 1.35, x - 10); pop(A, x, y, 32 * s, '#fff27a', .16, 8); quakeRing(A, x, '#ffe23a', 70 * s, .5, 8); quakeRing(A, x, '#8ae8ff', 46 * s, .4, 5, .06); A.burst(x, y, '#ffe23a', 6, 170, 3.5, .45);
-        if (n) { const P = []; for (let j = 0; j < n; j++) P.push([rnd(-14, 14), rnd(-14, 10), j * .04]); A.addFx(.6, u => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; for (const [ox, oy, dl] of P) { const v = Math.max(0, Math.min(1, (u - dl) / .7)), e = v * v; if (u < dl) continue; c.globalAlpha = 1 - Math.max(0, v - .85) / .15; c.fillStyle = '#fff27a'; c.beginPath(); c.arc(x + ox + (hx - x - ox) * e, y + oy + (hy - y - oy) * e - Math.sin(v * Math.PI) * 50, 4.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .1); }
+        if (n && orbs) A.addFx(.6, u => { const e = u * u; A.flip('thunderclap_8', x + (hx - x) * e, y + (hy - y) * e - Math.sin(u * Math.PI) * 50, u, .8 + n * .1); }, .1);
+        else if (n) { const P = []; for (let j = 0; j < n; j++) P.push([rnd(-14, 14), rnd(-14, 10), j * .04]); A.addFx(.6, u => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 2; for (const [ox, oy, dl] of P) { const v = Math.max(0, Math.min(1, (u - dl) / .7)), e = v * v; if (u < dl) continue; c.globalAlpha = 1 - Math.max(0, v - .85) / .15; c.fillStyle = '#fff27a'; c.beginPath(); c.arc(x + ox + (hx - x - ox) * e, y + oy + (hy - y - oy) * e - Math.sin(v * Math.PI) * 50, 4.5, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, .1); }
       });
     },
     phoenix: (A, d) => {
@@ -234,6 +237,7 @@
     },
     stormcrown: (A, d) => {
       const dur = d.d || 8, cx = A.HX + 4, cy = A.GY - 150;
+      if (A.art('stormcrown_0')) return A.addFx(dur, (u, t) => A.flip('stormcrown_0', cx, cy + Math.sin(t * 3) * 4, u, 1, fade(u, .04, .94), t / .6));
       A.addFx(dur, (u, t) => {
         const al = fade(u, .04, .94), y = cy + Math.sin(t * 3) * 4, c = A.ctx();
         A.spr('x_crown', cx, y, 0, .5, al);
