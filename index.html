@@ -566,6 +566,8 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="petsprites.js"></script>
 <script src="bgpaint.js"></script>
 <script src="herosprites.js"></script>
+<script src="rigsprites.js"></script>
+<script src="heroskel.js"></script>
 <script src="monsprites.js"></script>
 <script src="skillsprites.js"></script>
 <script src="summonsprites.js"></script>
@@ -910,6 +912,10 @@ class SprHero extends Rig.Actor {
     return t < h ? 3 : t < h + Math.max(.2, (an.d - h) * .6) ? 4 : 0;
   }
 }
+class SkelHero extends SprHero {
+  constructor(id, anims, glow) { super(id, anims, glow); this.sk = HeroSkel.state(); HeroSkel.load(id); }
+  update(dt) { super.update(dt); HeroSkel.update(this.sk, this.id, this.name, this.t, this.an, dt); }
+}
 const monImg = {};
 const monSprLoad = k => monImg[k] ? Promise.resolve(monImg[k]) : new Promise(res => { const im = new Image(); im.onload = () => res(monImg[k] = im); im.onerror = () => res(null); im.src = 'img/mons/' + k + '.webp'; });
 class SprMon extends Rig.Actor {
@@ -936,7 +942,18 @@ function heroGlow(h, f) {
   return heroGlowCache[k] = { cv: c, p };
 }
 let heroScratch = null;
+function drawSkelActor(x, h, px, gy, sc, o) {
+  const fr = HeroSkel.frame(h.id, h.name, h.t, h.an, h.sk), r = fr.root, m = x.getTransform(), d = Math.hypot(m.a, m.b) || 1, s = sc / h.u * fr.F, al = Math.max(0, r.a * (o.alpha != null ? o.alpha : 1));
+  const g = HeroSkel.render(HeroSkel.img(h.id), fr, s * d, { blur: h.glow ? (8 + h.glow * 3) * sc / h.u * d : 0, color: h.glow ? T[h.glow].c : null, twice: h.glow >= 4, flash: o.flash, flashColor: o.flashColor });
+  const bx = px + r.x * sc + fr.ox * s;
+  Rig.shadow(x, bx, gy, 64 * sc / h.u * Math.max(.45, 1 + r.y / 260), .3 * al * Math.max(.4, 1 + r.y / 200));
+  x.save();
+  x.globalAlpha *= al;
+  x.drawImage(g.cv, 0, 0, g.w, g.h, bx + g.x / d, gy + r.y * sc + g.y / d, g.w / d, g.h / d);
+  x.restore();
+}
 function drawSprActor(x, h, px, gy, sc, o = {}) {
+  if (h.sk && HeroSkel.img(h.id)) return drawSkelActor(x, h, px, gy, sc, o);
   const M = h.M, im = h.img; if (!im) return;
   if (h.shade && !(o.flash > 0)) o = { ...o, flash: .55, flashColor: '#1c0a34' };
   const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = h.flat && h.name === 'death' ? { a: P.a } : P;
@@ -965,7 +982,7 @@ async function heroRig() {
   const [svg, an] = lookOf(cls, t, adv, gt, null, asc, G.s.cos.hskin, form, rasc), sid = heroSprId(cls, adv, asc, rasc, form, G.s.cos.hskin);
   if (sid && await heroSprLoad(sid)) {
     if (key !== R.heroKey) return;
-    const a = new SprHero(sid, an, asc ? 0 : t);
+    const a = new (HeroSkel.has(sid) ? SkelHero : SprHero)(sid, an, asc ? 0 : t);
     if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
     R.hero = a; R.hero.speed = 1;
     return;
@@ -2837,7 +2854,7 @@ function welcome() {
 <p class="nx" style="margin:8px 0 0">Find this again in Settings under How to play.</p>`, [{ t: "Let's go" }]);
 }
 function titleWait() {
-  const cv = $('tcv'), x = cv.getContext('2d'), a = R.hero && (R.hero instanceof SprHero ? new SprHero(R.hero.id, R.hero.anims, R.hero.glow) : new Rig.Actor(R.hero.rig, R.hero.anims));
+  const cv = $('tcv'), x = cv.getContext('2d'), a = R.hero && (R.hero instanceof SprHero ? new R.hero.constructor(R.hero.id, R.hero.anims, R.hero.glow) : new Rig.Actor(R.hero.rig, R.hero.anims));
   let t0 = performance.now(), live = true;
   const draw = now => {
     if (!live) return;
