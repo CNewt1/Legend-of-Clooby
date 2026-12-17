@@ -154,7 +154,8 @@
     smite: (A, d) => {
       const [x, y, s] = spot(A, d.m), b = gB(), lit = b && b.hero && b.hero.ward > 0;
       slash(A, x - 16, y - 4, 40 * s, -1.9, 1.2, 15 * s, GOLD, '#fffbe0', .28);
-      A.addFx(.3, u => rays(A.ctx(), x, y, 12 * s, (24 + u * 26) * s, 8, u * .5, PALE, 3, 1 - u));
+      if (A.art('smite_5')) A.addFx(.3, u => A.flip('smite_5', x, y, u, s));
+      else A.addFx(.3, u => rays(A.ctx(), x, y, 12 * s, (24 + u * 26) * s, 8, u * .5, PALE, 3, 1 - u));
       pop(A, x, y, 17 * s, PALE, .18);
       A.burst(x, y, GOLD, 6, 140, 3.2, .45);
       if (lit) { A.addFx(.5, u => A.spr('s_burn', x + 4, y - 6 - u * 18, 0, .7 + u * .3, 1 - u)); A.burst(x, y, '#ff8a2e', 4, 110, 3, .4); }
@@ -211,15 +212,18 @@
       const [x, y, s] = spot(A, d.m), x0 = A.HX + 26, y0 = A.GY - 52;
       A.glow(x0, y0, '#ffe27acc', 40, .2);
       A.addFx(.55, u => { const k = Math.min(1, u / .27), b = u < .27 ? k * k : 1 - (u - .27) / .73 * .7, px = x0 + (x - 20 * s - x0) * b, py = y0 + (y - 4 - y0) * b, al = u < .27 ? .5 + k * .5 : 1 - (u - .27) / .73;
+        if (A.art('aegis_0')) return A.flip('aegis_0', px, py, 0, 1, al, Math.min(.99, u / .27));
         if (u < .27 && !A.reduce()) for (let i = 1; i <= 2; i++) A.spr('a_aegisShield', px - i * 22, py, 0, .34, al * (.4 - i * .12));
         A.spr('a_aegisShield', px, py, u < .27 ? 0 : (u - .27) * -1, .34 + (u < .27 ? k * .06 : 0), al); });
       A.later(.15, () => {
         A.hitStop(.06); A.shake(.32);
         pop(A, x - 6, y, 40 * s, PALE, .24, 12);
-        A.addFx(.4, u => rays(A.ctx(), x, y, 20 * s, (40 + u * 50) * s, 12, u * .6, GOLD, 4, 1 - u));
+        if (A.art('aegis_5')) A.addFx(.4, u => A.flip('aegis_5', x, y, u, s));
+        else A.addFx(.4, u => rays(A.ctx(), x, y, 20 * s, (40 + u * 50) * s, 12, u * .6, GOLD, 4, 1 - u));
         A.ring(x, y, GOLD, 10, 70 * s, .38, 6); A.burst(x, y, GOLD, 9, 200, 3.6, .5); A.burst(x, y, '#fffbe0', 5, 150, 3, .4);
         A.decal(x, '#ffcf4a', .9, 30 * s);
-        A.addFx(.45, u => ellRing(A.ctx(), A.HX, A.GY - 46, 26 + u * 26, 40 + u * 34, 5 * (1 - u) + 1, GOLD, 1 - u), 0);
+        if (A.art('aegis_2')) A.addFx(.45, u => A.flip('aegis_2', A.HX, A.GY - 46, u));
+        else A.addFx(.45, u => ellRing(A.ctx(), A.HX, A.GY - 46, 26 + u * 26, 40 + u * 34, 5 * (1 - u) + 1, GOLD, 1 - u), 0);
       });
     },
     whirl: (A, d) => {
@@ -279,7 +283,8 @@
       mist(A, '#ff6a5a', 8, .16);
     },
     dawn: (A, d) => {
-      A.addFx(.55, (u, t) => { const c = A.ctx(), sx = A.HX + 170, sy = 34 + (1 - u) * -30; rays(c, sx, sy, 22, 40 + u * 40, 14, t * .8, PALE, 3.5, Math.min(1, u * 3)); c.save(); c.globalAlpha = Math.min(1, u * 3); c.beginPath(); c.arc(sx, sy, 16 + u * 10, 0, TAU); c.fillStyle = '#ffe27a'; c.fill(); c.lineWidth = 4; c.strokeStyle = O; c.stroke(); c.beginPath(); c.arc(sx, sy, 9 + u * 6, 0, TAU); c.fillStyle = '#fffbe0'; c.fill(); c.restore(); });
+      if (A.art('dawn_3')) { const k = A.sk('dawn_3'); A.addFx(.55, u => A.flip('dawn_3', A.HX + k.cx - 90, k.cy, u, 1, Math.min(1, u * 4))); }
+      else A.addFx(.55, (u, t) => { const c = A.ctx(), sx = A.HX + 170, sy = 34 + (1 - u) * -30; rays(c, sx, sy, 22, 40 + u * 40, 14, t * .8, PALE, 3.5, Math.min(1, u * 3)); c.save(); c.globalAlpha = Math.min(1, u * 3); c.beginPath(); c.arc(sx, sy, 16 + u * 10, 0, TAU); c.fillStyle = '#ffe27a'; c.fill(); c.lineWidth = 4; c.strokeStyle = O; c.stroke(); c.beginPath(); c.arc(sx, sy, 9 + u * 6, 0, TAU); c.fillStyle = '#fffbe0'; c.fill(); c.restore(); });
       glint(A, A.HX + 10, A.GY - 108, PALE, .5, 2);
       gather(A, A.HX + 10, A.GY - 108, GOLD, 6, .5, 50);
       A.glow(A.HX + 10, A.GY - 108, '#ffe27acc', 60, .5);
@@ -317,11 +322,14 @@
     dawn: (A, d) => {
       const ts = A.foes(); A.hitStop(.1); A.punch(.14, A.HX + 170); A.shake(.65); A.flash('#fff6c8', .5);
       ts.slice(0, 5).forEach(m => { const [x, y, s] = spot(A, m);
-        A.addFx(.9, u => { const c = A.ctx(); beam(c, x, 0, A.GY, 54 * s * (u < .1 ? u / .1 : 1 - u * .7), '#ffe27a', u < .1 ? 1 : 1 - (u - .1) / .9); A.spr('a_dawnPillar', x, A.GY, 0, .55, (1 - u) * .8, .5); });
+        const pp = A.art('dawn_12'), pk = A.sk('dawn_12');
+        A.addFx(.9, u => { const c = A.ctx(); beam(c, x, 0, A.GY, 54 * s * (u < .1 ? u / .1 : 1 - u * .7) * (pp ? .6 : 1), '#ffe27a', u < .1 ? 1 : 1 - (u - .1) / .9); if (pp) A.flip('dawn_12', x, A.GY - pk.h * s * .62, u, s * 1.25); else A.spr('a_dawnPillar', x, A.GY, 0, .55, (1 - u) * .8, .5); });
         pop(A, x, y, 30 * s, PALE, .26, 10); A.burst(x, y, GOLD, 7, 200, 3.5, .6); A.decal(x, '#ffcf4a', 1.4, 34 * s);
-        A.addFx(.5, u => rays(A.ctx(), x, A.GY - 2, 10, 30 + u * 40, 8, 0, PALE, 3, 1 - u));
+        if (A.art('dawn_9')) A.addFx(.5, u => A.flip('dawn_9', x, A.GY - 2, u, s * .8));
+        else A.addFx(.5, u => rays(A.ctx(), x, A.GY - 2, 10, 30 + u * 40, 8, 0, PALE, 3, 1 - u));
       });
-      A.addFx(.9, u => beam(A.ctx(), A.HX, 0, A.GY, 40 * (1 - u), '#ffe27a', (1 - u) * .8));
+      if (A.art('dawn_8')) { const k = A.sk('dawn_8'); A.addFx(k.life, u => A.flip('dawn_8', A.HX, A.GY - k.h / 2, u)); }
+      else A.addFx(.9, u => beam(A.ctx(), A.HX, 0, A.GY, 40 * (1 - u), '#ffe27a', (1 - u) * .8));
       A.ring(A.HX, A.GY - 46, '#9dff7a', 14, 70, .5, 6);
       for (let i = 0; i < n2(A, 5); i++) plus(A, A.HX - 24 + i * 12, A.GY - 40 - (i % 2) * 20, i % 2 ? '#9dff7a' : PALE, .9, i * .07);
     },
