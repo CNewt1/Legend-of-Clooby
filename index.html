@@ -960,10 +960,10 @@ async function heroRig() {
   if (R.hero) { a.play(R.hero.name === 'death' || !a.anims[R.hero.name] ? 'idle' : R.hero.name); }
   R.hero = a; R.hero.speed = 1;
 }
-function flip(k, x, y, u, s = 1, a = 1, f = u) {
+function flip(k, x, y, u, s = 1, a = 1, f = u, r = 0) {
   const M = SkillSprites.e[k], im = skFx[k]; if (!im) return;
   const i = M.loop ? Math.floor(f * M.n) % M.n : Math.min(M.n - 1, Math.floor(f * M.n)), w = M.w * s, h = M.h * s;
-  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a, M.loop ? 1 : (1 - u) / .15)); ctx.drawImage(im, i * M.fw, 0, M.fw, M.fh, x - w / 2, y - h / 2, w, h); ctx.restore();
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a, M.loop ? 1 : (1 - u) / .15)); ctx.translate(x, y); if (r) ctx.rotate(r); ctx.drawImage(im, i * M.fw, 0, M.fw, M.fh, -w / 2, -h / 2, w, h); ctx.restore();
 }
 function spr(name, x, y, r = 0, s = 1, a = 1, sx) {
   let f = fxImg[name]; if (!f) return;

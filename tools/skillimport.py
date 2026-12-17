@@ -76,16 +76,16 @@ def main(sheets):
             for key, r in spec['els'].items():
                 sk, el = key.rsplit('_', 1)
                 e = next(e for e in rows if e['skill'] == sk and e['el'] == int(el))
-                y0, y1 = r['y']
-                mw = max(x1 - x0 for x0, x1 in r['x'])
+                mw = max(x1 - x0 for x0, y0, x1, y1 in r['r'])
+                mh = max(y1 - y0 for x0, y0, x1, y1 in r['r'])
                 cells = []
-                for x0, x1 in r['x']:
-                    c = np.zeros((y1 - y0, mw, 4), np.uint8)
-                    o = (mw - (x1 - x0)) // 2
-                    c[:, o:o + x1 - x0] = a[y0:y1, x0:x1]
+                for x0, y0, x1, y1 in r['r']:
+                    c = np.zeros((mh, mw, 4), np.uint8)
+                    ox, oy = (mw - (x1 - x0)) // 2, (mh - (y1 - y0)) // 2
+                    c[oy:oy + y1 - y0, ox:ox + x1 - x0] = a[y0:y1, x0:x1]
                     cells.append(c)
-                g = min(e['box'][0] / 2 / mw, e['box'][1] / 2 / (y1 - y0))
-                k, o = entry(e, cells, mw * g, (y1 - y0) * g)
+                g = r['h'] / mh if 'h' in r else min(e['box'][0] / 2 / mw, e['box'][1] / 2 / mh)
+                k, o = entry(e, cells, mw * g, mh * g)
                 data['e'][k] = o
         else:
             s = im.width / 2400
