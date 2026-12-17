@@ -39,8 +39,7 @@
   },
   "jellypuff": {
    "sheet": "art/mons_src/enemies2.png",
-   "sum": "2dfcc085b5cc"
-  },
+   "sum": "2dfcc085b5cc", "flip": [3]},
   "spikepuff": {
    "sheet": "art/mons_src/enemies2.png",
    "sum": "2dfcc085b5cc",
@@ -62,26 +61,15 @@
   "sporeling": {
    "sheet": "art/mons_src/enemies3.png",
    "sum": "d78060cd468a",
-   "flip": [
-    3,
-    4
-   ]
+   "flip": [3]
   },
   "glimmerbat": {
    "sheet": "art/mons_src/enemies3.png",
-   "sum": "d78060cd468a"
-  },
+   "sum": "d78060cd468a", "flip": [3]},
   "spitcap": {
    "sheet": "art/mons_src/enemies4.png",
    "sum": "9f26bd58b305",
-   "flip": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5
-   ]
+   "flip": [0, 1, 2, 3]
   },
   "rockmite": {
    "sheet": "art/mons_src/enemies4.png",
@@ -98,21 +86,12 @@
   "gloomslime": {
    "sheet": "art/mons_src/enemies4.png",
    "sum": "9f26bd58b305",
-   "flip": [
-    3
-   ]
+   "flip": [0, 1, 2, 3]
   },
   "snowpup": {
    "sheet": "art/mons_src/enemies4.png",
    "sum": "9f26bd58b305",
-   "flip": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5
-   ]
+   "flip": [0, 1, 2, 3, 5]
   },
   "flurry": {
    "sheet": "art/mons_src/enemies5.png",
@@ -128,10 +107,7 @@
   "yetling": {
    "sheet": "art/mons_src/enemies5.png",
    "sum": "e791b7b390ea",
-   "flip": [
-    3,
-    4
-   ]
+   "flip": [3]
   },
   "penguard": {
    "sheet": "art/mons_src/enemies5.png",
@@ -172,10 +148,7 @@
   "gnarlwood": {
    "sheet": "art/mons_src/bosses1.png",
    "sum": "60c34d3d14e4",
-   "flip": [
-    4,
-    5
-   ]
+   "flip": [2, 4, 5]
   },
   "clamjaw": {
    "sheet": "art/mons_src/bosses1.png",
@@ -191,10 +164,7 @@
   "rimeclaw": {
    "sheet": "art/mons_src/bosses2.png",
    "sum": "e0f81bc07fa5",
-   "flip": [
-    3,
-    4
-   ]
+   "flip": [2, 4, 5, 7]
   },
   "forgemaw": {
    "sheet": "art/mons_src/bosses3.png",
