@@ -75,13 +75,16 @@
   const scl = m => m.chapter ? 1.6 : m.sc || 1;
   const bearNow = () => { try { return peek().G.B.form === 'bear'; } catch (e) { return false; } };
   const heroY = A => A.GY - 60;
+  const TOSSD = { k_gvLeafA: 'seedburst_1', k_gvBark: 'overgrowth_4', s_rock: 'eldertreant_5', k_gvBubble: 'sapbolt_1', k_gvSapDrop: 'sapbolt_2' };
   const toss = (A, name, x, y, n, sp, s, dur, g = 420, delay = 0, up = 1) => {
+    if (TOSSD[name] && A.art(TOSSD[name])) { A.addFx(dur, u => A.flip(TOSSD[name], x, y, u), delay, 1); return; }
     const c = A.reduce() ? Math.ceil(n / 2) : n, ps = [];
     for (let i = 0; i < c; i++) { const a = up ? -Math.PI * (.08 + Math.random() * .84) : Math.random() * Math.PI * 2, v = sp * (.5 + Math.random() * .6); ps.push([Math.cos(a) * v, Math.sin(a) * v, Math.random() * 6, (Math.random() - .5) * 14]); }
     A.addFx(dur, (u, t) => { for (const [vx, vy, r0, w] of ps) A.spr(name, x + vx * t, y + vy * t + g * t * t * .5, r0 + w * t, s, 1 - u * u); }, delay, 1);
   };
   const grab = (A, m, dur, s0 = .55, delay = 0) => {
     const x = m.x, s = s0 * Math.sqrt(scl(m));
+    if (A.art('overgrowth_6')) { const k = s / .66, h = A.sk('overgrowth_6').h * k; A.addFx(dur, (u, t) => A.flip('overgrowth_6', x, A.GY + 4 - h / 2, u, k, fade(u, .02, .82), Math.min(.99, t / .4)), delay); return; }
     A.addFx(dur, (u, t) => { const g = Math.min(1, t * 7), o = g < 1 ? g : 1 + Math.sin(Math.min(1, (t - 1 / 7) * 5) * Math.PI) * .1; A.spr(K('gvVines'), x, A.GY + 4, Math.sin(t * 3) * .03, s * o, fade(u, .02, .82), s * (.8 + g * .2)); }, delay);
   };
   const rise = (A, name, x, s, dur, delay = 0, flip = 1, a = 1) => A.addFx(dur, (u, t) => {
@@ -90,6 +93,11 @@
   }, delay);
   const creep = (A, x0, x1, dur, delay = 0, life = 1, col = Vn, hi = '#b8f06a') => {
     const y = A.GY - 2, n = 22, pts = [], ph = Math.random() * 6;
+    if (A.art('overgrowth_0')) {
+      const w = A.sk('overgrowth_0').w, k = Math.max(1, Math.round(Math.abs(x1 - x0) / w)), sx = Math.abs(x1 - x0) / k / w, yy = y - 8 - (col === Vn ? 0 : 5);
+      A.addFx(dur + life, (u, t) => { const g = Math.min(1, t / dur), al = Math.max(0, t > dur ? 1 - (t - dur) / life : 1); for (let i = 0; i < k; i++) { const a = Math.min(1, (g * k - i) * 2); if (a > 0) A.flip('overgrowth_0', x0 + (i + .5) * (x1 - x0) / k, yy, u, sx, al, Math.min(.99, a)); } }, delay);
+      return;
+    }
     for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x0 + (x1 - x0) * u, y - Math.abs(Math.sin(u * 9 + ph)) * 8]); }
     A.addFx(dur + life, (u, t) => {
       const g = Math.min(1, t / dur), m = Math.max(1, Math.round(g * n)), al = Math.max(0, t > dur ? 1 - (t - dur) / life : 1), c = A.ctx();
@@ -100,12 +108,13 @@
     }, delay);
   };
   const petals = (A, x, w, n, dur, top = -20, delay = 0) => {
+    if (A.art('eldertreant_3')) { const k = Math.min(1.6, w / 140); A.addFx(dur, (u, t) => A.flip('eldertreant_3', x, 70, u, k, fade(u, .1, .75), (t / .8) % 1), delay, 1); return; }
     const c = A.reduce() ? Math.ceil(n / 2) : n, ps = [];
     for (let i = 0; i < c; i++) ps.push([x + (Math.random() - .5) * w, top - Math.random() * 60, 50 + Math.random() * 50, Math.random() * 6, i % 3 ? 'gvPetal' : 'gvPetalW']);
     A.addFx(dur, (u, t) => { for (const [px, py, v, ph, nm] of ps) A.spr(K(nm), px + Math.sin(t * 2.4 + ph) * 16, py + v * t, t * 2 + ph, .55, fade(u, .1, .75)); }, delay, 1);
   };
   const fly = (A, k, x0, y0, x1, y1, d, arc = 0, s = 1, delay = 0) => A.addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc, dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; A.flip(k, x, y, u, s, 1, (t * 6) % 1, Math.atan2(dy, x1 - x0)); }, delay);
-  const toHero = (A, x, y, n = 1, delay = 0) => { for (let i = 0; i < n; i++) A.later(delay + i * .05, () => A.proj(K('gvSapDrop'), x, y - 10, A.HX, heroY(A), .42, 44 + i * 12, .55)); };
+  const toHero = (A, x, y, n = 1, delay = 0) => { for (let i = 0; i < n; i++) A.later(delay + i * .05, () => A.art('seedburst_0') ? A.addFx(.42, u => A.flip('seedburst_0', x + (A.HX - x) * u, y - 10 + (heroY(A) - y + 10) * u - Math.sin(u * Math.PI) * (44 + i * 12), u), 0, 1) : A.proj(K('gvSapDrop'), x, y - 10, A.HX, heroY(A), .42, 44 + i * 12, .55)); };
 
   const ICON = {
     seedburst: () => aura(32, 36, 30, '#f4ffd0', Pz) + [[-60, 20], [-25, 14], [10, 12], [45, 18]].map(([a, r]) => Gr(`rotate(${a} 32 38)`, L(`M32 ${30 - r}L32 ${18 - r}`, 3, '#fffbe0', .9))).join('') +

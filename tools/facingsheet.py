@@ -17,7 +17,8 @@ def main():
     F = json.load(open(os.path.join(ROOT, 'art/facing.json')))
     kinds = {'mons': (table('monsprites.js', 'MonSprites'), 'img/mons'),
              'heroes': (table('herosprites.js', 'HeroSprites'), 'img/heroes'),
-             'pets': (table('petsprites.js', 'PetSprites'), 'img/pets')}
+             'pets': (table('petsprites.js', 'PetSprites'), 'img/pets'),
+             'sums': (table('summonsprites.js', 'SumSprites'), 'img/summons')}
     want = set(sys.argv[1:])
     rows = []
     for kind, (spr, d) in kinds.items():

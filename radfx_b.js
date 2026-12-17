@@ -130,9 +130,9 @@ Object.assign(RadArt.HIT, {
   moonrend: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('moonrend_0')) return A.addFx(.3, u => A.flip('moonrend_0', x - 10, y - 4, u)); A.addFx(.3, u => A.spr('r_b_claws', x - 10, y - 4, 0, .35 + u * .15, 1 - u * u)); },
   twinmoons: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('twinmoons_5')) return A.addFx(.3, u => A.flip('twinmoons_5', x - 6, y, u)); A.addFx(.3, u => A.spr('r_b_claws', x - 6, y, .3, .25 + u * .15, 1 - u)); },
   moonfall: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('moonfall_3')) return A.addFx(.35, u => A.flip('moonfall_3', x, y, u)); A.addFx(.35, u => A.spr('r_b_claws', x, y, -.3, .3, 1 - u)); },
-  amberlance: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.35, u => A.spr('r_b_amberBurst', x, y, 0, .12 + u * .16, 1 - u)); },
-  rootquake: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.3, u => A.spr('r_b_spore', x, y - u * 16, 0, .5 + u * .4, 1 - u)); },
-  awaken: (A, d) => { const [x, y] = A.mpos(d.m); A.addFx(.4, u => A.spr('r_b_leaf', x + u * 14, y - 10 + u * 26, u * 5, .4, 1 - u)); }
+  amberlance: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('amberlance_1')) return A.addFx(.35, u => A.flip('amberlance_1', x, y, u)); A.addFx(.35, u => A.spr('r_b_amberBurst', x, y, 0, .12 + u * .16, 1 - u)); },
+  rootquake: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('rootquake_0')) return A.addFx(.3, u => A.flip('rootquake_0', x, y - u * 16, u)); A.addFx(.3, u => A.spr('r_b_spore', x, y - u * 16, 0, .5 + u * .4, 1 - u)); },
+  awaken: (A, d) => { const [x, y] = A.mpos(d.m); if (A.art('awaken_3')) return A.addFx(.4, u => A.flip('awaken_3', x + u * 14, y - 10 + u * 26, u, 1.4, 1, u, u * 5)); A.addFx(.4, u => A.spr('r_b_leaf', x + u * 14, y - 10 + u * 26, u * 5, .4, 1 - u)); }
 });
 
 Object.assign(RadArt.CORE, {
@@ -146,7 +146,7 @@ Object.assign(RadArt.CAST, {
   rebirth: (A, d) => { A.flash('#ffd8a0', .4); if (A.art('rebirth_2')) { A.addFx(1.1, u => A.flip('rebirth_2', A.HX, A.GY - 130 - u * 30, u, 1, fade(u, .15, .7))); A.addFx(.8, u => A.flip('rebirth_1', A.HX, A.GY - 38, u)); return; } A.addFx(1.1, (u, t) => A.spr('r_b_sunDisc', A.HX, A.GY - 130 - u * 30, t * .5, .5 + u * .3, fade(u, .15, .7))); A.addFx(.8, u => A.spr('r_b_flameRing', A.HX, A.GY, 0, .4 + u * .6, 1 - u)); },
   godstorm: (A, d) => { A.flash('#e8f0ff', .35); shake(A, .4); if (A.art('godstorm_2')) for (const x of [A.HX - 20, A.HX + 20]) A.addFx(.35, u => A.flip('godstorm_2', x, A.GY - 119, u)); else A.bolts([A.HX - 20, A.HX + 20], .7); },
   moonfall: (A, d) => { if (A.art('moonfall_2')) A.addFx(.78, u => A.flip('moonfall_2', A.HX, A.GY - 60, u, .7)); else A.addFx(.8, u => A.spr('r_b_eclipse', A.HX, A.GY - 60, 0, .2 + u * .4, 1 - u)); },
-  awaken: (A, d) => { shake(A, .3); A.addFx(.6, u => A.spr('r_b_roots', A.HX - 50, A.GY + 4, 0, .4 + u * .6, 1 - u)); }
+  awaken: (A, d) => { shake(A, .3); if (A.art('awaken_2')) return A.addFx(.58, u => A.flip('awaken_2', A.HX - 50, A.GY + 6 - A.sk('awaken_2').h / 2, u)); A.addFx(.6, u => A.spr('r_b_roots', A.HX - 50, A.GY + 4, 0, .4 + u * .6, 1 - u)); }
 });
 
 Object.assign(RadArt.ADV, {
@@ -222,25 +222,54 @@ Object.assign(RadArt.ADV, {
   },
   amberlance: (A, d) => {
     const y = A.HAND[1] - 4;
+    if (A.art('amberlance_2')) {
+      A.addFx(.4, u => A.flip('amberlance_2', A.HAND[0] + u * 380, y, u, 1, u > .85 ? (1 - u) / .15 : 1));
+      for (const m of d.targets || []) { const [x, yy, s] = spot(A, m); const k = Math.max(0, x - A.HAND[0]) / 380 * .4; A.later(k, () => A.addFx(.45, u => A.flip('amberlance_3', x, yy, u, s))); }
+      return;
+    }
     A.addFx(.4, u => A.spr('r_b_lance', A.HAND[0] + u * 380, y, 0, .5, u > .85 ? (1 - u) / .15 : 1));
     for (const m of d.targets || []) { const [x, yy, s] = spot(A, m); const k = Math.max(0, x - A.HAND[0]) / 380 * .4; A.later(k, () => A.addFx(.45, u => A.spr('r_b_spore', x, yy, 0, (.4 + u * .4) * s, 1 - u))); }
   },
   rootquake: (A, d) => {
     shake(A, .6); A.flash('#fff0b0', .25);
+    if (A.art('rootquake_2')) {
+      const h = A.sk('rootquake_2').h;
+      for (const m of d.targets || []) { const [x, , s] = spot(A, m); A.addFx(.9, u => A.flip('rootquake_2', x, A.GY + 6 - h / 2 * s, u, s, fade(u, .02, .8))); }
+      A.addFx(.68, u => A.flip('rootquake_1', A.HX + 210, A.GY - 50, u, 1.2, (1 - u) * 1.2));
+      return;
+    }
     for (const m of d.targets || []) { const [x, , s] = spot(A, m); A.addFx(.9, u => A.spr('r_b_roots', x, A.GY + 4, 0, (.45 + Math.min(1, u * 5) * .25) * s, fade(u, .05, .6), (.45 + Math.min(1, u * 5) * .25) * s)); }
     A.addFx(.7, u => A.spr('r_b_amberBurst', A.HX + 210, A.GY - 10, 0, .4 + u * .9, (1 - u) * .7));
   },
   awaken: (A, d) => {
     const dur = d.d || 12;
+    if (A.art('awaken_1')) {
+      const h = A.sk('awaken_1').h;
+      A.addFx(dur, (u, t) => { const g = Math.min(1, t * 1.6), sc = .55 + g * .45; A.flip('awaken_1', A.HX - 46, A.GY + 8 - h / 2 * sc, u, sc, fade(u, .03, .92) * .85, t < .6 ? 0 : (1.5 + Math.floor(t / .4) % 3) / 4); });
+      A.addFx(dur, (u, t) => A.flip('awaken_0', A.HX - 40, A.GY - 150, u, 1, fade(u, .08, .9) * .9, t / 1.6), 0, 1);
+      A.addFx(dur, (u, t) => { if (A.reduce()) return; for (let i = 0; i < 4; i++) { const p = (t * .35 + i * .25) % 1; A.flip('awaken_3', A.HX - 140 + i * 70 + Math.sin(t + i) * 20, -10 + p * (A.GY + 10), u, 1.6, fade(u, .05, .9) * (1 - p * .5), (t * 2 + i * .3) % 1, t * 2 + i); } });
+      return;
+    }
     A.addFx(dur, (u, t) => { const g = Math.min(1, t * 1.6), a = fade(u, .03, .92); A.spr('r_b_worldTree', A.HX - 46, A.GY + 6, Math.sin(t * 1.3) * .02, .48 * (.3 + g * .7), a * .7); });
     A.addFx(dur, (u, t) => { if (A.reduce()) return; for (let i = 0; i < 4; i++) { const p = (t * .35 + i * .25) % 1; A.spr('r_b_leaf', A.HX - 140 + i * 70 + Math.sin(t + i) * 20, -10 + p * (A.GY + 10), t * 2 + i, .35, fade(u, .05, .9) * (1 - p * .5)); } });
   },
   treeRoots: (A, d) => {
+    if (A.art('awaken_2')) {
+      const h = A.sk('awaken_2').h;
+      for (const m of d.targets || []) { const [x, , s] = spot(A, m); A.addFx(.58, u => A.flip('awaken_2', x, A.GY + 6 - h / 2 * .6 * s, u, .6 * s)); }
+      A.addFx(.5, u => A.flip('awaken_3', A.HX, A.GY - 40 - u * 40, u, 1.6, 1, u, u * 4)); shake(A, .2);
+      return;
+    }
     for (const m of d.targets || []) { const [x, , s] = spot(A, m); A.addFx(.6, u => A.spr('r_b_roots', x, A.GY + 4, 0, .38 * s, fade(u, .1, .55), (.2 + Math.min(1, u * 6) * .18) * s)); }
     A.addFx(.5, u => A.spr('r_b_leaf', A.HX, A.GY - 40 - u * 40, u * 4, .45, 1 - u)); shake(A, .2);
   },
   awakenEnd: (A, d) => {
     shake(A, .6); A.flash('#fff0b0', .35);
+    if (A.art('rootquake_1')) {
+      A.addFx(.68, u => A.flip('rootquake_1', A.HX + 180, A.GY - 60, u, 1.5));
+      for (const m of A.foes()) { const [x, y, s] = spot(A, m); A.later(.15, () => A.addFx(.35, u => A.flip('amberlance_1', x, y, u, 1.4 * s))); }
+      return;
+    }
     A.addFx(.9, u => A.spr('r_b_amberBurst', A.HX + 180, A.GY - 40, u, .5 + u * 1.4, 1 - u));
     for (const m of A.foes()) { const [x, y, s] = spot(A, m); A.later(.15, () => A.addFx(.5, u => A.spr('r_b_amberBurst', x, y, 0, (.15 + u * .2) * s, 1 - u))); }
   }

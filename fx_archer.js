@@ -34,21 +34,23 @@
     moon: aura(0, 0, 90, '#f4f0ff', '#8a7ae0') + S('M-10 -44C30 -36 36 30 -10 44C22 26 22 -26 -10 -44Z', '#fff6d0', { s: 4, lc: '#ffffff', sc: '#c8b8ff' }) + sparkle(-40, -20, 7) + sparkle(-30, 30, 5)
   };
 
+  const tone = (c, a, b) => { if (typeof c !== 'string' || c[0] !== '#') return false; if (c.length < 7) c = '#' + [...c.slice(1, 4)].map(q => q + q).join(''); const n = parseInt(c.slice(1, 7), 16), r = n >> 16, g = n >> 8 & 255, bl = n & 255, M = Math.max(r, g, bl), m = Math.min(r, g, bl); if (a < 0) return m > 190; if (M - m < 40) return false; const h = ((M === r ? (g - bl) / (M - m) : M === g ? 2 + (bl - r) / (M - m) : 4 + (r - g) / (M - m)) * 60 + 360) % 360; return a <= b ? h >= a && h <= b : h >= a || h <= b; };
   const spath = (c, r, k, ir = .22) => { c.beginPath(); for (let i = 0; i < k * 2; i++) { const an = i * Math.PI / k, rr = i % 2 ? r * ir : r; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.closePath(); };
-  const spike = (A, x, y, col, r, dur = .22, k = 8, dl = 0) => { const rot = Math.random() * 3; A.addFx(dur, u => { const c = A.ctx(), s = r * (.45 + .55 * Math.min(1, u * 5)); c.save(); c.globalAlpha = 1 - u * u; c.translate(x, y); c.rotate(rot); spath(c, s, k); c.lineWidth = 4; c.strokeStyle = O; c.stroke(); c.fillStyle = col; c.fill(); spath(c, s * .5, k); c.fillStyle = '#ffffff'; c.fill(); c.restore(); }, dl); };
-  const twinkle = (A, x, y, col, r = 14, dur = .22, dl = 0) => A.addFx(dur, u => { const c = A.ctx(); c.save(); c.translate(x, y); c.rotate(u * 1.5); spath(c, r * Math.sin(u * Math.PI), 4, .25); c.fillStyle = col; c.fill(); c.restore(); }, dl, 1);
+  const spike = (A, x, y, col, r, dur = .22, k = 8, dl = 0) => { if (A.art('shot_3') && tone(col, -1)) return A.addFx(dur, u => A.flip('shot_3', x, y, u, r / 24), dl); const rot = Math.random() * 3; A.addFx(dur, u => { const c = A.ctx(), s = r * (.45 + .55 * Math.min(1, u * 5)); c.save(); c.globalAlpha = 1 - u * u; c.translate(x, y); c.rotate(rot); spath(c, s, k); c.lineWidth = 4; c.strokeStyle = O; c.stroke(); c.fillStyle = col; c.fill(); spath(c, s * .5, k); c.fillStyle = '#ffffff'; c.fill(); c.restore(); }, dl); };
+  const twinkle = (A, x, y, col, r = 14, dur = .22, dl = 0) => A.art('shot_2') && tone(col, -1) ? A.addFx(dur, u => A.flip('shot_2', x, y, u, r / 16), dl, 1) : A.addFx(dur, u => { const c = A.ctx(); c.save(); c.translate(x, y); c.rotate(u * 1.5); spath(c, r * Math.sin(u * Math.PI), 4, .25); c.fillStyle = col; c.fill(); c.restore(); }, dl, 1);
   const dot = (c, x, y, r, col) => { c.beginPath(); c.arc(x, y, r + 1.8, 0, 7); c.fillStyle = O; c.fill(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill(); };
-  const gather = (A, col, k = 4, dur = .25, r = 36, x = A.HAND[0], y = A.HAND[1]) => A.addFx(dur, u => { const c = A.ctx(), m = A.reduce() ? Math.ceil(k / 2) : k; c.save(); c.globalAlpha = Math.min(1, u * 4); for (let i = 0; i < m; i++) { const a = i * 6.28 / m + u * 2.5, rr = r * (1 - u); dot(c, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 3.4 - u * 1.4, col); } c.restore(); }, 0, 1);
-  const streak = (A, x0, y0, x1, y1, col, w = 6, dur = .2, dl = 0) => A.addFx(dur, u => { const c = A.ctx(), k = 1 - u; c.save(); c.lineCap = 'round'; c.globalAlpha = k; for (const [ww, cc] of [[w + 4, O], [w, col], [w * .35, '#ffffff']]) { c.lineWidth = ww * k + .5; c.strokeStyle = cc; c.beginPath(); c.moveTo(x0 + (x1 - x0) * u * .6, y0 + (y1 - y0) * u * .6); c.lineTo(x1, y1); c.stroke(); } c.restore(); }, dl);
-  const bubbles = (A, x, y, k = 4, dur = .7, col = '#8ae04a', dl = 0) => { const o = Array.from({ length: A.reduce() ? Math.ceil(k / 2) : k }, () => [(Math.random() - .5) * 34, Math.random() * .3, 3 + Math.random() * 3]); A.addFx(dur, (u, t) => { const c = A.ctx(); c.save(); for (const [ox, d0, r] of o) { const v = Math.max(0, u - d0) / (1 - d0); if (!v) continue; c.globalAlpha = 1 - v; const bx = x + ox + Math.sin(t * 9 + ox) * 4, by = y - v * 50; dot(c, bx, by, r, col); c.beginPath(); c.arc(bx - r * .3, by - r * .3, r * .3, 0, 7); c.fillStyle = '#e8ffd0'; c.fill(); } c.restore(); }, dl, 1); };
-  const fling = (A, name, x, y, k, sp = 90, dur = .55, s = .5, dl = 0) => { const o = Array.from({ length: A.reduce() ? Math.ceil(k / 2) : k }, (_, i) => [i * 6.28 / k + Math.random() * .6, sp * (.6 + Math.random() * .6), Math.random() * 6]); A.addFx(dur, u => { for (const [a, v, r] of o) A.spr(name, x + Math.cos(a) * v * u, y + Math.sin(a) * v * u - 40 * u + 70 * u * u, r + u * 5, s, 1 - u * u); }, dl, 1); };
-  const pop = (A, name, x, y, s0, s1, dur = .35, dl = 0) => A.addFx(dur, u => A.spr(name, x, y, 0, s0 + (s1 - s0) * (1 - (1 - u) ** 3), 1 - u * u), dl);
+  const gather = (A, col, k = 4, dur = .25, r = 36, x = A.HAND[0], y = A.HAND[1]) => A.art('shot_0') && tone(col, -1) ? A.addFx(dur, u => A.flip('shot_0', x, y, u, r / 30), 0, 1) : A.addFx(dur, u => { const c = A.ctx(), m = A.reduce() ? Math.ceil(k / 2) : k; c.save(); c.globalAlpha = Math.min(1, u * 4); for (let i = 0; i < m; i++) { const a = i * 6.28 / m + u * 2.5, rr = r * (1 - u); dot(c, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 3.4 - u * 1.4, col); } c.restore(); }, 0, 1);
+  const streak = (A, x0, y0, x1, y1, col, w = 6, dur = .2, dl = 0) => /^#ff[34]a[34]a$/.test(col) && A.art('snipe_6') ? A.addFx(dur, u => { const M = A.sk('snipe_6'), c = A.ctx(), l = Math.hypot(x1 - x0, y1 - y0); c.save(); c.translate((x0 + x1) / 2, (y0 + y1) / 2); c.rotate(Math.atan2(y1 - y0, x1 - x0)); c.scale(l / M.w, w / 6); A.flip('snipe_6', 0, 0, u); c.restore(); }, dl) : A.addFx(dur, u => { const c = A.ctx(), k = 1 - u; c.save(); c.lineCap = 'round'; c.globalAlpha = k; for (const [ww, cc] of [[w + 4, O], [w, col], [w * .35, '#ffffff']]) { c.lineWidth = ww * k + .5; c.strokeStyle = cc; c.beginPath(); c.moveTo(x0 + (x1 - x0) * u * .6, y0 + (y1 - y0) * u * .6); c.lineTo(x1, y1); c.stroke(); } c.restore(); }, dl);
+  const bubbles = (A, x, y, k = 4, dur = .7, col = '#8ae04a', dl = 0) => { const o = Array.from({ length: A.reduce() ? Math.ceil(k / 2) : k }, () => [(Math.random() - .5) * 34, Math.random() * .3, 3 + Math.random() * 3]); if (A.art('nock_3') && tone(col, 70, 160)) return A.addFx(dur, (u, t) => { for (const [ox, d0, r] of o) { const v = Math.max(0, u - d0) / (1 - d0); if (v) A.flip('nock_3', x + ox + Math.sin(t * 9 + ox) * 4, y - v * 50, v, r / 7, 1, v); } }, dl, 1); A.addFx(dur, (u, t) => { const c = A.ctx(); c.save(); for (const [ox, d0, r] of o) { const v = Math.max(0, u - d0) / (1 - d0); if (!v) continue; c.globalAlpha = 1 - v; const bx = x + ox + Math.sin(t * 9 + ox) * 4, by = y - v * 50; dot(c, bx, by, r, col); c.beginPath(); c.arc(bx - r * .3, by - r * .3, r * .3, 0, 7); c.fillStyle = '#e8ffd0'; c.fill(); } c.restore(); }, dl, 1); };
+  const fling = (A, name, x, y, k, sp = 90, dur = .55, s = .5, dl = 0) => { const pk = { k_leaf: ['thorn_4', 90], k_leaf2: ['fox_6', 70] }[name]; if (pk && A.art(pk[0])) { const M = A.sk(pk[0]), q = sp / pk[1]; A.addFx(dur, u => A.flip(pk[0], x, y + M.dy * q * .4, u, q), dl, 1); return; } const o = Array.from({ length: A.reduce() ? Math.ceil(k / 2) : k }, (_, i) => [i * 6.28 / k + Math.random() * .6, sp * (.6 + Math.random() * .6), Math.random() * 6]); A.addFx(dur, u => { for (const [a, v, r] of o) A.spr(name, x + Math.cos(a) * v * u, y + Math.sin(a) * v * u - 40 * u + 70 * u * u, r + u * 5, s, 1 - u * u); }, dl, 1); };
+  const pop = (A, name, x, y, s0, s1, dur = .35, dl = 0) => name === 'k_goo' && A.art('nock_4') ? A.addFx(dur, u => A.flip('nock_4', x, y, u, s1 / .4), dl) : A.addFx(dur, u => A.spr(name, x, y, 0, s0 + (s1 - s0) * (1 - (1 - u) ** 3), 1 - u * u), dl);
   const sc = m => m.chapter ? 1.6 : m.sc || 1;
   const body = (A, m) => { const [x, y] = A.mpos(m); return [x, y - (m.chapter ? 20 : 0)]; };
 
   const lock = (A, m, dl = 0, dur = .5, k = 1) => {
     const s = sc(m) * k;
-    A.addFx(dur + .3, (u, t) => {
+    if (A.art('split_3')) A.addFx(dur + .3, (u, t) => { if (m.dead) return; const [x, y] = body(A, m); A.flip('split_3', x, y, u, s * .55, Math.min(1, t * 8), Math.min(1, t / dur)); }, dl);
+    else A.addFx(dur + .3, (u, t) => {
       if (m.dead) return;
       const [x, y] = body(A, m), c = A.ctx(), e = Math.min(1, t / dur), ee = 1 - (1 - e) ** 3, r = (78 - 50 * ee) * s, al = Math.min(1, t * 8) * (t > dur + .15 ? 1 - (t - dur - .15) / .15 : 1);
       c.save(); c.translate(x, y); c.rotate((1 - ee) * 2.2); c.globalAlpha = Math.max(0, al); c.lineCap = 'round';
@@ -69,11 +71,13 @@
     const now = A.tAll(); if (now - lastHeavy < .09) return; lastHeavy = now;
     const [x, y] = body(A, m), s = sc(m);
     A.hitStop(.06); A.shake(.28); A.punch(.04, x);
-    A.addFx(.12, u => A.spr('k_glowRed', x, y, 0, 1.6 * s, 1 - u), 0, 1);
+    if (A.art('mark_12')) A.addFx(.12, u => A.flip('mark_12', x, y, u, s), 0, 1);
+    else A.addFx(.12, u => A.spr('k_glowRed', x, y, 0, 1.6 * s, 1 - u), 0, 1);
     spike(A, x, y, '#ff3a3a', 62 * s, .28, 8);
     spike(A, x, y, '#ffffff', 34 * s, .2, 4);
     A.ring(x, y, '#ff3a3a', 14, 86 * s, .36, 8);
-    A.addFx(.42, u => { const c = A.ctx(), r = (26 + u * 80) * s; c.save(); c.translate(x, y); c.rotate(u * .8); c.globalAlpha = 1 - u; c.lineCap = 'round'; for (const [w, col] of [[9, O], [5, '#ff3a3a']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.moveTo(Math.cos(a - .35) * r, Math.sin(a - .35) * r); c.arc(0, 0, r, a - .35, a + .35); } c.stroke(); } c.restore(); }, 0, 1);
+    if (A.art('mark_9')) A.addFx(.42, u => A.flip('mark_9', x, y, u, s * .9), 0, 1);
+    else A.addFx(.42, u => { const c = A.ctx(), r = (26 + u * 80) * s; c.save(); c.translate(x, y); c.rotate(u * .8); c.globalAlpha = 1 - u; c.lineCap = 'round'; for (const [w, col] of [[9, O], [5, '#ff3a3a']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; c.moveTo(Math.cos(a - .35) * r, Math.sin(a - .35) * r); c.arc(0, 0, r, a - .35, a + .35); } c.stroke(); } c.restore(); }, 0, 1);
     A.burst(x, y, '#ff4a4a', 8, 220, 4.5, .5); A.burst(x, y, '#ffffff', 5, 170, 3, .4);
     A.decal(m.x, '#ff3a3a', .6, 36 * s);
   };
@@ -82,6 +86,7 @@
   const ARCH = new Set(['shot', 'nock', 'thorn', 'snipe', 'vine', 'falcon', 'thornvolley', 'rain', 'split', 'mark', 'stag', 'starpierce', 'moonpack', 'pierce', 'volley', 'grove', 'comet', 'bloom', 'fox']);
   const vines = (A, m, dur = 1.4, k = 1) => {
     const s = sc(m) * k, h = 64 * s, x0 = m.x - (m.reach || 0) * .5, v = [[-22, 1], [20, -1], [-4, 1], [8, -1]].slice(0, A.reduce() ? 2 : 4);
+    if (A.art('stag_4')) { const M = A.sk('stag_4'), q = h / M.h * (k > 1 ? 1.1 : .95); A.addFx(dur, (u, t) => { const f = Math.min(1, t / .45) * .99, a = u > .8 ? (1 - u) / .2 : 1; for (const [ox, dr] of v) { const z = q * (ox === -4 ? 1.1 : .9), x = x0 + ox * s, y = A.GY + 2 - M.h * z / 2; if (dr > 0) A.flip('stag_4', x, y, 0, z, a, f); else mirror(A, 'stag_4', x, y, 0, z, a, f); } }); return; }
     A.addFx(dur, (u, t) => {
       const c = A.ctx(), g = Math.min(1, t / .2), gg = 1 - (1 - g) ** 3, al = u > .8 ? (1 - u) / .2 : 1, sw = Math.sin(t * 5) * 3;
       c.save(); c.globalAlpha = al; c.lineCap = 'round';
@@ -354,7 +359,8 @@
       lock(A, m, 0, .33, 1.15);
       if (A.art('mark_3')) A.addFx(.35, u => { if (m.dead) return; const [tx, ty] = body(A, m); tether(A, 'mark_3', A.HAND[0] + 10, A.HAND[1], tx, ty, 0, .5 + u * .5, u); }, 0, 1);
       else A.addFx(.35, u => { if (m.dead) return; const [tx, ty] = body(A, m), c = A.ctx(); c.save(); c.lineCap = 'round'; c.globalAlpha = .4 + u * .6; c.lineWidth = 6 * u + 1; c.strokeStyle = O; c.beginPath(); c.moveTo(A.HAND[0] + 10, A.HAND[1]); c.lineTo(tx, ty); c.stroke(); c.lineWidth = 3 * u + .8; c.strokeStyle = '#ff3a3a'; c.stroke(); c.restore(); }, 0, 1);
-      A.proj('k_redArrow', A.HAND[0], A.HAND[1], x, y, .35, 0, .7);
+      if (A.art('snipe_3')) { const [hx, hy] = A.HAND; A.addFx(.35, (u, t) => A.flip('snipe_3', hx + (x - hx) * u, hy + (y - hy) * u, u, 1, 1, (t * 6) % 1, Math.atan2(y - hy, x - hx))); }
+      else A.proj('k_redArrow', A.HAND[0], A.HAND[1], x, y, .35, 0, .7);
       A.later(.35, () => {
         if (m.dead) return;
         streak(A, x, y, x + 160, y - 4, '#ff3a3a', 7, .25);

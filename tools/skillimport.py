@@ -75,7 +75,7 @@ def main(sheets):
                 icon(data, sk, a[y0:y1, x0:x1])
             for key, r in spec['els'].items():
                 sk, el = key.rsplit('_', 1)
-                e = next(e for e in rows if e['skill'] == sk and e['el'] == int(el))
+                e = next(e for e in rows or L if e['skill'] == sk and e['el'] == int(el) and e['kind'] != 'icon')
                 mw = max(x1 - x0 for x0, y0, x1, y1 in r['r'])
                 mh = max(y1 - y0 for x0, y0, x1, y1 in r['r'])
                 cells = []

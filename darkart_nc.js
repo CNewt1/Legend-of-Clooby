@@ -217,33 +217,38 @@ const shake = (A, v) => { A.R.shake = Math.max(A.R.shake, v); };
 const xsOf = (A, ts, k = 6) => [...new Set((ts || []).map(m => Math.round(A.mpos(m)[0])))].slice(0, k);
 const sumX = (A, uid) => { const x = A.R.sums && A.R.sums.get(uid); return x ? x.x : A.HX + 52; };
 const rise = (A, x, s = 1) => {
+  if (A.art('raisedead_3')) {
+    A.addFx(.9, u => A.flip('raisedead_3', x, A.GY - 20 * s, u, s, fade(u, .05, .75)));
+    A.addFx(.78, u => A.flip('raisedead_2', x, A.GY - 24 - u * 40, u, s, 1 - u * u));
+    return;
+  }
   A.addFx(.9, u => A.spr('r_ncHand', x, A.GY + 6 - Math.min(1, u * 3) * 10, 0, .4 * s, fade(u, .1, .6)));
   A.addFx(.8, u => A.spr('r_ncFire', x, A.GY - 10 - u * 40, 0, (.3 + u * .2) * s, 1 - u));
 };
 
 Object.assign(RadArt.HIT, {
-  gravebolt: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.35, u => A.spr('r_ncBurst', x, y, u, (.12 + u * .14) * s, 1 - u)); },
-  lichtouch: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.45, u => A.spr('r_ncFire', x + (Math.random() - .5) * 8, y - u * 26, 0, .22 * s, 1 - u)); },
-  soulreap: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_ncSweep', x - 4, y, 0, (.3 + u * .1) * s, 1 - u * u)); },
-  corpseburst: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_ncBones', x, y, u * 3, (.4 + u * .3) * s, 1 - u)); },
-  deathpact: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.35, u => A.spr('r_ncBlood', x, y - u * 18, 0, .5 * s, 1 - u)); },
-  requiem: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_ncBurst', x, y, 0, (.1 + u * .1) * s, 1 - u)); },
-  raisedead: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.3, u => A.spr('r_ncBones', x, y, u * 2, .4 * s, 1 - u)); },
+  gravebolt: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('gravebolt_1')) return A.addFx(.35, u => A.flip('gravebolt_1', x, y, u, s)); A.addFx(.35, u => A.spr('r_ncBurst', x, y, u, (.12 + u * .14) * s, 1 - u)); },
+  lichtouch: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('lichtouch_0')) return A.addFx(.45, u => A.flip('lichtouch_0', x, y - u * 26, u, 1.4 * s, 1 - u * u)); A.addFx(.45, u => A.spr('r_ncFire', x + (Math.random() - .5) * 8, y - u * 26, 0, .22 * s, 1 - u)); },
+  soulreap: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('soulreap_1')) return A.addFx(.3, u => A.flip('soulreap_1', x - 4, y, u, s)); A.addFx(.3, u => A.spr('r_ncSweep', x - 4, y, 0, (.3 + u * .1) * s, 1 - u * u)); },
+  corpseburst: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('corpseburst_2')) return A.addFx(.3, u => A.flip('corpseburst_2', x, y, u, s)); A.addFx(.3, u => A.spr('r_ncBones', x, y, u * 3, (.4 + u * .3) * s, 1 - u)); },
+  deathpact: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('deathpact_5')) return A.addFx(.35, u => A.flip('deathpact_5', x, y - 6, u, s)); A.addFx(.35, u => A.spr('r_ncBlood', x, y - u * 18, 0, .5 * s, 1 - u)); },
+  requiem: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('requiem_1')) return A.addFx(.3, u => A.flip('requiem_1', x, y, u, 1.4 * s)); A.addFx(.3, u => A.spr('r_ncBurst', x, y, 0, (.1 + u * .1) * s, 1 - u)); },
+  raisedead: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('corpseburst_2')) return A.addFx(.3, u => A.flip('corpseburst_2', x, y, u, .8 * s)); A.addFx(.3, u => A.spr('r_ncBones', x, y, u * 2, .4 * s, 1 - u)); },
   deadarmy: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.35, u => A.spr('r_ncBurst', x, y, u, (.12 + u * .18) * s, 1 - u)); },
   thrall: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.22, u => A.spr('slash', x - 18, y - 4, 0, (.4 + u * .15) * s, 1 - u)); A.addFx(.3, u => A.spr('r_ncSoul', x, y - u * 12, 0, .3, 1 - u)); },
-  bonecolossus: (A, d) => { const [x, y, s] = spot(A, d.m); A.addFx(.35, u => A.spr('r_ncBones', x, y, u * 2, (.5 + u * .2) * s, 1 - u)); }
+  bonecolossus: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('bonecolossus_2')) return A.addFx(.35, u => A.flip('bonecolossus_2', x, y, u, s)); A.addFx(.35, u => A.spr('r_ncBones', x, y, u * 2, (.5 + u * .2) * s, 1 - u)); }
 });
 
 Object.assign(RadArt.CORE, {
-  corpseburst: (A, d) => { A.addFx(.5, u => A.spr('r_ncRing', A.HX, A.GY, 0, .3 + u * .4, 1 - u)); A.addFx(.4, u => A.spr('r_ncFire', A.HAND[0], A.HAND[1] - 20 - u * 20, 0, .4, 1 - u)); },
-  deathpact: (A, d) => { A.addFx(.7, (u, t) => A.spr('r_ncPact', A.HX, A.GY, t, .45 + u * .2, fade(u, .1, .6))); A.flash('#ff8090', .2); },
-  requiem: (A, d) => { A.addFx(1, u => A.spr('r_ncBell', A.HX + 20, A.GY - 150 + Math.min(1, u * 4) * 20, Math.sin(u * 18) * .25 * (1 - u), .55, fade(u, .1, .7))); }
+  corpseburst: (A, d) => { if (A.art('corpseburst_1')) { A.addFx(.5, u => A.flip('corpseburst_1', A.HX, A.GY, u)); A.addFx(.4, u => A.flip('corpseburst_0', A.HAND[0], A.HAND[1] - 26, u)); return; } A.addFx(.5, u => A.spr('r_ncRing', A.HX, A.GY, 0, .3 + u * .4, 1 - u)); A.addFx(.4, u => A.spr('r_ncFire', A.HAND[0], A.HAND[1] - 20 - u * 20, 0, .4, 1 - u)); },
+  deathpact: (A, d) => { if (A.art('deathpact_1')) { A.addFx(.7, u => A.flip('deathpact_1', A.HX, A.GY - 4, u, 1, fade(u, .1, .75))); A.flash('#ff8090', .2); return; } A.addFx(.7, (u, t) => A.spr('r_ncPact', A.HX, A.GY, t, .45 + u * .2, fade(u, .1, .6))); A.flash('#ff8090', .2); },
+  requiem: (A, d) => { if (A.art('requiem_0')) return A.addFx(1, u => A.flip('requiem_0', A.HX + 20, A.GY - 136, u, 1, fade(u, .05, .8))); A.addFx(1, u => A.spr('r_ncBell', A.HX + 20, A.GY - 150 + Math.min(1, u * 4) * 20, Math.sin(u * 18) * .25 * (1 - u), .55, fade(u, .1, .7))); }
 });
 
 Object.assign(RadArt.CAST, {
-  raisedead: (A, d) => { A.flash('#c8ffd8', .25); A.addFx(.8, u => A.spr('r_ncRing', A.HX, A.GY, 0, .4 + u * .9, 1 - u)); },
-  bonecolossus: (A, d) => { shake(A, .3); A.addFx(.8, u => A.spr('r_ncCrack', A.HX + 52, A.GY + 2, 0, .5 + u * .3, fade(u, .1, .6))); },
-  deadarmy: (A, d) => { A.flash('#b8ffd0', .35); shake(A, .4); A.addFx(.9, u => A.spr('r_ncRing', A.HX, A.GY, 0, .5 + u * 1.4, 1 - u)); }
+  raisedead: (A, d) => { A.flash('#c8ffd8', .25); if (A.art('raisedead_1')) return A.addFx(.78, u => A.flip('raisedead_1', A.HX, A.GY, u)); A.addFx(.8, u => A.spr('r_ncRing', A.HX, A.GY, 0, .4 + u * .9, 1 - u)); },
+  bonecolossus: (A, d) => { shake(A, .3); if (A.art('bonecolossus_1')) return A.addFx(.8, u => A.flip('bonecolossus_1', A.HX + 52, A.GY - 4, u, .8, fade(u, .1, .75))); A.addFx(.8, u => A.spr('r_ncCrack', A.HX + 52, A.GY + 2, 0, .5 + u * .3, fade(u, .1, .6))); },
+  deadarmy: (A, d) => { A.flash('#b8ffd0', .35); shake(A, .4); if (A.art('deadarmy_2')) return A.addFx(.9, u => A.flip('deadarmy_2', A.HX, A.GY, u)); A.addFx(.9, u => A.spr('r_ncRing', A.HX, A.GY, 0, .5 + u * 1.4, 1 - u)); }
 });
 
 Object.assign(RadArt.ADV, {
@@ -255,6 +260,12 @@ Object.assign(RadArt.ADV, {
   boom: (A, d) => {
     const x = sumX(A, d.uid), y = A.GY - 24;
     shake(A, .2);
+    if (A.art('corpseburst_2')) {
+      A.addFx(.35, u => A.flip('gravebolt_1', x, y, u, 1.6));
+      A.addFx(.4, u => A.flip('corpseburst_2', x, y - u * 16, u, 1.2));
+      A.addFx(.4, u => A.flip('corpseburst_1', x, A.GY, u, .5));
+      return;
+    }
     A.addFx(.45, u => A.spr('r_ncBurst', x, y, u, .14 + u * .3, 1 - u * u));
     A.addFx(.5, u => A.spr('r_ncBones', x, y - u * 20, u * 4, .5 + u * .4, 1 - u));
     A.addFx(.4, u => A.spr('r_ncRing', x, A.GY, 0, .2 + u * .4, 1 - u));
@@ -264,34 +275,55 @@ Object.assign(RadArt.ADV, {
     for (let i = 0; i < 5; i++) A.addFx(.5, u => A.spr('r_ncBlood', A.HX + (i - 2) * 10, A.GY - 60 - u * 30 + Math.sin(u * 8 + i) * 4, 0, .45, 1 - u), i * .05);
   },
   deathpact: (A, d) => {
-    A.addFx(.5, u => A.spr('r_ncBlood', A.HX, A.GY - 70, 0, .6 + u * .5, 1 - u));
+    const art = A.art('deathpact_0');
+    if (art) A.addFx(.5, u => A.flip('deathpact_0', A.HX, A.GY - 70, u, 1.2, fade(u, .05, .7)));
+    else A.addFx(.5, u => A.spr('r_ncBlood', A.HX, A.GY - 70, 0, .6 + u * .5, 1 - u));
     A.later(.3, () => {
       shake(A, .5); A.flash('#ff8090', .3);
-      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.6, (u, t) => A.spr('r_ncPact', x, A.GY + 2, t * 2, .3 * s, fade(u, .1, .6))); A.addFx(.45, u => A.spr('r_ncBurst', x, y, u, (.15 + u * .2) * s, 1 - u)); }
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); if (art) { A.addFx(.6, u => A.flip('deathpact_3', x, A.GY - 6 * s, u, s, fade(u, .1, .75))); A.addFx(.45, u => A.flip('deathpact_2', x, y, u, s)); continue; } A.addFx(.6, (u, t) => A.spr('r_ncPact', x, A.GY + 2, t * 2, .3 * s, fade(u, .1, .6))); A.addFx(.45, u => A.spr('r_ncBurst', x, y, u, (.15 + u * .2) * s, 1 - u)); }
     });
   },
   requiem: (A, d) => {
     shake(A, .6); A.flash('#c8ffd8', .3);
+    if (A.art('requiem_3')) {
+      A.addFx(.8, u => A.flip('requiem_3', A.HX + 160, A.GY, u, 1.3));
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.5, u => A.flip('requiem_2', x, y - 20, u, s)); }
+      return;
+    }
     A.addFx(.8, u => A.spr('r_ncRing', A.HX + 160, A.GY, 0, .6 + u * 2.4, 1 - u));
     for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.addFx(.5, u => A.spr('r_ncSkull', x, y - 10 - u * 20, 0, (.25 + u * .1) * s, 1 - u)); }
   },
   raisedead: (A, d) => {
     shake(A, .5);
-    for (const x of xsOf(A, d.targets)) { A.addFx(.9, u => A.spr('r_ncCrack', x, A.GY + 3, 0, .5, fade(u, .08, .6))); A.later(.2, () => rise(A, x, 1)); }
+    for (const x of xsOf(A, d.targets)) { if (A.art('raisedead_0')) A.addFx(.9, u => A.flip('raisedead_0', x, A.GY - 4, u, .6)); else A.addFx(.9, u => A.spr('r_ncCrack', x, A.GY + 3, 0, .5, fade(u, .08, .6))); A.later(.2, () => rise(A, x, 1)); }
   },
   colossus: (A, d) => {
     shake(A, .7); A.flash('#c8ffd8', .3);
-    A.addFx(1, u => A.spr('r_ncCrack', A.HX + 52, A.GY + 3, 0, .8 + u * .3, fade(u, .05, .6)));
-    A.addFx(.7, u => A.spr('r_ncBones', A.HX + 52, A.GY - 40 - u * 40, u * 3, .8 + u * .6, 1 - u));
+    if (A.art('bonecolossus_1')) { A.addFx(1, u => A.flip('bonecolossus_1', A.HX + 52, A.GY - 6, u, 1.1, fade(u, .05, .75))); A.addFx(.7, u => A.flip('bonecolossus_2', A.HX + 52, A.GY - 40 - u * 40, u, 1.6)); }
+    else { A.addFx(1, u => A.spr('r_ncCrack', A.HX + 52, A.GY + 3, 0, .8 + u * .3, fade(u, .05, .6))); A.addFx(.7, u => A.spr('r_ncBones', A.HX + 52, A.GY - 40 - u * 40, u * 3, .8 + u * .6, 1 - u)); }
     for (let i = 0; i < Math.min(5, d.n || 0); i++) A.addFx(.6, u => A.spr('r_ncFire', A.HX + 26 + i * 14 + (52 - 26 - i * 14) * u, A.GY - 20 - u * 30, 0, .3, 1 - u), i * .06);
   },
   deadarmy: (A, d) => {
     const dur = d.d || 12;
+    if (A.art('deadarmy_1')) {
+      A.addFx(dur, (u, t) => A.flip('deadarmy_1', A.HX + 60, A.GY + 4, u, 1, .85 * fade(u, .04, .92), t / 1.4));
+      A.addFx(dur, (u, t) => {
+        const a = fade(u, .05, .9), p = t * 2.5 % 4, i = p | 0, w = p - i, y = A.GY - 70 + Math.sin(t * 2) * 3;
+        A.flip('deadarmy_0', A.HX, y, u, 1.1, a * (1 - w), (i + .5) / 4);
+        A.flip('deadarmy_0', A.HX, y, u, 1.1, a * w, ((i + 1) % 4 + .5) / 4);
+      });
+      return;
+    }
     A.addFx(dur, (u, t) => A.spr('r_ncFog', A.HX + 60, A.GY + 4, 0, .8 + Math.sin(t * 1.5) * .04, .75 * fade(u, .04, .92)));
     A.addFx(dur, (u, t) => { const a = fade(u, .05, .9); for (let i = 0; i < 3; i++) { const an = t * 1.6 + i * 2.1; A.spr('r_ncSkull', A.HX + Math.cos(an) * 46, A.GY - 70 + Math.sin(an) * 14, Math.sin(t * 3 + i) * .2, .22, a * (Math.sin(an) > -.2 ? 1 : .55)); } });
   },
-  armyEnd: (A, d) => { shake(A, .7); A.flash('#b8ffd0', .4); A.addFx(.9, u => A.spr('r_ncRing', A.HX + 60, A.GY, 0, .6 + u * 2.6, 1 - u)); },
+  armyEnd: (A, d) => { shake(A, .7); A.flash('#b8ffd0', .4); if (A.art('deadarmy_2')) return A.addFx(.9, u => A.flip('deadarmy_2', A.HX + 60, A.GY, u, 1.6)); A.addFx(.9, u => A.spr('r_ncRing', A.HX + 60, A.GY, 0, .6 + u * 2.6, 1 - u)); },
   soulreap: (A, d) => {
+    if (A.art('soulreap_2')) {
+      A.addFx(.35, u => A.flip('soulreap_2', A.HX + 34, A.GY - 60, u, 1, fade(u, .05, .8)));
+      for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.later(.08, () => A.addFx(.3, u => A.flip('soulreap_3', x - 4, y, u, 1.2 * s))); }
+      return;
+    }
     A.addFx(.35, u => A.spr('r_ncScythe', A.HX + 34, A.GY - 60, -1.4 + u * 2.6, .5, fade(u, .1, .7)));
     for (const m of d.targets || []) { const [x, y, s] = spot(A, m); A.later(.08, () => A.addFx(.3, u => A.spr('r_ncSweep', x - 4, y, 0, (.32 + u * .12) * s, 1 - u * u))); }
   }

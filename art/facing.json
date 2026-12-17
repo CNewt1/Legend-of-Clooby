@@ -2,7 +2,8 @@
  "face": {
   "mons": "left",
   "heroes": "right",
-  "pets": "right"
+  "pets": "right",
+  "sums": "right"
  },
  "mons": {
   "snapjaw": {
@@ -510,6 +511,40 @@
   "krakling": {
    "sheet": "art/pets_src/sheet9_legendary.png",
    "sum": "33994518a8c5"
+  }
+ },
+ "sums": {
+  "squire": {
+   "sheet": "art/summons_src/summons_squire_hound.png",
+   "sum": "1fd2fb4ca191"
+  },
+  "hound": {
+   "sheet": "art/summons_src/summons_squire_hound.png",
+   "sum": "1fd2fb4ca191"
+  },
+  "fox": {
+   "sheet": "art/summons_src/summons_fox_golem.png",
+   "sum": "ec2cfda0648a"
+  },
+  "golem": {
+   "sheet": "art/summons_src/summons_fox_golem.png",
+   "sum": "ec2cfda0648a"
+  },
+  "treant": {
+   "sheet": "art/summons_src/summons_treant_eldertreant.png",
+   "sum": "d898f0649f49"
+  },
+  "eldertreant": {
+   "sheet": "art/summons_src/summons_treant_eldertreant.png",
+   "sum": "d898f0649f49"
+  },
+  "thrall": {
+   "sheet": "art/summons_src/summons_thrall_bonecolossus.png",
+   "sum": "f3b59ce793bd"
+  },
+  "bonecolossus": {
+   "sheet": "art/summons_src/summons_thrall_bonecolossus.png",
+   "sum": "f3b59ce793bd"
   }
  }
 }

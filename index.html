@@ -568,6 +568,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="herosprites.js"></script>
 <script src="monsprites.js"></script>
 <script src="skillsprites.js"></script>
+<script src="summonsprites.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -748,11 +749,27 @@ async function loadHol(i) {
 }
 const SHOT = { spitcap: 'z_spore', frostimp: 'z_iceShard', wisplet: 'z_wispBolt', windsprite: 'z_gust', wraithling: 'z_soulBolt', gazer: 'z_voidBolt', boltbug: 'z_rivet', inkling: 'z_inkBlob', prismoth: 'z_prismBolt', puffloon: 'z_popShot', bellwing: 'z_chime' };
 const skFx = {}, skIco = {};
+const sumImg = {}, sumArtLoad = () => typeof SumSprites !== 'undefined' && Object.keys(SumSprites).forEach(k => { const im = new Image(); im.onload = () => { sumImg[k] = im; }; im.src = 'img/summons/' + k + '.webp'; });
+function sumFrame(a) {
+  const an = a.an, t = a.t, u = Math.min(1, t / an.d);
+  if (a.name === 'spawn') return [4, Math.min(1, u * 2.5), .85 + .15 * Math.min(1, u * 2)];
+  if (a.name === 'leave') return [5, 1 - u * u, 1];
+  if (a.name === 'attack') { const h = an.hit ?? an.d * .5; return [t < h * .4 ? 0 : t < h ? 2 : t < h + (an.d - h) * .7 ? 3 : 1, 1, 1]; }
+  return [Math.floor(t / (an.d / 2)) % 2, 1, 1];
+}
+function sumDraw(x, P, im) {
+  const [f, al, sc] = sumFrame(x.a), s = P.s * sc;
+  ctx.save(); ctx.globalAlpha *= al;
+  if (x.a.flash > 0) ctx.filter = `brightness(${1 + x.a.flash})`;
+  ctx.drawImage(im, f * P.fw, 0, P.fw, P.fh, x.x - P.cx * s, GY - P.gy * s, P.fw * s, P.fh * s);
+  ctx.restore();
+}
 const skArtLoad = () => typeof SkillSprites === 'undefined' ? null : (Object.keys(SkillSprites.e).forEach(k => { const im = new Image(); im.onload = () => { skFx[k] = im; }; im.src = 'img/skills/' + k + '.webp'; }), Promise.all([
   ...SkillSprites.i.map(id => new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); try { skIco[id] = c.toDataURL('image/webp', .92); } catch (e) { } res(); }; im.onerror = () => res(); im.src = 'img/skills/' + id + '_i.webp'; }))
 ]));
 async function loadAssets() {
   await skArtLoad();
+  sumArtLoad();
   await loadBg(G.zone().bg);
   const zi = Core.ZONES.findIndex(z => z.bg === G.zone().bg), nb = Core.ZONES[zi + 1];
   setTimeout(() => { if (nb) loadBg(nb.bg); if (G.s.best >= KC.towerStage) loadBg('tower'); }, 1500);
@@ -989,9 +1006,10 @@ function burst(x, y, col, n = 8, sp = 140, sz = 4, d = .5) {
   const k = P.reduce ? Math.ceil(n / 2) : n;
   for (let i = 0; i < k; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.4 + Math.random() * .8); R.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * .3, t: 0, d: d * (.6 + Math.random() * .6), r: sz * (.6 + Math.random() * .7), col }); }
 }
-function ring(x, y, col, r0 = 8, r1 = 60, d = .4, w = 5) { addFx(d, u => { ctx.save(); ctx.globalAlpha = 1 - u; ctx.lineWidth = w * (1 - u) + 1.5; ctx.strokeStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(x, y, r0 + (r1 - r0) * u, 0, 7); ctx.stroke(); ctx.lineWidth = w * (1 - u); ctx.strokeStyle = col; ctx.stroke(); ctx.restore(); }, 0, 1); }
-function decal(x, col, d = 1.2, rx = 40) { addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .55; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, GY + 1, rx * (.6 + Math.min(1, u * 6) * .4), rx * .22, 0, 0, 7); ctx.fill(); ctx.restore(); }, 0, 1); }
-function glow(x, y, col, r = 40, d = .35) { if (P.reduce) return; addFx(d, u => { ctx.save(); const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore(); }, 0, 1); }
+function warm(c) { if (typeof c !== 'string' || c[0] !== '#' || c.length < 7) return false; const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16), mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (mx - mn < 70 || mx !== r || b > g) return false; const h = 60 * (g - b) / (mx - mn); return h >= 8 && h <= 52; }
+function ring(x, y, col, r0 = 8, r1 = 60, d = .4, w = 5) { if (skFx.ember_4 && warm(col)) return addFx(d, u => flip('ember_4', x, y, u, (r0 + (r1 - r0) * u) * 2.3 / SkillSprites.e.ember_4.w, 1 - u * u, u), 0, 1); addFx(d, u => { ctx.save(); ctx.globalAlpha = 1 - u; ctx.lineWidth = w * (1 - u) + 1.5; ctx.strokeStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(x, y, r0 + (r1 - r0) * u, 0, 7); ctx.stroke(); ctx.lineWidth = w * (1 - u); ctx.strokeStyle = col; ctx.stroke(); ctx.restore(); }, 0, 1); }
+function decal(x, col, d = 1.2, rx = 40) { if (skFx.ember_2 && warm(col)) return addFx(d, (u, t) => flip('ember_2', x, GY + 1, u, rx * 2 / SkillSprites.e.ember_2.w * (.6 + Math.min(1, u * 6) * .4), (1 - u) * .9, t / 1.32), 0, 1); addFx(d, u => { ctx.save(); ctx.globalAlpha = (1 - u) * .55; ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, GY + 1, rx * (.6 + Math.min(1, u * 6) * .4), rx * .22, 0, 0, 7); ctx.fill(); ctx.restore(); }, 0, 1); }
+function glow(x, y, col, r = 40, d = .35) { if (P.reduce) return; if (skFx.swing_1 && warm(col)) return addFx(d, u => flip('swing_1', x, y, u, r * 2 / SkillSprites.e.swing_1.w, 1 - u, u), 0, 1); addFx(d, u => { ctx.save(); const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); ctx.globalAlpha = 1 - u; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore(); }, 0, 1); }
 function impact(x, y, col, big = 1) { glow(x, y, col + 'cc', 34 * big, .25); ring(x, y, col, 6, 34 * big, .3, 4); burst(x, y, col, Math.round(6 * big), 120 * big, 3.5); }
 function callout(id, m) {
   const Rc = SD.REACT[id]; if (!Rc) return;
@@ -1015,8 +1033,9 @@ function proj(name, x0, y0, x1, y1, d, arc = 0, s = FS, spin = 0, onEnd) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; spr(name, x, y, spin ? t * spin : Math.atan2(dy, x1 - x0), s); });
   if (onEnd) later(d, onEnd);
 }
-const PROJART = { starshot: 'starshot_4', spiritfang: 'spiritfang_0', spark: 'spark_2', frost: 'frost_2', wisp: 'wisp_2', scorch: 'scorch_4', jolt: 'jolt_2', shot: 'shot_1', nock: 'nock_1', thorn: 'thorn_1', falcon: 'falcon_8', vine: 'vine_1', thornvolley: 'thornvolley_8', arclance: 'arclance_7', solarflare: 'solarflare_0', heavensarc: 'heavensarc_2', sapbolt: 'sapbolt_8' };
-const PROJTILT = { shot_1: .23, nock_1: .26, thorn_1: .23, arclance_7: .23 };
+const PROJART = { gravebolt: 'gravebolt_0', magma: 'magma_7', snipe: 'snipe_3', starshot: 'starshot_4', spiritfang: 'spiritfang_0', spark: 'spark_2', frost: 'frost_2', wisp: 'wisp_2', scorch: 'scorch_4', jolt: 'jolt_2', shot: 'shot_1', nock: 'nock_1', thorn: 'thorn_1', falcon: 'falcon_8', vine: 'vine_1', thornvolley: 'thornvolley_8', arclance: 'arclance_7', solarflare: 'solarflare_0', heavensarc: 'heavensarc_2', sapbolt: 'sapbolt_8' };
+const PROJSPR = { k_seed: 'claw_7', r_ncSoul: 'lichtouch_1' };
+const PROJTILT = { gravebolt_0: .16, magma_7: .19, shot_1: .23, nock_1: .26, thorn_1: .23, arclance_7: .23 };
 function projArt(k, x0, y0, x1, y1, d, arc = 0) {
   addFx(d, (u, t) => { const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * arc; const dy = (y1 - y0) - Math.cos(u * Math.PI) * Math.PI * arc; flip(k, x, y, u, 1, 1, (t * 6) % 1, Math.atan2(dy, x1 - x0) - (PROJTILT[k] || 0)); });
 }
@@ -1116,7 +1135,7 @@ function ensureMon(m) {
   const a = monActor(m.k, animOf(m.k), m.shade) || new Rig.Actor(m.shade && rigs[m.k] ? shadeRig(m.k) : rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
   a.t = Math.random(); R.mons.set(m.id, a); a.m = m; return a;
 }
-function boomAt(x, y, s = 1) { addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
+function boomAt(x, y, s = 1) { if (skFx.bloodquake_2) { addFx(.4, u => flip('bloodquake_2', x, y, u, s)); if (skFx.bloodquake_1) for (let i = 0; i < 2; i++) { const vx = (i ? 1 : -1) * (20 + Math.random() * 30); addFx(.6, u => flip('bloodquake_1', x + vx * u, GY - 14 - u * 12, u, .8, 1)); } return; } addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
 function loot(x, y, gold, xp, chest) {
   const nC = Math.min(6, 2 + Math.floor(Math.log10(gold + 1)));
   for (let i = 0; i < nC; i++) R.drops.push({ k: 'coin', x, y: y - 20, vx: (Math.random() - .5) * 160, vy: -180 - Math.random() * 120, t: 0, tx: 20, ty: H + 20 });
@@ -1133,7 +1152,7 @@ function onEvent(t, d) {
       h.play(d.core && (cls === 'mage' || cls === 'novice') ? 'cast' : 'attack'); h.speed = d.speed;
       if (SkillFx.WIND[d.id]) SkillFx.WIND[d.id](AX(), d);
       const pn = !d.core && (SkillFx.RANGED[d.id] || RANGED[d.id] || AscArt.RANGED[d.id] || RadArt.RANGED[d.id]) || (G.s.cls === 'druid' && !d.core && G.B.form !== 'bear' && 'k_seed');
-      const pa = !d.core && skFx[PROJART[d.id]] && PROJART[d.id];
+      const pa = !d.core && (skFx[PROJART[d.id]] && PROJART[d.id] || pn && skFx[PROJSPR[pn]] && PROJSPR[pn]);
       if (pa && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { projArt(pa, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0); if (d.id === 'nock') projArt(pa, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04); }); }
       else if (pn && d.m) { const [mx, my] = mpos(d.m); const fl = Math.max(.14, d.dur * .8); later(d.dur * .2, () => { proj(pn, ...HAND, mx, my, fl, d.id === 'wisp' ? 24 : 0, FSP.includes(pn) ? FS : pn === 'a_joltOrb' ? .55 : .7, pn === 's_frost' ? 14 : 0); if (d.id === 'nock') proj(pn, HAND[0], HAND[1] + 8, mx, my + 10, fl + .04, 0, FS); }); }
     } break;
@@ -1174,7 +1193,7 @@ function onEvent(t, d) {
     case 'starFall': { if (own('star')) break; const [mx, my] = mpos(d.m); addFx(.55, u => spr('s_star', mx + 160 * (1 - u), -50 + (my + 50) * u, u * 6, .7)); later(.55, () => { boomAt(mx, my, 1.1); R.shake = .5; }); break; }
     case 'quakeHit': { if (own('quake')) { Snd.big(); break; } R.shake = .8; const cx = Core.HX + 190; addFx(1.6, (u, t) => spr('s_crack', cx, GY - 1, 0, Math.min(.6, t * 4), u > .7 ? (1 - u) / .3 : 1, Math.min(.9, t * 5))); for (let i = 0; i < 10; i++) { const x0 = cx + (Math.random() - .5) * 180, vx = (Math.random() - .5) * 120, vy = -160 - Math.random() * 120; addFx(1, (u, t) => spr('s_rock', x0 + vx * t, GY + vy * t + 300 * t * t, t * 8, .7, 1 - u)); } boomAt(cx, GY - 14, .9); Snd.big(); break; }
     case 'meteor': { const [mx, my] = mpos(d.m); const x = mx + (Math.random() - .5) * 20; const end = () => { boomAt(x, my + 10, .55); R.shake = .15; }; if (skFx.meteor_2) { addFx(.4, u => flip('meteor_2', x - 100 + 100 * u, -40 + (my + 50) * u, u, 1, 1)); later(.4, end); } else proj('s_meteor', x + 100, -40, x, my + 10, .4, 0, .55, 0, end); break; }
-    case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = SUMX.findIndex((_, i) => !used.includes(i)), sl = slot < 0 ? 0 : slot; R.sums.set(d.uid, { a, k, slot: sl, x: Core.HX + SUMX[sl] }); addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
+    case 'summon': { const k = d.id, a = rigs['sum_' + k] ? new Rig.Actor(rigs['sum_' + k], SkillFx.SUMANIM[k] ? SkillFx.SUMANIM[k]() : Skills.sumAnims(k)) : new Rig.Actor(rigs.sum_golem, Skills.sumAnims('golem')); a.play('spawn'); const used = [...R.sums.values()].filter(x => !x.leaving).map(x => x.slot); const slot = SUMX.findIndex((_, i) => !used.includes(i)), sl = slot < 0 ? 0 : slot; R.sums.set(d.uid, { a, k, slot: sl, x: Core.HX + SUMX[sl] }); if (skFx.squire_0) addFx(.5, u => flip('squire_0', Core.HX + 52, GY - 24, u, 1.3)); else addFx(.5, u => spr('s_poof', Core.HX + 52, GY - 24, 0, .35 + u * .5, 1 - u)); Snd.summon(); break; }
     case 'sumSwing': { const x = R.sums.get(d.uid); if (x) x.a.play('attack'); break; }
     case 'sumLeave': { const x = R.sums.get(d.uid); if (x) { x.a.play('leave', null); x.leaving = 1; } break; }
     case 'block': { const x = [...R.sums.values()].find(v => v.k === 'golem' || v.k === 'treant' || v.k === 'bonecolossus'); num(x ? x.x : Core.HX + 40, GY - 90, 'Blocked', '#9fd8ff'); break; }
@@ -1423,7 +1442,8 @@ function render(dt) {
     x.a.update(dt);
     if (x.leaving && x.a.done()) { R.sums.delete(id); continue; }
     Rig.shadow(ctx, x.x, GY, 18);
-    Rig.draw(ctx, x.a.rig, x.a.pose(), x.x, GY, .48, { flash: x.a.flash });
+    if (sumImg[x.k]) sumDraw(x, SumSprites[x.k], sumImg[x.k]);
+    else Rig.draw(ctx, x.a.rig, x.a.pose(), x.x, GY, .48, { flash: x.a.flash });
   }
   if (B.buf.crit) { const f = B.boss || B.mons.find(m => !m.dead); if (f) { const [mx, my] = mpos(f); spr('s_reticle', mx, my, tAll * 2, .5, .85); } }
   for (let i = R.tm.length - 1; i >= 0; i--) { R.tm[i].t -= dt; if (R.tm[i].t <= 0) { const { f, tint } = R.tm[i]; R.tm.splice(i, 1); curTint = tint; try { f(); } finally { curTint = null; } } }

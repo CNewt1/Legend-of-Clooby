@@ -101,10 +101,10 @@
     bslash: bslashFx()
   };
 
-  const BASE = { c: '#8aef5a', b: '#ffb05a', claw: 'k_claw', head: 'k_bearHead', run: 'k_bearRun', paw: 'k_paw', mote: 'k_tuft', col: 'k_colBear', roar: 'k_roar', drop: '#ff4a5a' };
+  const BASE = { c: '#8aef5a', b: '#ffb05a', claw: 'k_claw', head: 'k_bearHead', run: 'k_bearRun', paw: 'k_paw', mote: 'k_tuft', col: 'k_colBear', roar: 'k_roar', drop: '#ff4a5a', ph: 'shift_3', pc: 'shift_6', pm: 'shift_7', pw: 'shift_1' };
   const MOON = { c: '#9ab4ff', b: '#dfe6ff', claw: 'k_moonClaw', head: 'k_moonHead', run: 'k_moonRun', paw: 'k_pawMoon', mote: 'k_moonMote', col: 'k_colMoon', roar: 'k_roarMoon', drop: '#ff4a5e', ph: 'feralleap_4', pc: 'feralleap_7', pm: 'feralleap_8', pw: 'feralleap_1' };
-  const BLOOD = { ...MOON, c: '#ff4a5e', b: '#ff4a5e', head: 'k_bloodHead', col: 'k_colEcl', roar: 'k_roarRed', mote: 'k_redMote', ph: 'bloodmoon_0', pc: 0, pm: 0, pw: 0 };
-  const ECL = { c: '#ff3a4a', b: '#ff3a4a', claw: 'k_eclipseClaw', head: 'k_eclHead', run: 'k_eclRun', paw: 'k_pawEcl', mote: 'k_redMote', col: 'k_colEcl', roar: 'k_roarRed', drop: '#e0283a', ph: 'lunarmaul_3', pw: 'lunarmaul_1' };
+  const BLOOD = { ...MOON, c: '#ff4a5e', b: '#ff4a5e', head: 'k_bloodHead', col: 'k_colEcl', roar: 'k_roarRed', mote: 'k_redMote', ph: 'bloodmoon_0', pc: 'bloodmoon_3', pm: 'bloodmoon_4', pw: 0 };
+  const ECL = { c: '#ff3a4a', b: '#ff3a4a', claw: 'k_eclipseClaw', head: 'k_eclHead', run: 'k_eclRun', paw: 'k_pawEcl', mote: 'k_redMote', col: 'k_colEcl', roar: 'k_roarRed', drop: '#e0283a', ph: 'lunarmaul_3', pw: 'lunarmaul_1', pc: 'bloodmoon_3', pm: 'bloodmoon_4' };
   const gs = () => { const g = typeof peek === 'function' ? peek().G : null; return g && g.s ? g : null; };
   const palOf = () => { const g = gs(); if (!g) return BASE; return g.s.asc === 'eclipsefang' && g.s.cls === 'druid' ? ECL : g.s.adv === 'moonfang' ? MOON : BASE; };
   const bearF = () => { const g = gs(); return !!(g && g.B && g.B.form === 'bear'); };
@@ -113,38 +113,46 @@
   const gone = m => m.dead || m.hp <= 0;
   const bleeding = m => (m.dots || []).some(d => d.kind === 'bleed');
 
+  const SPRAYD = { k_leaf: 'claw_0', s_goo: 'claw_1', k_thorn: 'claw_2', k_petal: 'shift_17', s_rock: 'thornroot_11', s_drop: 'thornroot_16', k_chip: 'treant_11', k_moonMote: 'moonclaw_2' };
+  const SWIPED = { k_claw: 'shift_10', k_eclipseClaw: 'eclipseclaw_4' }, MOTED = { k_redMote: 'feralleap_20' };
   const spray = (A, x, y, sp, k, o = {}) => {
+    if (SPRAYD[sp] && A.art(SPRAYD[sp])) { A.addFx(o.d || .6, u => A.flip(SPRAYD[sp], x, y, u), o.delay || 0, 1); return; }
     const v = o.v || 140, g = o.g ?? 420, d = o.d || .6, s = o.s || .5, sp2 = o.spread ?? 1.2, dir = o.dir ?? -Math.PI / 2, face = o.face;
     const ps = Array.from({ length: cnt(A, k) }, () => { const a = dir + rnd(-sp2, sp2), vv = v * rnd(.5, 1.1); return { vx: Math.cos(a) * vv, vy: Math.sin(a) * vv, r: rnd(0, 6), w: rnd(-8, 8), k: rnd(.7, 1.15) }; });
     A.addFx(d, (u, t) => { for (const p of ps) { const vx = p.vx, vy = p.vy + g * t; A.spr(sp, x + p.vx * t, y + p.vy * t + g * t * t * .5, face ? Math.atan2(vy, vx) : p.r + p.w * t, s * p.k, 1 - u * u); } }, o.delay || 0, 1);
   };
-  const swipe = (A, x, y, sp, s, rot = 0, flip = 0, d = .26, delay = 0) => A.addFx(d, u => { const k = s * (.8 + ease(u) * .35); A.spr(sp, x - 14 + u * 16, y - 4 + u * 4, rot + (flip ? -.2 : .2) * u, k, u < .15 ? u / .15 : 1 - (u - .15) / .85, flip ? -k : undefined); }, delay);
-  const pop = (A, x, y, sp, s0, s1, d = .4, rot = 0, delay = 0) => A.addFx(d, u => A.spr(sp, x, y, rot * u, s0 + (s1 - s0) * ease(u), 1 - u * u), delay);
-  const motes = (A, pts, sp, d = .6, s = .45, delay = 0) => { const tx = A.HX, ty = A.GY - 60; A.addFx(d, u => { const e = u * u; for (const [x, y] of pts) A.spr(sp, x + (tx - x) * e, y + (ty - y) * e - Math.sin(u * Math.PI) * 40, u * 6, s, fade(u, .1, .85)); }, delay, 1); };
-  const heals = (A, k = 3, delay = 0) => { const xs = Array.from({ length: cnt(A, k) }, () => rnd(-24, 24)); A.addFx(.8, u => { for (let i = 0; i < xs.length; i++) A.spr('s_plus', A.HX + xs[i], A.GY - 70 - i * 10 - u * 40, 0, .4, fade(u, .1, .6)); }, delay, 1); };
+  const swipe = (A, x, y, sp, s, rot = 0, flip = 0, d = .26, delay = 0) => SWIPED[sp] && A.art(SWIPED[sp]) ? A.addFx(d, u => A.flip(SWIPED[sp], x, y, u, s / (sp === 'k_claw' ? .6 : .36)), delay) : A.addFx(d, u => { const k = s * (.8 + ease(u) * .35); A.spr(sp, x - 14 + u * 16, y - 4 + u * 4, rot + (flip ? -.2 : .2) * u, k, u < .15 ? u / .15 : 1 - (u - .15) / .85, flip ? -k : undefined); }, delay);
+  const pop = (A, x, y, sp, s0, s1, d = .4, rot = 0, delay = 0) => sp === 'k_spore' && A.art('claw_5') ? A.addFx(d, u => A.flip('claw_5', x, y, u, s1 / .62), delay) : A.addFx(d, u => A.spr(sp, x, y, rot * u, s0 + (s1 - s0) * ease(u), 1 - u * u), delay);
+  const motes = (A, pts, sp, d = .6, s = .45, delay = 0) => { const tx = A.HX, ty = A.GY - 60; const pa = MOTED[sp] && A.art(MOTED[sp]) && MOTED[sp]; A.addFx(d, u => { const e = u * u; for (const [x, y] of pts) { const px = x + (tx - x) * e, py = y + (ty - y) * e - Math.sin(u * Math.PI) * 40; if (pa) A.flip(pa, px, py, u, s / .55, fade(u, .1, .85)); else A.spr(sp, px, py, u * 6, s, fade(u, .1, .85)); } }, delay, 1); };
+  const heals = (A, k = 3, delay = 0) => { const xs = Array.from({ length: cnt(A, k) }, () => rnd(-24, 24)); const art = A.art('rake_2'); A.addFx(.8, u => { for (let i = 0; i < xs.length; i++) if (art) A.flip('rake_2', A.HX + xs[i], A.GY - 70 - i * 10 - u * 40, u, 1, fade(u, .1, .6)); else A.spr('s_plus', A.HX + xs[i], A.GY - 70 - i * 10 - u * 40, 0, .4, fade(u, .1, .6)); }, delay, 1); };
   const overlay = (A, col, a, d, delay = 0, k = [.15, .75]) => A.addFx(d, u => { const c = A.ctx(); c.save(); c.globalAlpha = a * fade(u, k[0], k[1]); c.fillStyle = col; c.fillRect(0, 0, A.W, A.H); c.restore(); }, delay);
 
   const morph = (A, form, pal) => {
     const x = A.HX, y = A.GY - 50, bf = form === 'bear', c = bf ? pal.b : '#8aef5a', k = cnt(A, 10), ms = bf ? pal.mote : 'k_leaf', a0 = rnd(0, 6);
     if (bf && pal.pm && A.art(pal.pm)) A.addFx(.5, u => A.flip(pal.pm, x, y, u), 0, 1);
+    else if (!bf && A.art('shift_15')) A.addFx(.5, u => A.flip('shift_15', x, y - u * 20, u), 0, 1);
     else A.addFx(.5, (u, t) => { for (let i = 0; i < k; i++) { const a = a0 + i / k * Math.PI * 2 + t * 9, r = 70 * (1 - ease(u)) + 8; A.spr(i % 2 && !bf ? 'k_leaf2' : ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .5 - u * 20, a, .55, fade(u, .1, .85)); } }, 0, 1);
     if (bf && pal.pc && A.art(pal.pc)) A.addFx(.55, u => A.flip(pal.pc, x, A.GY + 2 - A.sk(pal.pc).h / 2, u));
+    else if (!bf && A.art('shift_14')) A.addFx(.55, u => A.flip('shift_14', x, A.GY + 2 - A.sk('shift_14').h / 2, u));
     else A.addFx(.55, u => A.spr(bf ? pal.col : 'k_colBloom', x, A.GY + 2, 0, .55 * Math.min(1, u * 5), fade(u, .05, .5), .6 * (1 - u * .5)));
     A.glow(x, y, c + 'cc', 80, .45); A.ring(x, y, c, 14, 96, .45, 7);
     A.burst(x, y, c, 10, 200, 4, .55);
     if (bf && pal.ph && A.art(pal.ph)) A.addFx(.6, u => A.flip(pal.ph, x + 14 + u * 20, y - 40 - u * 26, u));
     else if (bf) A.addFx(.6, u => A.spr(pal.head, x + 14 + u * 20, y - 40 - u * 26, -.1, .3 + ease(u) * .32, fade(u, .1, .55)));
+    else if (A.art('shift_13')) A.addFx(.6, u => A.flip('shift_13', x, y - 46, u));
     else A.addFx(.6, u => A.spr('k_flower', x, y - 46, u * 2, .1 + ease(u) * .42, fade(u, .1, .55)));
     A.flash(bf ? '#fff0d8' : '#f0ffe0', .18);
   };
   const windCore = (A, d, pal) => {
     const into = bearF() ? 'bloom' : 'bear', c = into === 'bear' ? pal.b : '#8aef5a', ms = into === 'bear' ? pal.mote : 'k_leaf', x = A.HX, y = A.GY - 50, k = cnt(A, 6), dur = Math.max(.15, d.dur);
     if (into === 'bear' && pal.pw && A.art(pal.pw)) A.addFx(dur, u => A.flip(pal.pw, x, y, u, 1, 1, u * .999), 0, 1);
+    else if (into !== 'bear' && A.art('shift_11')) A.addFx(dur, u => A.flip('shift_11', x, y, u, 1, 1, u * .999), 0, 1);
     else A.addFx(dur, (u, t) => { for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2 - t * 7, r = 60 * (1 - u) + 12; A.spr(ms, x + Math.cos(a) * r, y + Math.sin(a) * r * .6, a, .5, u); } }, 0, 1);
     A.glow(x, y, c + '99', 50, dur);
   };
   const windBasic = (A, d, pal) => {
     const [hx, hy] = A.HAND, bf = bearF(), dur = Math.max(.12, d.dur * .9), ms = bf ? pal.mote : 'k_leaf';
+    if (!bf && A.art('claw_6')) { A.addFx(dur, u => A.flip('claw_6', hx, hy - 8, u, 1, 1, u * .999), 0, 1); return; }
     A.addFx(dur, (u, t) => { A.spr('s_spark', hx + 8, hy - 12, t * 6, .18 + u * .22, fade(u, .3, .85)); for (let i = 0; i < 3; i++) { const a = i * 2.1 + u * 3, r = 32 * (1 - u) + 4; A.spr(i === 2 && !bf ? 'k_leaf2' : ms, hx + Math.cos(a) * r, hy - 8 + Math.sin(a) * r, a, .4, u); } }, 0, 1);
   };
   let flipT = 0;

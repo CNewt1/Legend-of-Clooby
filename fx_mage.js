@@ -16,41 +16,47 @@
   const line = (c, polys, cols, al) => { c.save(); c.globalAlpha = Math.max(0, al); c.lineJoin = c.lineCap = 'round'; for (const [w, col] of cols) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const p of polys) { c.moveTo(p[0][0], p[0][1]); for (const q of p) c.lineTo(q[0], q[1]); } c.stroke(); } c.restore(); };
   const zap = (A, pts, d = .3, s = 1, col = '#ffe23a', delay = 0, nf = 0) => {
     const fk = nf ? forks(pts, nf, 26 * s) : [], a = [pts, ...fk], b = a.map(p => p.map((q, i) => i && i < p.length - 1 ? [q[0] + rnd(-5, 5), q[1] + rnd(-5, 5)] : q));
+    if (col === '#ffe23a' && A.art('chain_7')) { const p0 = pts[0], p1 = pts[pts.length - 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), M = A.sk('chain_7'); A.addFx(d, u => { const c = A.ctx(); c.save(); c.translate((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); c.rotate(Math.atan2(p1[1] - p0[1], p1[0] - p0[0])); c.scale(l / M.w, s); A.flip('chain_7', 0, 0, 0, 1, u < .6 ? 1 : (1 - u) / .4, u); c.restore(); }, delay); return; }
     A.addFx(d, (u, t) => line(A.ctx(), (t * 40 | 0) % 2 ? b : a, [[8 * s, O], [4.5 * s, col], [1.8 * s, '#fff']], u < .6 ? 1 : (1 - u) / .4), delay);
   };
-  const arcs = (A, x, y, n, r, d = .22, col = '#ffe23a') => { const P = []; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.4, .4); P.push(zig(x, y, x + Math.cos(a) * r * rnd(.7, 1.2), y + Math.sin(a) * r * rnd(.7, 1.2), 3, r * .2)); } A.addFx(d, u => line(A.ctx(), P, [[5, O], [2.6, col], [1, '#fff']], 1 - u), 0, 1); };
-  const pop = (A, x, y, r, col = '#fff', d = .16, n = 8, delay = 0) => A.addFx(d, u => { const c = A.ctx(), R = r * (.45 + u * .75); c.save(); c.globalAlpha = 1 - u * u; c.translate(x, y); c.rotate(n * .2); c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, rr = i % 2 ? R * .34 : R; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = O; c.stroke(); c.fillStyle = col; c.fill(); c.beginPath(); c.arc(0, 0, R * .3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.restore(); }, delay);
+  const arcs = (A, x, y, n, r, d = .22, col = '#ffe23a') => { if (col === '#ffe23a' && A.art('spark_3')) { const M = A.sk('spark_3'), q = r / M.w; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.4, .4); A.addFx(d, u => A.flip('spark_3', x + Math.cos(a) * r / 2, y + Math.sin(a) * r / 2, u, q, 1, u, a), 0, 1); } return; } const P = []; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.4, .4); P.push(zig(x, y, x + Math.cos(a) * r * rnd(.7, 1.2), y + Math.sin(a) * r * rnd(.7, 1.2), 3, r * .2)); } A.addFx(d, u => line(A.ctx(), P, [[5, O], [2.6, col], [1, '#fff']], 1 - u), 0, 1); };
+  const pop = (A, x, y, r, col = '#fff', d = .16, n = 8, delay = 0) => A.art('spark_1') ? A.addFx(d, u => A.flip('spark_1', x, y, u, r / 13), delay) : A.addFx(d, u => { const c = A.ctx(), R = r * (.45 + u * .75); c.save(); c.globalAlpha = 1 - u * u; c.translate(x, y); c.rotate(n * .2); c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n, rr = i % 2 ? R * .34 : R; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = O; c.stroke(); c.fillStyle = col; c.fill(); c.beginPath(); c.arc(0, 0, R * .3, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.restore(); }, delay);
   const shards = (A, x, y, n, cols, sp = 160, sz = 5, d = .55, g = 420, delay = 0) => {
+    if (cols === ICE && A.art('frost_5')) { const q = sp / 130 * Math.sqrt(sz / 4); A.addFx(d, u => A.flip('frost_5', x, y + 12 * q * u, u, q), delay); return; }
     const P = []; for (let i = 0, k = half(A, n); i < k; i++) { const a = rnd(0, TAU), v = sp * rnd(.5, 1.1); P.push([Math.cos(a) * v, Math.sin(a) * v - sp * .45, rnd(0, TAU), rnd(-12, 12), sz * rnd(.7, 1.3), cols[i % cols.length]]); }
     A.addFx(d, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = 1 - u * u; c.strokeStyle = O; c.lineWidth = 2; c.lineJoin = 'round'; for (const [vx, vy, r0, w, s, col] of P) { const px = x + vx * t, py = y + vy * t + g * t * t, r = r0 + w * t; c.fillStyle = col; c.beginPath(); c.moveTo(px + Math.cos(r) * s * 1.7, py + Math.sin(r) * s * 1.7); c.lineTo(px + Math.cos(r + 2.5) * s * .7, py + Math.sin(r + 2.5) * s * .7); c.lineTo(px + Math.cos(r - 2.5) * s * .7, py + Math.sin(r - 2.5) * s * .7); c.closePath(); c.stroke(); c.fill(); } c.restore(); }, delay);
   };
   const embers = (A, x, y, n, sp = 30, d = .8, rise = 80, cols = FIRE, delay = 0) => {
+    if (cols === FIRE && A.art('cinder_4')) { const q = Math.max(sp, rise) / 80; A.addFx(d, u => A.flip('cinder_4', x, y - rise * .45, u, q), delay, 1); return; }
     const P = []; for (let i = 0, k = half(A, n); i < k; i++) P.push([rnd(-sp, sp), rise * rnd(.6, 1.3), rnd(0, TAU), rnd(2, 3.6), cols[1 + i % (cols.length - 1)]]);
     A.addFx(d, (u, t) => { const c = A.ctx(); c.save(); c.strokeStyle = O; c.lineWidth = 1.5; for (const [ox, vy, ph, r, col] of P) { c.globalAlpha = 1 - u; c.fillStyle = col; c.beginPath(); c.arc(x + ox * (.4 + u) + Math.sin(t * 9 + ph) * 4, y - vy * u, r * (1 - u * .6), 0, TAU); c.stroke(); c.fill(); } c.restore(); }, delay, 1);
   };
   const smoke = (A, x, y, n, sp = 30, d = .9, delay = 0) => {
+    if (A.art('cinder_7')) { const q = sp / 30; A.addFx(d, u => A.flip('cinder_7', x, y - 22 * q, u, q, .85), delay, 1); return; }
     const P = []; for (let i = 0, k = half(A, n); i < k; i++) P.push([rnd(-sp, sp), rnd(-6, 6), rnd(7, 13), rnd(30, 60)]);
     A.addFx(d, u => { const c = A.ctx(); c.save(); c.fillStyle = '#4a3a4a'; c.globalAlpha = .5 * (1 - u); for (const [ox, oy, r, vy] of P) { c.beginPath(); c.arc(x + ox * (.6 + u * .6), y + oy - vy * u, r * (.6 + u * .9), 0, TAU); c.fill(); } c.restore(); }, delay, 1);
   };
   const dim = (A, d, col = '#1a1430', a = .3, delay = 0) => A.addFx(d, u => { const c = A.ctx(); c.save(); c.globalAlpha = a * fade(u, .15, .7); c.fillStyle = col; c.fillRect(0, 0, A.W, A.H); c.restore(); }, delay, 1);
   const tongue = (c, x, y, h, w) => { c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w, y - h * .45, x - w * .35, y - h * .6, x, y - h); c.bezierCurveTo(x + w * .35, y - h * .6, x + w, y - h * .45, x + w, y); c.closePath(); };
   const fireT = (c, x, y, h, w) => { tongue(c, x, y, h, w); c.fillStyle = '#ff5a2e'; c.fill(); c.lineWidth = 3; c.strokeStyle = O; c.stroke(); tongue(c, x, y, h * .72, w * .62); c.fillStyle = '#ffb02e'; c.fill(); tongue(c, x, y, h * .4, w * .32); c.fillStyle = '#fffbe0'; c.fill(); };
-  const burnOn = (A, m, n = 2, d = .8, delay = 0) => { const P = []; for (let i = 0; i < n; i++) P.push([rnd(-14, 14), rnd(0, TAU), rnd(14, 22)]); A.addFx(d, (u, t) => { if (m.dead) return; const [x, y, s] = pos(A, m), c = A.ctx(); c.save(); c.globalAlpha = fade(u, .15, .6); for (const [ox, ph, h] of P) fireT(c, x + ox * s, y + 6 * s, h * s * (1 + Math.sin(t * 18 + ph) * .15) * Math.min(1, u * 6), 6 * s); c.restore(); }, delay); };
+  const burnOn = (A, m, n = 2, d = .8, delay = 0) => { const P = []; for (let i = 0; i < n; i++) P.push([rnd(-14, 14), rnd(0, TAU), rnd(14, 22)]); if (A.art('cinder_6')) { const M = A.sk('cinder_6'); A.addFx(d, u => { if (m.dead) return; const [x, y, s] = pos(A, m); for (const [ox, , h] of P) { const q = h * s * 1.4 / M.h; A.flip('cinder_6', x + ox * s, y + 6 * s - M.h * q / 2, u, q, fade(u, .1, .8)); } }, delay); return; } A.addFx(d, (u, t) => { if (m.dead) return; const [x, y, s] = pos(A, m), c = A.ctx(); c.save(); c.globalAlpha = fade(u, .15, .6); for (const [ox, ph, h] of P) fireT(c, x + ox * s, y + 6 * s, h * s * (1 + Math.sin(t * 18 + ph) * .15) * Math.min(1, u * 6), 6 * s); c.restore(); }, delay); };
   const gather = (A, x, y, cols, d = .1, n = 4, r = 30) => {
     const P = []; for (let i = 0; i < n; i++) P.push([rnd(0, TAU), r * rnd(.7, 1.2), cols[(i + 1) % cols.length]]);
-    A.addFx(d, u => { const c = A.ctx(), k = 1 - u * u; c.save(); c.strokeStyle = O; c.lineWidth = 2; c.globalAlpha = .5 + u * .5; for (const [a, rr, col] of P) { c.fillStyle = col; c.beginPath(); c.arc(x + Math.cos(a + u * 2) * rr * k, y + Math.sin(a + u * 2) * rr * k, 3, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, 0, 1);
+    if (cols !== ICE && A.art('spark_0')) A.addFx(d, u => A.flip('spark_0', x, y, u, r / 30), 0, 1);
+    else A.addFx(d, u => { const c = A.ctx(), k = 1 - u * u; c.save(); c.strokeStyle = O; c.lineWidth = 2; c.globalAlpha = .5 + u * .5; for (const [a, rr, col] of P) { c.fillStyle = col; c.beginPath(); c.arc(x + Math.cos(a + u * 2) * rr * k, y + Math.sin(a + u * 2) * rr * k, 3, 0, TAU); c.stroke(); c.fill(); } c.restore(); }, 0, 1);
     pop(A, x, y, 13, cols[0], .12, 4, d * .7);
   };
   const charge = (A, cols, d, storm) => {
     const [x, y] = A.HAND; A.glow(x, y - 4, cols[1] + 'cc', 34, d + .05); gather(A, x, y - 4, cols, d * .9, 6, 40);
-    A.addFx(d, (u, t) => { const c = A.ctx(); c.save(); c.translate(x, y - 4); c.rotate(t * 8); c.globalAlpha = .9; c.lineWidth = 3; c.strokeStyle = O; c.fillStyle = cols[1]; const R = 6 + u * 9; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke(); c.fill(); c.fillStyle = cols[0]; c.beginPath(); c.arc(0, 0, R * .5, 0, TAU); c.fill(); c.restore(); if (storm && (t * 30 | 0) % 3 === 0) { const a = rnd(0, TAU); line(c, [zig(x, y - 4, x + Math.cos(a) * 24, y - 4 + Math.sin(a) * 24, 3, 5)], [[4, O], [2, '#ffe23a']], 1); } });
+    if (cols !== ICE && A.art('chain_0')) A.addFx(d, u => A.flip('chain_0', x, y - 4, u, .7 + u * .3, 1, u));
+    else A.addFx(d, (u, t) => { const c = A.ctx(); c.save(); c.translate(x, y - 4); c.rotate(t * 8); c.globalAlpha = .9; c.lineWidth = 3; c.strokeStyle = O; c.fillStyle = cols[1]; const R = 6 + u * 9; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke(); c.fill(); c.fillStyle = cols[0]; c.beginPath(); c.arc(0, 0, R * .5, 0, TAU); c.fill(); c.restore(); if (storm && (t * 30 | 0) % 3 === 0) { const a = rnd(0, TAU); line(c, [zig(x, y - 4, x + Math.cos(a) * 24, y - 4 + Math.sin(a) * 24, 3, 5)], [[4, O], [2, '#ffe23a']], 1); } });
   };
   const detonate = (A, x, y, s = 1) => {
-    A.addFx(.45, u => A.spr('k_mFlare', x, y, u * .6, (.22 + Math.sqrt(u) * .5) * s, u < .55 ? 1 : (1 - u) / .45));
+    if (A.art('pyre_11')) A.addFx(.45, u => A.flip('pyre_11', x, y, u, s)); else A.addFx(.45, u => A.spr('k_mFlare', x, y, u * .6, (.22 + Math.sqrt(u) * .5) * s, u < .55 ? 1 : (1 - u) / .45));
     pop(A, x, y, 36 * s, '#fffbe0', .14, 8); A.ring(x, y, '#ff8a2e', 10, 72 * s, .4, 7); A.glow(x, y, '#ffb02ecc', 70 * s, .35);
     A.burst(x, y, '#ff8a2e', 10, 230, 4.5, .6); embers(A, x, y, 8, 34 * s); smoke(A, x, y - 12, 4, 34 * s);
   };
-  const quakeRing = (A, x, col, r1, d = .5, w = 7, delay = 0) => A.addFx(d, u => { const c = A.ctx(), r = 10 + (r1 - 10) * Math.sqrt(u); c.save(); c.globalAlpha = 1 - u; c.lineWidth = w * (1 - u) + 3; c.strokeStyle = O; c.beginPath(); c.ellipse(x, A.GY, r, r * .28, 0, 0, TAU); c.stroke(); c.lineWidth = w * (1 - u) + 1; c.strokeStyle = col; c.stroke(); c.restore(); }, delay, 1);
+  const quakeRing = (A, x, col, r1, d = .5, w = 7, delay = 0) => (col === '#ff8a2e' || col === '#b08a6a') && A.art('golem_5') ? A.addFx(d, u => { const c = A.ctx(), k = r1 * 2.1 / A.sk('golem_5').w; c.save(); c.translate(x, A.GY); c.scale(k, k * .6); A.flip('golem_5', 0, 0, u); c.restore(); }, delay, 1) : A.addFx(d, u => { const c = A.ctx(), r = 10 + (r1 - 10) * Math.sqrt(u); c.save(); c.globalAlpha = 1 - u; c.lineWidth = w * (1 - u) + 3; c.strokeStyle = O; c.beginPath(); c.ellipse(x, A.GY, r, r * .28, 0, 0, TAU); c.stroke(); c.lineWidth = w * (1 - u) + 1; c.strokeStyle = col; c.stroke(); c.restore(); }, delay, 1);
 
   const ICON = {
     glacier: () => aura(32, 34, 31, '#ffffff', '#9fe8ff') + F(E(32, 55, 28, 7), '#5ab8e8', .6) + L(E(32, 55, 24, 5.5), 2.5, '#e8fbff', .9) +
@@ -169,7 +175,7 @@
       A.addFx(1.9, (u, t) => { if (A.reduce()) return; const c = A.ctx(); c.save(); c.globalAlpha = .45 * fade(u, .15, .8); c.strokeStyle = '#bfd8ff'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 18; i++) { const x = 200 + (i * 47) % 170, y = 70 + ((t * 420 + i * 61) % 200); c.moveTo(x, y); c.lineTo(x - 4, y + 12); } c.stroke(); c.restore(); }, 0, 1);
     },
     firepillar: (A, d) => {
-      for (const m of d.targets || []) { const x = m.x, s = scl(m); A.addFx(.32, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = .4 + u * .5; c.fillStyle = '#ff8a2e'; c.beginPath(); c.ellipse(x, A.GY + 2, 30 * s * (.5 + u * .5), 7 * s, 0, 0, TAU); c.fill(); c.strokeStyle = O; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x - 26 * s, A.GY + 2); c.lineTo(x - 8 * s, A.GY); c.lineTo(x, A.GY + 4); c.lineTo(x + 12 * s, A.GY); c.lineTo(x + 26 * s, A.GY + 3); c.stroke(); c.strokeStyle = '#ffd24a'; c.lineWidth = 1.6; c.stroke(); c.restore(); }); }
+      for (const m of d.targets || []) { const x = m.x, s = scl(m); if (A.art('firepillar_4')) { A.addFx(.32, u => A.flip('firepillar_4', x, A.GY + 2, u, s * 1.2)); continue; } A.addFx(.32, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = .4 + u * .5; c.fillStyle = '#ff8a2e'; c.beginPath(); c.ellipse(x, A.GY + 2, 30 * s * (.5 + u * .5), 7 * s, 0, 0, TAU); c.fill(); c.strokeStyle = O; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x - 26 * s, A.GY + 2); c.lineTo(x - 8 * s, A.GY); c.lineTo(x, A.GY + 4); c.lineTo(x + 12 * s, A.GY); c.lineTo(x + 26 * s, A.GY + 3); c.stroke(); c.strokeStyle = '#ffd24a'; c.lineWidth = 1.6; c.stroke(); c.restore(); }); }
     }
   };
 
@@ -187,7 +193,8 @@
       let k = 0;
       for (const m of d.targets || []) {
         const x = m.x, [, y, s] = pos(A, m);
-        A.addFx(.55, (u, t) => A.spr('x_pillar', x, A.GY + 4, 0, (.3 + Math.min(1, u * 5) * .75) * .5 * s, fade(u, .08, .55), .46 * s * (1 + Math.sin(t * 30) * .04)));
+        if (A.art('firepillar_8')) A.addFx(.55, u => A.flip('firepillar_8', x, A.GY + 4 - 45 * s, u, s));
+        else A.addFx(.55, (u, t) => A.spr('x_pillar', x, A.GY + 4, 0, (.3 + Math.min(1, u * 5) * .75) * .5 * s, fade(u, .08, .55), .46 * s * (1 + Math.sin(t * 30) * .04)));
         pop(A, x, A.GY - 10, 24 * s, '#ffd24a', .14, 7); A.glow(x, A.GY - 50, '#ff8a2ecc', 60 * s, .3); embers(A, x, A.GY - 20, 6, 16 * s, .8, 120); if (k++ < 3) smoke(A, x, A.GY - 80 * s, 3, 16, .8, .15);
       }
       A.hitStop(.035); A.shake(.26);
@@ -249,12 +256,14 @@
     cataclysm: (A, d) => {
       const cx = A.HX + 200, ts = d.targets || [];
       A.flash('#ffffff', .25); A.flash('#ffb02e', .6); A.hitStop(.12); A.shake(.75); A.punch(.14, cx);
-      A.addFx(.7, u => A.spr('x_sun', cx, A.GY - 40, u * 2, .55 + u * .9, 1 - u * u)); quakeRing(A, cx, '#ff8a2e', 220, .8, 12); quakeRing(A, cx, '#ffd24a', 150, .6, 8, .08); A.glow(cx, A.GY - 40, '#ffd24aee', 200, .6);
+      if (A.art('cataclysm_8')) A.addFx(.7, u => A.flip('cataclysm_8', cx, A.GY - 40, u, 1.1)); else A.addFx(.7, u => A.spr('x_sun', cx, A.GY - 40, u * 2, .55 + u * .9, 1 - u * u)); quakeRing(A, cx, '#ff8a2e', 220, .8, 12); quakeRing(A, cx, '#ffd24a', 150, .6, 8, .08); A.glow(cx, A.GY - 40, '#ffd24aee', 200, .6);
       shards(A, cx, A.GY - 20, 12, ['#5a2a2e', '#ff8a2e', '#8a4a3a'], 280, 6, .9, 520); smoke(A, cx, A.GY - 50, 7, 140, 1.4, .1); embers(A, cx, A.GY - 30, 16, 160, 1.4, 130);
       for (const m of ts) { const [x, y, s] = pos(A, m); if (hasBurn(m)) A.later(.03, () => detonate(A, x, y, s * 1.2)); else pop(A, x, y, 34 * s, '#ffd24a', .16, 8); burnOn(A, m, 3, 1.4, .1); }
       const T = []; for (let i = 0; i < 14; i++) T.push([A.HX + 40 + i * 22 + rnd(-6, 6), rnd(16, 30), rnd(0, TAU)]);
-      A.addFx(2.6, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = fade(u, .06, .65); for (const [x, h, ph] of T) fireT(c, x, A.GY + 3, h * (1 + Math.sin(t * 16 + ph) * .18) * Math.min(1, u * 10), 7); c.restore(); }, .05);
-      A.addFx(3.6, (u, t) => A.spr('x_scorch', cx + 30, A.GY + 2, 0, .9, .75 * fade(u, .03, .7), 1.4), 0, 1);
+      if (A.art('cataclysm_13')) A.addFx(2.6, (u, t) => A.flip('cataclysm_13', A.HX + 194, A.GY + 3 - 23, u, 1, fade(u, .06, .65), t / .5), .05);
+      else A.addFx(2.6, (u, t) => { const c = A.ctx(); c.save(); c.globalAlpha = fade(u, .06, .65); for (const [x, h, ph] of T) fireT(c, x, A.GY + 3, h * (1 + Math.sin(t * 16 + ph) * .18) * Math.min(1, u * 10), 7); c.restore(); }, .05);
+      if (A.art('cataclysm_5')) A.addFx(3.6, (u, t) => A.flip('cataclysm_5', cx + 30, A.GY + 6 - 37, u, 1, .75 * fade(u, .03, .7), t / .6), 0, 1);
+      else A.addFx(3.6, (u, t) => A.spr('x_scorch', cx + 30, A.GY + 2, 0, .9, .75 * fade(u, .03, .7), 1.4), 0, 1);
     }
   };
 
@@ -321,12 +330,14 @@
     cataclysm: (A, d) => {
       const cx = A.HX + 200, x0 = 360, y0 = -70, x1 = cx, y1 = A.GY - 40;
       dim(A, 1.4, '#3a1008', .35);
-      A.addFx(.6, (u, t) => {
+      if (A.art('cataclysm_2')) A.addFx(.6, u => { const e = u * u; A.flip('cataclysm_2', x0 + (x1 - x0) * e + 4, y0 + (y1 - y0) * e - 45, u, .75, Math.min(1, u * 6, (1 - u) * 12)); });
+      else A.addFx(.6, (u, t) => {
         const e = u * u, x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e, c = A.ctx();
         c.save(); for (let k = 6; k >= 1; k--) { const ee = Math.max(0, u - k * .05) ** 2, tx = x0 + (x1 - x0) * ee, ty = y0 + (y1 - y0) * ee; c.globalAlpha = .9 - k * .12; c.fillStyle = k > 3 ? '#ff5a2e' : '#ffb02e'; c.strokeStyle = O; c.lineWidth = 3; c.beginPath(); c.arc(tx, ty, 30 - k * 3.5, 0, TAU); c.stroke(); c.fill(); } c.restore();
         A.spr('x_sun', x, y, t * 3, .28 + u * .2, Math.min(1, u * 4));
       });
-      A.addFx(.6, u => { const c = A.ctx(); c.save(); c.globalAlpha = .6 * u; c.fillStyle = '#ffb02e'; c.beginPath(); c.ellipse(cx, A.GY + 2, 30 + u * 90, 6 + u * 12, 0, 0, TAU); c.fill(); c.restore(); });
+      if (A.art('cataclysm_1')) A.addFx(.6, u => A.flip('cataclysm_1', cx, A.GY + 2, u, 1, .4 + u * .6));
+      else A.addFx(.6, u => { const c = A.ctx(); c.save(); c.globalAlpha = .6 * u; c.fillStyle = '#ffb02e'; c.beginPath(); c.ellipse(cx, A.GY + 2, 30 + u * 90, 6 + u * 12, 0, 0, TAU); c.fill(); c.restore(); });
       embers(A, cx, A.GY - 10, 10, 120, .6, -40);
     }
   };

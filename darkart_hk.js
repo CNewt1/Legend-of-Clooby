@@ -302,7 +302,7 @@ const ICON = {
 const RANGED = {};
 const CASTANIM = { hellgate: 'leap', dreadaura: 'cast', abyssthrone: 'cast' };
 
-const emb = (A, m, k = 'hkSpark', s = .3, a) => { const [x, y, z] = spot(A, m); if (a && A.art(a)) return A.addFx(.28, u => A.flip(a, x, y, u, z)); A.addFx(.28, u => A.spr('r_' + k, x, y, u * 2, (s + u * .3) * z, 1 - u)); };
+const emb = (A, m, k = 'hkSpark', s = .3, a) => { const [x, y, z] = spot(A, m); if (a && A.art(a)) return A.addFx(.28, u => A.flip(a, x, y, u, z)); if (k === 'hkVSpark' && A.art('doomcleave_2')) return A.addFx(.28, u => A.flip('doomcleave_2', x, y, u, z * s / .26)); A.addFx(.28, u => A.spr('r_' + k, x, y, u * 2, (s + u * .3) * z, 1 - u)); };
 const HIT = {
   hellslash: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('hellslash_0')) A.addFx(.3, u => A.flip('hellslash_0', x - 18, y, u, s)); else A.addFx(.3, u => A.spr('r_hkSlash', x - 18, y, -.3, (.38 + u * .22) * s, 1 - u)); },
   dreadblade: (A, d) => { const [x, y, s] = spot(A, d.m); if (A.art('dreadblade_1')) A.addFx(.3, u => A.flip('dreadblade_1', x - 18, y, u, s)); else A.addFx(.3, u => A.spr('r_hkSlashV', x - 18, y, -.2, (.42 + u * .22) * s, 1 - u)); emb(A, d.m, 'hkVSpark', .22); },

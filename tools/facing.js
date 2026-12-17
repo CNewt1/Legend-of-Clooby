@@ -4,7 +4,8 @@ const table = (f, name) => new Function(fs.readFileSync(path.join(ROOT, f), 'utf
 const KINDS = {
   mons: [table('monsprites.js', 'MonSprites'), id => `img/mons/${id}.webp`, m => m.n],
   heroes: [table('herosprites.js', 'HeroSprites').s, id => `img/heroes/${id}.webp`, () => 6],
-  pets: [table('petsprites.js', 'PetSprites'), id => `img/pets/${id}.webp`, () => 6]
+  pets: [table('petsprites.js', 'PetSprites'), id => `img/pets/${id}.webp`, () => 6],
+  sums: [table('summonsprites.js', 'SumSprites'), id => `img/summons/${id}.webp`, () => 6]
 };
 const F = JSON.parse(fs.readFileSync(path.join(ROOT, 'art/facing.json'), 'utf8'));
 const sums = {}, sum = f => sums[f] || (sums[f] = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 12));
@@ -26,7 +27,7 @@ for (const [kind, [spr, img, frames]] of Object.entries(KINDS)) {
 }
 if (bad.length) {
   console.log(bad.join('\n'));
-  console.log(`\n${bad.length} facing problem(s). Run python3 tools/facingsheet.py <ids>, check every frame faces the way art/facing.json says (enemies ${F.face.mons}, heroes ${F.face.heroes}, pets ${F.face.pets}), list frames to mirror under "flip", update "sum", then re-run the importer.`);
+  console.log(`\n${bad.length} facing problem(s). Run python3 tools/facingsheet.py <ids>, check every frame faces the way art/facing.json says (enemies ${F.face.mons}, heroes ${F.face.heroes}, pets ${F.face.pets}, summons ${F.face.sums}), list frames to mirror under "flip", update "sum", then re-run the importer.`);
   process.exit(1);
 }
 console.log(`facing reviewed for all ${n} sprites`);
