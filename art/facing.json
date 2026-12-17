@@ -207,9 +207,7 @@
   "reedling": {
    "sheet": "art/mons_src/enemies7.png",
    "sum": "8907cc85b851",
-   "flip": [
-    4
-   ]
+   "flip": []
   },
   "wisplet": {
    "sheet": "art/mons_src/enemies7.png",
