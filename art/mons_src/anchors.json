@@ -1,0 +1,374 @@
+{
+ "snapjaw": {
+  "sheet": "enemies1",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.28112,
+  "x": 133.47,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "bogblob": {
+  "sheet": "enemies1",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.4267,
+  "x": 173.01,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "boar": {
+  "sheet": "enemies1",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.28112,
+  "x": 163.78,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "gobbin": {
+  "sheet": "enemies1",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.26818,
+  "x": 141.82,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "duskwing": {
+  "sheet": "enemies2",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.10132,
+  "x": 144.08,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "pinchy": {
+  "sheet": "enemies2",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.55963,
+  "x": 169.29,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "jellypuff": {
+  "sheet": "enemies2",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.75217,
+  "x": 170.72,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "spikepuff": {
+  "sheet": "enemies2",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.4431,
+  "x": 143.79,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "gull": {
+  "sheet": "enemies3",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.63052,
+  "x": 151.75,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "tideturtle": {
+  "sheet": "enemies3",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.38729,
+  "x": 173.12,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "sporeling": {
+  "sheet": "enemies3",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.45145,
+  "x": 142.98,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "glimmerbat": {
+  "sheet": "enemies3",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.10132,
+  "x": 133.42,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "spitcap": {
+  "sheet": "enemies4",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.674,
+  "x": 128.4,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "rockmite": {
+  "sheet": "enemies4",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.37213,
+  "x": 177.3,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "gloomslime": {
+  "sheet": "enemies4",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.50359,
+  "x": 155.66,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "snowpup": {
+  "sheet": "enemies4",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.23695,
+  "x": 155.99,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "flurry": {
+  "sheet": "enemies5",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.17887,
+  "x": 164.58,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "frostimp": {
+  "sheet": "enemies5",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.84632,
+  "x": 124.19,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "yetling": {
+  "sheet": "enemies5",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.86,
+  "x": 147,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "penguard": {
+  "sheet": "enemies5",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.2555,
+  "x": 154.05,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "cinderling": {
+  "sheet": "enemies6",
+  "row": 0,
+  "boss": 0,
+  "fit": 1.69662,
+  "x": 148.18,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "ashbat": {
+  "sheet": "enemies6",
+  "row": 1,
+  "boss": 0,
+  "fit": 1.24925,
+  "x": 164.1,
+  "y": 276,
+  "fly": true,
+  "atk": [
+   "attack"
+  ]
+ },
+ "lavaslug": {
+  "sheet": "enemies6",
+  "row": 2,
+  "boss": 0,
+  "fit": 1.37213,
+  "x": 171.39,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "basalt": {
+  "sheet": "enemies6",
+  "row": 3,
+  "boss": 0,
+  "fit": 1.38729,
+  "x": 122.4,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack"
+  ]
+ },
+ "pyreshaman": {
+  "sheet": "enemies6",
+  "row": 4,
+  "boss": 0,
+  "fit": 1.4431,
+  "x": 162.41,
+  "y": 276,
+  "fly": false,
+  "atk": [
+   "attack",
+   "cast"
+  ]
+ },
+ "gnarlwood": {
+  "sheet": "bosses1",
+  "row": 0,
+  "boss": 1,
+  "fit": 1.1885,
+  "x": 232.78,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "slam",
+   "volley",
+   "roar"
+  ]
+ },
+ "clamjaw": {
+  "sheet": "bosses1",
+  "row": 1,
+  "boss": 1,
+  "fit": 1.11491,
+  "x": 251.17,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "snap",
+   "crash",
+   "shell"
+  ]
+ },
+ "glowqueen": {
+  "sheet": "bosses2",
+  "row": 0,
+  "boss": 1,
+  "fit": 1.21173,
+  "x": 227.82,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "swat",
+   "stomp",
+   "spores"
+  ]
+ },
+ "rimeclaw": {
+  "sheet": "bosses2",
+  "row": 1,
+  "boss": 1,
+  "fit": 1.14505,
+  "x": 221.85,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "swipe",
+   "breath",
+   "roar"
+  ]
+ },
+ "forgemaw": {
+  "sheet": "bosses3",
+  "row": 0,
+  "boss": 1,
+  "fit": 1.07205,
+  "x": 221.15,
+  "y": 416,
+  "fly": false,
+  "atk": [
+   "claw",
+   "slam",
+   "erupt"
+  ]
+ }
+}

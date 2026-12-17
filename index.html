@@ -566,6 +566,7 @@ h3 small{font:800 12px Nunito;color:var(--mute)}
 <script src="petsprites.js"></script>
 <script src="bgpaint.js"></script>
 <script src="herosprites.js"></script>
+<script src="monsprites.js"></script>
 <script src="ui.js"></script>
 <script src="music.js"></script>
 <script src="v1art.js"></script>
@@ -713,6 +714,7 @@ async function loadArt(i) {
     const A = ARTS[i];
     for (const k in A.monsters) rigs[k] = await Rig.load(A.monsters[k](), 1.6);
     for (const k in A.bosses || {}) rigs[k] = await Rig.load(A.bosses[k](), 1.4);
+    if (typeof MonSprites !== 'undefined') await Promise.all([...Object.keys(A.monsters), ...Object.keys(A.bosses || {})].filter(k => MonSprites[k]).map(monSprLoad));
     if (i >= 2) for (const k in A.fx) fxImg['z_' + k] = await Rig.bake(A.fx[k], 1.5);
   })();
 }
@@ -875,7 +877,7 @@ function heroSprId(cls, adv, asc, rasc, form, sk) {
   return HeroSprites.s[id] ? id : null;
 }
 class SprHero extends Rig.Actor {
-  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.rig = { spr: id }; this.glow = glow; }
+  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.img = heroImg[id]; this.u = HeroSprites.u; this.rig = { spr: id }; this.glow = glow; }
   frame() {
     const n = this.name, an = this.an, t = this.t;
     if (n === 'idle') return t % an.d < an.d / 2 ? 0 : 1;
@@ -885,18 +887,36 @@ class SprHero extends Rig.Actor {
     return t < h ? 3 : t < h + Math.max(.2, (an.d - h) * .6) ? 4 : 0;
   }
 }
+const monImg = {};
+const monSprLoad = k => monImg[k] ? Promise.resolve(monImg[k]) : new Promise(res => { const im = new Image(); im.onload = () => res(monImg[k] = im); im.onerror = () => res(null); im.src = 'img/mons/' + k + '.webp'; });
+class SprMon extends Rig.Actor {
+  constructor(k, anims, shade) { super(null, anims); this.id = k; this.M = MonSprites[k]; this.img = monImg[k]; this.u = this.M.u; this.rig = { spr: k, fly: this.M.fly }; this.shade = shade; this.flat = 1; }
+  frame() {
+    const n = this.name, an = this.an, t = this.t, B = this.M.n === 8, a = this.M.atk;
+    if (n === 'idle' || n === 'walk' || n === 'enter') return t % an.d < an.d / 2 ? 0 : 1;
+    if (n === 'hit') return B ? 6 : 4;
+    if (n === 'death') return B ? 7 : 5;
+    if (B && n === a[1]) return 4;
+    if (B && n === a[2]) return 5;
+    const h = an.hit != null ? an.hit : an.d * .45;
+    return t < h ? 2 : t < h + Math.max(.2, (an.d - h) * .6) ? 3 : 0;
+  }
+}
+const monActor = (k, an, shade) => typeof MonSprites !== 'undefined' && MonSprites[k] && monImg[k] ? new SprMon(k, an, shade) : null;
+const drawA = (x, a, px, py, sc, o) => a.img ? drawSprActor(x, a, px, py, sc, o) : Rig.draw(x, a.rig, a.pose(), px, py, sc, o);
 const heroGlowCache = {};
 function heroGlow(h, f) {
   const k = h.id + f + h.glow; if (heroGlowCache[k]) return heroGlowCache[k];
   const M = h.M, p = 30, c = document.createElement('canvas'); c.width = M.w + p * 2; c.height = M.h + p * 2;
   const x = c.getContext('2d'); x.shadowColor = T[h.glow].c; x.shadowBlur = 8 + h.glow * 3;
-  for (let i = 0; i < (h.glow >= 4 ? 2 : 1); i++) x.drawImage(heroImg[h.id], f * M.w, 0, M.w, M.h, p, p, M.w, M.h);
+  for (let i = 0; i < (h.glow >= 4 ? 2 : 1); i++) x.drawImage(h.img, f * M.w, 0, M.w, M.h, p, p, M.w, M.h);
   return heroGlowCache[k] = { cv: c, p };
 }
 let heroScratch = null;
-function drawHeroSpr(x, h, px, gy, sc, o = {}) {
-  const M = h.M, im = heroImg[h.id]; if (!im) return;
-  const f = h.frame(), k = sc / HeroSprites.u, r = h.pose().root || {};
+function drawSprActor(x, h, px, gy, sc, o = {}) {
+  const M = h.M, im = h.img; if (!im) return;
+  if (h.shade && !(o.flash > 0)) o = { ...o, flash: .55, flashColor: '#1c0a34' };
+  const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = h.flat && h.name === 'death' ? { a: P.a } : P;
   let src = im, sx = f * M.w, sw = M.w, sh = M.h, p = 0;
   if (h.glow) { const g = heroGlow(h, f); src = g.cv; sx = 0; p = g.p; sw += p * 2; sh += p * 2; }
   if (o.flash > 0) {
@@ -1077,7 +1097,7 @@ const shades = {}, shadeRig = k => shades[k] || (shades[k] = Rig.tint(rigs[k], '
 const rigOf = k => { if (rigs[k]) return rigs[k]; loadArt(ARTS.findIndex(A => A.monsters[k] || (A.bosses || {})[k])); return rigs.snapjaw; };
 function ensureMon(m) {
   if (R.mons.has(m.id)) return R.mons.get(m.id);
-  const a = new Rig.Actor(m.shade && rigs[m.k] ? shadeRig(m.k) : rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
+  const a = monActor(m.k, animOf(m.k), m.shade) || new Rig.Actor(m.shade && rigs[m.k] ? shadeRig(m.k) : rigOf(m.k), animOf(rigs[m.k] ? m.k : 'snapjaw'));
   a.t = Math.random(); R.mons.set(m.id, a); a.m = m; return a;
 }
 function boomAt(x, y, s = 1) { addFx(.4, u => spr('boom', x, y, 0, s * (.4 + u * .8), 1 - u * u)); for (let i = 0; i < 4; i++) { const vx = (Math.random() - .5) * 120; addFx(.6, u => spr('dust', x + vx * u, GY - 4 - u * 20, 0, .5 + u * .5, 1 - u)); } }
@@ -1169,7 +1189,7 @@ function onEvent(t, d) {
     case 'lock': gearSig = ''; break;
     case 'respawn': if (h) { h.play('idle'); R.heroFade = 0; } break;
     case 'bossStart': {
-      const b = d, a = new Rig.Actor(rigOf(b.k), animOf(rigs[b.k] ? b.k : 'gnarlwood'));
+      const b = d, a = monActor(b.k, animOf(b.k)) || new Rig.Actor(rigOf(b.k), animOf(rigs[b.k] ? b.k : 'gnarlwood'));
       R.boss = a; a.m = b;
       if (b.chapter) { a.play('enter'); R.enter = 3; R.shake = 1.4; card('boss', b.name, b.hol ? `Hollow floor ${G.B.hol ? G.B.hol.f : ''}` : b.towerF ? `Tower floor ${b.towerF}` : b.trial ? trialName(b.trial) : `Chapter ${Math.ceil(G.s.stage / 10)} boss`, b.hol ? '#d04aff' : b.towerF || b.trial ? '#c9a8ff' : '#ff7a5a', 2.6); buzz([40, 60, 40]); }
       else if (b.towerF) banner(b.name, `Tower floor ${b.towerF}: ${Core.TMODS.find(t => t.id === b.mod).d}`, '#c9a8ff', 2);
@@ -1373,7 +1393,7 @@ function render(dt) {
     const wr = G.B.form === 'wraith';
     if (wr) { const g = ctx.createRadialGradient(Core.HX, GY - 40, 4, Core.HX, GY - 40, 70); g.addColorStop(0, 'rgba(90,255,154,.28)'); g.addColorStop(1, 'rgba(90,255,154,0)'); ctx.fillStyle = g; ctx.fillRect(Core.HX - 70, GY - 110, 140, 140); }
     const ho = { flash: h.flash > 0 ? h.flash : bc ? .16 + Math.sin(tAll * 9) * .06 : 0, flashColor: h.flash > 0 ? h.flashColor || null : bc };
-    if (h instanceof SprHero) drawHeroSpr(ctx, h, Core.HX, wr ? GY - 4 + Math.sin(tAll * 2.4) * 3 : GY, heroScale, { ...ho, alpha: R.heroFade * (wr ? .9 : 1) });
+    if (h instanceof SprHero) drawSprActor(ctx, h, Core.HX, wr ? GY - 4 + Math.sin(tAll * 2.4) * 3 : GY, heroScale, { ...ho, alpha: R.heroFade * (wr ? .9 : 1) });
     else Rig.draw(ctx, h.rig, h.pose(), Core.HX, wr ? GY - 8 + Math.sin(tAll * 2.4) * 4 : GY, heroScale, { ...ho, alpha: R.heroFade * (wr ? .78 : 1) });
     if (h.flash <= 0) h.flashColor = null;
     if (froze) spr((B.boss && B.boss.def && B.boss.def.freezeFx || [0, 'z_frozen'])[1], Core.HX + 2, GY + 2, 0, .62, Math.min(1, B.hero.stun * 4));
@@ -1400,7 +1420,7 @@ function render(dt) {
     const bob = m.x > m.tx && !m.dead ? Math.abs(Math.sin(tAll * 12)) * -4 : 0;
     Rig.shadow(ctx, m.x, GY, (a.rig.fly ? 16 : 22) * (m.sc || 1), a.rig.fly ? .14 : .22);
     if (m.cursed && !m.dead) { ctx.save(); const gx = m.x, gy = GY - 30 * (m.sc || 1), gr = ctx.createRadialGradient(gx, gy, 4, gx, gy, 52); gr.addColorStop(0, '#9a5aff99'); gr.addColorStop(1, '#9a5aff00'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, 52, 0, 7); ctx.fill(); ctx.fillStyle = '#5effa8'; for (let i = 0; i < 5; i++) { const ph = (tAll * .7 + i / 5) % 1; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.arc(gx + Math.sin(i * 3.1 + tAll * 2) * 22, GY - 4 - ph * 70, 2.4, 0, 7); ctx.fill(); } ctx.restore(); }
-    Rig.draw(ctx, a.rig, a.pose(), m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : m.cursed ? .22 + Math.sin(tAll * 6) * .08 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : m.cursed ? '#8a4aff' : null });
+    drawA(ctx, a, m.x, GY + bob, sc, { flash: a.flash > 0 ? a.flash : m.stun > 0 ? .25 : m.cursed ? .22 + Math.sin(tAll * 6) * .08 : 0, flashColor: a.flash > 0 ? a.flashColor || null : m.stun > 0 ? '#ffe27a' : m.cursed ? '#8a4aff' : null });
     if (a.flash <= 0) a.flashColor = null;
     if (!m.dead) kwOver(m, m.x, m.sc || 1);
     if (m.shield > 0 && !m.dead) { const ms = m.sc || 1; if (m.dm === 'ward') spr('h_dmWard', m.x, GY + 4, 0, .36 * ms, .85 + Math.sin(tAll * 4) * .1); else { spr('s_wardFill', m.x, GY - 36 * ms, 0, .4 * ms, .7); spr('s_ward', m.x, GY - 36 * ms, Math.sin(tAll * 2) * .05, .4 * ms, .9); } }
@@ -1414,13 +1434,13 @@ function render(dt) {
     ctx.save();
     if (a.name === 'enter') { ctx.beginPath(); ctx.rect(0, 0, W, GY + 2); ctx.clip(); }
     const tele = b.act === 'tele';
-    Rig.draw(ctx, a.rig, a.pose(), b.x, GY, sc, { flash: a.flash > 0 ? a.flash : tele ? .3 + Math.sin(tAll * 20) * .15 : b.enraged ? .2 + Math.sin(tAll * 8) * .07 : 0, flashColor: a.flash > 0 ? null : tele || b.enraged ? '#ff3b2f' : null });
+    drawA(ctx, a, b.x, GY, sc, { flash: a.flash > 0 ? a.flash : tele ? .3 + Math.sin(tAll * 20) * .15 : b.enraged ? .2 + Math.sin(tAll * 8) * .07 : 0, flashColor: a.flash > 0 ? null : tele || b.enraged ? '#ff3b2f' : null });
     ctx.restore();
     kwOver(b, b.x, b.chapter ? 1.8 : b.sc || 1);
     if (b.shield > 0 && b.chapter) spr(b.def.shieldFx || 'bark', b.x, GY - 95, Math.sin(tAll * 2) * .03, b.def.shieldFx ? .62 : .55, .5 + .5 * b.shield / b.shieldMax);
     if (b.dr > 0 && b.chapter) spr('shell', b.x + 30, GY - 70, 0, .6 + Math.sin(tAll * 6) * .02, .9);
   }
-  for (let i = R.dying.length - 1; i >= 0; i--) { const d = R.dying[i]; d.a.update(dt); d.t = (d.t || 0) + dt; const al = d.fade ? 1 - d.t / .6 : 1; if ((d.fade && al <= 0) || (!d.fade && d.a.done() && d.t > d.a.an.d + .2)) { R.dying.splice(i, 1); continue; } Rig.draw(ctx, d.a.rig, d.a.pose(), d.x, GY, d.sc, { alpha: al }); }
+  for (let i = R.dying.length - 1; i >= 0; i--) { const d = R.dying[i]; d.a.update(dt); d.t = (d.t || 0) + dt; const al = d.fade ? 1 - d.t / .6 : 1; if ((d.fade && al <= 0) || (!d.fade && d.a.done() && d.t > d.a.an.d + .2)) { R.dying.splice(i, 1); continue; } drawA(ctx, d.a, d.x, GY, d.sc, { alpha: al }); }
   for (let i = R.fx.length - 1; i >= 0; i--) { const f = R.fx[i]; f.t += dt; if (f.t > f.d) { R.fx.splice(i, 1); continue; } if (f.t >= 0) { drawTint = f.tint; try { f.draw(f.t / f.d, f.t); } finally { drawTint = null; } } }
   for (let i = R.parts.length - 1; i >= 0; i--) { const q = R.parts[i]; q.t += dt; if (q.t > q.d) { R.parts.splice(i, 1); continue; } q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 380 * dt; q.vx *= .97; const r = q.r * (1 - q.t / q.d * .7); ctx.fillStyle = '#2b1d2f'; ctx.beginPath(); ctx.arc(q.x, q.y, r + 1.4, 0, 7); ctx.fill(); ctx.fillStyle = q.col; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); }
   drawLayers(bg, 4, 5);
@@ -2079,6 +2099,7 @@ const fmtN = v => v >= 1e6 ? fmt(v) : Math.floor(v).toLocaleString();
 const monPics = {};
 function monPic(k) {
   if (monPics[k]) return monPics[k];
+  if (typeof MonSprites !== 'undefined' && MonSprites[k]) return monPics[k] = `img/mons/${k}_i.webp`;
   const rig = rigs[k]; if (!rig) return '';
   const N = 360, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
   Rig.draw(x, rig, new Rig.Actor(rig, animOf(k)).pose(), N / 2, N - 20, Core.ZONES.some(z => z.boss === k) ? .32 : .55);
@@ -2785,7 +2806,7 @@ function titleWait() {
     const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
     x.clearRect(0, 0, cv.width, cv.height);
     const g = x.createRadialGradient(220, 250, 10, 220, 250, 200); g.addColorStop(0, 'rgba(255,207,74,.35)'); g.addColorStop(1, 'rgba(255,207,74,0)'); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
-    if (a) { a.update(dt); if (a instanceof SprHero) drawHeroSpr(x, a, 220, 410, 2); else { Rig.shadow(x, 220, 410, 90, .35); Rig.draw(x, a.rig, a.pose(), 220, 410, 2); } }
+    if (a) { a.update(dt); if (a instanceof SprHero) drawSprActor(x, a, 220, 410, 2); else { Rig.shadow(x, 220, 410, 90, .35); Rig.draw(x, a.rig, a.pose(), 220, 410, 2); } }
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);
