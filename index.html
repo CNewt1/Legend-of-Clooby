@@ -1170,7 +1170,8 @@ function heroSprId(cls, adv, asc, rasc, form, sk) {
   return HeroSprites.s[id] ? id : null;
 }
 class SprHero extends Rig.Actor {
-  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.img = heroImg[id]; this.u = HeroSprites.u; this.rig = { spr: id }; this.glow = glow; }
+  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.img = heroImg[id]; this.u = HeroSprites.u; this.rig = { spr: id }; this.glow = glow; this.mo = MOTION.has(id); this.clk = 0; }
+  update(dt) { this.clk += dt; super.update(dt); }
   frame() {
     const n = this.name, an = this.an, t = this.t;
     if (n === 'idle') return t % an.d < an.d / 2 ? 0 : 1;
@@ -1206,8 +1207,82 @@ function heroGlow(h, f) {
   return heroGlowCache[k] = { cv: c, p };
 }
 let heroScratch = null;
+const MOTION = new Set(['eclipsefang', 'bear_eclipsefang']);
+const ease = { io: u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, out: u => 1 - (1 - u) ** 3 };
+const spring = (t, w, z) => Math.exp(-z * t) * Math.cos(w * t);
+function moPose(h) {
+  const n = h.name, an = h.an, t = h.t, bear = h.id.startsWith('bear_'), P = { x: 0, y: 0, r: 0, sx: 1, sy: 1, sh: 0, bu: 0 };
+  if (n === 'death' || n === 'leap') { const r = h.pose().root || {}; return { ...P, ...r, sx: r.sx ?? 1, sy: r.sy ?? 1 }; }
+  if (n === 'idle') {
+    const b = Math.sin(t * Math.PI * 2 / 1.6);
+    P.sy = 1 - b * .016; P.sx = 1 + b * .008; P.bu = b * (bear ? .024 : .016); P.sh = Math.sin(t * Math.PI / 1.6) * .022;
+    return P;
+  }
+  if (n === 'walk') {
+    const s = Math.abs(Math.sin(t / an.d * Math.PI * 2)), c = (1 - s) ** 4;
+    P.y = -6 * s; P.sy = 1 + .035 * s - .06 * c; P.sx = 1 - .02 * s + .05 * c; P.sh = .05 + .025 * s;
+    return P;
+  }
+  if (n === 'hit') {
+    const e = spring(t, 24, 9);
+    P.x = -12 * e; P.sh = -.12 * e; P.sy = 1 - .06 * e; P.sx = 1 + .05 * e;
+    return P;
+  }
+  const hit = an.hit ?? an.d * .45, cast = n === 'cast', L = cast ? 5 : bear ? 26 : 22, B0 = cast ? 0 : -10, lean = cast ? .05 : .14;
+  if (t < hit) {
+    const u = ease.io(t / hit);
+    P.x = B0 * u; P.y = cast ? -7 * u : 0; P.sh = (cast ? -.04 : -.09) * u; P.sy = 1 + (cast ? .04 : -.07) * u; P.sx = 1 + (cast ? -.03 : .05) * u;
+    return P;
+  }
+  const tt = t - hit, go = .07, gh = q => cast ? null : [[-14 * (1 - q), .34 * (1 - q)], [-28 * (1 - q), .16 * (1 - q)]];
+  if (tt < go) {
+    const u = ease.out(tt / go);
+    P.x = B0 + (L - B0) * u; P.y = cast ? -7 * (1 - u) : 0; P.sx = 1 + .1 * u; P.sy = 1 - .08 * u; P.sh = lean * u; P.gh = gh(0);
+    return P;
+  }
+  const s = tt - go, rem = Math.max(.15, an.d - hit - go), e = spring(s, 26, 9);
+  P.x = L * (1 - ease.io(Math.min(1, s / rem))); P.sx = 1 + .1 * e; P.sy = 1 - .08 * e; P.sh = lean * spring(s, 16, 6);
+  if (s < .1) P.gh = gh(s / .1);
+  return P;
+}
+function moStrips(x, src, sx0, M, k, pad, sh, bu, ox) {
+  const N = 18, Ht = M.h + pad * 2, Wt = M.w + pad * 2, gy = M.gy + pad, cx = M.cx + pad, st = Ht / N;
+  for (let i = 0; i < N; i++) {
+    const y0 = i * st, v = Math.max(0, Math.min(1, (gy - y0 - st / 2) / M.h)), s = 1 + bu * Math.sin(Math.PI * Math.min(1, v * 1.4)), dx = sh * v * v * M.h;
+    x.drawImage(src, sx0, y0, Wt, Math.min(st + 1, Ht - y0), (-cx * s + dx) * k + ox, (y0 - gy) * k, Wt * s * k, Math.min(st + 1, Ht - y0) * k);
+  }
+}
+const moScr = [];
+function moFrame(h, f, o, i) {
+  const M = h.M; let src = h.img, sx = f * M.w, p = 0;
+  if (h.glow) { const g = heroGlow(h, f); src = g.cv; sx = 0; p = g.p; }
+  if (o.flash > 0) {
+    const c = moScr[i] || (moScr[i] = document.createElement('canvas')), w = M.w + p * 2, hh = M.h + p * 2;
+    c.width = w; c.height = hh;
+    const x = c.getContext('2d');
+    x.drawImage(src, sx, 0, w, hh, 0, 0, w, hh);
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = o.flashColor || '#fff'; x.globalAlpha = Math.min(1, o.flash); x.fillRect(0, 0, w, hh);
+    src = c; sx = 0;
+  }
+  return [src, sx, p];
+}
+function drawMo(x, h, px, gy, sc, o) {
+  const M = h.M, k = sc / h.u, f = h.frame(), P = moPose(h);
+  if (f !== h.f1) { h.f0 = h.f1 ?? f; h.f1 = f; h.fa = h.clk; h.fd = f === 4 ? 0 : f === 5 ? .05 : h.name === 'idle' ? .14 : .08; }
+  const u = h.fd ? Math.min(1, (h.clk - h.fa) / h.fd) : 1, al = x.globalAlpha * Math.max(0, (P.a ?? 1) * (o.alpha ?? 1));
+  const layer = (fr, a, i, ox = 0) => { if (a <= 0) return; const [src, sx, pad] = moFrame(h, fr, o, i); x.globalAlpha = al * a; moStrips(x, src, sx, M, k, pad, P.sh, P.bu, ox); };
+  x.save();
+  x.translate(px + P.x * sc, gy + P.y * sc);
+  if (P.r) x.rotate(P.r * Math.PI / 180);
+  x.scale(P.sx, P.sy);
+  for (const g of P.gh || []) layer(4, g[1], 2, g[0] * sc);
+  if (u < 1) layer(h.f0, 1 - Math.max(0, u * 2 - 1), 0);
+  layer(f, Math.min(1, u * 2), 1);
+  x.restore();
+}
 function drawSprActor(x, h, px, gy, sc, o = {}) {
   const M = h.M, im = h.img; if (!im) return;
+  if (h.mo) return drawMo(x, h, px, gy, sc, o);
   if (h.shade && !(o.flash > 0)) o = { ...o, flash: .55, flashColor: '#1c0a34' };
   const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = h.flat && h.name === 'death' ? { a: P.a } : P;
   let src = im, sx = f * M.w, sw = M.w, sh = M.h, p = 0;
