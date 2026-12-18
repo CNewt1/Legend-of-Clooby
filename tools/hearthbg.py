@@ -17,8 +17,8 @@ PLOTS = {
 HCAP = 410
 
 
-def cut_buildings():
-    sheet = Image.open(os.path.join(SRC, 'buildings_restored.png')).convert('RGBA')
+def cut_buildings(kind):
+    sheet = Image.open(os.path.join(SRC, f'buildings_{kind}.png')).convert('RGBA')
     a = np.asarray(sheet)
     sw, sh = sheet.size
     out = {}
@@ -33,7 +33,6 @@ def cut_buildings():
         pad = 40
         crop = Image.fromarray(cell).crop((max(0, xs.min() - pad), max(0, ys.min() - pad),
                                            min(cell.shape[1], xs.max() + 1 + pad), ys.max() + 1))
-        crop.save(os.path.join(OUT, f'bld_{n}.png'))
         out[n] = crop
     return out
 
@@ -46,29 +45,37 @@ def shadow(img, x, y, w):
     img.alpha_composite(blk)
 
 
+def place(im, x, base, s):
+    cols = np.where((np.asarray(im)[..., 3] > 40).any(0))[0]
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    cx = (cols[0] + cols[-1]) / 2 * s
+    return im, (round(x - cx), base - im.height)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    blds = cut_buildings()
-    bg = Image.open(os.path.join(SRC, 'hearth_backdrop.jpg')).convert('RGBA')
-    ground = bg.copy()
+    blds = cut_buildings('restored')
+    ruins = cut_buildings('ruined')
+    ground = Image.open(os.path.join(SRC, 'hearth_backdrop.jpg')).convert('RGBA')
     rows = []
     for n, (x, base, w) in PLOTS.items():
         im = blds[n]
         cols = np.where((np.asarray(im)[..., 3] > 40).any(0))[0]
         s = min(w / (cols[-1] - cols[0] + 1), HCAP / im.height)
-        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        cx = (cols[0] + cols[-1]) / 2 * s
-        pos = (round(x - cx), base - im.height)
-        rows.append((base, n, im, pos, x, w))
+        rows.append((base, n, place(im, x, base, s), place(ruins[n], x, base, s), x, w))
+    rows.sort(key=lambda r: r[0])
+    for base, n, _, _, x, w in rows:
+        shadow(ground, x, base - 8, w)
+    bg, bg_ruin = ground.copy(), ground.copy()
     with open(os.path.join(OUT, 'placements.txt'), 'w') as f:
-        for base, n, im, pos, x, w in sorted(rows, key=lambda r: r[0]):
-            shadow(bg, x, base - 8, w)
-            shadow(ground, x, base - 8, w)
+        for base, n, (im, pos), (rim, rpos), x, w in rows:
             bg.alpha_composite(im, pos)
+            bg_ruin.alpha_composite(rim, rpos)
             im.save(os.path.join(OUT, f'placed_{n}.webp'), quality=90)
-            f.write(f'{n} {pos[0]} {pos[1]} {im.width} {im.height}\n')
-    bg.convert('RGB').save(os.path.join(OUT, 'hearth_bg.png'))
+            rim.save(os.path.join(OUT, f'placed_{n}_ruin.webp'), quality=90)
+            f.write(f'{n} {pos[0]} {pos[1]} {im.width} {im.height} {rpos[0]} {rpos[1]} {rim.width} {rim.height}\n')
     bg.convert('RGB').save(os.path.join(OUT, 'hearth_bg.webp'), quality=88)
+    bg_ruin.convert('RGB').save(os.path.join(OUT, 'hearth_bg_ruined.webp'), quality=88)
     ground.convert('RGB').save(os.path.join(OUT, 'hearth_ground.webp'), quality=88)
 
 
