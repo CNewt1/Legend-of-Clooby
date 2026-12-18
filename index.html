@@ -947,7 +947,7 @@ let heroScratch = null;
 function drawSprActor(x, h, px, gy, sc, o = {}) {
   const M = h.M, im = h.img; if (!im) return;
   if (h.shade && !(o.flash > 0)) o = { ...o, flash: .55, flashColor: '#1c0a34' };
-  const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = M.a ? { x: P.x, y: P.y, a: P.a } : h.flat && h.name === 'death' ? { a: P.a } : P;
+  const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = M.a ? (h.name === 'leap' ? { x: P.x, y: P.y } : { a: P.a }) : h.flat && h.name === 'death' ? { a: P.a } : P;
   let src = im, sx = f * M.w, sw = M.w, sh = M.h, p = 0;
   if (h.glow) { const g = heroGlow(h, f); src = g.cv; sx = 0; p = g.p; sw += p * 2; sh += p * 2; }
   if (o.flash > 0) {
