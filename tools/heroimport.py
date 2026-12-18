@@ -2,7 +2,6 @@ import json, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage
-import heroanim
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'art/heroes_src'), os.path.join(ROOT, 'img/heroes')
@@ -69,7 +68,6 @@ def main():
             pic.crop((22, 4, 146, 128)).resize((96, 96), Image.LANCZOS).save(os.path.join(OUT, hid + '_h.webp'), 'WEBP', quality=88, method=4)
             meta[hid] = {'w': ow, 'h': oh, 'cx': round((ax - x0) * k, 1), 'gy': round((ay - y0) * k, 1)}
             print(hid, ow, oh, meta[hid]['cx'], meta[hid]['gy'])
-    heroanim.apply(meta)
     with open(os.path.join(ROOT, 'herosprites.js'), 'w') as fp:
         fp.write('const HeroSprites = { u: %s, s: %s };\n' % (U, json.dumps(meta, separators=(',', ':'))))
 
