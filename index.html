@@ -643,6 +643,41 @@ button.wide[hidden]{display:none}
 #chal{margin-left:0}
 .pcard.pg{animation:rglow 2.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.pcard.pg{animation:none}}
+
+.toast{font-size:11px;padding:3px 10px;border-radius:999px;opacity:.9;background:rgba(11,16,32,.82)}
+.toast em{font-style:normal;color:var(--gold);margin-left:2px}
+#toasts{width:auto;max-width:min(280px,calc(100vw - 112px));top:calc(100px + env(safe-area-inset-top));gap:4px}
+.side>#retry{flex-direction:column;gap:0;place-items:center;display:flex;justify-content:center}
+.side>#retry svg{width:17px;height:17px}
+.side>#retry small{font:900 9px/1 Nunito,sans-serif;letter-spacing:.04em}
+.side>#retry.on{background:rgba(70,210,195,.32);border-color:#46D2C3;color:#DFFBF7}
+.side>#retry.alt{color:#AEB6CF}
+.tal button{background:linear-gradient(180deg,#1A2140,#131932);border:1px solid #2A3359;box-shadow:none;color:var(--ink);position:relative}
+.tal button b em{color:#AEB6CF}
+.tal button.can{background:linear-gradient(180deg,#1A3340,#132532);border:2px solid #46D2C3}
+.tal button.can b em{color:#46D2C3}
+.tal button.can::after{content:'+';position:absolute;right:8px;bottom:6px;font:900 15px/1 Nunito,sans-serif;color:#46D2C3}
+.tal button.full{background:linear-gradient(180deg,#2A2414,#1C1A1E);border:2px solid var(--gold)}
+.tal button.full b em{color:var(--gold)}
+.tal button.full::after{content:'✓';position:absolute;right:8px;bottom:6px;font:900 13px/1 Nunito,sans-serif;color:var(--gold)}
+.tal button:disabled:not(.full){background:#11162B;color:#8D96B2;border:1px dashed #2A3359}
+.tal button:disabled:not(.full) span{color:#8D96B2}
+.tier{color:#AEB6CF;letter-spacing:.08em}
+.pcard,.pslot{border:1px solid #2A3359;border-radius:14px;box-shadow:none;background:linear-gradient(180deg,#1A2140,#131932)}
+.pcard{gap:3px;padding:5px 4px 9px}
+.pcard .fr{width:100%;border-radius:12px}
+.pcard small{font-size:10px;line-height:1.25;font-weight:800}
+.pcard b{font-size:11px}
+.pcard .fr img{width:86%;height:86%}
+.pcard .fr.un{filter:grayscale(.6) brightness(.7)}
+.pcard .fr.un::after{display:none}
+.pcard.with{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,185,66,.45)}
+.pslot .fr{width:86px;border-radius:14px}
+.pslot .fr img{width:86%;height:86%}
+#shbody .skd:not(.skh){text-align:left}
+#shbody .skd p{margin:8px 0;line-height:1.55;font-size:14px}
+#shbody .skd .tags{justify-content:flex-start}
+#shbody .nxl p{line-height:1.55}
 </style>
 </head>
 <body>
@@ -669,8 +704,8 @@ button.wide[hidden]{display:none}
 <canvas id="cv"></canvas>
 <div class="side l"><button id="qb" aria-label="Quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5M9 13l2 2 4-4"/></svg><span class="cnt" id="qbn" hidden></span></button><button id="mlb" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="cnt" id="mlbn" hidden></span></button><button class="evb" id="evb" hidden aria-label="Events"><img id="evbi" alt=""><small id="evbt"></small></button><button class="hob" id="hob" hidden aria-label="The Hollow"><img id="hobi" alt=""><small id="hobt"></small></button></div>
 <button class="evt" id="evt" hidden></button>
-<div class="side r"><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="rkb" aria-label="Ranks" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-9h5v9"/></svg></button><button id="spd" class="alt" aria-label="Game speed">1x</button></div>
-<div class="bctl"><button id="retry" class="on" aria-pressed="true">AUTO BOSS ON</button><span id="bosstxt" role="status"></span><button id="chal" hidden>Challenge boss</button></div>
+<div class="side r"><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="rkb" aria-label="Ranks" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-9h5v9"/></svg></button><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="retry" class="on" aria-pressed="true" aria-label="Auto boss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><small>ON</small></button></div>
+<div class="bctl"><span id="bosstxt" role="status"></span><button id="chal" hidden>Challenge boss</button></div>
 </div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
 <div class="hudrow"><div class="skrow" id="skrow"></div></div>
@@ -1377,7 +1412,12 @@ function hellAir(dt) {
 }
 function card(kind, title, sub, col, d = 2.6) { R.card = { kind, title, sub, col, t: 0, d }; }
 function banner(txt, sub, col = '#ffc94a', d = 2.2) { R.banner = { txt, sub, col, t: 0, d }; }
-function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; $('toasts').append(el); setTimeout(() => el.remove(), 1800); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); }
+function toast(html) {
+  const box = $('toasts'), same = [...box.children].find(x => x.dataset.h === html);
+  if (same) { const n = (+same.dataset.n || 1) + 1; same.dataset.n = n; same.innerHTML = `${html} <em>×${n}</em>`; clearTimeout(same.t); same.t = setTimeout(() => same.remove(), 1500); box.append(same); return; }
+  const el = document.createElement('div'); el.className = 'toast'; el.dataset.h = html; el.innerHTML = html; box.append(el); el.t = setTimeout(() => el.remove(), 1500);
+  while (box.children.length > 2) box.firstChild.remove();
+}
 const actorOf = m => m === G.B.boss ? R.boss : R.mons.get(m.id);
 const shades = {}, shadeRig = k => shades[k] || (shades[k] = Rig.tint(rigs[k], '#1c0a34', .55));
 const rigOf = k => { if (rigs[k]) return rigs[k]; loadArt(ARTS.findIndex(A => A.monsters[k] || (A.bosses || {})[k])); return rigs.snapjaw; };
@@ -1874,7 +1914,7 @@ function hud() {
   if (!$('p-chest').hidden) tmini();
   const bt = !s.farm ? '' : s.best >= Core.MAXSTAGE && s.hellWon ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`;
   if ($('bosstxt').textContent !== bt) $('bosstxt').textContent = bt;
-  const ab = s.retry ? 'AUTO BOSS ON' : 'AUTO BOSS OFF'; if ($('retry').textContent !== ab) { $('retry').textContent = ab; $('retry').className = s.retry ? 'on' : 'alt'; $('retry').setAttribute('aria-pressed', s.retry ? 'true' : 'false'); }
+  const ab = s.retry ? 'ON' : 'OFF', rb = $('retry'); if (rb.lastChild.textContent !== ab) { rb.lastChild.textContent = ab; rb.className = s.retry ? 'on' : 'alt'; rb.setAttribute('aria-pressed', s.retry ? 'true' : 'false'); rb.title = 'Auto boss ' + ab.toLowerCase(); }
   $('chal').hidden = !s.farm || s.best >= Core.MAXSTAGE; $('chal').disabled = !!G.B.boss;
   $('tixw').hidden = !s.tix; $('tixv').textContent = fmt(s.tix || 0);
   $('embw').hidden = !s.embers && !pageOpen('forge'); $('embv').textContent = fmt(s.embers || 0);
@@ -2165,9 +2205,9 @@ function petPane() {
     if (show) { $('heggimg').src = eggUrl(6); $('heggn').textContent = s.heggs === 1 ? '1 Hollow Egg' : s.heggs + ' Hollow Eggs'; $('heggodds').html = Core.HEGGODDS.map((o, r) => o ? `<span style="color:${PT(r).c}">${RN[r]} ${+(o / ht * 100).toFixed(1)}%</span>` : '').filter(Boolean).join(' · ') + `<br>Won in the Hollow. A Mythic is guaranteed within ${KC.hEggPity - s.hpity} more.`; $('hhatch').disabled = $('hhatchall').disabled = !s.heggs; } }
   $('psnk').html = s.snacks || s.best >= Core.DUNS[0].stage ? `<img class="cei" src="${SNK}" alt=""><b>${fmt(s.snacks)} pet snacks.</b> Win them in the Hatchery dungeon. Open a pet and feed it ${KC.snackCost} snacks for a copy.` : '';
   $('eggbuy').html = `Buy egg <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('eggbuy').disabled = s.gold < c;
-  $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<img src="${petPic(id)}" alt=""${petStyle(id)}><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
+  $('pslots').html = [0, 1].map(i => { const id = s.petEq[i], lock = i === 1 && s.best < KC.pet2Stage; return `<button class="pslot" data-ps="${i}" ${lock ? 'disabled' : ''}>${lock ? `<span>Opens at stage ${KC.pet2Stage}</span>` : id ? `<span class="fr rf rf${Core.PETS[id].r >= 7 ? 7 : Core.PETS[id].r - 1}"><img src="${petPic(id)}" alt=""${petStyle(id)}></span><b>${Core.petName(id, s.pets[id].evo)}</b><small>Lv ${s.pets[id].lv}</small>` : '<span>Empty. Tap a pet below</span>'}</button>`; }).join('');
   { const f = Core.petSet(s), el = $('pset'); el.html = f ? `${Core.petSetDesc(f)}` : 'Bring two pets from the same family for a pair bonus'; el.classList.toggle('on', !!f); }
-  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}${o && P.r >= 4 ? ' pg' : ''}" data-p="${id}" style="border-color:${PT(P.r).c};--rc:${PT(P.r).c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${PT(P.r).c}">${RN[P.r]}${o ? ` · Lv ${o.lv}` : ''}</small><span class="pfam">${Core.PETSET[Core.PETFAM[id]].n}</span>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
+  $('pgrid').html = Object.keys(Core.PETS).map(id => { const P = Core.PETS[id], o = s.pets[id], on = s.petEq.includes(id); return `<button class="pcard${on ? ' with' : ''}" data-p="${id}" style="--rc:${PT(P.r).c}" ${o ? '' : 'disabled'}>${o && o.evo ? `<img class="ev" src="${uiUrl('star')}" alt="Evolved">` : ''}<span class="fr rf rf${P.r >= 7 ? 7 : P.r - 1}${o ? '' : ' un'}"><img src="${o ? petPic(id) : petPics[id]}" alt="" class="${o ? '' : 'sil'}"${o ? petStyle(id) : ''}></span><b>${o ? Core.petName(id, o.evo) : '???'}</b><small style="color:${PT(P.r).c}">${RN[P.r]}${o ? `<br>Lv ${o.lv}` : ''}</small><span class="pfam">${Core.PETSET[Core.PETFAM[id]].n}</span>${o && !o.evo ? `<i style="width:${Math.min(1, o.lv < KC.petMaxLv ? o.c / Core.petNeed(o.lv) : o.c / KC.evoCopies) * 100}%${o.lv >= KC.petMaxLv ? ';background:#c9a8ff' : ''}"></i>` : ''}</button>`; }).join('');
 }
 function petDetail(id) {
   const s = G.s, P = Core.PETS[id], o = s.pets[id], two = s.best >= KC.pet2Stage, at = s.petEq.indexOf(id);
