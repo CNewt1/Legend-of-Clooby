@@ -5,6 +5,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'art/bg_src'), os.path.join(ROOT, 'img/bg')
 LAYERS = ['1_sky', '2_far', '3_middle', '4_ground', '5_foreground']
+LAYERS3 = ['1_backdrop', '2_scenery', '3_ground']
 W, H, SEAM = 1600, 840, .08
 DROP = {('frost', 4): .1}
 
@@ -31,21 +32,24 @@ def tile(a, wide):
 def main():
     os.makedirs(OUT, exist_ok=True)
     keys = sorted(d for d in os.listdir(SRC) if os.path.isdir(os.path.join(SRC, d)))
+    counts = {}
     for k in keys:
-        for i, n in enumerate(LAYERS):
+        names = LAYERS3 if os.path.exists(os.path.join(SRC, k, LAYERS3[0] + '.png')) else LAYERS
+        counts[k] = len(names)
+        for i, n in enumerate(names):
             a = np.asarray(Image.open(os.path.join(SRC, k, n + '.png')).convert('RGBA')).astype(float)
             if i == 0:
                 a[..., 3] = 255
             d = int(a.shape[0] * DROP.get((k, i), 0))
             if d:
                 a = np.concatenate([np.zeros_like(a[:d]), a[:-d]])
-            im = Image.fromarray(np.clip(tile(a, i != 2), 0, 255).astype(np.uint8), 'RGBA').resize((W, H), Image.LANCZOS)
+            im = Image.fromarray(np.clip(tile(a, n not in ('3_middle', '2_scenery')), 0, 255).astype(np.uint8), 'RGBA').resize((W, H), Image.LANCZOS)
             if i == 0:
                 im = im.convert('RGB')
             im.save(os.path.join(OUT, f'{k}_{i}.webp'), 'WEBP', quality=86, method=6)
         print(k)
     with open(os.path.join(ROOT, 'bgpaint.js'), 'w') as fp:
-        fp.write('const BgPaint = ' + json.dumps(keys) + ';\n')
+        fp.write('const BgPaint = ' + json.dumps(keys) + ';\nconst BgPaintN = ' + json.dumps(counts) + ';\n')
 
 
 if __name__ == '__main__':

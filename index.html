@@ -1001,7 +1001,8 @@ const bgLoading = {};
 function loadBg(key) {
   return bgLoading[key] || (bgLoading[key] = (async () => {
     const bg = BGS[key]();
-    if (BgPaint.includes(key)) bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map((l, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ sp: l.sp, img: { cv: im } }); im.onerror = no; im.src = `img/bg/${key}_${i}.webp`; }))) };
+    const L = bg.layers, ls = BgPaintN[key] === 3 ? [{ sp: (L[0].sp + L[1].sp) / 2 }, { sp: L[2].sp }, { sp: L[3].sp }] : L;
+    if (BgPaint.includes(key)) bgs[key] = { ...bg, layers: await Promise.all(ls.map((l, i) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ sp: l.sp, img: { cv: im } }); im.onerror = no; im.src = `img/bg/${key}_${i}.webp`; }))) };
     else bgs[key] = { ...bg, layers: await Promise.all(bg.layers.map(l => Rig.bake(l.svg, 1.25, [0, 0, bg.W, bg.H]).then(r => ({ ...l, img: r })))) };
   })());
 }
@@ -1677,7 +1678,7 @@ function render(dt) {
   const bg = bgs[bgk];
   const drawLayers = (bgx, from, to, alpha = 1) => {
     ctx.save(); ctx.globalAlpha = alpha;
-    for (let i = from; i < to; i++) { const l = bgx.layers[i], w = bgx.W * BS, off = -((R.scroll * l.sp) % w); for (let x = off; x < W; x += w) ctx.drawImage(l.img.cv, x, 0, w + .5, bgx.H * BS); }
+    for (let i = from; i < Math.min(to, bgx.layers.length); i++) { const l = bgx.layers[i], w = bgx.W * BS, off = -((R.scroll * l.sp) % w); for (let x = off; x < W; x += w) ctx.drawImage(l.img.cv, x, 0, w + .5, bgx.H * BS); }
     ctx.restore();
   };
   drawLayers(bg, 0, 4);
