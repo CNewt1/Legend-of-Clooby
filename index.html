@@ -433,8 +433,6 @@ select{background:#0F1428;color:var(--ink);border:1px solid #3A4572}
 .evb:not([hidden])~.evt{left:56px}
 .bctl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;pointer-events:none}
 .bctl>*{pointer-events:auto}
-#retry{height:32px;min-height:0;padding:0 10px;border-radius:10px;font:900 11px Nunito,sans-serif;letter-spacing:.02em;background:rgba(11,16,32,.8);color:#D5DAEA;border:1px solid rgba(255,255,255,.25);box-shadow:none}
-#retry.on{background:#46D2C3;color:#06231F;border-color:#46D2C3}
 #chal{margin-left:auto;height:38px;min-height:0;padding:0 14px;border-radius:12px;background:linear-gradient(180deg,#FF7A86,#D93C50);color:#fff;font:600 15px Fredoka,sans-serif;box-shadow:inset 0 1px 0 #FFC2C9,0 3px 0 #8E1F2E}
 #chal[hidden]{display:none}
 #chal:disabled{background:#3A2030;color:#C9A0A8;box-shadow:none}
@@ -568,16 +566,6 @@ button.wide[hidden]{display:none}
 #sh{font:600 17px Fredoka,sans-serif;margin:14px 0 8px}
 .csum{display:flex;justify-content:space-between;gap:6px;margin:0;font-size:11px;font-weight:800;color:var(--mute)}
 .csum .chl{color:#FFD47A;font-size:11px;white-space:nowrap}
-.tcard{padding:10px 12px;border-radius:16px;background:linear-gradient(180deg,#1A2140,#131932);border:1px solid #2A3359}
-.th{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
-.th .sl{background:none;border:0;box-shadow:none;min-height:36px;padding:0}
-#tall{min-height:32px;padding:0 12px;font-size:13px}
-.tm{display:flex;align-items:center;gap:10px;padding:5px 0}
-.tm>div{flex:1;min-width:0}
-.tm b{font-size:13px}.tm small{color:var(--mute);font-weight:700;font-size:12px}
-.tm p{margin:0;font-size:11px;font-weight:700;color:#4FCB7E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm button{min-height:36px;min-width:88px;padding:0 10px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px}
-.tm button img{width:14px;height:14px}
 .lfl{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
 .lfr{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:11px;background:#0F1428;border:1px solid #2A3359;color:var(--ink);box-shadow:none;font:800 14px Nunito,sans-serif;text-align:left}
 .lfr i{width:12px;height:12px;border-radius:4px;flex:none}
@@ -647,11 +635,6 @@ button.wide[hidden]{display:none}
 .toast{font-size:11px;padding:3px 10px;border-radius:999px;opacity:.9;background:rgba(11,16,32,.82)}
 .toast em{font-style:normal;color:var(--gold);margin-left:2px}
 #toasts{width:auto;max-width:min(280px,calc(100vw - 112px));top:calc(100px + env(safe-area-inset-top));gap:4px}
-.side>#retry{flex-direction:column;gap:0;place-items:center;display:flex;justify-content:center}
-.side>#retry svg{width:17px;height:17px}
-.side>#retry small{font:900 9px/1 Nunito,sans-serif;letter-spacing:.04em}
-.side>#retry.on{background:rgba(70,210,195,.32);border-color:#46D2C3;color:#DFFBF7}
-.side>#retry.alt{color:#AEB6CF}
 .tal button{background:linear-gradient(180deg,#1A2140,#131932);border:1px solid #2A3359;box-shadow:none;color:var(--ink);position:relative}
 .tal button b em{color:#AEB6CF}
 .tal button.can{background:linear-gradient(180deg,#1A3340,#132532);border:2px solid #46D2C3}
@@ -704,7 +687,7 @@ button.wide[hidden]{display:none}
 <canvas id="cv"></canvas>
 <div class="side l"><button id="qb" aria-label="Quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h10v16H5V8z"/><path d="M9 4v4H5M9 13l2 2 4-4"/></svg><span class="cnt" id="qbn" hidden></span></button><button id="mlb" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span class="cnt" id="mlbn" hidden></span></button><button class="evb" id="evb" hidden aria-label="Events"><img id="evbi" alt=""><small id="evbt"></small></button><button class="hob" id="hob" hidden aria-label="The Hollow"><img id="hobi" alt=""><small id="hobt"></small></button></div>
 <button class="evt" id="evt" hidden></button>
-<div class="side r"><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="rkb" aria-label="Ranks" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-9h5v9"/></svg></button><button id="spd" class="alt" aria-label="Game speed">1x</button><button id="retry" class="on" aria-pressed="true" aria-label="Auto boss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><small>ON</small></button></div>
+<div class="side r"><button id="gearb" class="alt" aria-label="Settings"><img id="gearimg" alt="" width="24" height="24"></button><button id="mute" class="alt" aria-label="Sound"><img id="snd" alt="" width="24" height="24"></button><button id="rkb" aria-label="Ranks" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V12h5v8M9 20V6h6v14M15 20v-9h5v9"/></svg></button><button id="spd" class="alt" aria-label="Game speed">1x</button></div>
 <div class="bctl"><span id="bosstxt" role="status"></span><button id="chal" hidden>Challenge boss</button></div>
 </div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
@@ -720,7 +703,7 @@ button.wide[hidden]{display:none}
 <p class="csum"><span id="lfs"></span><span class="chl" id="chlv"></span></p>
 </div>
 </div>
-<div class="tcard"><div class="th"><button class="sl" id="tgo">Training</button><button id="tall">Upgrade all</button></div><div id="tmini"></div></div>
+<button id="retry" class="tg on" aria-pressed="true"><span class="tgs"><i></i></span><span><b>Auto boss</b><small id="rtxt">After a loss, keep challenging the boss</small></span></button>
 <div id="lfh" hidden><select id="below" aria-label="Auto-sell"><option value="0">Keep everything</option><option value="1">Common</option><option value="2">Up to Uncommon</option><option value="3">Up to Rare</option><option value="4">Up to Epic</option></select><button id="stop" class="alt">Stop on upgrade</button><button id="aeq" class="alt">Auto-equip</button><button id="weak" class="alt">Sell weaker</button></div>
 </div>
 <div class="pane" id="p-gear" hidden><div class="gpow"><span class="sl">Equipped</span><button id="stb" class="alt" aria-label="Stats breakdown"><b id="gpw">0</b><span class="ib">i</span></button></div><div class="slots" id="slots"></div><div class="sets" id="sets"></div><button id="eall" class="wide" hidden></button></div>
@@ -1885,7 +1868,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['shbody', 'shft', 'chup', 'eggbuy', 'eggodds', 'heggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'sks', 'tmini', 'slots', 'ssub', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['shbody', 'shft', 'chup', 'eggbuy', 'eggodds', 'heggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'sks', 'slots', 'ssub', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1911,10 +1894,9 @@ function hud() {
   if (s.chestLv >= Core.CHEST_MAX) { $('chup').textContent = 'Chest maxed'; $('chup').disabled = true; }
   else { const c = Core.chestCost(s.chestLv); $('chup').html = `Chest ▲ <img src="${UI.coin}" width="16" height="16" alt="">${fmt(c)}`; $('chup').disabled = s.gold < c; }
   const lf = s.auto.weak ? 'Auto-sell: anything weaker' : s.auto.below ? 'Auto-sell: ' + ['', 'Common', 'Uncommon and below', 'Rare and below', 'Epic and below'][s.auto.below] : 'Auto-sell: off'; if ($('lfs').textContent !== lf) $('lfs').textContent = lf;
-  if (!$('p-chest').hidden) tmini();
   const bt = !s.farm ? '' : s.best >= Core.MAXSTAGE && s.hellWon ? 'Every boss beaten. Farming for gear.' : `Farming. The stage ${s.stage} boss beat you.`;
   if ($('bosstxt').textContent !== bt) $('bosstxt').textContent = bt;
-  const ab = s.retry ? 'ON' : 'OFF', rb = $('retry'); if (rb.lastChild.textContent !== ab) { rb.lastChild.textContent = ab; rb.className = s.retry ? 'on' : 'alt'; rb.setAttribute('aria-pressed', s.retry ? 'true' : 'false'); rb.title = 'Auto boss ' + ab.toLowerCase(); }
+  const rb = $('retry'), rc = s.retry ? 'tg on' : 'tg'; if (rb.className !== rc) { rb.className = rc; rb.setAttribute('aria-pressed', s.retry ? 'true' : 'false'); $('rtxt').textContent = s.retry ? 'After a loss, keep challenging the boss' : 'After a loss, farm this stage instead'; }
   $('chal').hidden = !s.farm || s.best >= Core.MAXSTAGE; $('chal').disabled = !!G.B.boss;
   $('tixw').hidden = !s.tix; $('tixv').textContent = fmt(s.tix || 0);
   $('embw').hidden = !s.embers && !pageOpen('forge'); $('embv').textContent = fmt(s.embers || 0);
@@ -2948,7 +2930,7 @@ function statsPane() {
   const M = Object.fromEntries(L), h = `<p class="stp">Total power <b>${fmt(st.cp)}</b></p>` + STG.map(([g, ks]) => `<h4 class="sl">${g}</h4><div class="stg">${ks.filter(k => k in M).map(k => `<div><span>${k}</span><b>${M[k]}</b></div>`).join('')}</div>`).join('');
   if (h === shHtml) return; shHtml = h; $('shbody').html = h; $('shft').html = '';
 }
-let trainSig = '', tmSig = '';
+let trainSig = '';
 function trainPane() {
   const s = G.s;
   const sig = JSON.stringify(s.train) + Math.floor(Math.log2(s.gold + 1) * 4) + G.trainReady();
@@ -2958,7 +2940,7 @@ function trainPane() {
 }
 holdBtn($('trains'), 'button', k => { if (!paid(() => G.train(k))) return false; Snd.click(); trainSig = ''; hud(); return true; }, (n, k) => { if (n > 1) toast(`${Core.TRAIN[k].n} +${n} levels, now Lv ${G.s.train[k]}`); });
 $('stb').onclick = () => openSheet('stats');
-$('tall2').onclick = () => $('tall').onclick();
+$('tall2').onclick = () => { Snd.unlock(); const n = G.trainAll(); if (!n) return; Snd.click(); toast(`Bought ${n} training level${n > 1 ? 's' : ''}`); trainSig = ''; hud(); };
 $('eall').onclick = () => { const n = G.enhanceAll(); if (!n) return; Snd.ding(); toast(`Enhanced ${n} time${n > 1 ? 's' : ''}`); gearSig = ''; hud(); };
 $('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return; const it = G.s.eq[b.dataset.s]; if (it) showItem(it); };
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); const h = b.dataset.h; showTab(HUBLAST[h] && pageOpen(HUBLAST[h]) ? HUBLAST[h] : HUBS[h].find(pageOpen)); };
@@ -3041,16 +3023,6 @@ $('weak').onclick = () => { G.s.auto.weak = !G.s.auto.weak; hud(); toast(G.s.aut
 $('aeq').onclick = () => { G.s.auto.equip = !G.s.auto.equip; hud(); toast(G.s.auto.equip ? 'Auto-equip on: upgrades from chests you open go straight on' : 'Auto-equip off: you pick every upgrade'); };
 $('below').onchange = e => { G.s.auto.below = +e.target.value; };
 $('lfb').onclick = () => openSheet('loot');
-$('tgo').onclick = () => { Snd.click(); showTab('train'); };
-$('tall').onclick = () => { Snd.unlock(); const n = G.trainAll(); if (!n) return; Snd.click(); toast(`Bought ${n} training level${n > 1 ? 's' : ''}`); trainSig = tmSig = ''; hud(); };
-function tmini() {
-  const s = G.s, ks = Object.keys(Core.TRAIN).filter(k => s.train[k] < Core.TRAIN[k].max).sort((a, b) => Core.trainCost(a, s.train[a]) - Core.trainCost(b, s.train[b])).slice(0, 3);
-  const n = G.trainReady(), sig = JSON.stringify(s.train) + n + ks.map(k => s.gold >= Core.trainCost(k, s.train[k])).join();
-  if (sig === tmSig) return; tmSig = sig;
-  $('tall').textContent = n ? `Upgrade all · ${n}` : 'Upgrade all'; $('tall').disabled = !n;
-  $('tmini').html = ks.map(k => { const t = Core.TRAIN[k], c = Core.trainCost(k, s.train[k]); return `<div class="tm"><div><b>${t.n}</b> <small>Lv ${fmt(s.train[k])}</small><p>${Core.trainDesc(k)} per level</p></div><button data-k="${k}" class="alt" ${s.gold < c ? 'disabled' : ''}><img src="${UI.coin}" alt="">${fmt(c)}</button></div>`; }).join('') || '<p class="note">Every stat is maxed.</p>';
-}
-holdBtn($('tmini'), 'button', k => { if (!paid(() => G.train(k))) return false; Snd.click(); trainSig = tmSig = ''; hud(); return true; }, (n, k) => { if (n > 1) toast(`${Core.TRAIN[k].n} +${n} levels, now Lv ${G.s.train[k]}`); });
 const LFR = [['Common', 0], ['Uncommon', 1], ['Rare', 2], ['Epic', 3], ['Legendary', 4], ['Mythic', 5], ['Radiant', 7]];
 function lootPane() {
   const a = G.s.auto, sig = JSON.stringify(a); if (sig === shHtml) return; shHtml = sig;
