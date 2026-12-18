@@ -12,7 +12,7 @@ for (let t = 0; t < 1800; t += .05) {
   for (const a of Core.ACH) g.claimAch(a.id);
 }
 if (g.s.best < 5) fail('only reached stage ' + g.s.best);
-if (!g.s.daily || g.s.daily.goals.length !== 3) fail('daily goals missing');
+if (!g.s.daily || g.s.daily.goals.length !== 5) fail('daily goals missing');
 const code = Core.exportSave(g.s), back = Core.importSave(code);
 if (back.best !== g.s.best) fail('save round trip');
 const h = Core.create(JSON.parse(JSON.stringify(g.s)));
