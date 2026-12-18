@@ -55,7 +55,7 @@ const Core = require(ROOT + '/game.js');
   await p.locator('[data-craft]').click(); await p.waitForTimeout(900); await shot('crafted');
   x = await st(); if (!x.pend && !(await p.locator('#modal.show').count())) throw new Error('no crafted item');
   await shut(); await p.evaluate(() => { const G = peek().G; if (G.s.pending) G.s.pending = null; });
-  await shut(); await p.locator('.tabs [data-h="pet"]').click(); await p.waitForTimeout(400);
+  await shut(); await p.locator('.tabs [data-h="hearth"]').click(); await p.locator('#hubsub [data-t="pet"]').click(); await p.waitForTimeout(400);
   await p.locator('[data-p="emberpup"]').click(); await p.waitForTimeout(300); await shot('petfeed');
   await p.locator('#mbox button', { hasText: 'Feed' }).click(); await p.waitForTimeout(300);
   x = await st(); if (x.snacks !== 30) throw new Error('feeding failed ' + x.snacks); await shut();

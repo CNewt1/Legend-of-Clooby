@@ -110,6 +110,39 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--dark);b
 #upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(52px + env(safe-area-inset-top));z-index:25;min-height:36px;box-shadow:0 3px 0 var(--line),0 0 0 4px rgba(255,201,74,.35)}
 #upd[hidden]{display:none}
 .pane,.mbox{zoom:var(--ts,1)}
+.il{display:inline-block;vertical-align:1px;font:600 12px/1 Fredoka,sans-serif;background:#2B3560;color:#FFD66B;border:2px solid var(--line);border-radius:7px;padding:2px 6px;white-space:nowrap}
+.il u{text-decoration:none;margin-left:4px}.il u.up{color:#4FCB7E}.il u.dn{color:#F0586A}
+.reveal .ilb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:600 15px/1 Fredoka,sans-serif;background:#2B3560;color:#FFD66B;border:3px solid var(--line);border-radius:10px;padding:4px 10px;z-index:3}
+#app.town .btl,#app.town .xp,#app.town .hudrow{display:none}
+.pane.hpane{padding:0}
+.hstrip{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--panel);border-bottom:3px solid var(--line);padding:8px 12px}
+.hstrip b{font:600 15px Fredoka,sans-serif;color:var(--gold)}
+.hstrip i{display:block;height:10px;background:#2b1d40;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.hstrip i u{display:block;height:100%;background:linear-gradient(90deg,#FFB347,#FFD66B)}
+.hstrip span{font:600 14px Fredoka,sans-serif}
+.hscene{position:relative;aspect-ratio:1080/1993;background:url(img/hearth/ground.webp) center/100% 100%;overflow:hidden}
+.hscene .hb{position:absolute;pointer-events:none;filter:drop-shadow(0 4px 2px rgba(0,0,0,.35))}
+.hscene .hb.lock{filter:grayscale(.7) brightness(.6)}
+.hplq{position:absolute;translate:-50% -70%;min-height:0;padding:3px 9px;border-radius:10px;font:600 12px/1.15 Fredoka,sans-serif;background:rgba(27,20,44,.88);color:#fff;border:2px solid var(--line);box-shadow:none;white-space:nowrap;display:grid;justify-items:center;gap:1px}
+.hplq small{font-size:11px;color:var(--mute);display:flex;align-items:center;gap:3px}
+.hplq small img{width:13px;height:13px}
+.hplq.ruin{background:rgba(70,44,30,.92)}.hplq.ruin small{color:#FFD66B}
+.hplq.can{box-shadow:0 0 0 2px #FFD66B}
+.hplq.built{background:rgba(40,70,52,.92)}
+.hplq.lock,.hplq.soon{opacity:.85}
+.hplq .dot{position:absolute;top:-7px;right:-7px;width:12px;height:12px;border-radius:99px;background:#F0586A;border:2px solid var(--line)}
+.sthd{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-bottom:10px}
+.sthd img{width:44px;height:44px}
+.sthd h4{margin:0;font:600 18px Fredoka,sans-serif;color:var(--gold)}
+.sthd p{margin:0;font-size:13px;color:var(--mute)}
+.tr.str{grid-template-columns:auto minmax(0,1fr) auto auto}
+.tr.str>img{width:36px;height:36px}
+.tr.str h4 span{color:var(--mute);font-size:14px}
+.sgl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.sgl h4{margin:0;font:600 16px Fredoka,sans-serif}
+.sgl p{margin:0;font-size:13px;color:var(--mute)}
+.sgl i{grid-column:1/-1;display:block;height:9px;background:#2b1d40;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.sgl i u{display:block;height:100%;background:#4FCB7E}
 .rmo *,.rmo *::before,.rmo *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition:none!important}
 .pcard .ev{position:absolute;top:4px;right:4px;width:18px;height:18px}
 .pane{padding:12px;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -692,7 +725,7 @@ button.wide[hidden]{display:none}
 </div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
 <div class="hudrow"><div class="skrow" id="skrow"></div></div>
-<div class="tabs" role="tablist"><button data-h="chest" class="sel" aria-label="Battle" title="Battle"><span class="ti"><img id="hi-chest" alt=""><span class="dot" id="hd-chest" hidden></span></span>Battle</button><button data-h="hero" aria-label="Hero: gear, training and talents" title="Hero"><span class="ti"><img id="hi-hero" alt=""><span class="dot pip" id="hd-hero" hidden></span></span>Hero</button><button data-h="skill" aria-label="Skills" title="Skills"><span class="ti"><img id="hi-skill" alt=""><span class="dot pip" id="hd-skill" hidden></span></span>Skills</button><button data-h="pet" id="tpet" aria-label="Pets" title="Pets" hidden><span class="ti"><img id="hi-pet" alt=""><span class="dot pip" id="hd-pet" hidden></span></span>Pets</button><button data-h="adv" aria-label="Adventure: quests, tower and shop" title="Adventure"><span class="ti"><img id="hi-adv" alt=""><span class="dot pip" id="hd-adv" hidden></span></span>Adventure</button></div>
+<div class="tabs" role="tablist"><button data-h="hero" aria-label="Hero: gear, training, talents and Starlight" title="Hero"><span class="ti"><img id="hi-hero" alt=""><span class="dot pip" id="hd-hero" hidden></span></span>Hero</button><button data-h="skill" aria-label="Skills" title="Skills"><span class="ti"><img id="hi-skill" alt=""><span class="dot pip" id="hd-skill" hidden></span></span>Skills</button><button data-h="chest" class="sel" aria-label="Battle" title="Battle"><span class="ti"><img id="hi-chest" alt=""><span class="dot" id="hd-chest" hidden></span></span>Battle</button><button data-h="hearth" aria-label="Hearth: rebuild your town" title="Hearth"><span class="ti"><img id="hi-hearth" alt=""><span class="dot pip" id="hd-hearth" hidden></span></span>Hearth</button><button data-h="adv" aria-label="Adventure: quests, tower and shop" title="Adventure"><span class="ti"><img id="hi-adv" alt=""><span class="dot pip" id="hd-adv" hidden></span></span>Adventure</button></div>
 <div class="hubsub" id="hubsub" hidden></div>
 <div class="pane" id="p-chest">
 <div class="ccard">
@@ -703,6 +736,7 @@ button.wide[hidden]{display:none}
 <p class="csum"><span id="lfs"></span><span class="chl" id="chlv"></span></p>
 </div>
 </div>
+<div id="sgoal"></div>
 <button id="retry" class="tg on" aria-pressed="true"><span class="tgs"><i></i></span><span><b>Auto boss</b><small id="rtxt">After a loss, keep challenging the boss</small></span></button>
 <div id="lfh" hidden><select id="below" aria-label="Auto-sell"><option value="0">Keep everything</option><option value="1">Common</option><option value="2">Up to Uncommon</option><option value="3">Up to Rare</option><option value="4">Up to Epic</option></select><button id="stop" class="alt">Stop on upgrade</button><button id="aeq" class="alt">Auto-equip</button><button id="weak" class="alt">Sell weaker</button></div>
 </div>
@@ -725,6 +759,8 @@ button.wide[hidden]{display:none}
 <div class="row skfl" id="skf"></div>
 <div class="sgrid" id="sgrid"></div>
 </div>
+<div class="pane hpane" id="p-hearth" hidden><div id="hearth"></div></div>
+<div class="pane" id="p-star" hidden><div id="star"></div></div>
 <div class="pane" id="p-tal" hidden><div id="tal"></div></div>
 <div class="pane" id="p-train" hidden><button id="tall2" class="wide">Upgrade all</button><div id="trains"></div><p class="note">Training is paid in gold and never runs out. When a boss won't go down, this is where spare gold goes. Hold a button to keep buying levels while your gold lasts. The same works on chest upgrades and buying skill chests.</p></div>
 <div class="pane" id="p-pet" hidden>
@@ -1718,6 +1754,23 @@ function drawPets(dt, walking) {
     Rig.draw(ctx, a.rig, a.pose(), PETX[i], GY + bob, .45, { flash: a.flash > 0 ? a.flash : 0 });
   }
 }
+const BARKS = { start: ['You came all this way to lose?', 'Turn back, little lantern.', 'This road ends with me.', 'Finally, something to crush.', 'Your light stops here.', 'I have waited for you.'], low: ['Impossible!', 'You will pay for that!', 'Not like this...', 'I am not finished!', 'Lucky hit!'], win: ['Is that all?', 'Kneel!', 'Your light is fading.', 'Run home, hero.', 'Too slow!'] };
+function bark(b, dt) {
+  if (!b.chapter || b.towerF || b.trial || b.hol) return;
+  let k = R.bk; if (!k || k.m !== R.boss) k = R.bk = { m: R.boss, said: {}, s: '', t: 9, age: 0 };
+  k.age += dt; k.t += dt;
+  const say = w => { if (k.said[w] || k.t < 3.2) return; k.said[w] = 1; const l = BARKS[w]; k.s = l[Math.random() * l.length | 0]; k.t = 0; };
+  if (k.age > 3) say('start');
+  if (b.hp / b.max < .35) say('low');
+  if (G.B.hero.hp / G.st.hp < .25) say('win');
+  if (k.t > 3 || !k.s) return;
+  ctx.save(); ctx.globalAlpha = k.t < .15 ? k.t / .15 : k.t > 2.6 ? (3 - k.t) / .4 : 1;
+  ctx.font = "14px 'Lilita One'";
+  const w = ctx.measureText(k.s).width + 18, x = Math.max(4, Math.min(W - w - 4, b.x - w + 10)), y = GY - 168;
+  rr(x, y, w, 26, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2b1d2f'; ctx.stroke();
+  const tx = Math.min(x + w - 12, b.x - 4); ctx.beginPath(); ctx.moveTo(tx - 7, y + 25); ctx.lineTo(tx + 3, y + 35); ctx.lineTo(tx + 1, y + 25); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2b1d2f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k.s, x + w / 2, y + 14); ctx.restore();
+}
 function render(dt) {
   const B = G.B, s = G.s;
   const k = cv.width / W;
@@ -1842,6 +1895,7 @@ function render(dt) {
     txt(b.name, 200, 36, 15, '#fff');
     const tl = Math.max(0, B.timer);
     txt(Math.ceil(tl) + 's', 352, 53, 15, tl < 10 ? '#ff7a8a' : '#fff', 'left', 4);
+    bark(b, dt);
   }
   const z = G.zone(), ho = B.hol, tf = b && b.towerF, tr = b && b.trial, tl1 = ho ? `Floor ${ho.f}` : tf ? `Floor ${tf}` : tr ? (tr.mode === 'rift' ? `Floor ${tr.f}` : `Level ${tr.L}`) : `Stage ${s.stage}`;
   txt(tl1, 10, 22, 19, '#fff', 'left');
@@ -1929,7 +1983,7 @@ function morph(a, b) {
   });
   for (let i = an.length - 1; i >= bn.length; i--) an[i].remove();
 }
-for (const id of ['shbody', 'shft', 'chup', 'eggbuy', 'eggodds', 'heggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'sks', 'slots', 'ssub', 'tal', 'tow', 'forge', 'psnk', 'trains']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
+for (const id of ['shbody', 'shft', 'chup', 'eggbuy', 'eggodds', 'heggodds', 'hubsub', 'loadout', 'pgrid', 'pslots', 'qbody', 'qsub', 'rnote', 'sbody', 'evsub', 'evbody', 'hosub', 'hobody', 'evtx', 'sbuy', 'schup', 'sets', 'sgrid', 'shoph', 'skf', 'sks', 'slots', 'ssub', 'tal', 'tow', 'forge', 'psnk', 'trains', 'hearth', 'star', 'sgoal']) Object.defineProperty($(id), 'html', { set(v) { const t = document.createElement('template'); t.innerHTML = v; morph(this, t.content); } });
 let hudT = 0;
 function hud() {
   const s = G.s, st = G.st;
@@ -1983,7 +2037,9 @@ function hud() {
   if (!$('p-pet').hidden) petPane();
   if (!$('p-tow').hidden) towPane();
   if (!$('p-forge').hidden) forgePane();
-  $('tpet').hidden = s.best < KC.petStage && !Object.keys(s.pets).length && !s.eggs;
+  if (!$('p-hearth').hidden) hearthPane();
+  if (!$('p-star').hidden) starPane();
+  goalCard();
   if (!$('p-skill').hidden) skillPane();
   if (!$('p-tal').hidden) talPane();
 }
@@ -2431,17 +2487,20 @@ const HINTS = [
   { k: 'tow', tab: 'tow', c: s => s.best >= KC.towerStage },
   { k: 'forge', tab: 'forge', c: s => s.embers >= KC.enhEmb, t: 'You have embers. Enhance your gear in the Forge' },
   { k: 'shop', tab: 'shop', el: 'cew', c: s => s.curseOn && s.curse >= 20 },
-  { k: 'quest', tab: 'quest', c: () => questReady(), t: 'A reward is waiting in Quests' }
+  { k: 'quest', tab: 'quest', c: () => questReady(), t: 'A reward is waiting in Quests' },
+  { k: 'star', tab: 'star', c: s => Core.starPts(s) > Core.starSpent(s) && !Object.keys(s.star).length, t: 'Starlight unlocked. Spend your points in Hero' },
+  { k: 'hearth', tab: 'hearth', c: s => hearthReady() && !Object.keys(s.hearth).length, t: 'You can rebuild a building in the Hearth' }
 ];
 const hintSaid = {};
 let achSeen = new Set(), achT = 0;
 function dot(id, on) { $(id).hidden = !on; }
-const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal', 'forge'], skill: ['skill'], pet: ['pet'], adv: ['quest', 'tow', 'shop', 'rank'] };
-const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', forge: 'Forge', quest: 'Quests', tow: 'Trials', shop: 'Shop', rank: 'Ranks' };
+const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal', 'forge', 'star'], skill: ['skill'], hearth: ['hearth', 'pet'], adv: ['quest', 'tow', 'shop', 'rank'] };
+const SUBN = { gear: 'Gear', train: 'Train', tal: 'Talents', forge: 'Forge', star: 'Starlight', hearth: 'Town', pet: 'Pets', quest: 'Quests', tow: 'Trials', shop: 'Shop', rank: 'Ranks' };
 const HUBLAST = {};
 let curPage = 'chest', PAGEDOT = {}, subSig = '';
 const hubOf = t => Object.keys(HUBS).find(h => HUBS[h].includes(t)) || null;
-const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'forge' ? G.s.best >= Core.DUNS.find(d => d.id === 'forge').stage || G.s.embers > 0 : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? !$('tpet').hidden : true;
+const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'forge' ? G.s.best >= Core.DUNS.find(d => d.id === 'forge').stage || G.s.embers > 0 : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? petOpen() : t === 'star' ? G.s.lvl >= Core.K.starFrom : true;
+const petOpen = () => G.s.best >= KC.petStage || !!Object.keys(G.s.pets).length || !!G.s.eggs;
 function renderSub() {
   const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
   $('hubsub').hidden = list.length < 2;
@@ -2464,17 +2523,17 @@ function updHubIcons() {
   setIcon('chest', chestImg(s.chestLv, 0));
   setIcon('hero', heroHead(s.cls, s.adv && Core.ADV[s.adv] && Core.ADV[s.adv].of === s.cls ? s.adv : null, Core.ascOn(s) ? s.asc : null));
   setIcon('skill', skUrl(s.load.core));
-  setIcon('pet', eggUrl(3));
+  setIcon('hearth', 'img/ui/nav_hearth.webp');
   setIcon('adv', svgUrl(PetArt.ui.tower));
   renderSub();
 }
 function badges() {
   const s = G.s, h = s.hints || (s.hints = {});
-  const want = { tow: dunReady(), skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady() };
+  const want = { tow: dunReady(), skill: s.sChests > 0, tal: (s.cls === 'novice' && s.lvl >= KC.classLv) || (s.cls !== 'novice' && Core.talPts(s) > Core.talSpent(s)), pet: s.eggs > 0 || evoReady(), quest: questReady(), hearth: hearthReady(), star: Core.starPts(s) > Core.starSpent(s) };
   PAGEDOT = want;
   $('evb').classList.toggle('rdy', $('evs').hidden && storeReady());
   $('hob').classList.toggle('rdy', $('hos').hidden && holReady());
-  for (const hb of ['hero', 'skill', 'pet', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
+  for (const hb of ['hero', 'skill', 'hearth', 'adv']) dot('hd-' + hb, hubOf(curPage) !== hb && HUBS[hb].some(p => want[p] && pageOpen(p)));
   $('hubsub').querySelectorAll('[data-t]').forEach(b => { const d = b.querySelector('.dot'); if (d) d.hidden = !(want[b.dataset.t] && curPage !== b.dataset.t); });
   updHubIcons();
   let one = false;
@@ -2970,7 +3029,44 @@ $('evbody').onclick = e => {
   evHtml = ''; evPane(); hud();
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank']) $('p-' + p).hidden = p !== t; $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
+const HPOS = { tower: [148, 147, 200, 317], tower_ruin: [132, 153, 233, 311], post: [693, 150, 332, 314], post_ruin: [686, 143, 345, 321], classhall: [396, 260, 309, 243], classhall_ruin: [396, 262, 309, 241], workshop: [708, 538, 319, 317], workshop_ruin: [696, 578, 340, 277], forge: [58, 542, 330, 317], forge_ruin: [58, 601, 330, 258], market: [370, 673, 337, 255], market_ruin: [362, 668, 354, 260], relics: [719, 983, 311, 317], relics_ruin: [693, 1001, 362, 299], petden: [53, 1024, 335, 283], petden_ruin: [53, 1026, 335, 282], records: [389, 1125, 328, 256], records_ruin: [382, 1126, 345, 255], hearthfire: [730, 1578, 285, 182], hearthfire_ruin: [730, 1578, 285, 182], dig: [51, 1525, 347, 247], dig_ruin: [49, 1522, 347, 250], stable: [395, 1572, 330, 238], stable_ruin: [395, 1572, 330, 238] };
+const HGO = { tower: () => pageOpen('tow') && showTab('tow'), classhall: () => showTab('tal'), post: () => openSheet('mail'), forge: () => pageOpen('forge') && showTab('forge'), market: () => openEvents(), petden: () => showTab('pet'), records: () => openSheet('quest', 'ach'), hearthfire: () => openSheet('quest', 'daily') };
+let hearthSig = '', starSig = '', goalSig = '';
+const hearthReady = () => Core.HEARTH.some(b => Core.hearthOpen(G.s, b) && !Core.hearthBuilt(G.s, b) && G.s.gold >= Core.hearthCost(G.s, b));
+function hearthPane() {
+  const s = G.s, L = Core.HEARTH.map(b => { const open = Core.hearthOpen(s, b), built = Core.hearthBuilt(s, b), c = open && !built ? Core.hearthCost(s, b) : 0; return { b, open, built, c, can: c > 0 && s.gold >= c }; });
+  const sig = JSON.stringify(L.map(x => [x.open, x.built, x.can, x.c]));
+  if (sig === hearthSig) return; hearthSig = sig;
+  const n = Core.hearthN(s), tot = Core.HEARTH.filter(b => !b.soon).length, pc = (v, d) => (v / d * 100).toFixed(2) + '%';
+  $('hearth').html = `<div class="hstrip"><b>Rebuild the Hearth</b><i><u style="width:${pc(n, tot)}"></u></i><span>${n}/${tot}</span></div><div class="hscene">${L.map(({ b, open, built }) => { const k = built ? b.id : b.id + '_ruin', [x, y, w] = HPOS[k]; return `<img class="hb${open ? '' : ' lock'}" src="img/hearth/${k}.webp" alt="" style="left:${pc(x, 1080)};top:${pc(y, 1993)};width:${pc(w, 1080)}">`; }).join('')}${L.map(({ b, open, built, c, can }) => { const [x, y, w, h] = HPOS[b.id], st = b.soon ? 'soon' : !open ? 'lock' : built ? 'built' : 'ruin'; return `<button class="hplq ${st}${can ? ' can' : ''}" data-b="${b.id}" style="left:${pc(x + w / 2, 1080)};top:${pc(y + h, 1993)}">${b.n}<small>${b.soon ? 'Coming soon' : !open ? `Stage ${b.at()}` : built ? 'Restored' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</small>${can ? '<span class="dot"></span>' : ''}</button>`; }).join('')}</div>`;
+}
+$('hearth').onclick = e => {
+  const el = e.target.closest('[data-b]'); if (!el) return;
+  const s = G.s, b = Core.HEARTH.find(x => x.id === el.dataset.b); Snd.click();
+  if (b.soon) return toast(`The ${b.n} opens in a later update`);
+  if (!Core.hearthOpen(s, b)) return toast(`Reach stage ${b.at()} to clear the way to the ${b.n}`);
+  if (Core.hearthBuilt(s, b)) return HGO[b.id]();
+  const c = Core.hearthCost(s, b);
+  dialog(`<h2>${b.n}</h2><p>${b.d}. It still works while ruined.</p><p>Rebuild it for <b>${fmt(c)} gold</b> to gain <b>+${Core.K.hearthBonus}% ATK and HP</b> for good.</p>`, [{ t: 'Visit', alt: 1, f: () => HGO[b.id]() }, { t: 'Rebuild', f: () => { if (G.restore(b.id)) { Snd.coin(); toast(`${b.n} restored! +${Core.K.hearthBonus}% ATK and HP`); hud(); } else toast(`Not enough gold. You need ${fmt(c)}`); } }]);
+};
+const STARI = { atk: 'attack', hp: 'health', crit: 'crit', combo: 'extra_hit', haste: 'haste', mana: 'mana', kw: 'keyword' };
+function starPane() {
+  const s = G.s, pts = Core.starPts(s), free = pts - Core.starSpent(s), sig = JSON.stringify([pts, s.star]);
+  if (sig === starSig) return; starSig = sig;
+  $('star').html = `<div class="sthd"><img src="img/ui/star.webp" alt=""><div><h4>Starlight ${pts}</h4><p>${free} of ${pts} points free. You earn one point for every level past ${Core.K.starFrom}.</p></div><button id="streset" class="alt"${Core.starSpent(s) ? '' : ' disabled'}>Reset</button></div>${Object.entries(Core.STAR).map(([id, t]) => { const r = s.star[id] || 0, mx = Core.starMax(id), full = r >= mx; return `<div class="tr str"><img src="img/ui/${STARI[id]}.webp" alt=""><div><h4>${t.n} <span>${r}${mx < Infinity ? '/' + mx : ''}</span></h4><p>+${t.v}% ${t.d} per point${r ? `, now +${+(t.v * r).toFixed(1)}%` : ''}</p></div><button data-sa="${id}" data-n="1"${full || !free ? ' disabled' : ''}>+1</button><button data-sa="${id}" data-n="10" class="alt"${full || !free ? ' disabled' : ''}>+10</button></div>`; }).join('')}<p class="note">Resetting is free, so try a few builds.</p>`;
+}
+$('star').onclick = e => {
+  const el = e.target.closest('button'); if (!el || el.disabled) return;
+  if (el.id === 'streset') { G.resetStar(); Snd.click(); } else if (el.dataset.sa && G.addStar(el.dataset.sa, +el.dataset.n)) Snd.coin();
+  starPane(); badges();
+};
+function goalCard() {
+  const s = G.s, at = Core.goalAt(s), r = Core.goalRw(s), ok = s.best >= at, sig = [at, s.best, ok].join();
+  if (sig === goalSig) return; goalSig = sig;
+  $('sgoal').html = `<div class="sgl"><div><h4>Stage goal: reach stage ${at}</h4><p>${r.chests} gear chests and ${fmt(r.gold)} gold</p></div><button id="goalb"${ok ? '' : ' disabled'}>${ok ? 'Claim' : `${Math.min(s.best, at)}/${at}`}</button><i><u style="width:${Math.min(100, s.best / at * 100).toFixed(1)}%"></u></i></div>`;
+}
+$('sgoal').onclick = e => { if (!e.target.closest('#goalb')) return; const r = G.claimGoal(); if (r) { Snd.coin(); toast(`Stage goal reached: +${r.chests} chests, +${fmt(r.gold)} gold`); hud(); } };
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank', 'hearth', 'star']) $('p-' + p).hidden = p !== t; const town = t === 'hearth'; if ($('app').classList.contains('town') !== town) { $('app').classList.toggle('town', town); if (!town) sizeCanvas(); } $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = hearthSig = starSig = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st, fo = pageOpen('forge');
@@ -3011,18 +3107,19 @@ const setText = (k, v) => ({ hpP: `+${v}% HP`, regen: `+${v}% HP regen per secon
 const CUN = { atkP: 'ATK', hpP: 'HP', critDmg: 'Crit damage', dr: 'Damage taken', aspd: 'Attack speed', boss: 'Boss damage', life: 'Lifesteal', cdr: 'Cooldowns', crit: 'Crit chance' };
 const cuv = (k, v) => { const inv = k === 'dr' || k === 'cdr'; return ((v > 0) !== inv ? '+' : '-') + Math.abs(v) + '%'; };
 function statLine(k, v) { const n = k === 'atk' ? 'ATK' : k === 'hp' ? 'HP' : Core.SUBS[k][2]; return [n, k === 'atk' || k === 'hp' ? '+' + fmt(v) : '+' + v + (k === 'regen' ? '%/s' : '%')]; }
+const ilv = (it, o) => { const d = o ? it.ilvl - o.ilvl : 0; return `<span class="il">iLvl ${it.ilvl}${d ? `<u class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</u>` : ''}</span>`; };
 function cardHtml(it, tag, other) {
   if (!it) return `<div class="card"><div class="tag">${tag}</div><p class="note" style="margin:16px 0;text-align:center">Nothing in this slot yet</p></div>`;
   const main = statLine(it.main.k, it.main.v);
   let cmp = '';
   if (other) { const dv = it.main.v - other.main.v; cmp = ` <span class="${dv >= 0 ? 'up' : 'dn'}">${dv >= 0 ? '+' : '-'}${fmt(Math.abs(dv))}</span>`; }
-  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot}, Lv ${it.ilvl}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul>${it.r === 7 ? `<p class="rpow"><b>${Core.powOf(G.s, it.slot).n}</b> ${Core.powOf(G.s, it.slot).d()}</p>` : ''}${it.r >= 6 ? `<p class="note" style="margin:4px 0 0">Grows with your best stage. Auto-equip never replaces it${it.r === 7 ? ' with anything but Radiant' : ''}.</p>` : ''}</div>`;
+  return `<div class="card"><div class="tag">${tag}</div><div class="hd"><div class="fr" style="${frameBg(it.r)}"><img src="${itemIcon(it)}" alt=""></div><div><h4 style="color:${T[it.r].c}">${it.name}</h4><small>${T[it.r].n} ${it.slot} ${ilv(it, other)}${it.z != null && Core.ZSET[it.z] ? ` · ${Core.ZSET[it.z].n} set` : ''}</small></div></div><ul><li><span>${main[0]}</span><b>${main[1]}${cmp}</b></li>${it.subs.map(x => { const l = statLine(x.k, x.v); return `<li><span>${l[0]}</span><b>${l[1]}</b></li>`; }).join('')}${it.curse ? `<li class="cu"><span>Curse: ${CUN[it.curse.k]}</span><b>${cuv(it.curse.k, it.curse.v)}</b></li><li class="cd"><span>Drawback: ${CUN[it.curse.dk]}</span><b>${cuv(it.curse.dk, it.curse.dv)}</b></li>` : ''}</ul>${it.r === 7 ? `<p class="rpow"><b>${Core.powOf(G.s, it.slot).n}</b> ${Core.powOf(G.s, it.slot).d()}</p>` : ''}${it.r >= 6 ? `<p class="note" style="margin:4px 0 0">Grows with your best stage. Auto-equip never replaces it${it.r === 7 ? ' with anything but Radiant' : ''}.</p>` : ''}</div>`;
 }
 function statMap(it) { const m = {}; if (!it) return m; m[it.main.k] = (m[it.main.k] || 0) + it.main.v; for (const x of it.subs) m[x.k] = (m[x.k] || 0) + x.v; return m; }
 function dropCmp(old, it, dcp) {
   const a = statMap(old), b = statMap(it), ks = [...new Set([...Object.keys(b), ...Object.keys(a)])];
   const rows = ks.map(k => { const d = (b[k] || 0) - (a[k] || 0); if (Math.abs(d) < 1e-9) return ''; const l = statLine(k, k === 'atk' || k === 'hp' ? Math.abs(d) : +Math.abs(d).toFixed(1)); return `<li><span>${l[0]}${k !== 'atk' && k !== 'hp' && (l[0] === 'ATK' || l[0] === 'HP') ? ' %' : ''}</span><b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ −'}${l[1].slice(1)}</b></li>`; }).join('');
-  const side = (x, tag, nw) => x ? `<div class="dc${nw ? ' nw' : ''}"><small>${tag}</small><div class="fr rf rf${x.r}"><img src="${itemIcon(x)}" alt=""></div><b>${x.name}</b><em style="color:${T[x.r].c}">${T[x.r].n} · Lv ${x.ilvl}</em></div>` : `<div class="dc"><small>${tag}</small><div class="fr"><img class="ghost" src="${itemIcon({ slot: it.slot, r: 0 })}" alt=""></div><b>Empty slot</b><em>Nothing equipped</em></div>`;
+  const side = (x, tag, nw) => x ? `<div class="dc${nw ? ' nw' : ''}"><small>${tag}</small><div class="fr rf rf${x.r}"><img src="${itemIcon(x)}" alt=""></div><b>${x.name}</b><em style="color:${T[x.r].c}">${T[x.r].n} ${ilv(x, nw && old)}</em></div>` : `<div class="dc"><small>${tag}</small><div class="fr"><img class="ghost" src="${itemIcon({ slot: it.slot, r: 0 })}" alt=""></div><b>Empty slot</b><em>Nothing equipped</em></div>`;
   const cu = it.curse ? `<p class="note dcu">Cursed: ${CUN[it.curse.k]} ${cuv(it.curse.k, it.curse.v)}, drawback ${CUN[it.curse.dk]} ${cuv(it.curse.dk, it.curse.dv)}</p>` : '';
   const rp = it.r === 7 ? `<p class="rpow"><b>${Core.powOf(G.s, it.slot).n}</b> ${Core.powOf(G.s, it.slot).d()}</p>` : '';
   return `<div class="dcg">${side(old, 'Equipped')}${side(it, 'New', 1)}</div><div class="dpw ${dcp > 0 ? 'up' : dcp < 0 ? 'dn' : ''}"><span>Power</span><b>${dcp > 0 ? '▲ +' : dcp < 0 ? '▼ −' : ''}${fmt(Math.abs(dcp))}</b></div>${rows ? `<ul class="dst">${rows}</ul>` : ''}${cu}${rp}`;
@@ -3035,7 +3132,7 @@ function openReveal(it, fromAuto) {
   const cpNew = G.cpWith(it), cpNow = G.st.cp, dcp = cpNew - cpNow;
   const big = it.r >= 3;
   const v = Core.sellVal(it), rec = !old || dcp > 0;
-  $('mbox').innerHTML = `<div class="flash" id="fl"></div><div class="reveal shake" id="rv" style="--rc:${T[it.r].c}"><div class="rays"></div><img class="chest" id="rch" src="${chestImg(G.s.chestLv, 0)}" alt=""><img class="item" src="${itemIcon(it)}" alt=""><div class="ban" style="color:${T[it.r].c}">${T[it.r].n}${it.r >= 4 ? '!' : ''}</div></div>
+  $('mbox').innerHTML = `<div class="flash" id="fl"></div><div class="reveal shake" id="rv" style="--rc:${T[it.r].c}"><div class="rays"></div><img class="chest" id="rch" src="${chestImg(G.s.chestLv, 0)}" alt=""><img class="item" src="${itemIcon(it)}" alt=""><div class="ban" style="color:${T[it.r].c}">${T[it.r].n}${it.r >= 4 ? '!' : ''}</div><div class="ilb">iLvl ${it.ilvl}</div></div>
   <div id="rest" style="visibility:hidden">${fromAuto ? `<p class="note" style="text-align:center;margin:0">${dcp > 0 ? 'Auto-open stopped: this beats your current piece.' : 'Auto-open stopped: this is above your auto-sell rarity.'}</p>` : ''}
   ${dropCmp(old, it, dcp)}
   <div class="mbtn rec" style="margin-top:12px">${rec ? `<button id="mequip">Equip${old ? `<small>Old one sells for ${fmt(Core.sellVal(old).gold)}</small>` : '<small>Empty slot</small>'}</button><button id="msell" class="alt">Sell<small>+${fmt(v.gold)} gold</small></button>` : `<button id="msell">Sell<small>+${fmt(v.gold)} gold, +${fmt(v.xp)} XP</small></button><button id="mequip" class="alt">Equip<small>Anyway</small></button>`}</div></div>`;

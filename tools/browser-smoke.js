@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
   if (!/Welcome to Legend of Clooby/.test(await p.locator('#mbox h2').textContent())) errs.push('no welcome popup on a new game');
   await p.locator('#mbox button').click();
   await p.waitForTimeout(3000);
-  for (const t of ['gear', 'skill', 'tal', 'train', 'quest', 'chest']) { await go(p, t); await p.waitForTimeout(300); }
+  for (const t of ['gear', 'skill', 'tal', 'train', 'quest', 'hearth', 'chest']) { await go(p, t); await p.waitForTimeout(300); }
   for (const q of ['ach', 'codex', 'stats', 'daily']) { await p.locator(`[data-q="${q}"]`).click({ timeout: 3000 }).catch(() => { }); await p.waitForTimeout(200); }
   await p.locator('#gearb').click(); await p.waitForTimeout(300);
   await go(p, 'chest');
