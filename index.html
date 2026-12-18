@@ -1170,8 +1170,9 @@ function heroSprId(cls, adv, asc, rasc, form, sk) {
   return HeroSprites.s[id] ? id : null;
 }
 class SprHero extends Rig.Actor {
-  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.img = heroImg[id]; this.u = HeroSprites.u; this.rig = { spr: id }; this.glow = glow; this.mo = MOTION.has(id); this.clk = 0; }
+  constructor(id, anims, glow) { super(null, anims); this.id = id; this.M = HeroSprites.s[id]; this.img = heroImg[id]; this.u = HeroSprites.u; this.rig = { spr: id }; this.glow = glow; this.clk = 0; this.dir = 1; this.bear = id.startsWith('bear_'); }
   update(dt) { this.clk += dt; super.update(dt); }
+  kind(f) { return f === 4 ? 's' : f === 5 ? 'h' : ''; }
   frame() {
     const n = this.name, an = this.an, t = this.t;
     if (n === 'idle') return t % an.d < an.d / 2 ? 0 : 1;
@@ -1184,7 +1185,9 @@ class SprHero extends Rig.Actor {
 const monImg = {};
 const monSprLoad = k => monImg[k] ? Promise.resolve(monImg[k]) : new Promise(res => { const im = new Image(); im.onload = () => res(monImg[k] = im); im.onerror = () => res(null); im.src = 'img/mons/' + k + '.webp'; });
 class SprMon extends Rig.Actor {
-  constructor(k, anims, shade) { super(null, anims); this.id = k; this.M = MonSprites[k]; this.img = monImg[k]; this.u = this.M.u; this.rig = { spr: k, fly: this.M.fly }; this.shade = shade; this.flat = 1; }
+  constructor(k, anims, shade) { super(null, anims); this.id = k; this.M = MonSprites[k]; this.img = monImg[k]; this.u = this.M.u; this.rig = { spr: k, fly: this.M.fly }; this.shade = shade; this.flat = 1; this.clk = 0; this.dir = -1; this.big = this.M.n === 8; this.ph = Math.random() * 6; }
+  update(dt) { this.clk += dt; super.update(dt); }
+  kind(f) { return this.big ? (f >= 6 ? 'h' : f >= 3 ? 's' : '') : f >= 4 ? 'h' : f === 3 ? 's' : ''; }
   frame() {
     const n = this.name, an = this.an, t = this.t, B = this.M.n === 8, a = this.M.atk;
     if (n === 'idle' || n === 'walk' || n === 'enter') return t % an.d < an.d / 2 ? 0 : 1;
@@ -1206,16 +1209,15 @@ function heroGlow(h, f) {
   for (let i = 0; i < (h.glow >= 4 ? 2 : 1); i++) x.drawImage(h.img, f * M.w, 0, M.w, M.h, p, p, M.w, M.h);
   return heroGlowCache[k] = { cv: c, p };
 }
-let heroScratch = null;
-const MOTION = new Set(['eclipsefang', 'bear_eclipsefang']);
+const CASTY = new Set(['cast', 'roar', 'breath', 'spores', 'storm', 'gloom', 'dread', 'belch', 'volley', 'erupt']);
 const ease = { io: u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, out: u => 1 - (1 - u) ** 3 };
 const spring = (t, w, z) => Math.exp(-z * t) * Math.cos(w * t);
 function moPose(h) {
-  const n = h.name, an = h.an, t = h.t, bear = h.id.startsWith('bear_'), P = { x: 0, y: 0, r: 0, sx: 1, sy: 1, sh: 0, bu: 0 };
-  if (n === 'death' || n === 'leap') { const r = h.pose().root || {}; return { ...P, ...r, sx: r.sx ?? 1, sy: r.sy ?? 1 }; }
-  if (n === 'idle') {
-    const b = Math.sin(t * Math.PI * 2 / 1.6);
-    P.sy = 1 - b * .016; P.sx = 1 + b * .008; P.bu = b * (bear ? .024 : .016); P.sh = Math.sin(t * Math.PI / 1.6) * .022;
+  const n = h.name, an = h.an, t = h.t, d = h.dir, mon = d < 0, P = { x: 0, y: 0, r: 0, sx: 1, sy: 1, sh: 0, bu: 0 };
+  if (n === 'death' || n === 'leap' || n === 'enter') { const r = h.pose().root || {}; return h.flat && n === 'death' ? { ...P, a: r.a } : { ...P, ...r, sx: r.sx ?? 1, sy: r.sy ?? 1 }; }
+  if (n === 'idle' || (mon && n === 'walk')) {
+    const b = Math.sin(t * Math.PI * 2 / 1.6 + (h.ph || 0));
+    P.sy = 1 - b * .016; P.sx = 1 + b * .008; P.bu = b * (h.bear || h.big ? .022 : .016); P.sh = Math.sin(t * Math.PI / 1.6 + (h.ph || 0)) * .022 * d;
     return P;
   }
   if (n === 'walk') {
@@ -1225,28 +1227,29 @@ function moPose(h) {
   }
   if (n === 'hit') {
     const e = spring(t, 24, 9);
-    P.x = -12 * e; P.sh = -.12 * e; P.sy = 1 - .06 * e; P.sx = 1 + .05 * e;
+    P.x = -12 * e * d; P.sh = -.12 * e * d; P.sy = 1 - .06 * e; P.sx = 1 + .05 * e;
     return P;
   }
-  const hit = an.hit ?? an.d * .45, cast = n === 'cast', L = cast ? 5 : bear ? 26 : 22, B0 = cast ? 0 : -10, lean = cast ? .05 : .14;
+  const hit = an.hit ?? an.d * .45, cast = CASTY.has(n), L = (cast ? 5 : h.bear ? 26 : 22) * d, B0 = cast ? 0 : -10 * d, lean = (cast ? .05 : .14) * d;
+  const root = mon ? h.pose().root || {} : null, keep = () => { if (root) { P.x = root.x || 0; P.y = root.y || 0; P.r = (root.r || 0) * .5; } return P; };
   if (t < hit) {
     const u = ease.io(t / hit);
-    P.x = B0 * u; P.y = cast ? -7 * u : 0; P.sh = (cast ? -.04 : -.09) * u; P.sy = 1 + (cast ? .04 : -.07) * u; P.sx = 1 + (cast ? -.03 : .05) * u;
-    return P;
+    P.x = B0 * u; P.y = cast ? -7 * u : 0; P.sh = (cast ? -.04 : -.09) * d * u; P.sy = 1 + (cast ? .04 : -.07) * u; P.sx = 1 + (cast ? -.03 : .05) * u;
+    return keep();
   }
-  const tt = t - hit, go = .07, gh = q => cast ? null : [[-14 * (1 - q), .34 * (1 - q)], [-28 * (1 - q), .16 * (1 - q)]];
+  const tt = t - hit, go = .07, gh = q => cast ? null : [[-14 * d * (1 - q), .34 * (1 - q)], [-28 * d * (1 - q), .16 * (1 - q)]];
   if (tt < go) {
     const u = ease.out(tt / go);
     P.x = B0 + (L - B0) * u; P.y = cast ? -7 * (1 - u) : 0; P.sx = 1 + .1 * u; P.sy = 1 - .08 * u; P.sh = lean * u; P.gh = gh(0);
-    return P;
+    return keep();
   }
   const s = tt - go, rem = Math.max(.15, an.d - hit - go), e = spring(s, 26, 9);
   P.x = L * (1 - ease.io(Math.min(1, s / rem))); P.sx = 1 + .1 * e; P.sy = 1 - .08 * e; P.sh = lean * spring(s, 16, 6);
   if (s < .1) P.gh = gh(s / .1);
-  return P;
+  return keep();
 }
 function moStrips(x, src, sx0, M, k, pad, sh, bu, ox) {
-  const N = 18, Ht = M.h + pad * 2, Wt = M.w + pad * 2, gy = M.gy + pad, cx = M.cx + pad, st = Ht / N;
+  const N = 14, Ht = M.h + pad * 2, Wt = M.w + pad * 2, gy = M.gy + pad, cx = M.cx + pad, st = Ht / N;
   for (let i = 0; i < N; i++) {
     const y0 = i * st, v = Math.max(0, Math.min(1, (gy - y0 - st / 2) / M.h)), s = 1 + bu * Math.sin(Math.PI * Math.min(1, v * 1.4)), dx = sh * v * v * M.h;
     x.drawImage(src, sx0, y0, Wt, Math.min(st + 1, Ht - y0), (-cx * s + dx) * k + ox, (y0 - gy) * k, Wt * s * k, Math.min(st + 1, Ht - y0) * k);
@@ -1268,40 +1271,22 @@ function moFrame(h, f, o, i) {
 }
 function drawMo(x, h, px, gy, sc, o) {
   const M = h.M, k = sc / h.u, f = h.frame(), P = moPose(h);
-  if (f !== h.f1) { h.f0 = h.f1 ?? f; h.f1 = f; h.fa = h.clk; h.fd = f === 4 ? 0 : f === 5 ? .05 : h.name === 'idle' ? .14 : .08; }
+  if (f !== h.f1) { const kd = h.kind(f); h.f0 = h.f1 ?? f; h.f1 = f; h.fa = h.clk; h.fd = kd === 's' ? 0 : kd === 'h' ? .05 : h.name === 'idle' ? .14 : .08; }
   const u = h.fd ? Math.min(1, (h.clk - h.fa) / h.fd) : 1, al = x.globalAlpha * Math.max(0, (P.a ?? 1) * (o.alpha ?? 1));
   const layer = (fr, a, i, ox = 0) => { if (a <= 0) return; const [src, sx, pad] = moFrame(h, fr, o, i); x.globalAlpha = al * a; moStrips(x, src, sx, M, k, pad, P.sh, P.bu, ox); };
   x.save();
   x.translate(px + P.x * sc, gy + P.y * sc);
   if (P.r) x.rotate(P.r * Math.PI / 180);
   x.scale(P.sx, P.sy);
-  for (const g of P.gh || []) layer(4, g[1], 2, g[0] * sc);
+  for (const g of P.gh || []) layer(f, g[1], 2, g[0] * sc);
   if (u < 1) layer(h.f0, 1 - Math.max(0, u * 2 - 1), 0);
   layer(f, Math.min(1, u * 2), 1);
   x.restore();
 }
 function drawSprActor(x, h, px, gy, sc, o = {}) {
-  const M = h.M, im = h.img; if (!im) return;
-  if (h.mo) return drawMo(x, h, px, gy, sc, o);
+  if (!h.img) return;
   if (h.shade && !(o.flash > 0)) o = { ...o, flash: .55, flashColor: '#1c0a34' };
-  const f = h.frame(), k = sc / h.u, P = h.pose().root || {}, r = h.flat && h.name === 'death' ? { a: P.a } : P;
-  let src = im, sx = f * M.w, sw = M.w, sh = M.h, p = 0;
-  if (h.glow) { const g = heroGlow(h, f); src = g.cv; sx = 0; p = g.p; sw += p * 2; sh += p * 2; }
-  if (o.flash > 0) {
-    if (!heroScratch) heroScratch = document.createElement('canvas');
-    heroScratch.width = sw; heroScratch.height = sh;
-    const c = heroScratch.getContext('2d');
-    c.drawImage(src, sx, 0, sw, sh, 0, 0, sw, sh);
-    c.globalCompositeOperation = 'source-atop'; c.fillStyle = o.flashColor || '#fff'; c.globalAlpha = Math.min(1, o.flash); c.fillRect(0, 0, sw, sh);
-    src = heroScratch; sx = 0;
-  }
-  x.save();
-  x.translate(px + (r.x || 0) * sc, gy + (r.y || 0) * sc);
-  if (r.r) x.rotate(r.r * Math.PI / 180);
-  if (r.sx != null && (r.sx !== 1 || r.sy !== 1)) x.scale(r.sx, r.sy);
-  x.globalAlpha *= Math.max(0, (r.a != null ? r.a : 1) * (o.alpha != null ? o.alpha : 1));
-  x.drawImage(src, sx, 0, sw, sh, (-M.cx - p) * k, (-M.gy - p) * k, sw * k, sh * k);
-  x.restore();
+  drawMo(x, h, px, gy, sc, o);
 }
 async function heroRig() {
   const t = G.s.eq.weapon ? G.s.eq.weapon.r : 0, cls = G.s.cls, adv = G.s.adv && Core.ADV[G.s.adv] && Core.ADV[G.s.adv].of === cls ? G.s.adv : null, asc = Core.ascOn(G.s) ? G.s.asc : null, rasc = Core.rascOn(G.s) ? G.s.rasc : null, gt = gearTiers(), form = cls === 'druid' ? G.B.form : null, key = cls + t + (adv || '') + (asc || '') + (rasc || '') + Object.values(gt).join('') + (G.s.cos.hskin || '') + (form || '');
