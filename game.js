@@ -236,7 +236,7 @@ const K = {
   evoCopies: 5, evoBonus: 2, evoAtk: 1.5, forgeCost: 15, dustDupe: 1, dustMax: 5, codexKills: 100, codexBoss: 10, codexBonus: .25, achBonus: .5, offSChestEvery: 600, offSChestCap: 30, offEggEvery: 3600, offEggCap: 12,
   offHours: 12, offRate: 80, offChestRate: 50, offChestCap: 150, offMin: 60,
   cpOff: 5, cpDef: .5,
-  hearthCost: 200, hearthBonus: 2, starFrom: 100, starCap: 50, goalEvery: 5, goalGold: 40, goalChests: 3,
+  hearthBonus: 2, starFrom: 100, starCap: 50, goalEvery: 5, goalGold: 40, goalChests: 3,
   burnT: 4, bleedT: 4, poisonT: 6, burnCap: 5, bleedCap: 8, poisonCap: 10, bleedAmp: 3, poisonRamp: 6, shockCap: 5, shockT: 4, shockArc: 8, shockArcDmg: 40, overload: 120,
   chillCap: 5, chillSlow: 8, chillT: 4, freezeT: 1.5, freezeImm: 3, kwHp: 1.45, markAmp: 15, markMana: 4, markT: 6, rootDot: 25, rootImm: 2, shatter: 60, thaw: 30, wildfire: 2, plague: 50,
   sapMax: 50, sapRate: 200, bearDr: 20, bearDmg: 15, wraithDr: 20, wraithDmg: 15, wraithSum: 10, bloomHeal: 1, primal: 100,
@@ -1066,22 +1066,22 @@ function rollItem(s, stage, slot, forceR) {
   return { id: s.nid++, slot, r, ilvl, main, subs, z: Math.min(ZONES.length - 1, Math.floor((Math.min(stage, MAXSTAGE) - 1) / 10)), name: pick((zp || PRE)[Math.min(r, 5)]) + ' ' + pick(NOUN[slot]) };
 }
 const HEARTH = [
-  { id: 'tower', n: 'Lantern Tower', d: 'Climb the tower trials', at: () => K.towerStage, f: 1.4 },
-  { id: 'classhall', n: 'Class Hall', d: 'Talents and class paths', at: () => 5, f: .8 },
-  { id: 'post', n: 'Post Roost', d: 'Letters and rewards', at: () => 1, f: .5 },
-  { id: 'forge', n: 'Forge', d: 'Enhance, reroll and craft', at: () => DUNS.find(d => d.id === 'forge').stage, f: 1.5 },
-  { id: 'market', n: 'Market', d: 'Wheel, pass and deals', at: () => 3, f: 1 },
+  { id: 'tower', n: 'Lantern Tower', d: 'Climb the tower trials', at: () => K.towerStage, cost: 2.5e7 },
+  { id: 'classhall', n: 'Class Hall', d: 'Talents and class paths', at: () => 5, cost: 1e6 },
+  { id: 'post', n: 'Post Roost', d: 'Letters and rewards', at: () => 1, cost: 1e4 },
+  { id: 'forge', n: 'Forge', d: 'Enhance, reroll and craft', at: () => DUNS.find(d => d.id === 'forge').stage, cost: 1e8 },
+  { id: 'market', n: 'Market', d: 'Wheel, pass and deals', at: () => 3, cost: 2.5e5 },
   { id: 'workshop', n: 'Workshop', soon: 1 },
-  { id: 'petden', n: 'Pet Den', d: 'Hatch and raise pets', at: () => K.petStage, f: 1.2 },
-  { id: 'records', n: 'Hall of Records', d: 'Medals and the codex', at: () => 2, f: .7 },
+  { id: 'petden', n: 'Pet Den', d: 'Hatch and raise pets', at: () => K.petStage, cost: 5e6 },
+  { id: 'records', n: 'Hall of Records', d: 'Medals and the codex', at: () => 2, cost: 5e4 },
   { id: 'relics', n: 'Relic Hall', soon: 1 },
   { id: 'dig', n: 'Dig Site', soon: 1 },
   { id: 'stable', n: 'Stable', soon: 1 },
-  { id: 'hearthfire', n: 'Hearthfire', d: 'Daily and weekly quests', at: () => 1, f: 0, free: 1 }
+  { id: 'hearthfire', n: 'Hearthfire', d: 'Daily and weekly quests', at: () => 1, free: 1 }
 ];
 const hearthOpen = (s, b) => !b.soon && s.best >= b.at();
 const hearthBuilt = (s, b) => !!b.free || !!(s.hearth || {})[b.id];
-const hearthCost = (s, b) => Math.round(g(Math.max(1, s.best, b.at())) * K.hearthCost * b.f);
+const hearthCost = (s, b) => b.cost || 0;
 const hearthN = s => HEARTH.filter(b => !b.soon && hearthBuilt(s, b)).length;
 const STAR = {
   atk: { n: 'Might', d: 'ATK', k: ['atkP'], v: 1 },
@@ -2886,7 +2886,8 @@ function create(save) {
     zone: () => zoneOf(s.stage), isChapter, get WAVES() { return K.waves; }
   };
 }
-const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td']; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
+const FMTU = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qd', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg', 'UVg', 'DVg', 'TVg', 'QaVg', 'QiVg', 'SxVg', 'SpVg', 'OcVg', 'NoVg', 'Tg'];
+const fmt = n => { n = Math.floor(n); if (n < 1000) return '' + n; if (n >= 1e96) return n.toExponential(2).replace('e+', 'e'); const u = FMTU; let i = -1; while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) .toString().replace(/\.?0+$/, m => m.includes('.') ? '' : m) + u[i]; };
 function exportSave(s) { const j = JSON.stringify(s); return 'LK1:' + btoa(unescape(encodeURIComponent(j))); }
 function importSave(code) { code = code.trim(); if (!code.startsWith('LK1:')) throw new Error('That is not a Legend of Clooby save code'); const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || (o.v !== 1 && o.v !== 2)) throw new Error('Save code is damaged'); return o; }
 return { HZONES, HAFX, HTIER, HMAIN, HSUBS, HSETS, HCLS, HPOW, hpowDesc, holOpen, holN, holRaw, holOver, holHpM, holAtkM, holZone, holCap, holOdds, holAfxN, holShards, holSalvVal, holEnhCost, holRerollCost, holMainV, rollHol, holSets, holPow, holStats, K, TUNABLE, DEFAULTS, tune, get tuned() { return tuned; }, SD, CLASS, classDesc, ADV, advDesc, advOf, ASC, ascDesc, ascOf, ascOn, RASC, rascDesc, rascOf, rascOn, className, wallExp, TAL, talsOf, talDesc, runeOn, resonance, resTier, PETS, PETFAM, PETSET, EVENTS, SEASONS, WHEEL, STORE, PASS, PASSLV, evAt, seasonAt, passLv, exOk, DUNS, dunN, dunReward, RFOE, RBOON, riftWeek, riftEnds, riftMods, riftHpM, riftAtkM, riftBoss, riftFoe, riftMile, riftOpen, enhCost, enhMul, rerollCost, craftCost, craftZones, dayNum, JTASKS, JMILES, jday, jprog, jdone, jpts, jourOpen, CAL, MAXSTAGE, CLIMB, DMN, HZN, FINALE, petSet, petSetDesc, EGGODDS, HEGGODDS, PETPOW, petName, ZSET, SETK, HEARTH, hearthOpen, hearthBuilt, hearthCost, hearthN, STAR, starPts, starSpent, starMax, goalAt, goalRw, setCount, setTier, ACH, ACHR, achTier, achScore, DAILY, DMILES, WEEKLY, codexDone, codexNeed, CURSES, DEALS, AURAS, OUTFITS, SKINS, HSKINS, LIVE, setLive, dealCost, cosCost, cgCost, ceBossGain, petVal, petAtk, petDesc, petNeed, eggCost, TMODS, towerN, towerHpM, towerAtkM, radFloor, RPOW, RSLOT, CPOW, RPV, powOf, towerBoss, towerMod, towerFoe, towerReward, TIERNEED, talPts, talSpent, flexOpen, get FLEXWHY() { return flexWhy(); }, sChestCost, get SCHEST_MAX() { return K.sChestMax; }, sChestUpCost, copies, canUse, SLOTS, SUBS, RNAME, ZONES, MON, MAXSTAGE, TRAIN, trainDesc, get CHEST_MAX() { return K.chestMax; }, HX, chestOdds, sChestOdds, chestCost, trainCost, xpNeed, sellVal, stats, create, rollItem, curves: { mhp, matk, gold: g, xp: xpk, itemBase }, fresh, fmt, exportSave, importSave, SHARE, share, heroSlots, advTaken, clsOpen, newHero };
