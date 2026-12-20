@@ -544,6 +544,8 @@ select{background:#0F1428;color:var(--ink);border:1px solid #3A4572}
 .sheet[hidden],.shbk[hidden]{display:none}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:#3A4572;margin:0 auto 6px}
 .shhd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet.full{max-height:none;padding-bottom:12px;border-radius:0;border:0;box-shadow:none;transition:none;z-index:13}.sheet.full .grab{display:none}.sheet.full #shx{order:-1;font-size:24px}.sheet.full #shtt{color:var(--gold)}
+#evs.full{inset:auto 0;z-index:13;padding-top:8px;padding-bottom:8px}#evs.full #evx{order:-1;font-size:24px}
 .shhd h2{flex:1;margin:0;font:600 22px Fredoka,sans-serif;color:var(--ink)}
 .shx{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;font-size:18px}
 .shbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;zoom:var(--ts,1)}
@@ -761,7 +763,7 @@ button.wide[hidden]{display:none}
 </div>
 <div class="xp" title="XP"><i id="xpb"></i><span id="xpt"></span></div>
 <div class="hudrow"><div class="skrow" id="skrow"></div></div>
-<div class="tabs" role="tablist"><button data-h="hero" aria-label="Hero: gear, training, talents and Starlight" title="Hero"><span class="ti"><img id="hi-hero" alt=""><span class="dot pip" id="hd-hero" hidden></span></span>Hero</button><button data-h="skill" aria-label="Skills" title="Skills"><span class="ti"><img id="hi-skill" alt=""><span class="dot pip" id="hd-skill" hidden></span></span>Skills</button><button data-h="chest" class="sel" aria-label="Battle" title="Battle"><span class="ti"><img id="hi-chest" alt=""><span class="dot" id="hd-chest" hidden></span></span>Battle</button><button data-h="hearth" aria-label="Hearth: rebuild your town" title="Hearth"><span class="ti"><img id="hi-hearth" alt=""><span class="dot pip" id="hd-hearth" hidden></span></span>Hearth</button><button data-h="adv" aria-label="Adventure: quests, tower and shop" title="Adventure"><span class="ti"><img id="hi-adv" alt=""><span class="dot pip" id="hd-adv" hidden></span></span>Adventure</button></div>
+<div class="tabs" role="tablist"><button data-h="hero" aria-label="Hero: gear, training, gems and Starlight" title="Hero"><span class="ti"><img id="hi-hero" alt=""><span class="dot pip" id="hd-hero" hidden></span></span>Hero</button><button data-h="skill" aria-label="Skills" title="Skills"><span class="ti"><img id="hi-skill" alt=""><span class="dot pip" id="hd-skill" hidden></span></span>Skills</button><button data-h="chest" class="sel" aria-label="Battle" title="Battle"><span class="ti"><img id="hi-chest" alt=""><span class="dot" id="hd-chest" hidden></span></span>Battle</button><button data-h="hearth" aria-label="Hearth: rebuild your town" title="Hearth"><span class="ti"><img id="hi-hearth" alt=""><span class="dot pip" id="hd-hearth" hidden></span></span>Hearth</button><button data-h="adv" aria-label="Adventure: quests, shop and ranks" title="Adventure"><span class="ti"><img id="hi-adv" alt=""><span class="dot pip" id="hd-adv" hidden></span></span>Adventure</button></div>
 <div class="hubsub" id="hubsub" hidden></div>
 <div class="pane" id="p-chest">
 <div class="ccard">
@@ -802,7 +804,7 @@ button.wide[hidden]{display:none}
 <div class="pane" id="p-relic" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Relic Hall</h3></div><div id="relic"></div></div>
 <div class="pane" id="p-gems" hidden><div id="gems"></div></div>
 <div class="pane" id="p-lib" hidden><div id="lib"></div></div>
-<div class="pane" id="p-tal" hidden><div id="tal"></div></div>
+<div class="pane" id="p-tal" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Class Hall</h3></div><div id="tal"></div></div>
 <div class="pane" id="p-train" hidden><button id="tall2" class="wide">Upgrade all</button><div id="trains"></div><p class="note">Training is paid in gold and never runs out. When a boss won't go down, this is where spare gold goes. Hold a button to keep buying levels while your gold lasts. The same works on chest upgrades and buying skill chests.</p></div>
 <div class="pane" id="p-pet" hidden>
 <div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Pet Den</h3></div>
@@ -816,8 +818,8 @@ button.wide[hidden]{display:none}
 <p class="note" id="psnk"></p>
 <p class="note">Eggs drop from chapter bosses, sometimes from stage bosses, and from tower boss floors. Hatching a pet you already have adds a copy toward its next level.</p>
 </div>
-<div class="pane" id="p-tow" hidden><div id="tow"></div></div>
-<div class="pane" id="p-forge" hidden><div id="forge"></div></div>
+<div class="pane" id="p-tow" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Lantern Tower</h3></div><div id="tow"></div></div>
+<div class="pane" id="p-forge" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Forge</h3></div><div id="forge"></div></div>
 <div class="pane" id="p-shop" hidden><div id="shoph"></div><div class="sub" id="ssub"></div><div id="sbody"></div></div>
 <div class="pane" id="p-quest" hidden><div class="sub" id="qsub"></div><div id="qbody"></div></div>
 <div class="pane" id="p-rank" hidden><div class="sub" id="rsub"></div><div id="rbody"></div></div>
@@ -1704,7 +1706,7 @@ function onEvent(t, d) {
     case 'pay': toast('Purchases are coming soon'); break;
     case 'petsReady': toast('Pets unlocked! You got an egg. Open the Pets tab to hatch it'); petSig = ''; break;
     case 'holReady': setTimeout(() => banner('The Hollow opens', 'A shadow realm beneath the Spire. Tap the portal on the left', '#d04aff', 3.6), 2600); Snd.unlock(); break;
-    case 'towerReady': toast('The Lantern Tower is open. Check the Trials tab'); towSig = ''; break;
+    case 'towerReady': toast('The Lantern Tower is open. Visit it in the Hearth'); towSig = ''; break;
     case 'dunWin': { const D = Core.DUNS.find(x => x.id === d.id); if (d.sweep) claimToast([d.o]); else { Snd.win(); R.shake = .4; banner(`${D.n} level ${d.L} cleared!`, '+' + rwPlain(d.o), '#ffb02e', 2.6); } towSig = ''; break; }
     case 'dunFail': { const D = Core.DUNS.find(x => x.id === d.id); trialDown(); banner('Not this time', `${D.n} level ${d.L} held. Your attempt was not used`, '#ff7a8a', 2.6); towSig = ''; break; }
     case 'holStart': loadHol(d.z); setTimeout(() => card('zone', d.zone.n, `The Hollow, floor ${d.f}`, d.zone.c, 2.6), 300); if (!$('hos').hidden) closeHollow(); break;
@@ -1715,10 +1717,10 @@ function onEvent(t, d) {
     case 'holVoid': flash('#5a1a9a', .35); addFx(d.t, u => spr('z_hVoidWave', Core.HX + 30, GY - 60, 0, .3 + u * .3, u)); break;
     case 'holRise': R.shake = 1; flash('#9d6bff', .5); banner(d.b.name.split(',')[0] + ' will not stay down', 'Undying', '#d8b8ff', 2.4); Snd.boss(); break;
     case 'holAuto': if (d.out) toast('Out of Hollow keys. Repeat stopped'); break;
-    case 'riftWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Rift milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#c99aff', 3); } else banner(`Rift floor ${d.f} cleared!`, G.s.riftAuto ? 'On to the next floor' : 'Climb on from Trials', '#c99aff', 2); towSig = ''; break;
+    case 'riftWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Rift milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#c99aff', 3); } else banner(`Rift floor ${d.f} cleared!`, G.s.riftAuto ? 'On to the next floor' : 'Climb on from the Lantern Tower', '#c99aff', 2); towSig = ''; break;
     case 'wbEnd': trialDown(); Snd.win(); banner(`${fmt(d.dmg)} damage!`, `Tier ${d.tier} reward: ` + rwPlain(d.o), '#ffb02e', 3.2); towSig = ''; break;
     case 'ranchEnd': trialDown(); Snd.win(); banner(d.win ? 'Prize Plumpkin caught!' : `Ranch Raid over: ${d.n} critters`, '+' + rwPlain(d.o), '#7ddc6a', 3.2); towSig = ''; break;
-    case 'siegeWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Siege milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#ff9a4a', 3); } else banner(`Siege floor ${d.f} held!`, G.s.siegeAuto ? 'On to the next floor' : 'Push on from Adventure', '#ff9a4a', 2); towSig = ''; break;
+    case 'siegeWin': Snd.win(); R.shake = .4; if (d.ms.length) { Snd.fanfare(false); banner(`Siege milestone: floor ${d.ms[d.ms.length - 1].f}!`, '+' + rwPlain(...d.ms.map(m => m.o)), '#ff9a4a', 3); } else banner(`Siege floor ${d.f} held!`, G.s.siegeAuto ? 'On to the next floor' : 'Push on from the Lantern Tower', '#ff9a4a', 2); towSig = ''; break;
     case 'siegeFail': trialDown(); banner('The ruins hold', `Floor ${d.f} was too much. Best this event: floor ${G.s.siege.best}`, '#ff7a8a', 2.6); towSig = ''; break;
     case 'riftFail': trialDown(); banner('The Rift pushes back', `Floor ${d.f} was too much. Best this week: floor ${G.s.rift.best}`, '#ff7a8a', 2.6); towSig = ''; break;
     case 'riftAuto': towSig = ''; break;
@@ -1743,7 +1745,7 @@ function onEvent(t, d) {
     case 'heroBrand': addFx(.8, u => spr('h_dmBrand', Core.HX + 6, GY - 70, 0, .35, Math.min(1, (1 - u) * 3))); break;
     case 'bossReborn': R.shake = 1.4; flash('#ff3a0a', .6); banner(d.b.name.split(',')[0] + ' rises again', 'The Lord Below is not finished', '#ff4a1a', 3); addFx(2, u => spr('h_dmRise', d.b.x, GY + 6, 0, 1.4 + u * .4, Math.min(1, (1 - u) * 3))); Snd.boss(); buzz([80, 60, 120]); break;
     case 'finale': setTimeout(() => queue(finale), 3400); break;
-    case 'riftReady': setTimeout(() => { card('zone', 'The Rift', 'Unlocked', '#c99aff', 3); toast('Endless Rift floors are open. Find them under Trials'); Snd.fanfare(true); }, 3200); towSig = ''; break;
+    case 'riftReady': setTimeout(() => { card('zone', 'The Rift', 'Unlocked', '#c99aff', 3); toast('Endless Rift floors are open in the Lantern Tower'); Snd.fanfare(true); }, 3200); towSig = ''; break;
     case 'forge': forgeSig = ''; break;
     case 'timeout': banner('Out of time', '', '#ff7a8a', 1.4); break;
     case 'stage': if (d.end) banner('The descent is complete', 'You beat all ' + Core.MAXSTAGE + ' stages', '#ffc94a', 3); else if (d.newZone) { if (d.stage > Core.CLIMB - 10) loadHell(); const zi = zoneIdx(), hz = zi >= HELL; setTimeout(() => card('zone', G.zone().name, hz ? `The Descent, circle ${zi - HELL + 1} of ${Core.ZONES.length - HELL}` : `Zone ${zi + 1} of ${Core.ZONES.length}`, hz ? '#ff7a4a' : '#9fe0ff', 3), 2300); if (d.stage === Core.CLIMB + 1) setTimeout(() => banner('The Descent begins', 'Hellfire hazards and demons from here down', '#ff5a1a', 3.4), 5600); } break;
@@ -2273,7 +2275,7 @@ function classPick() {
   const C = Core.CLASS;
   $('mbox').innerHTML = `<div class="dlg"><h2>Choose your class</h2><p class="note" style="margin-top:0">This choice is permanent for this hero. Your class brings its own Basic and Core skill, opens flex slot 2 and unlocks a talent tree.</p></div><div class="cls">${['warrior', 'archer', 'mage', 'druid'].map(c => `<div class="cl"><img class="p" src="${portraits[c]}" alt=""><div><h4>${C[c].n}</h4><p>${Core.classDesc(c)}</p><div class="si"><img src="${skUrl(C[c].basic)}" alt="">${skName(C[c].basic)} <img src="${skUrl(C[c].core)}" alt="">${skName(C[c].core)}</div><button data-c="${c}" style="margin-top:6px;width:100%">Become a ${C[c].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
   $('modal').classList.add('show');
-  $('mclose').onclick = () => { closeModal(); toast('You can pick your class any time from the Talents tab'); };
+  $('mclose').onclick = () => { closeModal(); toast('You can pick your class any time from the Class Hall'); };
   $('mbox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { closeModal(true); const c = b.dataset.c; dialog(`<h2>Become a ${C[c].n}?</h2><p>You can't change class later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(classPick) }, { t: `Yes, ${C[c].n}`, f: () => { G.pickClass(c); } }]); });
 }
 function advPick() {
@@ -2282,7 +2284,7 @@ function advPick() {
   const A = Core.ADV, taken = Core.advTaken([s, ...alts], s), opts = Object.keys(A).filter(a => A[a].of === s.cls && !taken.includes(a));
   $('mbox').innerHTML = `<div class="dlg"><h2>Choose your path</h2><p class="note" style="margin-top:0">Your ${Core.CLASS[s.cls].n} can now take an advanced class. You get its three skills right away, already equipped, plus its own talent branch and some extra stats. You keep everything you have now. This choice is permanent.</p></div><div class="cls">${opts.map(a => `<div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A[a].n}</h4><p>${Core.advDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.adv === a && !x.asc).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-a="${a}" style="margin-top:6px;width:100%">Become a ${A[a].n}</button></div></div>`).join('')}</div><div class="mbtn" style="grid-template-columns:1fr;margin-top:8px"><button id="mclose" class="alt">Decide later</button></div>`;
   $('modal').classList.add('show');
-  $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Talents tab'); };
+  $('mclose').onclick = () => { closeModal(); toast('You can pick it any time from the Class Hall'); };
   $('mbox').querySelectorAll('[data-a]').forEach(b => b.onclick = () => { closeModal(true); const a = b.dataset.a; dialog(`<h2>Become a ${A[a].n}?</h2><p>You can't change this later.</p>`, [{ t: 'Back', alt: 1, f: () => queue(advPick) }, { t: `Yes, ${A[a].n}`, f: () => G.pickAdv(a, taken) }]); });
 }
 function ascPick() {
@@ -2291,7 +2293,7 @@ function ascPick() {
   const a = Core.ascOf(s.adv), A = Core.ASC[a];
   $('mbox').innerHTML = `<div class="dlg"><h2>Ascension</h2><p class="note" style="margin-top:0">Your ${Core.ADV[s.adv].n} is ready to ascend. You get a new look, more stats, a new talent branch and three new skills: a Basic, a Core and an Ultimate, all equipped right away. You keep everything you have now.</p></div><div class="cls"><div class="cl"><img class="p" src="${portraits[a]}" alt=""><div><h4>${A.n}</h4><p>${Core.ascDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.asc === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-z="${a}" style="margin-top:6px;width:100%">Ascend to ${A.n}</button></div></div></div><div class="mbtn"><button id="mclose" class="alt">Later</button></div>`;
   $('modal').classList.add('show');
-  $('mclose').onclick = () => { closeModal(); toast('You can ascend any time from the Talents tab'); };
+  $('mclose').onclick = () => { closeModal(); toast('You can ascend any time from the Class Hall'); };
   $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickAsc(a); };
 }
 function rascPick() {
@@ -2300,7 +2302,7 @@ function rascPick() {
   const a = Core.rascOf(s.asc), A = Core.RASC[a];
   $('mbox').innerHTML = `<div class="dlg rasc"><h2>Radiant ascension</h2><p class="note" style="margin-top:0">Your ${Core.ASC[s.asc].n} can ascend one last time. You get a radiant look, more stats, a Radiant talent branch and three Radiant skills, the only ones in the game, all equipped right away. Radiant skills hit ${KC.rsSyn}% harder for every piece of Radiant gear you wear. Their copies come from Lantern Tower floors past ${KC.rsFloor}, and floors you have already cleared count.</p></div><div class="cls"><div class="cl"><img class="p" src="${portraits[a] || portraits[s.asc]}" alt=""><div><h4 style="color:#ffd34d">${A.n}</h4><p>${Core.rascDesc(a)}</p><div class="si">${SD.LIST.filter(x => x.rasc === a).map(x => `<img src="${skUrl(x.id)}" alt="">${x.n}`).join(' ')}</div><button data-z="${a}" class="radb" style="margin-top:6px;width:100%">Become ${A.n}</button></div></div></div><div class="mbtn"><button id="mclose" class="alt">Later</button></div>`;
   $('modal').classList.add('show');
-  $('mclose').onclick = () => { closeModal(); toast('You can take the Radiant ascension any time from the Talents tab'); };
+  $('mclose').onclick = () => { closeModal(); toast('You can take the Radiant ascension any time from the Class Hall'); };
   $('mbox').querySelector('[data-z]').onclick = () => { closeModal(true); G.pickRasc(a); };
 }
 function heroPane() {
@@ -2554,7 +2556,7 @@ const HINTS = [
 const hintSaid = {};
 let achSeen = new Set(), achT = 0;
 function dot(id, on) { $(id).hidden = !on; }
-const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'tal', 'forge', 'gems', 'star'], skill: ['skill', 'lib'], hearth: ['hearth', 'pet', 'dig', 'work', 'relic'], adv: ['quest', 'tow', 'shop', 'rank'] };
+const HUBS = { chest: ['chest'], hero: ['gear', 'train', 'gems', 'star'], skill: ['skill', 'lib'], hearth: ['hearth', 'pet', 'dig', 'work', 'relic', 'tow', 'tal', 'forge'], adv: ['quest', 'shop', 'rank'] };
 const SUBN = { skill: 'Skills', gear: 'Gear', train: 'Train', tal: 'Talents', forge: 'Forge', star: 'Starlight', gems: 'Gems', lib: 'Library', hearth: 'Town', pet: 'Pets', dig: 'Dig', work: 'Workshop', relic: 'Relics', quest: 'Quests', tow: 'Trials', shop: 'Shop', rank: 'Ranks' };
 const HUBLAST = {};
 let curPage = 'chest', PAGEDOT = {}, subSig = '';
@@ -2598,8 +2600,8 @@ function badges() {
   updHubIcons();
   let one = false;
   for (const x of HINTS) {
-    const on = !one && !h[x.k] && x.c(s) && !(x.tab && curPage === x.tab), el = x.el && (x.el !== 'cew' || !$('cew').hidden) ? $(x.el) : x.tab && hubOf(curPage) === hubOf(x.tab) ? $('hubsub').querySelector(`[data-t="${x.tab}"]`) : x.tab ? document.querySelector(`.tabs [data-h="${hubOf(x.tab)}"]`) : null;
-    for (const b of document.querySelectorAll('.tabs button,.hubsub button')) if (b !== el && b.dataset.hk === x.k) { b.classList.remove('pulse'); delete b.dataset.hk; }
+    const on = !one && !h[x.k] && x.c(s) && !(x.tab && curPage === x.tab), el = x.el && (x.el !== 'cew' || !$('cew').hidden) ? $(x.el) : x.tab && curPage === 'hearth' && BLDOF[x.tab] ? $('hearth').querySelector(`[data-b="${BLDOF[x.tab]}"]`) : x.tab && hubOf(curPage) === hubOf(x.tab) ? $('hubsub').querySelector(`[data-t="${x.tab}"]`) : x.tab ? document.querySelector(`.tabs [data-h="${hubOf(x.tab)}"]`) : null;
+    for (const b of document.querySelectorAll('.tabs button,.hubsub button,.hplq')) if (b !== el && b.dataset.hk === x.k) { b.classList.remove('pulse'); delete b.dataset.hk; }
     if (el && on) el.dataset.hk = x.k;
     if (on) one = true;
     if (el && (on || el.dataset.hk === x.k)) { el.classList.toggle('pulse', on); if (!on) delete el.dataset.hk; }
@@ -2712,7 +2714,13 @@ const SHEETS = {
   loot: { title: 'Loot filter', render: () => lootPane(), click: e => lootClick(e) },
   mail: { title: 'Mail', render: mailPane, open() { mailNew = new Set(G.s.mail.filter(m => !m.read).map(m => m.id)); for (const m of G.s.mail) if (!m.gifts && !m.off) G.mailRead(m.id); mailOpen = null; }, click: mailClick }
 };
-function openSheet(k, sub) {
+function townFit(el, on) {
+  el.classList.toggle('full', !!on);
+  if (!on) { el.style.top = el.style.bottom = ''; return; }
+  const r = document.querySelector('#app>.pane:not([hidden])').getBoundingClientRect();
+  el.style.top = r.top + 'px'; el.style.bottom = innerHeight - r.bottom + 'px';
+}
+function openSheet(k, sub, full) {
   const d = SHEETS[k]; if (!d) return;
   if (sheetKey && sheetKey !== k) closeSheet(true);
   shFrom = sheetKey ? shFrom : document.activeElement;
@@ -2721,7 +2729,8 @@ function openSheet(k, sub) {
   $('shtt').textContent = d.title; $('shbody').innerHTML = ''; $('shft').innerHTML = '';
   if (d.open) d.open();
   d.render();
-  $('shbk').hidden = $('sheet').hidden = false;
+  townFit($('sheet'), full); $('shx').textContent = full ? '‹' : '✕';
+  $('sheet').hidden = false; $('shbk').hidden = !!full;
   requestAnimationFrame(() => { $('shbk').classList.add('show'); $('sheet').classList.add('show'); });
   $('shbody').scrollTop = 0; Snd.click(); $('shx').focus({ preventScroll: true }); hud();
 }
@@ -2729,6 +2738,7 @@ function closeSheet(swap) {
   if (!sheetKey) return;
   const d = SHEETS[sheetKey]; sheetKey = null; shHtml = shFt = '';
   if (d.close) d.close();
+  if ($('sheet').classList.contains('full')) { townFit($('sheet')); $('sheet').hidden = $('shbk').hidden = true; }
   $('shbk').classList.remove('show'); $('sheet').classList.remove('show');
   if (swap) { $('shbk').hidden = $('sheet').hidden = true; return; }
   setTimeout(() => { if (!sheetKey) $('shbk').hidden = $('sheet').hidden = true; }, 220);
@@ -2907,8 +2917,8 @@ function evPane() {
   $('evsub').html = [['wheel', 'Wheel'], ['pass', 'Pass'], ...(Core.jourOpen(s) ? [['jour', 'Journey']] : []), ['cal', 'Calendar'], ['store', 'Store']].map(([k, n]) => `<button data-et="${k}" class="${k === evTab ? '' : 'alt'}">${n}${k !== evTab && dot[k] ? '<i class="dot">!</i>' : ''}</button>`).join('');
   const h = evTab === 'jour' ? jourHtml() : evTab === 'cal' ? calHtml() : storeHtml(evTab); if (h !== evHtml) $('evbody').html = evHtml = h;
 }
-function openEvents(t) { if (t) evTab = t; evHtml = ''; $('evs').hidden = false; Snd.click(); evPane(); $('evbody').scrollTop = 0; badges(); }
-function closeEvents() { if (spinning) return; $('evs').hidden = true; Snd.click(); hud(); badges(); }
+function openEvents(t, full) { if (t) evTab = t; evHtml = ''; townFit($('evs'), full); $('evx').textContent = full ? '‹' : '✕'; $('evs').hidden = false; Snd.click(); evPane(); $('evbody').scrollTop = 0; badges(); }
+function closeEvents() { if (spinning) return; $('evs').hidden = true; townFit($('evs')); Snd.click(); hud(); badges(); }
 const evIcons = {};
 const evIcon = ev => evIcons[ev.id] || (evIcons[ev.id] = svgUrl(wrapSvg(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, b = a + Math.PI / 4, p = (t, r) => `${(Math.sin(t) * r).toFixed(2)} ${(-Math.cos(t) * r).toFixed(2)}`; return `<path d="M0 0L${p(a, 20)}A20 20 0 0 1 ${p(b, 20)}Z" fill="${i % 2 ? ev.c[0] : ev.c[1]}" stroke="#2b1d2f" stroke-width="1.6"/>`; }).join('') + '<circle r="20" fill="none" stroke="#2b1d2f" stroke-width="3"/><circle r="6" fill="#fff3c8" stroke="#2b1d2f" stroke-width="2.4"/><path d="M-6 -27h12l-6 9Z" fill="#fff3c8" stroke="#2b1d2f" stroke-width="2.2" stroke-linejoin="round"/>', '-24 -29 48 52')));
 function spinRes(out, ev) {
@@ -3090,8 +3100,8 @@ $('evbody').onclick = e => {
 };
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
 const HPOS = { tower: [148, 147, 200, 317], tower_ruin: [132, 153, 233, 311], post: [693, 150, 332, 314], post_ruin: [686, 143, 345, 321], classhall: [396, 260, 309, 243], classhall_ruin: [396, 262, 309, 241], workshop: [708, 538, 319, 317], workshop_ruin: [696, 578, 340, 277], forge: [58, 542, 330, 317], forge_ruin: [58, 601, 330, 258], market: [370, 673, 337, 255], market_ruin: [362, 668, 354, 260], relics: [719, 983, 311, 317], relics_ruin: [693, 1001, 362, 299], petden: [53, 1024, 335, 283], petden_ruin: [53, 1026, 335, 282], records: [389, 1125, 328, 256], records_ruin: [382, 1126, 345, 255], hearthfire: [730, 1578, 285, 182], hearthfire_ruin: [730, 1578, 285, 182], dig: [51, 1525, 347, 247], dig_ruin: [49, 1522, 347, 250], stable: [395, 1572, 330, 238], stable_ruin: [395, 1572, 330, 238] };
-const HGO = { tower: () => pageOpen('tow') && showTab('tow'), classhall: () => showTab('tal'), post: () => openSheet('mail'), forge: () => pageOpen('forge') && showTab('forge'), market: () => openEvents(), petden: () => showTab('pet'), records: () => openSheet('quest', 'ach'), hearthfire: () => openSheet('quest', 'daily'), dig: () => showTab('dig'), workshop: () => showTab('work'), relics: () => showTab('relic') };
-const HPAGE = { petden: 'pet', dig: 'dig', workshop: 'work', relics: 'relic' };
+const HGO = { tower: () => pageOpen('tow') && showTab('tow'), classhall: () => showTab('tal'), post: () => openSheet('mail', null, 1), forge: () => pageOpen('forge') ? showTab('forge') : toast(`The Forge fires up once you reach stage ${Core.DUNS.find(d => d.id === 'forge').stage}`), market: () => openEvents(null, 1), petden: () => showTab('pet'), records: () => openSheet('quest', 'ach', 1), hearthfire: () => openSheet('quest', 'daily', 1), dig: () => showTab('dig'), workshop: () => showTab('work'), relics: () => showTab('relic') };
+const HPAGE = { petden: 'pet', dig: 'dig', workshop: 'work', relics: 'relic', tower: 'tow', classhall: 'tal', forge: 'forge' }, BLDOF = Object.fromEntries(Object.entries(HPAGE).map(([b, t]) => [t, b]));
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { Snd.click(); showTab('hearth'); });
 let hearthSig = '', starSig = '', goalSig = '';
 const hearthReady = () => Core.HEARTH.some(b => Core.hearthOpen(G.s, b) && !Core.hearthBuilt(G.s, b) && G.s.gold >= Core.hearthCost(G.s, b));
@@ -3296,7 +3306,7 @@ function goalCard() {
   $('sgoal').html = `<div class="sgl"><div><h4>Stage goal: reach stage ${at}</h4><p>${r.chests} gear chests and ${fmt(r.gold)} gold</p></div><button id="goalb"${ok ? '' : ' disabled'}>${ok ? 'Claim' : `${Math.min(s.best, at)}/${at}`}</button><i><u style="width:${Math.min(100, s.best / at * 100).toFixed(1)}%"></u></i></div>`;
 }
 $('sgoal').onclick = e => { if (!e.target.closest('#goalb')) return; const r = G.claimGoal(); if (r) { Snd.coin(); toast(`Stage goal reached: +${r.chests} chests, +${fmt(r.gold)} gold`); hud(); } };
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank', 'hearth', 'star', 'dig', 'work', 'relic', 'gems', 'lib']) $('p-' + p).hidden = p !== t; const town = hb === 'hearth'; if ($('app').classList.contains('town') !== town) { $('app').classList.toggle('town', town); if (!town) sizeCanvas(); } $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = hearthSig = starSig = digSig = workSig = relicSig = gemSig = mantSig = libSig = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
+function showTab(t) { if ($('sheet').classList.contains('full')) closeSheet(true); if ($('evs').classList.contains('full') && !spinning) closeEvents(); const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank', 'hearth', 'star', 'dig', 'work', 'relic', 'gems', 'lib']) $('p-' + p).hidden = p !== t; const town = hb === 'hearth'; if ($('app').classList.contains('town') !== town) { $('app').classList.toggle('town', town); if (!town) sizeCanvas(); } $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = hearthSig = starSig = digSig = workSig = relicSig = gemSig = mantSig = libSig = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st, fo = pageOpen('forge');
