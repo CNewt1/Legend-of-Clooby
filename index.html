@@ -130,6 +130,8 @@ select{font:800 16px Nunito,sans-serif;background:var(--ink);color:var(--dark);b
 .hplq.can{box-shadow:0 0 0 2px #FFD66B}
 .hplq.built{background:rgba(40,70,52,.92)}
 .hplq.lock,.hplq.soon{opacity:.85}
+.bkh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.bkh button{min-height:36px;width:40px;padding:0;font-size:24px;line-height:1}.bkh h3{margin:0;color:var(--gold);font:600 22px Fredoka,sans-serif}
+#p-dig .bkh h3{text-shadow:0 2px 3px #000}
 .hplq .dot{position:absolute;top:-7px;right:-7px;width:12px;height:12px;border-radius:99px;background:#F0586A;border:2px solid var(--line)}
 .sthd{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-bottom:10px}
 .sthd img{width:44px;height:44px}
@@ -795,14 +797,15 @@ button.wide[hidden]{display:none}
 </div>
 <div class="pane hpane" id="p-hearth" hidden><div id="hearth"></div></div>
 <div class="pane" id="p-star" hidden><div id="star"></div></div>
-<div class="pane" id="p-dig" hidden><div id="dig"></div></div>
-<div class="pane" id="p-work" hidden><div id="work"></div></div>
-<div class="pane" id="p-relic" hidden><div id="relic"></div></div>
+<div class="pane" id="p-dig" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Dig Site</h3></div><div id="dig"></div></div>
+<div class="pane" id="p-work" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Workshop</h3></div><div id="work"></div></div>
+<div class="pane" id="p-relic" hidden><div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Relic Hall</h3></div><div id="relic"></div></div>
 <div class="pane" id="p-gems" hidden><div id="gems"></div></div>
 <div class="pane" id="p-lib" hidden><div id="lib"></div></div>
 <div class="pane" id="p-tal" hidden><div id="tal"></div></div>
 <div class="pane" id="p-train" hidden><button id="tall2" class="wide">Upgrade all</button><div id="trains"></div><p class="note">Training is paid in gold and never runs out. When a boss won't go down, this is where spare gold goes. Hold a button to keep buying levels while your gold lasts. The same works on chest upgrades and buying skill chests.</p></div>
 <div class="pane" id="p-pet" hidden>
+<div class="bkh"><button class="alt" data-back aria-label="Back to town">‹</button><h3>Pet Den</h3></div>
 <div class="eggp"><img id="eggimg" alt=""><div><h3 id="eggn"></h3><p class="note" id="eggodds"></p><div class="row"><button id="hatch">Hatch</button><button id="hatchall" class="alt">Hatch all</button></div><div class="row"><button id="eggbuy"></button></div></div></div>
 <div class="eggp hegg" id="heggp" hidden><img id="heggimg" alt=""><div><h3 id="heggn"></h3><p class="note" id="heggodds"></p><div class="row"><button id="hhatch">Hatch</button><button id="hhatchall" class="alt">Hatch all</button></div></div></div>
 <h3>With you</h3>
@@ -2559,7 +2562,7 @@ const hubOf = t => Object.keys(HUBS).find(h => HUBS[h].includes(t)) || null;
 const pageOpen = t => t === 'rank' ? !!CLOUD.url : t === 'tow' ? G.s.best >= KC.towerStage : t === 'forge' ? G.s.best >= Core.DUNS.find(d => d.id === 'forge').stage || G.s.embers > 0 : t === 'shop' ? !!G.s.curseOn : t === 'pet' ? petOpen() : t === 'star' ? G.s.lvl >= Core.K.starFrom : t === 'dig' ? hOpen('dig') : t === 'work' ? hOpen('workshop') : t === 'relic' ? hOpen('relics') : t === 'gems' ? gemsOpen() : t === 'lib' ? !!Object.keys(G.s.runes || {}).length : true;
 const petOpen = () => G.s.best >= KC.petStage || !!Object.keys(G.s.pets).length || !!G.s.eggs;
 function renderSub() {
-  const hb = hubOf(curPage), list = hb ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
+  const hb = hubOf(curPage), list = hb && hb !== 'hearth' ? HUBS[hb].filter(pageOpen) : [], sig = curPage + list.join();
   $('hubsub').hidden = list.length < 2;
   if (sig === subSig) return; subSig = sig;
   $('hubsub').html = list.map(p => `<button data-t="${p}" class="${p === curPage ? '' : 'alt'}">${SUBN[p]}<span class="dot" hidden>!</span></button>`).join('');
@@ -3088,14 +3091,16 @@ $('evbody').onclick = e => {
 function queue(f) { if (modalOpen) R.after.push(f); else f(); }
 const HPOS = { tower: [148, 147, 200, 317], tower_ruin: [132, 153, 233, 311], post: [693, 150, 332, 314], post_ruin: [686, 143, 345, 321], classhall: [396, 260, 309, 243], classhall_ruin: [396, 262, 309, 241], workshop: [708, 538, 319, 317], workshop_ruin: [696, 578, 340, 277], forge: [58, 542, 330, 317], forge_ruin: [58, 601, 330, 258], market: [370, 673, 337, 255], market_ruin: [362, 668, 354, 260], relics: [719, 983, 311, 317], relics_ruin: [693, 1001, 362, 299], petden: [53, 1024, 335, 283], petden_ruin: [53, 1026, 335, 282], records: [389, 1125, 328, 256], records_ruin: [382, 1126, 345, 255], hearthfire: [730, 1578, 285, 182], hearthfire_ruin: [730, 1578, 285, 182], dig: [51, 1525, 347, 247], dig_ruin: [49, 1522, 347, 250], stable: [395, 1572, 330, 238], stable_ruin: [395, 1572, 330, 238] };
 const HGO = { tower: () => pageOpen('tow') && showTab('tow'), classhall: () => showTab('tal'), post: () => openSheet('mail'), forge: () => pageOpen('forge') && showTab('forge'), market: () => openEvents(), petden: () => showTab('pet'), records: () => openSheet('quest', 'ach'), hearthfire: () => openSheet('quest', 'daily'), dig: () => showTab('dig'), workshop: () => showTab('work'), relics: () => showTab('relic') };
+const HPAGE = { petden: 'pet', dig: 'dig', workshop: 'work', relics: 'relic' };
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { Snd.click(); showTab('hearth'); });
 let hearthSig = '', starSig = '', goalSig = '';
 const hearthReady = () => Core.HEARTH.some(b => Core.hearthOpen(G.s, b) && !Core.hearthBuilt(G.s, b) && G.s.gold >= Core.hearthCost(G.s, b));
 function hearthPane() {
   const s = G.s, L = Core.HEARTH.map(b => { const open = Core.hearthOpen(s, b), built = Core.hearthBuilt(s, b), c = open && !built ? Core.hearthCost(s, b) : 0; return { b, open, built, c, can: c > 0 && s.gold >= c }; });
-  const sig = JSON.stringify(L.map(x => [x.open, x.built, x.can, x.c]));
+  const sig = JSON.stringify(L.map(x => [x.open, x.built, x.can, x.c, !!PAGEDOT[HPAGE[x.b.id]]]));
   if (sig === hearthSig) return; hearthSig = sig;
   const n = Core.hearthN(s), tot = Core.HEARTH.filter(b => !b.soon).length, pc = (v, d) => (v / d * 100).toFixed(2) + '%';
-  $('hearth').html = `<div class="hstrip"><b>Rebuild the Hearth</b><i><u style="width:${pc(n, tot)}"></u></i><span>${n}/${tot}</span></div><div class="hscene">${L.map(({ b, open, built }) => { const k = built ? b.id : b.id + '_ruin', [x, y, w] = HPOS[k]; return `<img class="hb${open ? '' : ' lock'}" src="img/hearth/${k}.webp" alt="" style="left:${pc(x, 1080)};top:${pc(y, 1993)};width:${pc(w, 1080)}">`; }).join('')}${L.map(({ b, open, built, c, can }) => { const [x, y, w, h] = HPOS[b.id], st = b.soon ? 'soon' : !open ? 'lock' : built ? 'built' : 'ruin'; return `<button class="hplq ${st}${can ? ' can' : ''}" data-b="${b.id}" style="left:${pc(x + w / 2, 1080)};top:${pc(y + h, 1993)}">${b.n}<small>${b.soon ? 'Coming soon' : !open ? `Stage ${b.at()}` : built ? 'Restored' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</small>${can ? '<span class="dot"></span>' : ''}</button>`; }).join('')}</div>`;
+  $('hearth').html = `<div class="hstrip"><b>Rebuild the Hearth</b><i><u style="width:${pc(n, tot)}"></u></i><span>${n}/${tot}</span></div><div class="hscene">${L.map(({ b, open, built }) => { const k = built ? b.id : b.id + '_ruin', [x, y, w] = HPOS[k]; return `<img class="hb${open ? '' : ' lock'}" src="img/hearth/${k}.webp" alt="" style="left:${pc(x, 1080)};top:${pc(y, 1993)};width:${pc(w, 1080)}">`; }).join('')}${L.map(({ b, open, built, c, can }) => { const [x, y, w, h] = HPOS[b.id], st = b.soon ? 'soon' : !open ? 'lock' : built ? 'built' : 'ruin'; return `<button class="hplq ${st}${can ? ' can' : ''}" data-b="${b.id}" style="left:${pc(x + w / 2, 1080)};top:${pc(y + h, 1993)}">${b.n}<small>${b.soon ? 'Coming soon' : !open ? `Stage ${b.at()}` : built ? 'Restored' : `<img src="${UI.coin}" alt="">${fmt(c)}`}</small>${can || (open && PAGEDOT[HPAGE[b.id]]) ? '<span class="dot"></span>' : ''}</button>`; }).join('')}</div>`;
 }
 $('hearth').onclick = e => {
   const el = e.target.closest('[data-b]'); if (!el) return;
@@ -3127,7 +3132,7 @@ function digPane() {
     if (x.l === 'stairs') return `<div class="dt st"><img src="img/town/dig_tile_stairs.webp" alt="Stairs down"></div>`;
     return `<div class="dt op"><img src="img/town/dig_tile_hole.webp" alt="">${x.got ? `<img class="lt" src="${lootImg(x.got)}" alt="${lootName(x.got)}">` : ''}</div>`;
   };
-  $('dig').html = `<div class="dghd"><div><h3>Dig Site <span class="tag">Layer ${D.depth}</span></h3><p class="note">${left} rocks left${down ? ' · stairs found' : ''}</p></div><div class="dgpk"><img src="img/ui/pickaxe.webp" alt=""><b>${fmt(s.picks)}/${mx}</b><small>${nx > 0 ? `+1 in ${durS(nx / 1000)}` : 'Full'}</small></div></div>
+  $('dig').html = `<div class="dghd"><div><h3>Layer ${D.depth}</h3><p class="note">${left} rocks left${down ? ' · stairs found' : ''}</p></div><div class="dgpk"><img src="img/ui/pickaxe.webp" alt=""><b>${fmt(s.picks)}/${mx}</b><small>${nx > 0 ? `+1 in ${durS(nx / 1000)}` : 'Full'}</small></div></div>
 <div class="dgrid">${D.t.map(tile).join('')}</div>
 <h4 class="sl">Found this layer</h4><div class="dfound">${Object.values(found).map(o => `<span><img src="${lootImg(o)}" alt="">${o.k === 'gold' ? fmt(o.n) : o.n}</span>`).join('') || '<p class="note">Nothing yet. Each tap costs a pickaxe.</p>'}</div>
 <button id="dgdown" class="wide"${down ? '' : ' disabled'}>${down ? `Descend to layer ${D.depth + 1}` : 'Find the stairs to go deeper'}</button>
@@ -3291,7 +3296,7 @@ function goalCard() {
   $('sgoal').html = `<div class="sgl"><div><h4>Stage goal: reach stage ${at}</h4><p>${r.chests} gear chests and ${fmt(r.gold)} gold</p></div><button id="goalb"${ok ? '' : ' disabled'}>${ok ? 'Claim' : `${Math.min(s.best, at)}/${at}`}</button><i><u style="width:${Math.min(100, s.best / at * 100).toFixed(1)}%"></u></i></div>`;
 }
 $('sgoal').onclick = e => { if (!e.target.closest('#goalb')) return; const r = G.claimGoal(); if (r) { Snd.coin(); toast(`Stage goal reached: +${r.chests} chests, +${fmt(r.gold)} gold`); hud(); } };
-function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank', 'hearth', 'star', 'dig', 'work', 'relic', 'gems', 'lib']) $('p-' + p).hidden = p !== t; const town = t === 'hearth'; if ($('app').classList.contains('town') !== town) { $('app').classList.toggle('town', town); if (!town) sizeCanvas(); } $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = hearthSig = starSig = digSig = workSig = relicSig = gemSig = mantSig = libSig = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
+function showTab(t) { const hb = hubOf(t); if (hb) HUBLAST[hb] = t; document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('sel', x.dataset.h === hb)); curPage = t; renderSub(); for (const p of ['chest', 'gear', 'skill', 'tal', 'train', 'pet', 'tow', 'forge', 'quest', 'set', 'shop', 'rank', 'hearth', 'star', 'dig', 'work', 'relic', 'gems', 'lib']) $('p-' + p).hidden = p !== t; const town = hb === 'hearth'; if ($('app').classList.contains('town') !== town) { $('app').classList.toggle('town', town); if (!town) sizeCanvas(); } $('cew').classList.toggle('on', t === 'shop'); shopHtml = ''; $('gearb').className = t === 'set' ? 'on' : 'alt'; for (const x of HINTS) if (x.tab === t && x.c(G.s)) G.s.hints[x.k] = 1; gearSig = trainSig = skSig = talSig = petSig = towSig = forgeSig = qHtml = hearthSig = starSig = digSig = workSig = relicSig = gemSig = mantSig = libSig = ''; if (t === 'set') { prefsPane(); heroPane(); bakNote(); cloudPane(); } if (t === 'rank') rankPane(); hud(); }
 let gearSig = '';
 function gearPane() {
   const s = G.s, st = G.st, fo = pageOpen('forge');
@@ -3325,7 +3330,7 @@ $('stb').onclick = () => openSheet('stats');
 $('tall2').onclick = () => { Snd.unlock(); const n = G.trainAll(); if (!n) return; Snd.click(); toast(`Bought ${n} training level${n > 1 ? 's' : ''}`); trainSig = ''; hud(); };
 $('eall').onclick = () => { const n = G.enhanceAll(); if (!n) return; Snd.ding(); toast(`Enhanced ${n} time${n > 1 ? 's' : ''}`); gearSig = ''; hud(); };
 $('slots').onclick = e => { const b = e.target.closest('.slot'); if (!b) return; const it = G.s.eq[b.dataset.s]; if (it) showItem(it); };
-document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); const h = b.dataset.h; showTab(HUBLAST[h] && pageOpen(HUBLAST[h]) ? HUBLAST[h] : HUBS[h].find(pageOpen)); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); const h = b.dataset.h; showTab(h === 'hearth' ? 'hearth' : HUBLAST[h] && pageOpen(HUBLAST[h]) ? HUBLAST[h] : HUBS[h].find(pageOpen)); };
 $('hubsub').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); showTab(b.dataset.t); };
 
 const setText = (k, v) => ({ hpP: `+${v}% HP`, regen: `+${v}% HP regen per second`, crit: `+${v}% crit chance`, dr: `-${v}% damage taken`, atkP: `+${v}% ATK`, life: `+${v}% lifesteal`, critDmg: `+${v}% crit damage`, aspd: `+${v}% attack speed`, boss: `+${v}% boss damage`, cdr: `-${v}% cooldowns` })[k];
