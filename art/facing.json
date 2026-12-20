@@ -283,6 +283,22 @@
   "unlit": {
    "sheet": "art/mons_src/bosses6.png",
    "sum": "6d67aa96bdf2"
+  },
+  "grindstone": {
+   "sheet": "art/pack_src/golem.png",
+   "sum": "2da5181b1856"
+  },
+  "cluckernaut": {
+   "sheet": "art/pack_src/ranch.png",
+   "sum": "8bb9c5a234e0"
+  },
+  "fluffram": {
+   "sheet": "art/pack_src/ranch.png",
+   "sum": "8bb9c5a234e0"
+  },
+  "plumpkin": {
+   "sheet": "art/pack_src/ranch.png",
+   "sum": "8bb9c5a234e0"
   }
  },
  "heroes": {
